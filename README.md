@@ -33,9 +33,40 @@ cmake --build build -j
 ./build/gtsim_fa3 1 32 8 128 128
 ```
 
+### Architecture selection
+
+GEMM accepts `--arch=h100` (default) and `--arch=ppu15`, before or after the
+dimensions. Both the device profile and the kernel graph change with this option.
+
+```bash
+./build/gtsim_gemm --arch=h100 512 512 512
+./build/gtsim_gemm --arch=ppu15 512 512 512
+```
+
+| Architecture | Workloads | Runtime parameters |
+| --- | --- | --- |
+| H100 SXM | Reference FP16 GEMM and FA3 | [configs/h100/device.cfg](configs/h100/device.cfg) |
+| PPU 1.5 | Experimental BF16 GEMM, FP32 accumulation | [configs/ppu15/device.cfg](configs/ppu15/device.cfg) |
+
+Profiles are plain `key=value` files read at launch. Edit the profile and rerun the
+same executable. It prints the selected file and calibration status. A build-tree
+executable uses the repository's profiles; an installed executable uses
+`share/gtsim/configs` relative to its installation prefix. To use another set,
+point `GTSIM_CONFIG_DIR` at the directory containing `h100/` and `ppu15/`.
+The historical H100 YAML is retained as release metadata.
+
+The PPU builder models one 64 × 64 output tile per block and 32 elements per K
+step. It accepts positive multiples of these sizes. One producer feeds two TSM
+buffers. Four consumer warps load BF16 register fragments from TSM, issue TC02
+16 × 16 × 16 MMA instructions and cast the FP32 accumulators to BF16 for storage.
+For one 64 × 64 × 32 tile, the model issues 32 MMA instructions and reports
+8 KiB of AIU input, 20 KiB of TSM reads and 8 KiB of output. The
+[PPU calibration register](docs/ppu-1.5-calibration.md) tracks kernel mapping,
+instruction timing and device assumptions. FA3 currently has an H100 builder only.
+
 Run the smoke tests with `ctest --test-dir build --output-on-failure`. The
 checked reference outputs are in
-[`configs/v0.1.0/references.json`](configs/v0.1.0/references.json). To
+[`configs/h100/references.json`](configs/h100/references.json). To
 re-run and compare those outputs, use:
 
 ```bash

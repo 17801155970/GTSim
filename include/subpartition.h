@@ -26,7 +26,7 @@ class Subpartition {
 public:
     int subpartition_id;
     std::vector<Pipeline*> pipelines;
-    std::deque<std::pair<int, int>> barrier_queue; // (node_id, complete_cycle)
+    std::multimap<int, int> barrier_queue; // completion cycle -> node ID
     Scheduler* sp_scheduler;
     Register* sp_register;
     struct RetryEntry {
@@ -96,6 +96,9 @@ public:
     std::vector<int> step(int current_cycle, Memory* sram, Memory* tmem_mem, L2Cache* l2);
 
     // Complete a node
+    std::multimap<int, DAGNode*> pending_reads;
+    void emit(DAGNode* node, NodeEvent event, int cycle);
+    void wake(DAGNode* child, int cycle);
     void complete_node(DAGNode* node, int current_cycle);
 
     // Handle memory operation completion
@@ -114,6 +117,10 @@ public:
 
 private:
     // Helper: Try to enqueue memory operation based on node's OpType
+    bool enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
+                           int bank_conflict_factor, int subop_index,
+                           const CacheLineKey& line_key, bool use_line_key,
+                           Memory* sram, Memory* tmem_mem, L2Cache* l2);
     bool try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
                            int bank_conflict_factor, int subop_index,
                            const CacheLineKey& line_key, bool use_line_key,

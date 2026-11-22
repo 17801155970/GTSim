@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 project(GTSim VERSION 0.1.0 LANGUAGES CXX)
+include(GNUInstallDirs)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +11,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 add_library(gtsim_core STATIC
+  src/device_profile.cpp
+  src/architecture.cpp
+  src/placement.cpp
   src/scheduler.cpp
   src/subpartition.cpp
   src/sm.cpp
@@ -17,7 +21,15 @@ add_library(gtsim_core STATIC
   src/simulator.cpp)
 target_include_directories(gtsim_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_executable(gtsim_gemm workloads/gemm/gemm_h100.cpp)
+file(RELATIVE_PATH GTSIM_DATA_FROM_BIN "${CMAKE_INSTALL_FULL_BINDIR}"
+     "${CMAKE_INSTALL_FULL_DATADIR}/gtsim/configs")
+target_compile_definitions(gtsim_core PRIVATE
+  GTSIM_SOURCE_CONFIGS="${CMAKE_CURRENT_SOURCE_DIR}/configs"
+  GTSIM_DATA_FROM_BIN="${GTSIM_DATA_FROM_BIN}")
+
+add_library(gtsim_gemm_graph OBJECT workloads/gemm/gemm_h100.cpp workloads/gemm/gemm_ppu15.cpp)
+target_link_libraries(gtsim_gemm_graph PRIVATE gtsim_core)
+add_executable(gtsim_gemm workloads/gemm/main.cpp $<TARGET_OBJECTS:gtsim_gemm_graph>)
 target_link_libraries(gtsim_gemm PRIVATE gtsim_core)
 
 add_executable(gtsim_fa3 workloads/fa3/fa3_h100.cpp)
@@ -25,10 +37,21 @@ target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(portability_tests tests/portability.cpp $<TARGET_OBJECTS:gtsim_gemm_graph>)
+  target_link_libraries(portability_tests PRIVATE gtsim_core)
+  target_include_directories(portability_tests PRIVATE workloads/gemm)
+  add_test(NAME architecture_portability COMMAND portability_tests)
+  foreach(scenario dynamic_collectives write_miss_policy work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
+                   dram_service fu_arbitration output_write_timing)
+    add_test(NAME ${scenario} COMMAND portability_tests ${scenario})
+  endforeach()
   add_test(NAME gemm_smoke COMMAND gtsim_gemm 512 512 512)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME architecture_cli
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_cli.py
+              $<TARGET_FILE:gtsim_gemm> $<TARGET_FILE:gtsim_fa3> ${CMAKE_CURRENT_SOURCE_DIR}/configs)
     add_test(NAME workload_profile_boundary
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_workload_profile.py)
     add_test(NAME v0_1_0_regression
@@ -39,5 +62,7 @@ endif()
 
 install(TARGETS gtsim_core gtsim_gemm gtsim_fa3
   ARCHIVE DESTINATION lib
-  RUNTIME DESTINATION bin)
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(DIRECTORY configs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gtsim/configs
+  FILES_MATCHING PATTERN "device.cfg")
 install(DIRECTORY include/ DESTINATION include/gtsim)

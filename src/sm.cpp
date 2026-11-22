@@ -4,14 +4,27 @@
 
 namespace GTSim {
 
+bool SM::admit(int tb) {
+    const auto& need = requirements.at(tb);
+    if (static_cast<int>(resident_tb_ids.size()) >= max_resident_tbs ||
+        need.warps > capacity.warps - used.warps ||
+        need.register_bytes > capacity.register_bytes - used.register_bytes ||
+        need.shared_bytes > capacity.shared_bytes - used.shared_bytes) return false;
+    used.warps += need.warps;
+    used.register_bytes += need.register_bytes;
+    used.shared_bytes += need.shared_bytes;
+    resident_tb_ids.insert(tb);
+    for (auto* sp : sps) sp->sp_scheduler->on_tb_dispatch(tb);
+    return true;
+}
+
 void SM::initialize_tb_scheduler(const std::vector<DAGNode*>& all_nodes) {
     // Build mapping from TB ID to nodes
-    int max_node_id = 0;
     for (auto* node : all_nodes) {
         int tb_id = node->thread_block_id;
         all_tb_ids.insert(tb_id);
         tb_to_nodes[tb_id].push_back(node);
-        max_node_id = std::max(max_node_id, node->id);
+        node_id_to_tb_id.emplace(node->id, tb_id);
     }
 
     // Initialize remaining node counters for fast completion checks
@@ -19,29 +32,10 @@ void SM::initialize_tb_scheduler(const std::vector<DAGNode*>& all_nodes) {
         tb_remaining_count[tb_id] = static_cast<int>(tb_to_nodes[tb_id].size());
     }
 
-    // Build direct node ID → TB ID mapping for O(1) lookup in hot path
-    node_id_to_tb_id.resize(max_node_id + 1, -1);  // -1 indicates unmapped
-    for (auto* node : all_nodes) {
-        node_id_to_tb_id[node->id] = node->thread_block_id;
-    }
-
     // Dispatch first R TBs as resident
-    int dispatched = 0;
-    for (int tb_id : all_tb_ids) {
-        if (dispatched < max_resident_tbs) {
-            resident_tb_ids.insert(tb_id);
-
-            // Notify all subpartitions about TB dispatch (event-driven)
-            for (auto* sp : sps) {
-                sp->sp_scheduler->on_tb_dispatch(tb_id);
-            }
-
-            dispatched++;
-        } else {
-            waiting_tb_queue.push(tb_id);
-        }
+    for (int tb : all_tb_ids) {
+        if (!admit(tb)) waiting_tb_queue.push(tb);
     }
-
     tb_dispatch_ready.clear();
 }
 
@@ -63,30 +57,16 @@ bool SM::dispatch_next_tb(int current_cycle) {
         return false;  // Dispatch delay not yet satisfied
     }
 
-    if (!tb_dispatch_ready.empty()) {
-        tb_dispatch_ready.pop_front();
-    }
-
-    int next_tb = waiting_tb_queue.front();
+    if (!admit(waiting_tb_queue.front())) return false;
     waiting_tb_queue.pop();
-    resident_tb_ids.insert(next_tb);
-
-    // Notify all subpartitions about TB dispatch (event-driven)
-    for (auto* sp : sps) {
-        sp->sp_scheduler->on_tb_dispatch(next_tb);
-    }
-
+    if (!tb_dispatch_ready.empty()) tb_dispatch_ready.pop_front();
     return true;
 }
 
 void SM::on_node_complete(int node_id) {
-    if (node_id < 0 || node_id >= static_cast<int>(node_id_to_tb_id.size())) {
-        return;
-    }
-    int tb_id = node_id_to_tb_id[node_id];
-    if (tb_id == -1) {
-        return;
-    }
+    auto owner = node_id_to_tb_id.find(node_id);
+    if (owner == node_id_to_tb_id.end()) return;
+    int tb_id = owner->second;
     auto it = tb_remaining_count.find(tb_id);
     if (it != tb_remaining_count.end() && it->second > 0) {
         it->second--;
@@ -104,6 +84,18 @@ void SM::step(int current_cycle, L2Cache* l2,
               std::vector<int>* unhandled_sram_completions) {
     // Step 1: Step SRAM and handle completions
     auto completed = sram->step(current_cycle);
+    Memory* copy_port = sram;
+    if (dedicated_copy_port) {
+        auto writes = dedicated_copy_port->step(current_cycle);
+        completed.insert(completed.end(), writes.begin(), writes.end());
+        copy_port = dedicated_copy_port.get();
+    }
+    while (!copy_writes.empty()) {
+        auto* tile = copy_writes.front();
+        int bytes = tile->tile.element_count() * tile->element_size_bytes();
+        if (!copy_port->enqueue(tile->id, bytes, current_cycle, 0, true)) break;
+        copy_writes.pop_front();
+    }
     for (int node_id : completed) {
         if (node_id_to_sp && node_id >= 0 &&
             node_id < static_cast<int>(node_id_to_sp->size())) {
@@ -139,7 +131,7 @@ void SM::step(int current_cycle, L2Cache* l2,
     }
 
     // Step 3: Step TMA unit (enqueues L2 transactions)
-    auto tma_issued = tma->step(current_cycle, l2);
+    auto tma_issued = tma->step(current_cycle);
     if (!tma_issued.empty()) {
         for (int node_id : tma_issued) {
             if (node_id_to_sp && node_id >= 0 &&
@@ -180,6 +172,10 @@ void SM::step(int current_cycle, L2Cache* l2,
         }
 
         resident_tb_ids.erase(tb_id);
+        const auto& need = requirements.at(tb_id);
+        used.warps -= need.warps;
+        used.register_bytes -= need.register_bytes;
+        used.shared_bytes -= need.shared_bytes;
         if (block_schedule_latency_cycles > 0) {
             tb_dispatch_ready.push_back(current_cycle + block_schedule_latency_cycles);
         } else {

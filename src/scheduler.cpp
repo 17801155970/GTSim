@@ -4,15 +4,8 @@
 namespace GTSim {
 
 static bool is_sram_read_op(const DAGNode* node);
-static bool is_load_like_op(const DAGNode* node);
-static bool is_store_like_op(const DAGNode* node);
 static bool is_memory_op(const DAGNode* node);
 static int memory_op_index(const DAGNode* node);
-static bool is_wgmma_op(const DAGNode* node);
-static bool is_tcgen05_mma_op(const DAGNode* node);
-static bool is_group_issued_op(const DAGNode* node);
-static int node_issue_group_size(const DAGNode* node);
-static int node_issue_group_leader_warp(const DAGNode* node);
 static bool is_tmem_op(const DAGNode* node);
 static bool is_barrier_op(const DAGNode* node);
 static bool is_tma_op(const DAGNode* node);
@@ -37,7 +30,7 @@ Pipeline* Scheduler::node_ready_and_pipe(DAGNode* node, int current_cycle,
     }
 
     // Check if node's warp is resident (O(1) flag check)
-    if (!warp_is_resident[node->warp_id]) {
+    if (!warp_is_resident[node->scheduler_slot]) {
         return nullptr;  // Warp's TB not resident, cannot issue
     }
 
@@ -54,8 +47,8 @@ Pipeline* Scheduler::node_ready_and_pipe(DAGNode* node, int current_cycle,
         int idx = memory_op_index(node);
         if (idx >= 0 &&
             node->warp_id >= 0 &&
-            node->warp_id < static_cast<int>(memory_next_issue_cycle[idx].size()) &&
-            current_cycle < memory_next_issue_cycle[idx][node->warp_id]) {
+            node->scheduler_slot < static_cast<int>(memory_next_issue_cycle[idx].size()) &&
+            current_cycle < memory_next_issue_cycle[idx][node->scheduler_slot]) {
             return nullptr;
         }
     }
@@ -85,26 +78,9 @@ Pipeline* Scheduler::node_ready_and_pipe(DAGNode* node, int current_cycle,
     }
 
     // Find pipeline using O(1) hash map lookup
-    Pipeline* pipe = nullptr;
-    if (is_load_like_op(node)) {
-        auto it = pipeline_map.find("LD");
-        if (it == pipeline_map.end()) {
-            return nullptr;
-        }
-        pipe = it->second;
-    } else if (is_store_like_op(node)) {
-        auto it = pipeline_map.find("ST");
-        if (it == pipeline_map.end()) {
-            return nullptr;
-        }
-        pipe = it->second;
-    } else {
-        auto pipe_it = pipeline_map.find(node->pipeline_type);
-        if (pipe_it == pipeline_map.end()) {
-            return nullptr;  // Pipeline not found
-        }
-        pipe = pipe_it->second;
-    }
+    auto entry = pipeline_map.find(node->execution_pipeline);
+    if (entry == pipeline_map.end()) return nullptr;
+    Pipeline* pipe = entry->second;
     if (!pipe->can_issue(current_cycle)) {
         return nullptr;
     }
@@ -148,7 +124,7 @@ std::pair<DAGNode*, Pipeline*> Scheduler::try_issue_from_warp(
         }
         if (candidate_node->remaining_deps > 0 ||
             candidate_node->ready_cycle > current_cycle ||
-            !warp_is_resident[candidate_node->warp_id] ||
+            !warp_is_resident[candidate_node->scheduler_slot] ||
             !tma_ready(candidate_node, current_cycle)) {
             return {nullptr, nullptr};
         }
@@ -158,13 +134,13 @@ std::pair<DAGNode*, Pipeline*> Scheduler::try_issue_from_warp(
     if (is_barrier_op(candidate_node)) {
         if (candidate_node->remaining_deps > 0 ||
             candidate_node->ready_cycle > current_cycle ||
-            !warp_is_resident[candidate_node->warp_id]) {
+            !warp_is_resident[candidate_node->scheduler_slot]) {
             return {nullptr, nullptr};
         }
         ready_queue.pop_front();
         return {candidate_node, nullptr};
     }
-    if (is_group_issued_op(candidate_node) && node_issue_group_size(candidate_node) > 1) {
+    if (candidate_node->participants > 1) {
         return {nullptr, nullptr};
     }
     Pipeline* pipe = node_ready_and_pipe(candidate_node, current_cycle, pipelines, sram, l2);
@@ -184,12 +160,13 @@ std::pair<DAGNode*, Pipeline*> Scheduler::try_issue_from_warp(
                 if (is_barrier_op(n) &&
                     n->remaining_deps == 0 &&
                     n->ready_cycle <= current_cycle &&
-                    warp_is_resident[n->warp_id]) {
+                    warp_is_resident[n->scheduler_slot]) {
                     ready_queue.erase(ready_queue.begin() + static_cast<long>(idx));
                     return {n, nullptr};
                 }
+                if (is_tma_op(n) || n->participants > 1) continue;
                 Pipeline* p = node_ready_and_pipe(n, current_cycle, pipelines, sram, l2);
-                if (p != nullptr && n->pipeline_type != last_pipeline.value()) {
+                if (p != nullptr && n->execution_pipeline != last_pipeline.value()) {
                     ready_queue.erase(ready_queue.begin() + static_cast<long>(idx));
                     return {n, p};
                 }
@@ -201,10 +178,11 @@ std::pair<DAGNode*, Pipeline*> Scheduler::try_issue_from_warp(
             if (is_barrier_op(n) &&
                 n->remaining_deps == 0 &&
                 n->ready_cycle <= current_cycle &&
-                warp_is_resident[n->warp_id]) {
+                warp_is_resident[n->scheduler_slot]) {
                 ready_queue.erase(ready_queue.begin() + static_cast<long>(idx));
                 return {n, nullptr};
             }
+            if (is_tma_op(n) || n->participants > 1) continue;
             Pipeline* p = node_ready_and_pipe(n, current_cycle, pipelines, sram, l2);
             if (p != nullptr) {
                 ready_queue.erase(ready_queue.begin() + static_cast<long>(idx));
@@ -228,23 +206,6 @@ static bool is_sram_read_op(const DAGNode* node) {
     return node->op_type == OpType::LD_SRAM2REG ||
            node->op_type == OpType::LD_SRAM2REG_DSM ||
            node->op_type == OpType::CP_SRAM2TMEM;
-}
-
-static bool is_load_like_op(const DAGNode* node) {
-    return node->op_type == OpType::LD_SRAM2REG ||
-           node->op_type == OpType::LD_SRAM2REG_DSM ||
-           node->op_type == OpType::LD_DRAM2REG ||
-           node->op_type == OpType::CP_DRAM2SRAM ||
-           node->op_type == OpType::TCGEN05_LD ||
-           node->op_type == OpType::CP_SRAM2TMEM;
-}
-
-static bool is_store_like_op(const DAGNode* node) {
-    return node->op_type == OpType::ST_REG2SRAM ||
-           node->op_type == OpType::ST_REG2SRAM_DSM ||
-           node->op_type == OpType::ST_REG2DRAM ||
-           node->op_type == OpType::TCGEN05_ST ||
-           node->op_type == OpType::CP_SRAM2DRAM;
 }
 
 static bool is_memory_op(const DAGNode* node) {
@@ -308,7 +269,7 @@ static int ceil_div(int numerator, int denominator) {
 
 static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
                                 const L2Cache* l2, const Memory* /*sram*/) {
-    if (node->op_type == OpType::WGMMA) {
+    if (std::holds_alternative<MatrixWork>(node->work)) {
         return 1;
     }
     if (is_l2_dram_op(node)) {
@@ -330,14 +291,17 @@ static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
         return 1;
     }
 
-    int elements = node->tile.r * node->tile.c;
-    return std::max(1, ceil_div(elements, pipe->pipeline_throughput));
+    auto* vec = std::get_if<VectorWork>(&node->work);
+    int elements = vec ? vec->elements : node->tile.element_count();
+    int batch = node->batch_elements > 0 ? node->batch_elements : pipe->pipeline_throughput;
+    return std::max(1, ceil_div(elements, batch));
 }
 
 void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
-                           Memory* sram, L2Cache* l2, int issue_span_override) {
+                           Memory* sram, L2Cache* l2, int issue_span_override, int instance) {
+    dispatch_cycle = current_cycle;
     (void)sram;
-    int warp_id = node->warp_id;
+    int warp_id = node->scheduler_slot;
 
     if (node->start == -1) {
         node->start = current_cycle;
@@ -350,7 +314,7 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     }
     last_issued_warp = warp_id;
     last_issue_cycle[warp_id] = current_cycle;
-    last_issued_pipeline[warp_id] = node->pipeline_type;
+    last_issued_pipeline[warp_id] = node->execution_pipeline;
 
     if (node->op_type == OpType::BARRIER) {
         if (node->total_transactions == 0) {
@@ -359,7 +323,6 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
             node->next_transaction_index = 1;
         }
         node->issue_done = true;
-        warp_head_index[warp_id]++;
         return;
     }
 
@@ -374,9 +337,15 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
             tma_next_issue_cycle[warp_id] =
                 current_cycle + tma_unit->get_issue_interval(node);
         }
+        if (copy_entries) {
+            int entry = copy_entries->available(current_cycle);
+            copy_entries->reserve(entry, tma_next_issue_cycle[warp_id]);
+            node->first_fu_instance = entry;
+        } else {
+            node->first_fu_instance = subpartition_id;
+        }
         // Resolve issue dependencies as soon as the TMA node is issued/enqueued.
         node->issue_done = true;
-        warp_head_index[warp_id]++;
         return;
     }
 
@@ -392,6 +361,7 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
         } else {
             node->pending_transactions = node->total_transactions;
         }
+        node->expected_requests = node->pending_transactions;
         node->next_transaction_index = 0;
     }
 
@@ -401,7 +371,12 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     if (!is_memory_op(node) && issue_span_override < 0 && node->setup_latency > 0) {
         issue_span_override = node->setup_latency;
     }
-    pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override);
+    if (node->issue_interval > 0) issue_span_override = node->issue_interval;
+    int selected = pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override,
+                                    node->result_latency, instance);
+    if (subop_index == 0) node->first_fu_instance = selected;
+    if (node->total_transactions > 1 && pipe->instances->multiple())
+        node->batch_fu_instances.push_back(selected);
     if (is_memory_op(node) && node->setup_latency > 0) {
         int idx = memory_op_index(node);
         if (idx >= 0) {
@@ -421,46 +396,48 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     }
 
     // Track progress for reporting
-    warp_head_index[warp_id]++;
 }
 
-static int wgmma_issue_span(const DAGNode* node, const Pipeline* pipe) {
+static int fragment_issue_span(const DAGNode* node, const Pipeline* pipe) {
     int elements = node->tile.r * node->tile.c;
     int denom = std::max(1, pipe->pipeline_width);
     return std::max(1, ceil_div(elements, denom));
 }
 
-static bool is_wgmma_op(const DAGNode* node) {
-    return node->op_type == OpType::WGMMA;
-}
-
-static bool is_tcgen05_mma_op(const DAGNode* node) {
-    return node->op_type == OpType::TCGEN05_MMA;
-}
-
-static bool is_group_issued_op(const DAGNode* node) {
-    return is_wgmma_op(node) || is_tcgen05_mma_op(node);
-}
-
-static int node_issue_group_size(const DAGNode* node) {
-    if (node->issue_group_size > 0) {
-        return node->issue_group_size;
+std::vector<DAGNode*> Scheduler::try_issue_collective(DAGNode* leader, int cycle,
+        std::vector<Pipeline*>& pipelines, Memory* sram, L2Cache* l2) {
+    const auto& members = leader->collective_members;
+    std::vector<Pipeline*> pipes;
+    std::vector<int> instances;
+    for (auto* n : members) {
+        auto* peer = peer_schedulers->at(n->warp_id % peer_schedulers->size());
+        if (peer->dispatch_cycle == cycle) return {};
+        auto& queue = peer->ready_warp.at(n->scheduler_slot);
+        // Independent collectives can become ready in a different order on each warp.
+        auto it = std::find_if(queue.begin(), queue.end(), [&](auto* candidate) {
+            return candidate == n || candidate->participants == 1;
+        });
+        if (it == queue.end() || *it != n) return {};
+        peer->ensure_pipeline_map();
+        auto* pipe = peer->node_ready_and_pipe(n, cycle, pipelines, sram, l2);
+        if (!pipe) return {};
+        pipes.push_back(pipe);
+        // All fragments reaching the same pool co-issue on one instance of this instruction.
+        instances.push_back(pipe->instances->available(cycle));
     }
-    if (is_wgmma_op(node)) {
-        return 4;
+    int span = leader->issue_interval;
+    if (!span) {
+        for (size_t i = 0; i < members.size(); ++i)
+            span = std::max(span, fragment_issue_span(members[i], pipes[i]));
     }
-    return 1;
-}
-
-static int node_issue_group_leader_warp(const DAGNode* node) {
-    if (node->issue_group_leader_warp >= 0) {
-        return node->issue_group_leader_warp;
+    for (size_t i = 0; i < members.size(); ++i) {
+        auto* n = members[i];
+        auto* peer = peer_schedulers->at(n->warp_id % peer_schedulers->size());
+        auto& queue = peer->ready_warp[n->scheduler_slot];
+        queue.erase(std::find(queue.begin(), queue.end(), n));
+        peer->issue_node(n, pipes[i], cycle, sram, l2, span, instances[i]);
     }
-    int group_size = node_issue_group_size(node);
-    if (group_size <= 1) {
-        return node->warp_id;
-    }
-    return node->warp_id - (node->warp_id % group_size);
+    return members;
 }
 
 static bool is_barrier_op(const DAGNode* node) {
@@ -473,117 +450,17 @@ std::vector<DAGNode*> Scheduler::schedule(int current_cycle, std::vector<Pipelin
 
     // Residency changes only at TB dispatch/retire. Reuse the event-maintained
     // candidate list instead of rebuilding it by scanning every warp each cycle.
-    if (resident_warps.empty()) {
+    if (dispatch_cycle == current_cycle || resident_warps.empty()) {
         // No warps assigned to this subpartition
         return {};
     }
 
-    if (subpartition_id == 0 && peer_schedulers != nullptr) {
-        for (int warp_id : resident_warps) {
-            if (warp_id % 4 != 0) {
-                continue;
-            }
-            auto& leader_queue = ready_warp[warp_id];
-            while (!leader_queue.empty()) {
-                DAGNode* front = leader_queue.front();
-                if (front->finished ||
-                    (front->total_transactions > 0 &&
-                     front->next_transaction_index >= front->total_transactions)) {
-                    leader_queue.pop_front();
-                    continue;
-                }
-                break;
-            }
-            if (leader_queue.empty()) {
-                continue;
-            }
-            DAGNode* leader_node = leader_queue.front();
-            if (!is_group_issued_op(leader_node)) {
-                continue;
-            }
-            int group_size = node_issue_group_size(leader_node);
-            if (group_size <= 1) {
-                continue;
-            }
-            int leader_warp = node_issue_group_leader_warp(leader_node);
-            if (leader_warp != warp_id) {
-                continue;
-            }
-            // Current simulator has 4 subpartition schedulers. Keep group-issue
-            // support aligned with this lane model for now.
-            if (group_size != 4) {
-                continue;
-            }
-
-            std::vector<int> warp_ids(group_size, 0);
-            std::vector<Scheduler*> scheds(group_size, nullptr);
-            std::vector<DAGNode*> nodes(group_size, nullptr);
-            std::vector<Pipeline*> pipes(group_size, nullptr);
-            for (int i = 0; i < group_size; ++i) {
-                int grouped_warp = warp_id + i;
-                warp_ids[i] = grouped_warp;
-                scheds[i] = (*peer_schedulers)[grouped_warp % 4];
-            }
-            bool ready = true;
-
-            for (int i = 0; i < group_size; ++i) {
-                Scheduler* sched = scheds[i];
-                sched->ensure_pipeline_map();
-                auto& q = sched->ready_warp[warp_ids[i]];
-                while (!q.empty()) {
-                    DAGNode* front = q.front();
-                    if (front->finished ||
-                        (front->total_transactions > 0 &&
-                         front->next_transaction_index >= front->total_transactions)) {
-                        q.pop_front();
-                        continue;
-                    }
-                    break;
-                }
-                if (q.empty()) {
-                    ready = false;
-                    break;
-                }
-                DAGNode* n = q.front();
-                if (!is_group_issued_op(n)) {
-                    ready = false;
-                    break;
-                }
-                if (node_issue_group_size(n) != group_size ||
-                    node_issue_group_leader_warp(n) != leader_warp ||
-                    n->op_type != leader_node->op_type) {
-                    ready = false;
-                    break;
-                }
-                Pipeline* p = sched->node_ready_and_pipe(n, current_cycle, pipelines, sram, l2);
-                if (p == nullptr) {
-                    ready = false;
-                    break;
-                }
-                nodes[i] = n;
-                pipes[i] = p;
-            }
-
-            if (!ready) {
-                continue;
-            }
-
-            int issue_span = wgmma_issue_span(nodes[0], pipes[0]);
-            if (nodes[0]->setup_latency > 0) {
-                issue_span = nodes[0]->setup_latency;
-            }
-            std::vector<DAGNode*> issued;
-            issued.reserve(group_size);
-            for (int i = 0; i < group_size; ++i) {
-                Scheduler* sched = scheds[i];
-                auto& q = sched->ready_warp[warp_ids[i]];
-                if (!q.empty() && q.front() == nodes[i]) {
-                    q.pop_front();
-                }
-                sched->issue_node(nodes[i], pipes[i], current_cycle, sram, l2, issue_span);
-                issued.push_back(nodes[i]);
-            }
-            return issued;
+    for (int slot : resident_warps) {
+        for (auto* leader : ready_warp[slot]) {
+            if (leader->participants == 1) break;
+            if (leader->collective_members.empty()) continue;
+            auto issued = try_issue_collective(leader, current_cycle, pipelines, sram, l2);
+            if (!issued.empty()) return issued;
         }
     }
 
@@ -610,7 +487,6 @@ std::vector<DAGNode*> Scheduler::schedule(int current_cycle, std::vector<Pipelin
 
         // Step 1: GTO - Try the warp that issued last cycle (Greedy part)
         if (last_issued_warp != -1 &&
-            last_issued_warp % 4 == subpartition_id &&
             warp_is_resident[last_issued_warp]) {
             auto [node, pipe] = try_issue_from_warp(last_issued_warp, current_cycle, pipelines, sram, l2);
             if (node != nullptr) {

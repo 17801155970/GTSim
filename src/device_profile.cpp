@@ -1,0 +1,256 @@
+#include "device_profile.h"
+#include "ppu15_isa.h"
+#include <charconv>
+#include <cmath>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <map>
+
+#if defined(_WIN32)
+#define NOMINMAX
+#include <windows.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
+
+namespace GTSim {
+namespace fs = std::filesystem;
+namespace {
+
+int integer(const std::string& value, int minimum) {
+    int number = 0;
+    auto end = value.data() + value.size();
+    auto parsed = std::from_chars(value.data(), end, number);
+    if (parsed.ec != std::errc{} || parsed.ptr != end || number < minimum)
+        throw std::invalid_argument("expected an integer >= " + std::to_string(minimum) + ", got '" + value + "'");
+    return number;
+}
+
+fs::path executable_path() {
+#if defined(_WIN32)
+    std::wstring path(32768, L'\0');
+    auto length = GetModuleFileNameW(nullptr, path.data(), static_cast<DWORD>(path.size()));
+    if (length && length < path.size()) return fs::path(path.substr(0, length));
+#elif defined(__APPLE__)
+    uint32_t size = 0;
+    _NSGetExecutablePath(nullptr, &size);
+    std::string path(size, '\0');
+    if (_NSGetExecutablePath(path.data(), &size) == 0) return fs::canonical(path.c_str());
+#elif defined(__linux__)
+    std::error_code ec;
+    return fs::read_symlink("/proc/self/exe", ec);
+#endif
+    return {};
+}
+
+fs::path profile_root() {
+    if (const char* root = std::getenv("GTSIM_CONFIG_DIR"); root && *root)
+        return fs::absolute(root);
+    auto binary = executable_path();
+    if (!binary.empty()) {
+        auto installed = (binary.parent_path() / GTSIM_DATA_FROM_BIN).lexically_normal();
+        if (fs::is_directory(installed)) return installed;
+    }
+    return GTSIM_SOURCE_CONFIGS;
+}
+
+std::string trim(const std::string& text) {
+    auto first = text.find_first_not_of(" \t\r\n");
+    return first == std::string::npos ? "" :
+           text.substr(first, text.find_last_not_of(" \t\r\n") - first + 1);
+}
+
+class Settings {
+    std::map<std::string,std::string> entries;
+public:
+    explicit Settings(const fs::path& path) {
+        std::ifstream input(path);
+        if (!input) throw std::runtime_error("cannot open profile");
+        std::string raw;
+        int number = 0;
+        while (std::getline(input, raw)) {
+            ++number;
+            auto line = trim(raw);
+            if (line.empty() || line.front() == '#') continue;
+            auto sep = line.find('=');
+            if (sep == std::string::npos) throw std::invalid_argument("expected key=value on line " + std::to_string(number));
+            auto key = trim(line.substr(0, sep));
+            auto value = trim(line.substr(sep + 1));
+            if (key.empty() || value.empty() || !entries.emplace(key,value).second)
+                throw std::invalid_argument("empty or duplicate setting on line " + std::to_string(number));
+        }
+        if (input.bad()) throw std::runtime_error("failed to read profile");
+    }
+    std::string take(const std::string& key) {
+        auto entry = entries.extract(key);
+        if (entry.empty()) throw std::invalid_argument("missing setting " + key);
+        return std::move(entry.mapped());
+    }
+    int count(const std::string& key, int minimum = 1) {
+        auto value = take(key);
+        try { return integer(value, minimum); }
+        catch (const std::invalid_argument& e) { throw std::invalid_argument(key + ": " + e.what()); }
+    }
+    bool contains(const std::string& key) const { return entries.count(key) != 0; }
+    double rate(const std::string& key) {
+        auto value = take(key);
+        size_t used = 0;
+        double result;
+        try { result = std::stod(value, &used); }
+        catch (const std::exception&) { throw std::invalid_argument("invalid " + key + ": " + value); }
+        if (used != value.size() || !std::isfinite(result) || result <= 0)
+            throw std::invalid_argument("invalid " + key + ": " + value);
+        return result;
+    }
+    void finish() const {
+        if (!entries.empty()) throw std::invalid_argument("unknown setting " + entries.begin()->first);
+    }
+};
+
+WriteMissPolicy write_policy(Settings& settings, const std::string& key) {
+    auto policy = settings.take(key);
+    if (policy == "allocate") return WriteMissPolicy::Allocate;
+    if (policy == "forward") return WriteMissPolicy::Forward;
+    throw std::invalid_argument("unknown " + key + ": " + policy);
+}
+
+void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+    auto& a = cfg.architecture;
+    a.instructions.clear();
+    a.local_write_miss = write_policy(s, "local_cache_write_miss");
+    a.local_cache = {s.count("cus_per_local_cache"), s.count("local_cache_bytes"),
+                     s.count("local_cache_bytes_per_cycle"), s.count("local_cache_write_bytes_per_cycle"),
+                     s.count("local_cache_latency_cycles",0), s.count("local_cache_queue_depth")};
+    a.pipelines["PPU-matrix"] = {1,1,0}; // explicit II/L per modeled fragment below
+    a.fu_instances["PPU-matrix"] = s.count("matrix_instances_per_cu");
+    if (s.contains("vector_instances_per_cu"))
+        a.fu_instances["SIMD"] = s.count("vector_instances_per_cu");
+    a.fu_instances["CopyCommand"] = s.count("copy_command_instances_per_cu");
+    InstructionModel matrix{OpType::MMA, "PPU-matrix"};
+    matrix.m = ppu15::Bf16Mma::m;
+    matrix.n = ppu15::Bf16Mma::n;
+    matrix.k = ppu15::Bf16Mma::k;
+    matrix.input = DataType::BF16;
+    matrix.accumulator = DataType::FP32;
+    matrix.types = {DataType::FP32};
+    matrix.issue_interval = s.count("tc02_mma_issue_interval_cycles");
+    matrix.result_latency = s.count("tc02_mma_result_latency_cycles");
+    matrix.read_latency = s.count("tc02_mma_operand_read_cycles",0);
+    a.instructions.emplace(ppu15::Bf16Mma::mnemonic, matrix);
+    a.instructions["ppu15.tsm_fragment_load"] = {OpType::LD_SRAM2REG, "LD"};
+    a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16};
+    a.paths[OpType::LD_SRAM2REG].access_bytes = s.count("tsm_read_bytes_per_lane");
+    cfg.gemm_register_bytes_per_block = s.count("gemm_register_bytes_per_block");
+    // Reuse the bulk transfer resource and its typed completion events for AIU loads.
+    a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
+    a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
+    a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
+    a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
+    a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
+    a.instructions.at("ppu15.store").types = {DataType::BF16};
+}
+
+} // namespace
+
+LaunchOptions parse_launch_options(int argc, char** argv, std::initializer_list<int> defaults) {
+    LaunchOptions options{DeviceArch::H100, defaults};
+    size_t dimension = 0;
+    bool selected = false;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg(argv[i]);
+        if (arg.compare(0,7,"--arch=") == 0) {
+            if (selected) throw std::invalid_argument("specify --arch only once");
+            selected = true;
+            auto name = arg.substr(7);
+            if (name == "ppu15") options.arch = DeviceArch::PPU15;
+            else if (name != "h100") throw std::invalid_argument("unknown --arch '" + name + "'; expected h100 or ppu15");
+        } else {
+            if (arg.compare(0,2,"--") == 0) throw std::invalid_argument("unknown option " + arg + "; use --arch=h100 or --arch=ppu15");
+            if (dimension >= options.dimensions.size()) throw std::invalid_argument("too many workload dimensions");
+            options.dimensions[dimension++] = integer(arg,1);
+        }
+    }
+    return options;
+}
+
+SimulatorConfig load_device_profile(DeviceArch arch) {
+    std::string id = arch == DeviceArch::H100 ? "h100" : "ppu15";
+    auto file = profile_root() / id / "device.cfg";
+    try {
+        Settings s(file);
+        if (s.take("arch") != id) throw std::invalid_argument("profile arch does not match " + id);
+        SimulatorConfig cfg;
+        auto& a = cfg.architecture;
+        cfg.profile_path = file.string();
+        cfg.profile_status = s.take("status");
+        a.name = s.take("name");
+        cfg.num_sms = s.count("cu_count");
+        a.schedulers_per_cu = s.count("schedulers_per_cu");
+        const auto scheduler = s.take("scheduling_policy");
+        if (scheduler == "gto") cfg.schedule_policy = SchedulePolicy::GTO;
+        else if (scheduler == "rr") cfg.schedule_policy = SchedulePolicy::RR;
+        else throw std::invalid_argument("unknown scheduling_policy: " + scheduler);
+        cfg.startup_delay_cycles = s.count("startup_delay_cycles",0);
+        cfg.block_schedule_latency_cycles = s.count("block_schedule_latency_cycles",0);
+        cfg.max_concurrent_blocks_per_sm = s.count("max_blocks_per_cu");
+        a.capacity = {s.count("warp_slots_per_cu"),s.count("register_bytes_per_cu"),s.count("shared_bytes_per_cu")};
+        cfg.core_frequency_mhz = s.rate("core_frequency_mhz");
+        cfg.dram_frequency_mhz = s.rate("memory_frequency_mhz");
+        cfg.dram_bandwidth_gbps = s.rate("dram_bandwidth_gbps");
+        double dram_bytes_per_tick = cfg.dram_bandwidth_gbps * 1000.0 / cfg.dram_frequency_mhz;
+        if (!std::isfinite(dram_bytes_per_tick) || dram_bytes_per_tick < 0.5 ||
+            dram_bytes_per_tick > std::numeric_limits<int>::max())
+            throw std::invalid_argument("dram_bandwidth_gbps / memory_frequency_mhz is outside the DRAM model range");
+        a.device_write_miss = write_policy(s, "device_cache_write_miss");
+        cfg.dram_size_bytes = s.count("dram_size_gib") * (1LL << 30);
+        cfg.l2_miss_penalty_cycles = s.count("dram_latency_cycles",0);
+        cfg.l2_cache_size_bytes = s.count("device_cache_bytes");
+        cfg.l2_line_size_bytes = s.count("cache_line_bytes");
+        cfg.l2_hit_latency_cycles = s.count("device_cache_latency_cycles",0);
+        cfg.l2_bandwidth_bytes_per_cycle = s.count("device_cache_bytes_per_cycle");
+        cfg.l2_write_bandwidth_bytes_per_cycle = s.count("device_cache_write_bytes_per_cycle");
+        cfg.l2_queue_depth = s.count("cache_queue_depth");
+        cfg.l2_max_transactions_per_cycle_per_sp = s.count("cache_transactions_per_cycle_per_scheduler");
+        cfg.sram_latency_cycles = s.count("shared_latency_cycles",0);
+        cfg.sram_bandwidth_bytes_per_cycle = s.count("shared_bytes_per_cycle");
+        cfg.sram_queue_depth = s.count("shared_queue_depth");
+        cfg.ls_throughput_bytes = s.count("load_store_batch_bytes");
+        cfg.ls_width_bytes = s.count("load_store_width_bytes");
+        cfg.ls_latency_cycles = s.count("load_store_tail_cycles",0);
+        cfg.simd_throughput = s.count("vector_batch_elements");
+        cfg.simd_width = s.count("vector_width_elements_per_cycle");
+        cfg.simd_latency_cycles = s.count("vector_tail_cycles",0);
+        cfg.tma_issue_rate_bytes_per_cycle = s.count("copy_bytes_per_cycle");
+        cfg.tma_setup_latency_cycles = s.count("copy_setup_cycles",0);
+        cfg.tma_issue_interval_cycles = s.count("copy_command_interval_cycles");
+        auto dest = s.take("copy_destination");
+        if (dest == "end_to_end") a.async_load_destination = CopyDestination::EndToEnd;
+        else if (dest == "shared_write_port") a.async_load_destination = CopyDestination::SharedWritePort;
+        else if (dest == "dedicated_write_port") {
+            a.async_load_destination = CopyDestination::DedicatedWritePort;
+            a.dedicated_write_bytes_per_cycle = s.count("dedicated_write_bytes_per_cycle");
+        } else throw std::invalid_argument("unknown copy_destination: " + dest);
+        if (arch == DeviceArch::H100) {
+            a.instructions.at("wgmma.m64n64k16").time_by_fragment_width = true;
+            cfg.tensor_core_throughput = s.count("matrix_batch_elements");
+            cfg.tensor_core_width = s.count("matrix_width_elements_per_cycle");
+            cfg.tensor_core_latency_cycles = s.count("matrix_tail_cycles",0);
+            cfg.sfu_throughput = s.count("sfu_batch_elements");
+            cfg.sfu_width = s.count("sfu_width_elements_per_cycle");
+            cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
+            cfg.shfl_latency_cycles = s.count("shuffle_tail_cycles",0);
+        } else configure_ppu15(cfg,s);
+        s.finish();
+        return cfg;
+    } catch (const std::exception& e) {
+        throw std::runtime_error(file.string() + ": " + e.what());
+    }
+}
+
+SimulatorConfig make_h100_sxm_config() {
+    return load_device_profile(DeviceArch::H100);
+}
+
+} // namespace GTSim

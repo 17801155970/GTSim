@@ -2,6 +2,10 @@
 #define DAG_NODE_H
 
 #include <array>
+#include <cstdint>
+#include <stdexcept>
+#include <variant>
+#include <map>
 #include <initializer_list>
 #include <string>
 #include <vector>
@@ -139,6 +143,9 @@ struct Tile {
 };
 
 // Memory layout for tile data
+enum class WriteMissPolicy { Allocate, Forward };
+enum class CopyDestination { EndToEnd, SharedWritePort, DedicatedWritePort };
+
 enum class Layout {
     RowMajor,
     ColMajor,
@@ -170,6 +177,29 @@ inline int bytes_per_element(DataType type) {
     }
 }
 
+struct BlockResources {
+    int warps = 0;
+    int register_bytes = 0;
+    int shared_bytes = 0;
+};
+
+struct MatrixWork {
+    int m, n, k;
+    DataType input, accumulator;
+    int operand_a = -1, operand_b = -1;
+};
+struct VectorWork {
+    int elements;
+    int reduction_axis = -1, reduction_length = 0;
+};
+struct TransferWork {
+    OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
+};
+using OperationWork = std::variant<std::monostate, MatrixWork, VectorWork, TransferWork>;
+
+enum class NodeEvent { CommandAccepted, TransactionsIssued, OperandsRead, ResultReady };
+struct EventEdge { NodeEvent event; int target; };
+
 // DAG node representing a single operation
 class DAGNode {
 public:
@@ -178,6 +208,22 @@ public:
     std::string pipeline_type;       // "Tensor", "SIMD", "SFU", "LS"
     std::string op;                  // Operation (e.g., "ld.sram2reg", "mma")
     OpType op_type;                  // Parsed operation type for fast dispatch
+    OperationWork work;
+    std::string execution_pipeline;
+    int participants = 1;
+    // Unique within a block, shared by the fragments of one dynamic instruction.
+    std::int64_t collective_id = -1;
+    std::vector<DAGNode*> collective_members; // populated only on the leader during binding
+    int segment_bytes = 0, access_bytes = 4;
+    int scheduler_slot = -1;
+    int first_fu_instance = -1;
+    std::vector<int> batch_fu_instances; // populated for multi-batch nodes on a multi-instance pool
+    int accepted_transactions = 0, expected_requests = 0;
+    int issue_interval = 0, result_latency = -1, read_latency = -1, batch_elements = 0;
+    int lanes = 32, banks = 32, bank_bytes = 4;
+    bool direct_to_last_level = false;
+    std::array<int, 4> event_cycles{{-1, -1, -1, -1}};
+    std::vector<EventEdge> event_edges;
     int warp_id;                     // Which warp (0-15) executes this
     Tile tile;                       // Tile size information
     Layout layout;                   // Tile memory layout
@@ -232,63 +278,17 @@ public:
     int tmem_addr;                   // Abstract TMEM address/handle
 
     // Thread block mapping
+    int placement_hint = -1;
+    bool has_placement = false;
     int sm_id;                       // SM this node is assigned to
     int thread_block_id;             // Thread block ID
     int target_sm_id;                // Target SM for remote SRAM access (-1 = local)
-
-    // Parse operation string to enum (called once during construction)
-    static OpType parse_op_type(const std::string& op) {
-        // Check load operations
-        if (op.find("ld.") == 0) {
-            if (op.find("sram2reg_dsm") != std::string::npos) return OpType::LD_SRAM2REG_DSM;
-            if (op.find("sram2reg") != std::string::npos) return OpType::LD_SRAM2REG;
-            if (op.find("dram2reg") != std::string::npos) return OpType::LD_DRAM2REG;
-        }
-        // Check store operations
-        else if (op.find("st.") == 0) {
-            if (op.find("reg2sram_dsm") != std::string::npos) return OpType::ST_REG2SRAM_DSM;
-            if (op.find("reg2sram") != std::string::npos) return OpType::ST_REG2SRAM;
-            if (op.find("reg2dram") != std::string::npos) return OpType::ST_REG2DRAM;
-        }
-        // Check copy operations
-        else if (op.find("cp.") == 0) {
-            if (op.find("dram2sram_tma") != std::string::npos) return OpType::CP_DRAM2SRAM_TMA;
-            if (op.find("sram2dram_tma") != std::string::npos) return OpType::CP_SRAM2DRAM_TMA;
-            if (op.find("sram2tmem") != std::string::npos) return OpType::CP_SRAM2TMEM;
-            if (op.find("dram2sram") != std::string::npos) return OpType::CP_DRAM2SRAM;
-            if (op.find("sram2dram") != std::string::npos) return OpType::CP_SRAM2DRAM;
-        }
-        // Check WGMMA
-        else if (op == "wgmma" || op.find("wgmma.") == 0) {
-            return OpType::WGMMA;
-        }
-        // Check tcgen05 operations
-        else if (op.find("tcgen05.") == 0) {
-            if (op.find(".mma") != std::string::npos) return OpType::TCGEN05_MMA;
-            if (op.find(".alloc") != std::string::npos) return OpType::TCGEN05_ALLOC;
-            if (op.find(".commit") != std::string::npos) return OpType::TCGEN05_COMMIT;
-            if (op.find(".wait") != std::string::npos) return OpType::TCGEN05_WAIT;
-            if (op.find(".ld") != std::string::npos) return OpType::TCGEN05_LD;
-            if (op.find(".st") != std::string::npos) return OpType::TCGEN05_ST;
-        }
-        // Check barrier
-        else if (op == "barrier" || op.find("barrier.") == 0) {
-            return OpType::BARRIER;
-        }
-        // Check MMA
-        else if (op == "mma" || op.find("mma.") == 0) {
-            return OpType::MMA;
-        }
-
-        // Default: generic compute or other
-        return OpType::COMPUTE;
-    }
 
     DAGNode(int id, const std::string& name, const std::string& pipeline_type,
             const std::string& op, int warp_id, const std::vector<int>& depends_on,
             int register_change, const Tile& tile, DataType dtype = DataType::FP16)
         : id(id), name(name), pipeline_type(pipeline_type), op(op),
-          op_type(parse_op_type(op)), warp_id(warp_id), tile(tile),
+          op_type(OpType::OTHER), warp_id(warp_id), tile(tile),
           layout(Layout::RowMajor), data_type(dtype),
           matrix_id(0), matrix_leading_dim(0),
           depends_on(depends_on),
@@ -299,7 +299,7 @@ public:
           tma_issue_complete_cycle(-1),
           shared_bank_conflict_factor(0),
           setup_latency(0),
-          memory_coalesce_bytes(128),
+          memory_coalesce_bytes(0),
           memory_access_granularity_bytes(4),
           tma_setup_latency(-1),
           tma_issue_interval(-1),
@@ -321,6 +321,12 @@ public:
         }
     }
 
+    DAGNode(int id, const std::string& name, const std::string& instruction, OperationWork work,
+            int warp, const Tile& tile, DataType dtype, const std::vector<int>& dependencies = {})
+        : DAGNode(id, name, "", instruction, warp, dependencies, 0, tile, dtype) {
+        this->work = std::move(work);
+    }
+
     void set_matrix_strides(std::initializer_list<int> strides) {
         int i = 0;
         for (int v : strides) {
@@ -340,6 +346,7 @@ public:
 // DAG containing all nodes for a workload
 class DAG {
 public:
+    std::map<int, BlockResources> block_resources;
     std::vector<DAGNode*> nodes;
     std::unordered_map<int, DAGNode*> nodes_dict;
     std::unordered_map<std::string, DAGNode*> nodes_by_name;
@@ -366,11 +373,14 @@ public:
         return node;
     }
 
+    void add_event_dependency(int from, NodeEvent event, int to) {
+        nodes_dict.at(from)->event_edges.push_back({event, to});
+    }
+
     void add_issue_dependency(int from_id, int to_id) {
         auto it = nodes_dict.find(to_id);
-        if (it != nodes_dict.end()) {
-            it->second->issue_depends_on.push_back(from_id);
-        }
+        if (it == nodes_dict.end()) throw std::invalid_argument("missing issue dependency target");
+        it->second->issue_depends_on.push_back(from_id);
     }
 
     void build_dependency_graph() {
@@ -384,6 +394,9 @@ public:
         }
 
         for (auto* node : nodes) {
+            for (const auto& edge : node->event_edges) {
+                ++nodes_dict.at(edge.target)->remaining_deps;
+            }
             for (int dep_id : node->depends_on) {
                 auto it = nodes_dict.find(dep_id);
                 if (it != nodes_dict.end()) {

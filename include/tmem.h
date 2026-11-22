@@ -15,19 +15,11 @@ public:
         : max_cols_per_cta(cols_per_cta),
           issue_interval_cycles(issue_interval) {}
 
-    void init_warp_state(int warp_count) {
-        next_issue_cycle.assign(std::max(0, warp_count), 0);
-    }
-
     bool can_issue(const DAGNode* node, int current_cycle) {
         if (!node || !is_tmem_op(node)) {
             return true;
         }
-        if (node->warp_id < 0 ||
-            node->warp_id >= static_cast<int>(next_issue_cycle.size())) {
-            return false;
-        }
-        if (current_cycle < next_issue_cycle[node->warp_id]) {
+        if (current_cycle < next_issue_cycle[{node->thread_block_id, node->warp_id}]) {
             return false;
         }
 
@@ -60,10 +52,8 @@ public:
         if (!node || !is_tmem_op(node)) {
             return;
         }
-        if (node->warp_id >= 0 &&
-            node->warp_id < static_cast<int>(next_issue_cycle.size())) {
-            next_issue_cycle[node->warp_id] = current_cycle + std::max(1, issue_interval_cycles);
-        }
+        next_issue_cycle[{node->thread_block_id, node->warp_id}] =
+            current_cycle + std::max(1, issue_interval_cycles);
 
         if (node->op_type == OpType::TCGEN05_ALLOC) {
             int req = std::max(0, node->tmem_cols);
@@ -218,7 +208,7 @@ private:
 
     int max_cols_per_cta;
     int issue_interval_cycles;
-    std::vector<int> next_issue_cycle;
+    std::map<std::pair<int,int>, int> next_issue_cycle;
     std::unordered_map<int, int> cta_allocated_cols;
     std::unordered_map<int, int> cta_issued_mma_seq;
     std::unordered_map<int, int> cta_pair_issue_seq;

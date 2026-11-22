@@ -1,3 +1,4 @@
+# Historical v0.1.0 snapshot. Edit device.cfg for the runtime profile.
 name: H100 SXM
 source: GTSim v0.1.0 configuration
 sm_count: 132

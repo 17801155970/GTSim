@@ -49,10 +49,26 @@ static bool enqueue_forward_to_destination_sram(
 void GPU::step(int current_cycle) {
     // Step 1: Step L2/DRAM and handle completions (unchanged)
     auto completed = l2->step(current_cycle);
+    l2->deliver_fills(completed, current_cycle);
+    for (auto& cache : local_caches) {
+        auto local = cache->step(current_cycle);
+        completed.insert(completed.end(), local.begin(), local.end());
+    }
     for (int node_id : completed) {
         if (node_id_to_sp && node_id >= 0 &&
             node_id < static_cast<int>(node_id_to_sp->size())) {
             if (auto* sp = (*node_id_to_sp)[node_id]) {
+                auto* cu = sms.at(node_id_to_sm->at(node_id));
+                auto* node = sp->sp_scheduler->node_dict.at(node_id);
+                if (cu->copy_destination != CopyDestination::EndToEnd &&
+                    node->op_type == OpType::CP_DRAM2SRAM_TMA) {
+                    // Stage the logical tile once after its final cache transaction returns.
+                    if (--node->pending_transactions == 0) {
+                        node->pending_transactions = 1;
+                        cu->copy_writes.push_back(node);
+                    }
+                    continue;
+                }
                 bool finished = sp->handle_memory_completion(node_id, current_cycle);
                 if (finished && node_id_to_sm &&
                     node_id < static_cast<int>(node_id_to_sm->size())) {
@@ -118,7 +134,7 @@ void GPU::step(int current_cycle) {
     if (noc) {
         for (auto* sm_inst : sms) {
             std::vector<int> unhandled;
-            sm_inst->step(current_cycle, l2, &unhandled);
+            sm_inst->step(current_cycle, cache_by_cu[sm_inst->sm_id], &unhandled);
 
             for (int node_id : unhandled) {
                 // Check pending_remote_reads: need NoC return hop
@@ -150,7 +166,7 @@ void GPU::step(int current_cycle) {
     } else {
         // No NoC: original path
         for (auto* sm_inst : sms) {
-            sm_inst->step(current_cycle, l2);
+            sm_inst->step(current_cycle, cache_by_cu[sm_inst->sm_id]);
         }
     }
 }

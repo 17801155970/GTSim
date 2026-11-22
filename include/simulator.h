@@ -2,6 +2,7 @@
 #define SIMULATOR_H
 
 #include "gpu.h"
+#include "architecture.h"
 #include "dag_node.h"
 #include <iostream>
 #include <fstream>
@@ -16,11 +17,15 @@ enum class WorkloadType {
     FA3,
     FlashMLA,
     FlashDecoding,
-    ClusterReduce
+    ClusterReduce,
+    PPU_GEMM
 };
 
 // Configuration for the simulator
 struct SimulatorConfig {
+    Architecture architecture;
+    std::string profile_path, profile_status;
+    int gemm_register_bytes_per_block = 0; // PPU GEMM kernel allocation for residency
     int warp_count;
     int tensor_core_throughput;
     int tensor_core_latency_cycles;
@@ -233,36 +238,8 @@ struct SimulatorConfig {
           }
 };
 
-// Shared H100 SXM kernel-simulation profile.  Workload builders must not
-// override timing or resource fields: they describe tile-graph semantics only.
-inline SimulatorConfig make_h100_sxm_config() {
-    SimulatorConfig cfg;
-    cfg.tensor_core_throughput = 128;
-    cfg.tensor_core_latency_cycles = 16;
-    cfg.tensor_core_width = 32;
-    cfg.l2_hit_latency_cycles = 380;
-    cfg.l2_miss_penalty_cycles = 270;
-    cfg.l2_bandwidth_bytes_per_cycle = 4300;
-    cfg.l2_write_bandwidth_bytes_per_cycle = 2150;
-    cfg.l2_cache_size_bytes = 50 * 1024 * 1024;
-    cfg.l2_bypass_cache = false;
-    cfg.dram_frequency_mhz = 2619;
-    cfg.core_frequency_mhz = 1980;
-    cfg.dram_bandwidth_gbps = 3100;
-    cfg.num_sms = 132;
-    cfg.max_concurrent_blocks_per_sm = 1;
-    cfg.O2_dynamic_allocation = false;
-    cfg.tma_setup_latency_cycles = 100;
-    // The TMA engine itself serializes bulk transfers. One scheduler cycle is
-    // the shared command-front-end baseline; no workload bypasses it.
-    cfg.tma_issue_interval_cycles = 1;
-    cfg.tma_issue_rate_bytes_per_cycle = 100;
-    // Kernel simulation starts after launch. CTA reuse is represented by the
-    // graph's residency and dependency structure rather than a fitted delay.
-    cfg.startup_delay_cycles = 0;
-    cfg.block_schedule_latency_cycles = 0;
-    return cfg;
-}
+// Loads the shipped H100 profile, also used by the CLI and regression fixtures.
+SimulatorConfig make_h100_sxm_config();
 
 // Convert peak throughput in TB/s to simulator bytes/cycle at core clock.
 inline int bytes_per_cycle_from_tbps(double tbps, double core_frequency_mhz) {
@@ -275,6 +252,15 @@ inline int bytes_per_cycle_from_tbps(double tbps, double core_frequency_mhz) {
 // - TMEM peak: 12 TB/s and latency: 28 cycles.
 inline void apply_blackwell_b200_defaults(SimulatorConfig& cfg,
                                           double tmem_peak_tbps = 12.0) {
+    cfg.architecture.name = "B200";
+    auto& ops = cfg.architecture.instructions;
+    ops["tcgen05.mma"] = {OpType::TCGEN05_MMA, "Tensor"};
+    ops["tcgen05.alloc"] = {OpType::TCGEN05_ALLOC, "Tensor"};
+    ops["tcgen05.commit"] = {OpType::TCGEN05_COMMIT, "Tensor"};
+    ops["tcgen05.wait"] = {OpType::TCGEN05_WAIT, "Tensor"};
+    ops["tcgen05.ld"] = {OpType::TCGEN05_LD, "LD"};
+    ops["tcgen05.st"] = {OpType::TCGEN05_ST, "ST"};
+    ops["cp.sram2tmem"] = {OpType::CP_SRAM2TMEM, "LD"};
     cfg.core_frequency_mhz = 1965.0;
     cfg.dram_frequency_mhz = 2000.0;
     cfg.dram_size_bytes = 192LL * 1024 * 1024 * 1024; // 192GB HBM3e
@@ -297,6 +283,9 @@ inline void apply_blackwell_b200_defaults(SimulatorConfig& cfg,
 }
 
 // Main simulator class
+using Placement = std::vector<std::vector<std::vector<DAGNode*>>>;
+Placement prepare_device(DAG& dag, const SimulatorConfig& config);
+
 class Simulator {
 public:
     SimulatorConfig config;
@@ -314,14 +303,6 @@ public:
         : config(cfg), dag(input_dag), cycle(0), log_file(nullptr), output_stream(&std::cout),
           completed_node_count(0) {
 
-        int max_warp_id = -1;
-        for (auto* node : dag->nodes) {
-            max_warp_id = std::max(max_warp_id, node->warp_id);
-        }
-        if (max_warp_id >= 0) {
-            config.warp_count = max_warp_id + 1;
-        }
-
         if (config.cluster_size > 0) {
             int active_sms = (config.num_sms / config.cluster_size) * config.cluster_size;
             if (active_sms <= 0) {
@@ -329,6 +310,9 @@ public:
             }
             config.num_sms = active_sms;
         }
+
+        auto placement = prepare_device(*dag, config);
+        dag->build_dependency_graph();
 
         int dram_bandwidth_bytes_per_cycle = static_cast<int>(
             std::lround((config.dram_bandwidth_gbps * 1e9) /
@@ -377,12 +361,10 @@ public:
                                config.tmem_write_bandwidth_bytes_per_cycle,
                                config.tmem_queue_depth,
                                config.startup_delay_cycles,
-                               config.block_schedule_latency_cycles);
+                               config.block_schedule_latency_cycles, config.architecture);
 
-        // Initialize schedulers with nodes
+        // Initialize schedulers with the unique node owners selected in preflight.
         int total_nodes = static_cast<int>(dag->nodes.size());
-        dag->build_dependency_graph();
-
         global_scoreboard.assign(total_nodes, 0);
 
         node_id_to_sp.assign(total_nodes, nullptr);
@@ -390,19 +372,10 @@ public:
 
         for (auto* sm_inst : simulated_gpu->sms) {
             for (auto* sp : sm_inst->sps) {
-                // Assign warps to subpartitions: warp_id % 4 == sp.subpartition_id
-                std::vector<DAGNode*> sp_nodes;
-                for (auto* node : dag->nodes) {
-                    if (node->warp_id % 4 == sp->subpartition_id) {
-                        // Assign node to this SM based on sm_id or thread_block_id
-                        if (node->sm_id == -1 || node->sm_id == sm_inst->sm_id) {
-                            sp_nodes.push_back(node);
-                            if (node->id >= 0 && node->id < total_nodes) {
-                                node_id_to_sp[node->id] = sp;
-                                node_id_to_sm[node->id] = sm_inst->sm_id;
-                            }
-                        }
-                    }
+                const auto& sp_nodes = placement[sm_inst->sm_id][sp->subpartition_id];
+                for (auto* node : sp_nodes) {
+                    node_id_to_sp[node->id] = sp;
+                    node_id_to_sm[node->id] = sm_inst->sm_id;
                 }
                 sp->sp_scheduler->init_with_nodes(sp_nodes, total_nodes, sp->subpartition_id,
                                                   &global_scoreboard);
@@ -464,10 +437,11 @@ public:
         // Initialize thread block residency scheduler for each SM
         for (auto* sm_inst : simulated_gpu->sms) {
             std::vector<DAGNode*> sm_nodes;
-            for (auto* node : dag->nodes) {
-                if (node->sm_id == -1 || node->sm_id == sm_inst->sm_id) {
-                    sm_nodes.push_back(node);
-                }
+            for (const auto& nodes : placement[sm_inst->sm_id])
+                sm_nodes.insert(sm_nodes.end(), nodes.begin(), nodes.end());
+            for (auto* node : sm_nodes) {
+                int tb = node->thread_block_id;
+                sm_inst->requirements.try_emplace(tb, dag->block_resources.at(tb));
             }
             sm_inst->initialize_tb_scheduler(sm_nodes);
         }

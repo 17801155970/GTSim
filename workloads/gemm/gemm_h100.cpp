@@ -1,3 +1,4 @@
+#include "gemm_h100.h"
 #include "simulator.h"
 #include <cstdlib>
 #include <iostream>
@@ -7,7 +8,10 @@
 
 using namespace GTSim;
 
-DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
+DAG* build_gemm_h100(int M, int N, int K, int sm_num) {
+    if (sm_num <= 0 || M <= 0 || N <= 0 || K <= 0 || M % 128 || N % 256 || K % 64) {
+        throw std::invalid_argument("H100 GEMM requires positive multiples of M=128, N=256, K=64");
+    }
     DAG* dag = new DAG();
     int node_id = 0;
 
@@ -20,7 +24,6 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
     const int total_tiles = num_tb_m * num_tb_n;
 
     const int warps_per_tb = 12;
-    const int sm_num = 132;
     const int tiles_k = K / bk_tile;
 
     const int grid_x = std::min(sm_num, total_tiles);
@@ -29,12 +32,13 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
 
     std::unordered_map<std::string, DAGNode*> node_dict;
 
-    auto add_node = [&](const std::string& name, const std::string& pipeline_type,
+    auto add_node = [&](const std::string& name, OperationWork work,
                         const std::string& op, int warp_id, int r_off, int c_off,
                         int r, int c, int register_change,
                         const std::vector<int>& depends_on = {}) -> DAGNode* {
-        DAGNode* node = new DAGNode(node_id++, name, pipeline_type, op, warp_id,
-                                    depends_on, register_change, Tile(r_off, c_off, r, c));
+        auto* node = new DAGNode(node_id++, name, op, work, warp_id, Tile(r_off,c_off,r,c),
+                                 DataType::FP16, depends_on);
+        node->register_change = register_change;
         dag->add_node(node);
         node_dict[name] = node;
         return node;
@@ -42,7 +46,7 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
 
     for (int block_idx = 0; block_idx < grid_x; ++block_idx) {
         int tb_id = block_idx;
-        int sm_id = block_idx;
+        dag->block_resources[tb_id].warps = warps_per_tb;
         int warp_base = tb_id * warps_per_tb;
 
             std::vector<int> prev_tile_post_store;
@@ -57,11 +61,12 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                 break;
             }
 
-            int tile_m = (tile_id / group) % num_tb_m;
-            int tile_n = (tile_id % group) + (tile_id / group) / num_tb_m * group;
-            if (tile_n >= num_tb_n) {
-                continue;
-            }
+            int group_tiles = num_tb_m * group;
+            int first_col = (tile_id / group_tiles) * group;
+            int width = std::min(group, num_tb_n - first_col);
+            int within_group = tile_id % group_tiles;
+            int tile_m = within_group / width;
+            int tile_n = first_col + within_group % width;
 
             int base_tb_r = tile_m * bm_tile;
             int base_tb_c = tile_n * bn_tile;
@@ -103,9 +108,8 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                 auto tma_a = add_node("TB" + std::to_string(tb_id) + "_Tile" +
                                       std::to_string(tile_id) + "_TMA_LoadA_k" +
                                       std::to_string(k),
-                                      "LD", "cp.dram2sram_tma", loader_warp,
+                                      TransferWork{OpType::CP_DRAM2SRAM_TMA}, "cp.dram2sram_tma", loader_warp,
                                       base_tb_r, k * bk_tile, bm_tile, bk_tile, 0, tma_deps);
-                tma_a->sm_id = sm_id;
                 tma_a->thread_block_id = tb_id;
                 tma_a->matrix_id = 0;
                 tma_a->layout = Layout::RowMajor;
@@ -120,9 +124,8 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                                           std::to_string(tile_id) + "_TMA_LoadB_k" +
                                           std::to_string(k) + "_c" +
                                           std::to_string(chunk),
-                                          "LD", "cp.dram2sram_tma", loader_warp,
+                                          TransferWork{OpType::CP_DRAM2SRAM_TMA}, "cp.dram2sram_tma", loader_warp,
                                           k * bk_tile, off_c, bk_tile, 64, 0, tma_deps);
-                    tma_b->sm_id = sm_id;
                     tma_b->thread_block_id = tb_id;
                     tma_b->matrix_id = 1;
                     tma_b->layout = Layout::RowMajor;
@@ -159,10 +162,11 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                                                       std::to_string(m_half) + "_n" +
                                                       std::to_string(n_chunk) + "_ks" +
                                                       std::to_string(k_step),
-                                                      "Tensor", "wgmma.m64n64k16", warp_id,
+                                                      MatrixWork{64, 64, 16, DataType::FP16, DataType::FP32, 0, 1}, "wgmma.m64n64k16", warp_id,
                                                       base_r, base_c, 16, 64, 0, deps);
-                                wgmma->sm_id = sm_id;
                                 wgmma->thread_block_id = tb_id;
+                                wgmma->collective_id = ((((std::int64_t(w) * tiles_k + k) * 2 + wg) * 2
+                                                        + m_half) * 2 + nc) * 4 + k_step;
                                 wgmma->matrix_id = 2;
                                 wgmma->data_type = DataType::FP32;
                                 if (k == 0 && !prev_tile_post_store.empty()) {
@@ -211,9 +215,8 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                                               std::to_string(warp_id) + "_mh" +
                                               std::to_string(m_half) + "_n" +
                                               std::to_string(nt),
-                                              "ST", "st.reg2sram", warp_id,
+                                              TransferWork{OpType::ST_REG2SRAM}, "st.reg2sram", warp_id,
                                               base_r, base_c, 16, 16, 0, deps);
-                        store->sm_id = sm_id;
                         store->thread_block_id = tb_id;
                         store->matrix_id = 2;
                         store->data_type = DataType::FP16;
@@ -231,9 +234,8 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
                 auto tma_c = add_node("TB" + std::to_string(tb_id) + "_Tile" +
                                       std::to_string(tile_id) + "_TMA_StoreC_c" +
                                       std::to_string(chunk),
-                                      "ST", "cp.sram2dram_tma", loader_warp,
+                                      TransferWork{OpType::CP_SRAM2DRAM_TMA}, "cp.sram2dram_tma", loader_warp,
                                       base_tb_r, off_c, bm_tile, 64, 0, store_ids);
-                tma_c->sm_id = sm_id;
                 tma_c->thread_block_id = tb_id;
                 tma_c->matrix_id = 2;
                 tma_c->layout = Layout::RowMajor;
@@ -270,28 +272,4 @@ DAG* build_gemm_h100(int M = 1024, int N = 1024, int K = 1024) {
     }
 
     return dag;
-}
-
-int main(int argc, char* argv[]) {
-    int M = 1024;
-    int N = 1024;
-    int K = 1024;
-
-    if (argc > 1) M = std::atoi(argv[1]);
-    if (argc > 2) N = std::atoi(argv[2]);
-    if (argc > 3) K = std::atoi(argv[3]);
-
-    std::cout << "=== H100 GEMM ===\n\n";
-
-    DAG* dag = build_gemm_h100(M, N, K);
-    std::cout << "Generated DAG with " << dag->nodes.size() << " nodes\n\n";
-
-    SimulatorConfig config = make_h100_sxm_config();
-    config.silence_mode = true;
-
-    Simulator simulator(dag, config);
-    simulator.run(100000000, true);
-
-    delete dag;
-    return 0;
 }

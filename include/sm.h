@@ -2,6 +2,7 @@
 #define SM_H
 
 #include "subpartition.h"
+#include "architecture.h"
 #include "memory.h"
 #include "tma.h"
 #include "tmem.h"
@@ -20,12 +21,18 @@ public:
     int sm_id;
     std::vector<Subpartition*> sps;  // 4 subpartitions
     std::vector<Scheduler*> sp_schedulers;
+    CopyDestination copy_destination;
+    std::unique_ptr<Memory> dedicated_copy_port;
+    std::deque<DAGNode*> copy_writes;
     Memory* sram;                     // Shared memory
     Memory* tmem_mem;                 // Tensor memory access model
     TMAUnit* tma;                     // TMA unit
     TMEMUnit* tmem;                   // Tensor Memory unit
     std::vector<Subpartition*>* node_id_to_sp;
 
+    BlockResources capacity, used;
+    std::map<int, BlockResources> requirements;
+    bool admit(int tb);
     int max_concurrent_blocks;  // Maximum concurrent thread blocks per SM
 
     // Thread block residency scheduling
@@ -36,7 +43,7 @@ public:
     std::set<int> all_tb_ids;                      // All unique TB IDs in workload
     std::unordered_map<int, std::vector<DAGNode*>> tb_to_nodes;  // Map TB ID to its nodes
     std::unordered_map<int, int> tb_remaining_count;  // Remaining nodes per TB (for fast completion check)
-    std::vector<int> node_id_to_tb_id;             // Direct mapping: node ID → TB ID (O(1) lookup)
+    std::unordered_map<int,int> node_id_to_tb_id;             // Direct mapping: node ID → TB ID (O(1) lookup)
     int block_schedule_latency_cycles;            // Delay before scheduling next TB after completion
 
     SM(int id, int warp_count, int tensor_throughput, int simd_throughput,
@@ -58,12 +65,16 @@ public:
        int tmem_write_bandwidth_bytes_per_cycle,
        int tmem_queue_depth,
        int startup_delay_cycles,
-       int block_schedule_latency_cycles)
+       int block_schedule_latency_cycles, const Architecture& architecture)
         : sm_id(id), max_concurrent_blocks(max_blocks), max_resident_tbs(max_blocks),
           block_schedule_latency_cycles(block_schedule_latency_cycles) {
 
-        // Create 4 subpartitions
-        for (int i = 0; i < 4; ++i) {
+        capacity = architecture.capacity;
+        copy_destination = architecture.async_load_destination;
+        if (copy_destination == CopyDestination::DedicatedWritePort)
+            dedicated_copy_port = std::make_unique<Memory>(sram_latency_cycles,
+                architecture.dedicated_write_bytes_per_cycle, sram_queue_depth);
+        for (int i = 0; i < architecture.schedulers_per_cu; ++i) {
             sps.push_back(new Subpartition(i, warp_count, tensor_throughput, simd_throughput,
                                            sfu_throughput, ls_throughput_bytes,
                                            tensor_latency_cycles, simd_latency_cycles,
@@ -72,6 +83,23 @@ public:
                                            o2, policy, l2_max_transactions_per_cycle_per_sp));
         }
 
+        for (auto* sp : sps) {
+            for (const auto& [name, p] : architecture.pipelines)
+                sp->pipelines.push_back(new Pipeline(name, p.tail_latency_cycles,
+                                                      p.elements_per_batch, p.elements_per_cycle));
+            for (auto* pipe : sp->pipelines) pipe->instance_base = sp->subpartition_id;
+        }
+        for (const auto& [kind, count] : architecture.fu_instances) {
+            auto pool = std::make_shared<FUIssuePool>(count);
+            for (auto* sp : sps) {
+                if (kind == "CopyCommand") sp->sp_scheduler->copy_entries = pool;
+                for (auto* pipe : sp->pipelines) {
+                    if (pipe->pipeline_name != kind) continue;
+                    pipe->instances = pool;
+                    pipe->instance_base = 0;
+                }
+            }
+        }
         for (auto* sp : sps) {
             sp_schedulers.push_back(sp->sp_scheduler);
             sp->tmem_write_extra_latency_cycles =
@@ -94,7 +122,6 @@ public:
         tma = new TMAUnit(tma_setup_latency_cycles, tma_issue_interval_cycles,
                           tma_issue_rate_bytes_per_cycle);
         tmem = new TMEMUnit(tmem_cols_per_cta, tmem_issue_interval_cycles);
-        tmem->init_warp_state(warp_count);
         for (auto* sp : sps) {
             sp->sp_scheduler->set_tma_unit(tma);
             sp->sp_scheduler->set_tmem_unit(tmem);

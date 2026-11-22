@@ -41,30 +41,23 @@ static int get_pipeline_throughput(const Subpartition* sp, const std::string& na
     return 1;
 }
 
-static bool is_load_like_op(const DAGNode* node) {
-    return node->op_type == OpType::LD_SRAM2REG ||
-           node->op_type == OpType::LD_SRAM2REG_DSM ||
-           node->op_type == OpType::LD_DRAM2REG ||
-           node->op_type == OpType::CP_DRAM2SRAM ||
-           node->op_type == OpType::CP_SRAM2TMEM;
+void Subpartition::wake(DAGNode* child, int cycle) {
+    if (--child->remaining_deps == 0) {
+        child->ready_cycle = cycle + 1;
+        (*node_id_to_sp)[child->id]->sp_scheduler->enqueue_ready(child);
+    }
 }
 
-static bool is_store_like_op(const DAGNode* node) {
-    return node->op_type == OpType::ST_REG2SRAM ||
-           node->op_type == OpType::ST_REG2SRAM_DSM ||
-           node->op_type == OpType::ST_REG2DRAM ||
-           node->op_type == OpType::TCGEN05_ST ||
-           node->op_type == OpType::CP_SRAM2DRAM;
-}
-
-static int get_memory_pipeline_throughput(const Subpartition* sp, const DAGNode* node) {
-    if (is_load_like_op(node)) {
-        return get_pipeline_throughput(sp, "LD");
+void Subpartition::emit(DAGNode* node, NodeEvent event, int cycle) {
+    int& timestamp = node->event_cycles[static_cast<int>(event)];
+    if (timestamp >= 0) return;
+    timestamp = cycle;
+    for (const auto& edge : node->event_edges) {
+        if (edge.event == event) {
+            auto* owner = node_id_to_sp->at(edge.target);
+            wake(owner->sp_scheduler->node_dict.at(edge.target), cycle);
+        }
     }
-    if (is_store_like_op(node)) {
-        return get_pipeline_throughput(sp, "ST");
-    }
-    return get_pipeline_throughput(sp, node->pipeline_type);
 }
 
 void Subpartition::complete_node(DAGNode* node, int current_cycle) {
@@ -84,20 +77,9 @@ void Subpartition::complete_node(DAGNode* node, int current_cycle) {
     // Count register usage
     sp_register->register_totally_used += node->register_change;
 
-    for (auto* child : node->children) {
-        if (child->remaining_deps > 0) {
-            child->remaining_deps--;
-            if (child->remaining_deps == 0) {
-                child->ready_cycle = current_cycle + 1;
-                if (node_id_to_sp && child->id >= 0 &&
-                    child->id < static_cast<int>(node_id_to_sp->size())) {
-                    if (auto* target_sp = (*node_id_to_sp)[child->id]) {
-                        target_sp->sp_scheduler->enqueue_ready(child);
-                    }
-                }
-            }
-        }
-    }
+    emit(node, NodeEvent::OperandsRead, current_cycle);
+    emit(node, NodeEvent::ResultReady, current_cycle);
+    for (auto* child : node->children) wake(child, current_cycle);
 }
 
 void Subpartition::resolve_issue_dependencies(DAGNode* node, int current_cycle) {
@@ -106,20 +88,7 @@ void Subpartition::resolve_issue_dependencies(DAGNode* node, int current_cycle) 
     }
     node->issue_deps_resolved = true;
 
-    for (auto* child : node->issue_children) {
-        if (child->remaining_deps > 0) {
-            child->remaining_deps--;
-            if (child->remaining_deps == 0) {
-                child->ready_cycle = current_cycle + 1;
-                if (node_id_to_sp && child->id >= 0 &&
-                    child->id < static_cast<int>(node_id_to_sp->size())) {
-                    if (auto* target_sp = (*node_id_to_sp)[child->id]) {
-                        target_sp->sp_scheduler->enqueue_ready(child);
-                    }
-                }
-            }
-        }
-    }
+    for (auto* child : node->issue_children) wake(child, current_cycle);
 }
 
 bool Subpartition::handle_memory_completion(int node_id, int current_cycle) {
@@ -145,14 +114,23 @@ void Subpartition::handle_tma_issue_complete(int node_id, int current_cycle) {
         return;
     }
     DAGNode* node = it->second;
-    if (!node->issue_done) {
-        node->issue_done = true;
-        node->tma_issue_complete_cycle = current_cycle;
-        resolve_issue_dependencies(node, current_cycle);
-    }
+    node->tma_issue_complete_cycle = current_cycle;
+    emit(node, NodeEvent::TransactionsIssued, current_cycle);
 }
 
 bool Subpartition::try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
+                                       int bank_conflict_factor, int subop_index,
+                                       const CacheLineKey& line_key, bool use_line_key,
+                                       Memory* sram, Memory* tmem_mem, L2Cache* l2) {
+    if (node->direct_to_last_level && l2->downstream) l2 = l2->downstream;
+    bool accepted = enqueue_transaction(node, bytes_val, current_cycle, bank_conflict_factor,
+                                        subop_index, line_key, use_line_key, sram, tmem_mem, l2);
+    if (accepted && ++node->accepted_transactions == node->expected_requests)
+        emit(node, NodeEvent::TransactionsIssued, current_cycle);
+    return accepted;
+}
+
+bool Subpartition::enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
                                        int bank_conflict_factor, int subop_index,
                                        const CacheLineKey& line_key, bool use_line_key,
                                        Memory* sram, Memory* tmem_mem, L2Cache* l2) {
@@ -250,7 +228,7 @@ bool Subpartition::try_enqueue_memory(DAGNode* node, int bytes_val, int current_
         }
         bool is_write = (node->op_type == OpType::ST_REG2DRAM || node->op_type == OpType::CP_SRAM2DRAM);
         if (use_line_key) {
-            if (l2->enqueue_transaction_key(node->id, line_key, is_write)) {
+            if (l2->enqueue_transaction_key(node->id, line_key, is_write, l2->transaction_bytes(*node))) {
                 l2_issue_count++;
                 return true;
             }
@@ -271,6 +249,11 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
         l2_issue_count = 0;
     }
     std::vector<int> non_memory_completions;
+
+    while (!pending_reads.empty() && pending_reads.begin()->first <= current_cycle) {
+        emit(pending_reads.begin()->second, NodeEvent::OperandsRead, current_cycle);
+        pending_reads.erase(pending_reads.begin());
+    }
 
     // Step -1: Retry deferred 2-CTA UMMA completions when peer completion arrives.
     if (!deferred_tmem_pair_completions.empty() && sp_scheduler->tmem_unit) {
@@ -293,14 +276,14 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
 
     // Step 0: Complete barrier nodes
     while (!barrier_queue.empty()) {
-        const auto& [node_id, complete_cycle] = barrier_queue.front();
+        const auto& [complete_cycle, node_id] = *barrier_queue.begin();
         if (current_cycle < complete_cycle) break;
         auto it = sp_scheduler->node_dict.find(node_id);
         if (it != sp_scheduler->node_dict.end()) {
             complete_node(it->second, current_cycle);
             non_memory_completions.push_back(node_id);
         }
-        barrier_queue.pop_front();
+        barrier_queue.erase(barrier_queue.begin());
     }
     // Step 1: Retry any pending memory enqueues that failed due to full queue
     // Use remove_if to eliminate successful retries in-place (avoids temporary vector allocation)
@@ -404,7 +387,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
                 // Bulk one-shot TMEM transfer size in bytes.
                 bytes_val = node->tile.r * node->tile.c * node->element_size_bytes();
             } else {
-                int throughput_bytes = get_memory_pipeline_throughput(this, node);
+                int throughput_bytes = get_pipeline_throughput(this, node->execution_pipeline);
                 bytes_val = compute_chunk_bytes(node, subop_index, throughput_bytes);
             }
 
@@ -497,8 +480,15 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
     auto issued = sp_scheduler->schedule(current_cycle, pipelines, sram, l2);
     for (auto* node : issued) {
         if (node->op_type == OpType::BARRIER) {
-            int latency = std::max(0, node->setup_latency);
-            barrier_queue.push_back({node->id, current_cycle + latency});
+            int latency = node->result_latency >= 0 ? node->result_latency : std::max(1, node->setup_latency);
+            barrier_queue.emplace(current_cycle + latency, node->id);
+        }
+        emit(node, NodeEvent::CommandAccepted, current_cycle);
+        if (node->issue_done && node->op_type != OpType::CP_DRAM2SRAM_TMA &&
+            node->op_type != OpType::CP_SRAM2DRAM_TMA) {
+            if (!is_memory_op(node)) emit(node, NodeEvent::TransactionsIssued, current_cycle);
+            if (node->read_latency == 0) emit(node, NodeEvent::OperandsRead, current_cycle);
+            if (node->read_latency > 0) pending_reads.emplace(current_cycle + node->read_latency, node);
         }
         if (node->issue_done) {
             resolve_issue_dependencies(node, current_cycle);

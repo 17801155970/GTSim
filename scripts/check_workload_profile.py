@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Reject timing/resource overrides in public workload builders."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def main() -> int:
             stripped = line.strip()
             if any(token in stripped for token in FORBIDDEN):
                 violations.append(f"{source.relative_to(root)}:{number}: {stripped}")
-            if "config." in stripped and not any(item in stripped for item in ALLOWED_CONFIG_LINES):
+            if re.search(r"\bconfig\.\w+\s*(?:[+*/-]?=(?!=)|\+\+|--)", stripped) and not any(item in stripped for item in ALLOWED_CONFIG_LINES):
                 violations.append(f"{source.relative_to(root)}:{number}: {stripped}")
     if violations:
         print("Workload builders may not override hardware-profile timing:", *violations,

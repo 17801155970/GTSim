@@ -23,7 +23,7 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parents[1]
-    manifest = json.loads((root / "configs/v0.1.0/references.json").read_text())
+    manifest = json.loads((root / "configs/h100/references.json").read_text())
     build = (root / args.build_dir).resolve()
     failures = []
 

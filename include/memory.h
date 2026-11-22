@@ -10,6 +10,7 @@
 #include <iostream>
 #include <array>
 #include <list>
+#include <optional>
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
@@ -262,8 +263,8 @@ inline std::uint64_t compute_sram_element_addr(const DAGNode& node, int linear_i
 }
 
 inline int get_access_granularity_bytes(const DAGNode& node) {
-    if (node.memory_access_granularity_bytes > 0) {
-        return node.memory_access_granularity_bytes;
+    if (node.access_bytes > 0) {
+        return node.access_bytes;
     }
     return 4;
 }
@@ -271,8 +272,8 @@ inline int get_access_granularity_bytes(const DAGNode& node) {
 inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes,
                                std::vector<int>* subop_bytes = nullptr,
                                std::vector<int>* subop_conflicts = nullptr) {
-    constexpr int kBankWidthBytes = 4;
-    constexpr int kBankCount = 32;
+    const int kBankWidthBytes = node.bank_bytes;
+    const int kBankCount = node.banks;
 
     if (subop_bytes) {
         subop_bytes->clear();
@@ -299,7 +300,7 @@ inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes
 
     int access_bytes = access_granularity_bytes > 0 ? access_granularity_bytes : 4;
     int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
-    int elems_per_subop = 32 * elems_per_thread;
+    int elems_per_subop = node.lanes * elems_per_thread;
     int subops = (total_elements + elems_per_subop - 1) / elems_per_subop;
 
     if (!subop_bytes && !subop_conflicts) {
@@ -315,14 +316,13 @@ inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes
         }
         if (subop_conflicts) {
             int conflicts = 0;
-            std::array<bool, kBankCount> bank_used{};
-            bank_used.fill(false);
+            std::vector<bool> bank_used(kBankCount, false);
             std::unordered_map<std::uint64_t, int> word_counts;
 
             if (node.layout == Layout::Swizzled) {
                 conflicts = 0;
             } else {
-                for (int t = 0; t < 32; ++t) {
+                for (int t = 0; t < node.lanes; ++t) {
                     for (int e = 0; e < elems_per_thread; ++e) {
                         int linear = base_idx + t * elems_per_thread + e;
                         if (linear >= total_elements) {
@@ -413,7 +413,7 @@ inline int compute_dram_subops(const DAGNode& node, int access_granularity_bytes
     int elem_bytes = node.element_size_bytes();
     int access_bytes = access_granularity_bytes > 0 ? access_granularity_bytes : 4;
     int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
-    int elems_per_subop = 32 * elems_per_thread;
+    int elems_per_subop = node.lanes * elems_per_thread;
     int total_elements = tile_total_elements(node.tile);
     int subops = (total_elements + elems_per_subop - 1) / elems_per_subop;
     return std::max(1, subops);
@@ -433,7 +433,7 @@ inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
     compute_sram_address_params(node, elem_bytes, strides, ndims);
     int access_bytes = access_granularity_bytes > 0 ? access_granularity_bytes : 4;
     int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
-    int elems_per_subop = 32 * elems_per_thread;
+    int elems_per_subop = node.lanes * elems_per_thread;
     int total_elements = tile_total_elements(node.tile);
     int base_idx = subop_index * elems_per_subop;
     if (base_idx >= total_elements) {
@@ -441,7 +441,7 @@ inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
     }
 
     std::unordered_set<std::uint64_t> seen;
-    for (int t = 0; t < 32; ++t) {
+    for (int t = 0; t < node.lanes; ++t) {
         for (int e = 0; e < elems_per_thread; ++e) {
             int linear = base_idx + t * elems_per_thread + e;
             if (linear >= total_elements) {
@@ -472,12 +472,20 @@ inline int compute_dram_total_transactions(const DAGNode& node,
     return std::max(1, total);
 }
 
+// A returned read fills one MSHR; a forwarded write acknowledges its original
+// transaction (including an upper-cache token); dirty evictions need no node ack.
+struct LowerTransfer {
+    CacheLineKey key;
+    int bytes;
+    bool write;
+    std::optional<int> acknowledge;
+};
+
 class DRAMModel {
 public:
     struct Request {
-        CacheLineKey key;
+        LowerTransfer transfer;
         int ready_cycle;
-        bool is_writeback;
     };
 
     DRAMModel(int bandwidth_bytes_per_cycle, int latency_cycles, int line_size_bytes,
@@ -488,30 +496,23 @@ public:
           freq_ratio(dram_freq_mhz / core_freq_mhz),
           budget_bytes(0.0) {}
 
-    void enqueue(const CacheLineKey& key, int current_cycle, bool is_writeback) {
-        requests.push_back({key, current_cycle + latency_cycles, is_writeback});
+    void enqueue(LowerTransfer transfer, int current_cycle) {
+        requests.push_back({transfer, current_cycle + latency_cycles});
     }
 
-    std::vector<CacheLineKey> step(int current_cycle) {
+    std::vector<LowerTransfer> step(int current_cycle) {
+        std::vector<LowerTransfer> completed;
         budget_bytes += static_cast<double>(bandwidth_bytes_per_cycle) * freq_ratio;
-        std::vector<CacheLineKey> completed;
-
-        std::deque<Request> remaining;
-        for (const auto& req : requests) {
-            if (req.ready_cycle > current_cycle) {
-                remaining.push_back(req);
-                continue;
-            }
-            if (budget_bytes < line_size_bytes) {
-                remaining.push_back(req);
-                continue;
-            }
-            budget_bytes -= line_size_bytes;
-            if (!req.is_writeback) {
-                completed.push_back(req.key);
-            }
+        // Requests enter in order with the same fixed latency. Carry only partial
+        // service of a ready head request; idle/latency cycles buy no future bandwidth.
+        while (!requests.empty() && requests.front().ready_cycle <= current_cycle) {
+            const auto& transfer = requests.front().transfer;
+            if (budget_bytes < transfer.bytes) return completed;
+            budget_bytes -= transfer.bytes;
+            completed.push_back(transfer);
+            requests.pop_front();
         }
-        requests = std::move(remaining);
+        budget_bytes = 0.0;
         return completed;
     }
 
@@ -530,6 +531,7 @@ public:
         int node_id;
         CacheLineKey key;
         bool is_write;
+        int bytes;
     };
 
 
@@ -540,8 +542,7 @@ public:
 
     struct MSHREntry {
         std::vector<Transaction> waiting;
-        bool any_write;
-        bool any_read;
+        bool any_write = false;
     };
 
     L2Cache(int cache_size_bytes, int line_size_bytes, int hit_latency_cycles,
@@ -571,9 +572,7 @@ public:
     }
 
     int get_transaction_count(const DAGNode& node) const {
-        int access_bytes = get_access_granularity_bytes(node);
-        int factor = get_coalesce_factor(node);
-        return compute_dram_total_transactions(node, access_bytes, line_size_bytes, factor);
+        return get_total_transaction_count(node);
     }
 
     CacheLineKey get_transaction_key(const DAGNode& node, int index) const {
@@ -594,26 +593,26 @@ public:
     }
 
     bool enqueue_transaction(const DAGNode& node, bool is_write, int index) {
-        if (!can_accept_transaction()) return false;
-        CacheLineKey key = get_transaction_key(node, index);
-        if (is_write) {
-            l2_queue_write.push_back({node.id, key, is_write});
-        } else {
-            l2_queue_read.push_back({node.id, key, is_write});
-        }
-        return true;
+        return enqueue_transaction_key(node.id, get_transaction_key(node, index), is_write,
+                                       transaction_bytes(node));
     }
 
-    bool enqueue_transaction_key(int node_id, const CacheLineKey& key, bool is_write) {
-        if (!can_accept_transaction()) return false;
-        if (is_write) {
-            l2_queue_write.push_back({node_id, key, is_write});
-        } else {
-            l2_queue_read.push_back({node_id, key, is_write});
-        }
-        return true;
+    int transaction_bytes(const DAGNode& node) const {
+        return node.segment_bytes > 0 ? node.segment_bytes : line_size_bytes;
     }
 
+    L2Cache* downstream = nullptr;
+    WriteMissPolicy write_miss = WriteMissPolicy::Allocate;
+    std::uint64_t downstream_read_bytes = 0, downstream_write_bytes = 0;
+    std::uint64_t request_bytes = 0, hit_bytes = 0, downstream_bytes = 0;
+    bool enqueue_transaction_key(int node_id, CacheLineKey key, bool is_write, int bytes = 0) {
+        if (!can_accept_transaction()) return false;
+        key.line_addr -= key.line_addr % line_size_bytes;
+        int size = bytes > 0 ? bytes : line_size_bytes;
+        (is_write ? l2_queue_write : l2_queue_read).push_back({node_id, key, is_write, size});
+        request_bytes += size;
+        return true;
+    }
 
     int get_subop_count(const DAGNode& node) const {
         int access_bytes = get_access_granularity_bytes(node);
@@ -621,26 +620,15 @@ public:
     }
 
     int get_total_transaction_count(const DAGNode& node) const {
-        int access_bytes = get_access_granularity_bytes(node);
-        int factor = get_coalesce_factor(node);
-        return compute_dram_total_transactions(node, access_bytes, line_size_bytes, factor);
+        int total = 0;
+        for (int i = 0; i < get_subop_count(node); ++i)
+            total += static_cast<int>(get_subop_lines(node, i).size());
+        return std::max(1, total);
     }
 
     std::vector<CacheLineKey> get_subop_lines(const DAGNode& node, int subop_index) const {
-        int access_bytes = get_access_granularity_bytes(node);
-        auto lines = compute_dram_subop_lines(node, access_bytes, subop_index, line_size_bytes);
-        int factor = get_coalesce_factor(node);
-        if (factor <= 1 || lines.empty()) {
-            return lines;
-        }
-        std::vector<CacheLineKey> expanded;
-        expanded.reserve(lines.size() * static_cast<size_t>(factor));
-        for (const auto& line : lines) {
-            for (int i = 0; i < factor; ++i) {
-                expanded.push_back(line);
-            }
-        }
-        return expanded;
+        return compute_dram_subop_lines(node, get_access_granularity_bytes(node), subop_index,
+                                        transaction_bytes(node));
     }
 
     std::vector<int> step(int current_cycle) {
@@ -658,109 +646,108 @@ public:
         completion_queue = std::move(remaining_completions);
 
         // Process L2 queue within bandwidth (read can borrow unused write budget)
-        int total_budget_tx = l2_bandwidth_bytes_per_cycle / line_size_bytes;
-        int write_budget_tx = l2_write_bandwidth_bytes_per_cycle / line_size_bytes;
-        if (write_budget_tx > total_budget_tx) {
-            write_budget_tx = total_budget_tx;
-        }
-        int read_budget_tx = total_budget_tx - write_budget_tx;
-
+        // Preserve the reference profile's whole-line service slots; narrow ports
+        // carry credit to the next cycle. An idle port cannot accumulate a burst.
+        auto budget = [&](int rate, int& credit) {
+            if (rate >= line_size_bytes) return (rate / line_size_bytes) * line_size_bytes;
+            credit = std::min(line_size_bytes, credit + rate);
+            return credit;
+        };
+        int total_budget = budget(l2_bandwidth_bytes_per_cycle, total_credit);
+        int write_budget = std::min(total_budget, budget(l2_write_bandwidth_bytes_per_cycle, write_credit));
         const bool cache_enabled = (!bypass_cache && max_lines > 0);
         int writes_processed = 0;
-        while (!l2_queue_write.empty() && writes_processed < write_budget_tx) {
+        while (!l2_queue_write.empty() && writes_processed + l2_queue_write.front().bytes <= write_budget) {
             Transaction tx = l2_queue_write.front();
             l2_queue_write.pop_front();
-            writes_processed++;
+            writes_processed += tx.bytes;
 
-            if (cache_enabled) {
-                auto cache_it = cache.find(tx.key);
-                if (cache_it != cache.end()) {
-                    touch_lru(tx.key);
-                    if (tx.is_write) {
-                        cache_it->second.dirty = true;
-                    }
-                    completion_queue.push_back({tx.node_id, current_cycle + hit_latency_cycles});
-                    continue;
-                }
-            }
-
-            auto mshr_it = mshr.find(tx.key);
-            if (mshr_it == mshr.end()) {
-                MSHREntry entry;
-                entry.any_write = tx.is_write;
-                entry.any_read = !tx.is_write;
-                entry.waiting.push_back(tx);
-                mshr.emplace(tx.key, entry);
-                dram.enqueue(tx.key, current_cycle, false);
-            } else {
-                mshr_it->second.waiting.push_back(tx);
-                if (tx.is_write) {
-                    mshr_it->second.any_write = true;
-                } else {
-                    mshr_it->second.any_read = true;
-                }
-            }
+            service(tx, current_cycle, cache_enabled);
         }
 
-        int remaining_write_tx = write_budget_tx - writes_processed;
-        int read_budget = read_budget_tx + remaining_write_tx;
+        int read_budget = total_budget - writes_processed;
         int reads_processed = 0;
-        while (!l2_queue_read.empty() && reads_processed < read_budget) {
+        while (!l2_queue_read.empty() && reads_processed + l2_queue_read.front().bytes <= read_budget) {
             Transaction tx = l2_queue_read.front();
             l2_queue_read.pop_front();
-            reads_processed++;
+            reads_processed += tx.bytes;
 
-            if (cache_enabled) {
-                auto cache_it = cache.find(tx.key);
-                if (cache_it != cache.end()) {
-                    touch_lru(tx.key);
-                    if (tx.is_write) {
-                        cache_it->second.dirty = true;
-                    }
-                    completion_queue.push_back({tx.node_id, current_cycle + hit_latency_cycles});
-                    continue;
-                }
-            }
-
-            auto mshr_it = mshr.find(tx.key);
-            if (mshr_it == mshr.end()) {
-                MSHREntry entry;
-                entry.any_write = tx.is_write;
-                entry.any_read = !tx.is_write;
-                entry.waiting.push_back(tx);
-                mshr.emplace(tx.key, entry);
-                dram.enqueue(tx.key, current_cycle, false);
-            } else {
-                mshr_it->second.waiting.push_back(tx);
-                if (tx.is_write) {
-                    mshr_it->second.any_write = true;
-                } else {
-                    mshr_it->second.any_read = true;
-                }
-            }
+            service(tx, current_cycle, cache_enabled);
         }
 
-        // Process DRAM completions
-        auto dram_completed = dram.step(current_cycle);
-        for (const auto& key : dram_completed) {
-            auto mshr_it = mshr.find(key);
-            if (mshr_it == mshr.end()) {
-                continue;
+        if (l2_bandwidth_bytes_per_cycle < line_size_bytes)
+            total_credit -= writes_processed + reads_processed;
+        if (l2_write_bandwidth_bytes_per_cycle < line_size_bytes) write_credit -= writes_processed;
+        if (downstream) {
+            while (!unsent.empty() && downstream->can_accept_transaction()) {
+                auto request = unsent.front();
+                unsent.pop_front();
+                int token = downstream->next_fill_token--;
+                downstream->fills.emplace(token, Fill{this, request});
+                downstream->enqueue_transaction_key(token, request.key, request.write, request.bytes);
             }
-
-            if (cache_enabled && mshr_it->second.any_read) {
-                insert_line(key, mshr_it->second.any_write, current_cycle);
-            }
-            for (const auto& tx : mshr_it->second.waiting) {
-                completion_queue.push_back({tx.node_id, current_cycle + hit_latency_cycles});
-            }
-            mshr.erase(mshr_it);
+        } else {
+            for (const auto& transfer : dram.step(current_cycle)) finish_transfer(transfer, current_cycle);
         }
-
         return completed;
     }
 
+    void deliver_fills(std::vector<int>& completed, int cycle) {
+        completed.erase(std::remove_if(completed.begin(), completed.end(), [&](int token) {
+            if (token >= 0) return false;
+            auto fill = fills.at(token);
+            fills.erase(token);
+            fill.cache->finish_transfer(fill.transfer, cycle);
+            return true;
+        }), completed.end());
+    }
+
 private:
+    struct Fill { L2Cache* cache; LowerTransfer transfer; };
+    std::unordered_map<int, Fill> fills;
+    std::deque<LowerTransfer> unsent;
+    int next_fill_token = -1, total_credit = 0, write_credit = 0;
+
+    void service(const Transaction& tx, int cycle, bool enabled) {
+        auto hit = cache.find(tx.key);
+        if (enabled && hit != cache.end()) {
+            hit_bytes += tx.bytes;
+            touch_lru(tx.key);
+            hit->second.dirty |= tx.is_write;
+            completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
+            return;
+        }
+        if (tx.is_write && (!enabled || write_miss == WriteMissPolicy::Forward)) {
+            send_downstream({tx.key, tx.bytes, true, tx.node_id}, cycle);
+            return;
+        }
+        auto [it, inserted] = mshr.try_emplace(tx.key);
+        it->second.any_write |= tx.is_write;
+        it->second.waiting.push_back(tx);
+        if (inserted) send_downstream({tx.key, line_size_bytes, false, std::nullopt}, cycle);
+    }
+
+    void send_downstream(LowerTransfer transfer, int cycle) {
+        downstream_bytes += transfer.bytes;
+        (transfer.write ? downstream_write_bytes : downstream_read_bytes) += transfer.bytes;
+        if (downstream) unsent.push_back(transfer);
+        else dram.enqueue(transfer, cycle);
+    }
+
+    void finish_transfer(const LowerTransfer& transfer, int cycle) {
+        if (transfer.write) {
+            if (transfer.acknowledge) completion_queue.emplace_back(*transfer.acknowledge, cycle + hit_latency_cycles);
+            return;
+        }
+        auto key = transfer.key;
+        auto it = mshr.find(key);
+        if (it == mshr.end()) return;
+        if (!bypass_cache && max_lines)
+            insert_line(key, it->second.any_write, cycle);
+        for (const auto& tx : it->second.waiting)
+            completion_queue.push_back({tx.node_id, cycle + hit_latency_cycles});
+        mshr.erase(it);
+    }
     int line_size_bytes;
     int hit_latency_cycles;
     int l2_bandwidth_bytes_per_cycle;
@@ -872,7 +859,7 @@ private:
             auto victim_it = cache.find(victim);
             if (victim_it != cache.end()) {
                 if (victim_it->second.dirty) {
-                    dram.enqueue(victim, current_cycle, true);
+                    send_downstream({victim, line_size_bytes, true, std::nullopt}, current_cycle);
                 }
                 cache.erase(victim_it);
             }
@@ -882,24 +869,7 @@ private:
         cache.emplace(key, CacheLineState{dirty, lru_list.begin()});
     }
 
-    int get_coalesce_factor(const DAGNode& node) const {
-        int coalesce = node.memory_coalesce_bytes;
-        if (coalesce <= 0) {
-            coalesce = 128;
-        }
-        if (coalesce != 128 && coalesce != 64 && coalesce != 32) {
-            std::cerr << "Invalid memory_coalesce_bytes=" << coalesce
-                      << " for node " << node.name
-                      << "; expected 128/64/32, defaulting to 128.\n";
-            assert(false && "memory_coalesce_bytes must be 128/64/32");
-            coalesce = 128;
-        }
-        if (coalesce > 128) {
-            coalesce = 128;
-        }
-        int factor = 128 / coalesce;
-        return std::max(1, factor);
-    }
+
 };
 
 } // namespace GTSim

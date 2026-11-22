@@ -10,6 +10,7 @@ namespace GTSim {
 
 struct TMARequest {
     int node_id;
+    L2Cache* destination;
     bool is_write;
     int ready_cycle;
     int line_size_bytes;
@@ -27,6 +28,7 @@ public:
           issue_rate_bytes_per_cycle(issue_rate_bytes_per_cycle) {}
 
     int get_issue_interval(const DAGNode* node) const {
+        if (node && node->issue_interval > 0) return node->issue_interval;
         if (node && node->tma_issue_interval >= 0) {
             return node->tma_issue_interval;
         }
@@ -34,7 +36,8 @@ public:
     }
 
     int enqueue(DAGNode* node, int current_cycle, L2Cache* l2) {
-        int line_size = l2->get_line_size_bytes();
+        if (node->direct_to_last_level && l2->downstream) l2 = l2->downstream;
+        int line_size = l2->transaction_bytes(*node);
         std::vector<CacheLineKey> lines;
         int subops = l2->get_subop_count(*node);
         for (int subop = 0; subop < subops; ++subop) {
@@ -51,7 +54,7 @@ public:
                                   ? node->tma_issue_rate_bytes_per_cycle
                                   : issue_rate_bytes_per_cycle;
         TMARequest req{
-            node->id,
+            node->id, l2,
             node->op_type == OpType::CP_SRAM2DRAM_TMA,
             current_cycle + node_setup,
             line_size,
@@ -64,7 +67,7 @@ public:
         return static_cast<int>(setup_queue.back().lines.size());
     }
 
-    std::vector<int> step(int current_cycle, L2Cache* l2) {
+    std::vector<int> step(int current_cycle) {
         std::vector<int> issued_complete;
         while (!setup_queue.empty() && setup_queue.front().ready_cycle <= current_cycle) {
             pending_queue.push_back(std::move(setup_queue.front()));
@@ -86,7 +89,7 @@ public:
         while (active.next_line < active.lines.size() &&
                active.credit_bytes >= active.line_size_bytes) {
             const auto& line_key = active.lines[active.next_line];
-            if (!l2->enqueue_transaction_key(active.node_id, line_key, active.is_write)) {
+            if (!active.destination->enqueue_transaction_key(active.node_id, line_key, active.is_write, active.line_size_bytes)) {
                 break;
             }
             active.credit_bytes -= active.line_size_bytes;

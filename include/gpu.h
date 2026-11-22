@@ -34,6 +34,8 @@ struct NoCReturnRetryEntry {
 class GPU {
 public:
     std::vector<SM*> sms;
+    std::vector<std::unique_ptr<L2Cache>> local_caches;
+    std::vector<L2Cache*> cache_by_cu;
     L2Cache* l2;  // L2 cache
     NoC* noc;  // NoC interconnect (nullptr if disabled)
     std::vector<Subpartition*>* node_id_to_sp;
@@ -76,7 +78,7 @@ public:
         int tmem_write_bandwidth_bytes_per_cycle,
         int tmem_queue_depth,
         int startup_delay_cycles,
-        int block_schedule_latency_cycles)
+        int block_schedule_latency_cycles, const Architecture& architecture)
         : noc(nullptr), num_sms(num_streaming_multiprocessors) {
 
         // Create SMs
@@ -100,7 +102,7 @@ public:
                                  tmem_write_bandwidth_bytes_per_cycle,
                                  tmem_queue_depth,
                                  startup_delay_cycles,
-                                 block_schedule_latency_cycles));
+                                 block_schedule_latency_cycles, architecture));
         }
 
         // Create L2 cache with integrated DRAM model
@@ -110,6 +112,20 @@ public:
                          l2_bypass_cache,
                          dram_bandwidth_bytes_per_cycle, dram_latency_cycles,
                          core_freq_mhz, dram_freq_mhz);
+        l2->write_miss = architecture.device_write_miss;
+        auto& local = architecture.local_cache;
+        for (int cu = 0; cu < num_sms; ++cu) {
+            if (local.cus_per_cache > 0 && cu % local.cus_per_cache == 0) {
+                auto cache = std::make_unique<L2Cache>(local.capacity_bytes, l2_line_size_bytes,
+                    local.latency_cycles, local.read_write_bytes_per_cycle,
+                    local.write_bytes_per_cycle, local.queue_depth, false,
+                    dram_bandwidth_bytes_per_cycle, dram_latency_cycles, core_freq_mhz, dram_freq_mhz);
+                cache->write_miss = architecture.local_write_miss;
+                cache->downstream = l2;
+                local_caches.push_back(std::move(cache));
+            }
+            cache_by_cu.push_back(local_caches.empty() ? l2 : local_caches.back().get());
+        }
         node_id_to_sp = nullptr;
         node_id_to_sm = nullptr;
     }

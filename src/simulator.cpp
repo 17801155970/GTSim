@@ -11,6 +11,8 @@ void Simulator::print_configuration(bool verbose) {
 
     *output_stream << "Starting simulation with " << dag->nodes.size() << " nodes...\n";
 
+    if (!config.profile_path.empty())
+        *output_stream << "Profile: " << config.profile_path << "\nStatus: " << config.profile_status << "\n";
     // Show warp distribution
     std::unordered_map<int, int> warp_distribution;
     for (auto* node : dag->nodes) {
@@ -22,27 +24,38 @@ void Simulator::print_configuration(bool verbose) {
         *output_stream << warp_id << ":" << count << " ";
     }
     *output_stream << "\n";
-    *output_stream << "Total warps in use: " << warp_distribution.size() << "\n";
-    *output_stream << "Warps per subpartition: " << config.warp_count / 4
-              << " (SP0: warps 0,4,8,12... | SP1: 1,5,9,13... | SP2: 2,6,10,14... | SP3: 3,7,11,15...)\n";
-    *output_stream << "\n";
-
+    std::int64_t launched_warps = 0;
+    for (const auto& block : dag->block_resources) launched_warps += block.second.warps;
+    *output_stream << "Launched warps across all blocks: " << launched_warps << "\n";
+    *output_stream << "Device: " << config.architecture.name
+                   << ", schedulers/CU: " << config.architecture.schedulers_per_cu << "\n";
+    for (const auto& [name, count] : config.architecture.fu_instances)
+        *output_stream << name << " instances/CU: " << count << "\n";
+    for (const auto& [name, model] : config.architecture.instructions) {
+        if (model.issue_interval > 0 || model.result_latency >= 0)
+            *output_stream << name << " on " << model.pipeline << ": II=" << model.issue_interval
+                           << " cycles/batch, L=" << model.result_latency << " cycles from issue\n";
+    }
+    if (config.workload_type == WorkloadType::PPU_GEMM) {
+        *output_stream << "Active CUs: " << config.num_sms
+                       << ", CUs per CE cache: " << config.architecture.local_cache.cus_per_cache
+                       << ", TSM bytes/CU: " << config.architecture.capacity.shared_bytes
+                       << ", max blocks/CU: " << config.max_concurrent_blocks_per_sm << "\n";
+        return;
+    }
     *output_stream << "Dynamic Allocation (O2): " << (config.O2_dynamic_allocation ? "ENABLED" : "DISABLED") << "\n";
     if (config.O2_dynamic_allocation) {
         *output_stream << "  O2 Behavior: Scan entire warp for ready nodes before switching warps\n";
         *output_stream << "  Pipeline fairness: Prefer different pipeline than last issued\n";
     }
 
-    *output_stream << "Scheduling Policy: Per-Subpartition GTO (Greedy-Then-Oldest)\n";
-    *output_stream << "  - Each subpartition schedules independently among its 4 warps\n";
-    *output_stream << "  - Greedy: Continue from last issued warp if possible\n";
-    *output_stream << "  - Oldest: Pick warp with longest stall time (oldest last_issue_cycle)\n";
+    *output_stream << "Scheduling policy: " << (config.schedule_policy == SchedulePolicy::GTO ? "GTO" : "RR") << "\n";
     *output_stream << "Memory model: T_sum = T_frontend + T_queuing + T_data + T_bank_conflict\n";
     *output_stream << "Tensor throughput: " << config.tensor_core_throughput << " ops/inst\n";
     *output_stream << "SIMD throughput: " << config.simd_throughput << " ops/inst\n";
     *output_stream << "SFU throughput: " << config.sfu_throughput << " ops/inst\n";
     *output_stream << "LS throughput: " << config.ls_throughput_bytes << " bytes/inst\n";
-    *output_stream << "Tensor width: " << config.tensor_core_width << " ops/cycle\n";
+    *output_stream << "Tensor width: " << config.tensor_core_width << " fragment elements/cycle/subpartition\n";
     *output_stream << "SIMD width: " << config.simd_width << " ops/cycle\n";
     *output_stream << "SFU width: " << config.sfu_width << " ops/cycle\n";
     *output_stream << "LS width: " << config.ls_width_bytes << " bytes/cycle\n";
@@ -60,6 +73,7 @@ void Simulator::print_configuration(bool verbose) {
     *output_stream << "Max concurrent blocks per SM: " << config.max_concurrent_blocks_per_sm << "\n";
     const char* workload_name = "Unknown";
     switch (config.workload_type) {
+        case WorkloadType::PPU_GEMM: workload_name = "PPU GEMM"; break;
         case WorkloadType::GEMM: workload_name = "GEMM"; break;
         case WorkloadType::FA3: workload_name = "FA3"; break;
         case WorkloadType::FlashMLA: workload_name = "FlashMLA"; break;
@@ -165,22 +179,9 @@ void Simulator::print_results() {
                   << std::setw(6) << "Dur" << "\n";
         *output_stream << std::string(kLineWidth, '=') << "\n";
 
-        // Find max warp_id
-        int max_warp_id = 0;
-        for (auto* node : dag->nodes) {
-            max_warp_id = std::max(max_warp_id, node->warp_id);
-        }
-
-        for (int warp_id = 0; warp_id <= max_warp_id; ++warp_id) {
-            std::vector<DAGNode*> warp_nodes;
-            for (auto* node : dag->nodes) {
-                if (node->warp_id == warp_id) {
-                    warp_nodes.push_back(node);
-                }
-            }
-
-            if (warp_nodes.empty()) continue;
-
+        std::map<int,std::vector<DAGNode*>> by_warp;
+        for (auto* node : dag->nodes) by_warp[node->warp_id].push_back(node);
+        for (auto& [warp_id, warp_nodes] : by_warp) {
             std::sort(warp_nodes.begin(), warp_nodes.end(),
                       [](const DAGNode* a, const DAGNode* b) {
                           int a_issue = (a->issue_cycle >= 0) ? a->issue_cycle
@@ -200,7 +201,7 @@ void Simulator::print_results() {
 
                 *output_stream << std::left << std::setw(6) << node->id
                           << std::setw(40) << node->name
-                          << std::setw(8) << node->pipeline_type
+                          << std::setw(8) << node->execution_pipeline
                           << std::setw(24) << node->op
                           << std::setw(6) << node->warp_id
                           << std::setw(6) << node->sm_id
@@ -221,8 +222,8 @@ void Simulator::print_results() {
 
     int kernel_start = std::numeric_limits<int>::max();
     int last_tma_issue = std::numeric_limits<int>::min();
-    int last_output_store_issue = std::numeric_limits<int>::min();
-    int last_dram_store_issue = std::numeric_limits<int>::min();
+    int last_store_start = -1, last_store_transactions = -1;
+    bool all_stores_started = true, all_store_transactions_issued = true;
     for (auto* node : dag->nodes) {
         if (node->start >= 0) {
             kernel_start = std::min(kernel_start, node->start);
@@ -231,15 +232,13 @@ void Simulator::print_results() {
             node->tma_issue_complete_cycle >= 0) {
             last_tma_issue = std::max(last_tma_issue, node->tma_issue_complete_cycle);
         }
-        if ((node->op_type == OpType::CP_SRAM2DRAM_TMA ||
-             node->op_type == OpType::CP_SRAM2DRAM ||
-             node->op_type == OpType::ST_REG2DRAM) &&
-            node->issue_cycle >= 0) {
-            last_output_store_issue = std::max(last_output_store_issue, node->issue_cycle);
-        }
-        if (node->op_type == OpType::ST_REG2DRAM &&
-            node->issue_cycle >= 0) {
-            last_dram_store_issue = std::max(last_dram_store_issue, node->issue_cycle);
+        if (node->op_type == OpType::CP_SRAM2DRAM_TMA ||
+            node->op_type == OpType::CP_SRAM2DRAM || node->op_type == OpType::ST_REG2DRAM) {
+            int issued = node->event_cycles[static_cast<int>(NodeEvent::TransactionsIssued)];
+            all_stores_started &= node->issue_cycle >= 0;
+            all_store_transactions_issued &= issued >= 0;
+            last_store_start = std::max(last_store_start, node->issue_cycle);
+            last_store_transactions = std::max(last_store_transactions, issued);
         }
     }
     int total_cycles = cycle;
@@ -1036,14 +1035,93 @@ void Simulator::print_results() {
         }
     }
 
+    std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0;
+    std::map<OpType, std::int64_t> transfer_bytes;
+    for (const auto* node : dag->nodes) {
+        if (auto work = std::get_if<MatrixWork>(&node->work)) {
+            int leader = node->issue_group_leader_warp >= 0 ? node->issue_group_leader_warp :
+                         node->warp_id - node->warp_id % node->participants;
+            if (node->warp_id == leader) {
+                ++matrix_instructions;
+                flops += 2LL * work->m * work->n * work->k;
+            }
+        } else if (auto work = std::get_if<VectorWork>(&node->work)) {
+            vector_elements += work->elements;
+        } else if (std::holds_alternative<TransferWork>(node->work)) {
+            auto bytes = static_cast<std::int64_t>(node->tile.element_count()) * node->element_size_bytes();
+            logical_bytes += bytes;
+            transfer_bytes[node->op_type] += bytes;
+        }
+        if (!config.silence_mode) {
+            int scheduler = node->warp_id % config.architecture.schedulers_per_cu;
+            bool copy = node->op_type == OpType::CP_DRAM2SRAM_TMA || node->op_type == OpType::CP_SRAM2DRAM_TMA;
+            std::string unit = copy ? "CopyCommand" : node->execution_pipeline;
+            *output_stream << "node=" << node->id << " CU=" << node->sm_id << " warp=" << node->warp_id
+                           << " scheduler=" << scheduler << " FU=" << unit << "[" << node->first_fu_instance
+                           << "] op=" << node->op;
+            if (!node->batch_fu_instances.empty()) {
+                *output_stream << " FU_by_batch=";
+                for (size_t i = 0; i < node->batch_fu_instances.size(); ++i)
+                    *output_stream << (i ? "," : "") << node->batch_fu_instances[i];
+            }
+            if (auto m = std::get_if<MatrixWork>(&node->work))
+                *output_stream << " fragment=(" << node->matrix_id << ',' << node->tile.r_off
+                               << ',' << node->tile.c_off << ',' << node->tile.r << ',' << node->tile.c << ')'
+                               << " collective=" << node->collective_id << " shape=" << m->m << 'x' << m->n << 'x' << m->k
+                               << " input=" << static_cast<int>(m->input) << " acc=" << static_cast<int>(m->accumulator)
+                               << " operands=" << m->operand_a << ',' << m->operand_b << " participants=" << node->participants;
+            if (auto v = std::get_if<VectorWork>(&node->work))
+                *output_stream << " elements=" << v->elements << " axis=" << v->reduction_axis
+                               << " reduction_length=" << v->reduction_length;
+            if (std::holds_alternative<TransferWork>(node->work)) {
+                int strides[Tile::kMaxDims]{};
+                compute_matrix_strides(*node, node->tile.ndims, strides);
+                *output_stream << " element_bytes=" << node->element_size_bytes()
+                               << " layout=" << static_cast<int>(node->layout)
+                               << " memory_id=" << node->matrix_id << " dimensions(offset,size,stride)=";
+                for (int d = 0; d < node->tile.ndims; ++d)
+                    *output_stream << '(' << node->tile.off(d) << ',' << node->tile.dim(d) << ',' << strides[d] << ')';
+                *output_stream << " logical_bytes=" << node->tile.element_count() * node->element_size_bytes();
+            }
+            if (std::holds_alternative<VectorWork>(node->work)) {
+                auto* pipe = node_id_to_sp[node->id]->sp_scheduler->pipeline_map.at(node->execution_pipeline);
+                *output_stream << " batch_elements=" << (node->batch_elements > 0 ? node->batch_elements : pipe->pipeline_throughput)
+                               << " element_bytes=" << node->element_size_bytes();
+            }
+            *output_stream << " command/issued/read/result=";
+            for (int timestamp : node->event_cycles) *output_stream << ' ' << timestamp;
+            *output_stream << "\n";
+        }
+    }
+    *output_stream << "Matrix instructions: " << matrix_instructions << ", FLOP: " << flops
+                   << ", vector elements: " << vector_elements << ", logical transfer bytes: " << logical_bytes << "\n";
+    if (config.workload_type == WorkloadType::PPU_GEMM) {
+        *output_stream << "Logical bytes (AIU to TSM / TSM to registers / output store): "
+                       << transfer_bytes[OpType::CP_DRAM2SRAM_TMA] << " / "
+                       << transfer_bytes[OpType::LD_SRAM2REG] << " / "
+                       << transfer_bytes[OpType::ST_REG2DRAM] << "\n";
+    }
+    auto cache_stats = [&](const L2Cache& cache) {
+        *output_stream << " request/hit/downstream bytes: " << cache.request_bytes << '/'
+                       << cache.hit_bytes << '/' << cache.downstream_bytes
+                       << ", downstream read/write bytes: " << cache.downstream_read_bytes
+                       << '/' << cache.downstream_write_bytes << "\n";
+    };
+    for (size_t i = 0; i < simulated_gpu->local_caches.size(); ++i) {
+        *output_stream << "Local cache " << i;
+        cache_stats(*simulated_gpu->local_caches[i]);
+    }
+    *output_stream << "Device cache";
+    cache_stats(*simulated_gpu->l2);
+    if (all_stores_started && last_store_start >= 0)
+        *output_stream << "Last logical output store start cycle: " << last_store_start << "\n";
+    if (all_store_transactions_issued && last_store_transactions >= 0)
+        *output_stream << "Last output write transaction accepted by cache cycle: "
+                       << last_store_transactions << "\n";
+    if (finished == static_cast<int>(dag->nodes.size()))
+        *output_stream << "Kernel completion cycle (all nodes retired): " << cycle << "\n";
     *output_stream << "Total cycles: " << total_cycles << "\n";
     *output_stream << "Finished: " << finished << "/" << dag->nodes.size() << "\n";
-    if (last_dram_store_issue != std::numeric_limits<int>::min()) {
-        *output_stream << "Kernel time (last DRAM store issue cycle): " << last_dram_store_issue << "\n";
-    }
-    if (last_output_store_issue != std::numeric_limits<int>::min()) {
-        *output_stream << "Kernel time (last output store issue cycle): " << last_output_store_issue << "\n";
-    }
     if (!kernel_time_line.empty()) {
         *output_stream << kernel_time_line << "\n";
     }
@@ -1055,12 +1133,10 @@ void Simulator::print_results() {
         for (auto* sm_inst : simulated_gpu->sms) {
             for (auto* sp : sm_inst->sps) {
                 // Check active warps for this subpartition
-                std::vector<int> active_warps;
-                for (int w = 0; w < sp->sp_scheduler->scheduler_warp_num; ++w) {
-                    if (w % 4 == sp->subpartition_id && sp->sp_scheduler->warp_head_index[w] > 0) {
-                        active_warps.push_back(w);
-                    }
-                }
+                std::set<int> issued_warps;
+                for (auto& [id, n] : sp->sp_scheduler->node_dict)
+                    if (n->issue_cycle >= 0) issued_warps.insert(n->warp_id);
+                std::vector<int> active_warps(issued_warps.begin(), issued_warps.end());
                 if (!active_warps.empty()) {
                     *output_stream << "  SM" << sm_inst->sm_id << " SP" << sp->subpartition_id
                               << " (Warps ";
