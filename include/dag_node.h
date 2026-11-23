@@ -231,6 +231,8 @@ public:
     int matrix_id;                   // Matrix identifier for cache indexing
     int matrix_leading_dim;          // Leading dimension (0 means derive from tile)
     int matrix_strides[Tile::kMaxDims]; // Per-dim strides (0 means infer)
+    // For vectorized warp accesses, element offset of each lane's contiguous vector.
+    std::vector<int> lane_offsets;
     std::vector<int> depends_on;     // Dependencies (node IDs)
     std::vector<DAGNode*> children;  // Downstream dependent nodes
     std::vector<int> issue_depends_on;     // Issue-order dependencies (node IDs)

@@ -147,6 +147,13 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
     a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
     a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
+    a.instructions["ppu15.vector_load"] = {OpType::LD_DRAM2REG, "LD"};
+    a.instructions["ppu15.shared_store"] = {OpType::ST_REG2SRAM, "ST"};
+    a.instructions.at("ppu15.vector_load").types = {DataType::BF16};
+    a.instructions.at("ppu15.shared_store").types = {DataType::BF16};
+    a.instructions["ppu15.clear"] = {OpType::COMPUTE, "SIMD"};
+    for (const char* op : {"ppu15.commit", "ppu15.wait", "ppu15.sync"})
+        a.instructions[op] = {OpType::BARRIER, ""};
     a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
     a.instructions.at("ppu15.store").types = {DataType::BF16};

@@ -128,5 +128,16 @@ void Architecture::bind(DAGNode& node) const {
         node.segment_bytes = path.segment_bytes;
         node.direct_to_last_level = path.direct_to_last_level;
     }
+    if (!node.lane_offsets.empty()) {
+        if (!std::holds_alternative<TransferWork>(node.work) ||
+            node.lane_offsets.size() != static_cast<size_t>(node.lanes) ||
+            node.tile.element_count() % node.lanes != 0)
+            reject("invalid vectorized warp access");
+        int width = node.tile.element_count() / node.lanes;
+        for (int offset : node.lane_offsets)
+            if (offset < 0 || offset > std::numeric_limits<int>::max() - width)
+                reject("invalid lane offset");
+        node.access_bytes = width * node.element_size_bytes();
+    }
 }
 } // namespace GTSim

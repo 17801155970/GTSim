@@ -247,6 +247,11 @@ inline void compute_sram_address_params(const DAGNode& node, int& elem_bytes,
 inline std::uint64_t compute_sram_element_addr(const DAGNode& node, int linear_index,
                                                int elem_bytes, const int* strides,
                                                int ndims) {
+    if (!node.lane_offsets.empty()) {
+        int width = node.tile.element_count() / static_cast<int>(node.lane_offsets.size());
+        return (static_cast<std::uint64_t>(node.lane_offsets[linear_index / width]) +
+                linear_index % width) * elem_bytes;
+    }
     std::uint64_t elem_index = 0;
     int remaining = linear_index;
     int order[Tile::kMaxDims];
@@ -781,7 +786,7 @@ private:
             }
         };
 
-        if (ndims <= 2) {
+        if (ndims <= 2 && node.lane_offsets.empty()) {
             int ld = layout_is_row_major(node) ? strides[0] : strides[1];
             if (layout_is_row_major(node)) {
                 int row_bytes = node.tile.c * elem_bytes;
@@ -826,6 +831,8 @@ private:
 
     std::uint64_t calculate_base_address(const DAGNode& node) const {
         int elem_bytes = node.element_size_bytes();
+        if (!node.lane_offsets.empty())
+            return static_cast<std::uint64_t>(node.lane_offsets.front()) * elem_bytes;
         int ndims = 0;
         int strides[Tile::kMaxDims];
         compute_sram_address_params(node, elem_bytes, strides, ndims);

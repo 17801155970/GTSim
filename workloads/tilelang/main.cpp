@@ -1,0 +1,106 @@
+#include "device_profile.h"
+#include "ppu15_isa.h"
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <memory>
+
+using namespace GTSim;
+
+namespace {
+int number(std::istream& in, int min = 0) {
+    int value;
+    if (!(in >> value) || value < min) throw std::invalid_argument("invalid integer in DAG stream");
+    return value;
+}
+
+void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std::string>& details) {
+    std::string tag;
+    in >> tag;
+    if (tag != "GTSIM_PPU15_DAG_V1") throw std::invalid_argument("expected a PPU15 DAG from gtsim_tilelang.py");
+    int blocks = number(in, 1), warps = number(in, 1), shared = number(in);
+    for (int b = 0; b < blocks; ++b)
+        dag.block_resources[b] = {warps, cfg.gemm_register_bytes_per_block, shared};
+    while (in >> tag && tag == "node") {
+        int id = number(in), block = number(in), warp = number(in);
+        std::string op;
+        in >> op;
+        if (id != static_cast<int>(dag.nodes.size()) || block >= blocks || warp >= warps)
+            throw std::invalid_argument("invalid node ID or placement");
+        int tensor = number(in), row = number(in), col = number(in);
+        int rows = number(in, 1), cols = number(in, 1), stride = number(in);
+        if (rows > std::numeric_limits<int>::max() / cols) throw std::invalid_argument("tile too large");
+        auto mnemonic = op == "mma" ? std::string(ppu15::Bf16Mma::mnemonic) : "ppu15." + op;
+        const auto& model = cfg.architecture.instructions.at(mnemonic);
+        OperationWork work;
+        auto dtype = DataType::BF16;
+        if (model.operation == OpType::MMA) {
+            work = MatrixWork{model.m, model.n, model.k, model.input, model.accumulator, 0, 1};
+            dtype = model.accumulator;
+        } else if (model.operation == OpType::COMPUTE) {
+            work = VectorWork{rows * cols};
+            dtype = DataType::FP32;
+        } else if (model.operation != OpType::BARRIER) {
+            work = TransferWork{model.operation};
+        }
+        auto node = std::make_unique<DAGNode>(id, op + "_" + std::to_string(id), mnemonic,
+            work, warp, Tile(row, col, rows, cols), dtype);
+        node->thread_block_id = block;
+        node->matrix_id = tensor;
+        node->matrix_leading_dim = stride;
+        if (op == "tsm_fragment_load") node->layout = Layout::Swizzled;
+        int lanes = number(in);
+        if (lanes != 0 && lanes != 32) throw std::invalid_argument("invalid lane count");
+        for (int lane = 0; lane < lanes; ++lane) node->lane_offsets.push_back(number(in));
+        for (int count = number(in); count > 0; --count) {
+            char event;
+            in >> event;
+            int from = number(in);
+            if (from >= id || dag.nodes[from]->thread_block_id != block)
+                throw std::invalid_argument("expected a preceding node of this block");
+            switch (event) {
+                case 'D': node->depends_on.push_back(from); break;
+                case 'I': node->issue_depends_on.push_back(from); break;
+                case 'A': dag.add_event_dependency(from, NodeEvent::CommandAccepted, id); break;
+                case 'R': dag.add_event_dependency(from, NodeEvent::OperandsRead, id); break;
+                default: throw std::invalid_argument("invalid dependency type");
+            }
+        }
+        std::string detail;
+        if (!(in >> detail)) throw std::invalid_argument("missing node detail");
+        details.push_back(std::move(detail));
+        dag.add_node(node.release());
+    }
+    if (tag != "end" || number(in, 1) != static_cast<int>(dag.nodes.size()) || (in >> tag))
+        throw std::invalid_argument("incomplete DAG or unexpected trailing data");
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    try {
+        if (argc != 1 && !(argc == 3 && std::string(argv[1]) == "--timeline"))
+            throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv] < kernel.dag");
+        DAG dag;
+        auto config = load_device_profile(DeviceArch::PPU15);
+        config.workload_type = WorkloadType::PPU_GEMM;
+        config.silence_mode = true;
+        std::vector<std::string> details;
+        load(std::cin, dag, config, details);
+        Simulator simulator(&dag, config);
+        if (!simulator.run(100000000, true)) return 1;
+        if (argc == 3) {
+            std::ofstream out(argv[2]);
+            out.exceptions(std::ios::failbit | std::ios::badbit);
+            out << "id\tblock\twarp\top\tissue\toperands_read\tend\tdetail\n";
+            for (auto* n : dag.nodes)
+                out << n->id << '\t' << n->thread_block_id << '\t' << n->warp_id << '\t' << n->op
+                    << '\t' << n->event_cycles[static_cast<int>(NodeEvent::CommandAccepted)]
+                    << '\t' << n->event_cycles[static_cast<int>(NodeEvent::OperandsRead)] << '\t' << n->end
+                    << '\t' << details[n->id] << '\n';
+            out.close();
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "gtsim_ir: " << e.what() << '\n';
+        return 1;
+    }
+}

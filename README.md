@@ -64,6 +64,37 @@ For one 64 × 64 × 32 tile, the model issues 32 MMA instructions and reports
 [PPU calibration register](docs/ppu-1.5-calibration.md) tracks kernel mapping,
 instruction timing and device assumptions. FA3 currently has an H100 builder only.
 
+### Import a TileLang PPU device module
+
+For a compiled BF16 GEMM, pass the device-side TIR serialized by
+`tvm.ir.save_json(device_mod)` to the Python frontend. It uses the Python
+standard library and the native `gtsim_ir` executable.
+
+```bash
+python3 scripts/gtsim_tilelang.py device.json --sim ./build/gtsim_ir \
+  --dag kernel.dag --timeline timeline.tsv
+./build/gtsim_ir < kernel.dag
+```
+
+The frontend expands static loops and full 32-lane warps. It imports the
+warp-issued AIU rectangles or per-lane vector copies, explicit group commits
+and waits, block barriers, swizzled fragment reads, BF16 `m16n16k16` MMA,
+accumulator initialization, casts and output writes. The timeline and replayable
+DAG share node IDs. A wait depends on completion of the retired groups. A block
+barrier joins participating warps and prior synchronous TSM accesses.
+
+The supported input is the straight-line, static BF16/FP32 GEMM lowering from
+`t-head/tilelang-for-sail` revision `cd65f13dbffffef1d72fed6620c74886cb1ab877`.
+The two compressed device modules in `tests/data/tilelang` are the AIU-on/off
+outputs for M=128, N=64, K=96, tile 64×64×32, two stages. Unsupported statements,
+predicated copies and unknown intrinsics produce errors. Register occupancy uses
+the profile's per-block estimate. Fragment bank timing, AIU service and control
+instruction cost use the existing simulator models. Simulation covers performance
+events through output retirement; it does not execute numeric GEMM results.
+
+To replay the included example, use `tests/data/tilelang/aiu_on.json.gz` or
+`tests/data/tilelang/aiu_off.json.gz` in place of `device.json` above.
+
 Run the smoke tests with `ctest --test-dir build --output-on-failure`. The
 checked reference outputs are in
 [`configs/h100/references.json`](configs/h100/references.json). To

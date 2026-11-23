@@ -31,6 +31,8 @@ add_library(gtsim_gemm_graph OBJECT workloads/gemm/gemm_h100.cpp workloads/gemm/
 target_link_libraries(gtsim_gemm_graph PRIVATE gtsim_core)
 add_executable(gtsim_gemm workloads/gemm/main.cpp $<TARGET_OBJECTS:gtsim_gemm_graph>)
 target_link_libraries(gtsim_gemm PRIVATE gtsim_core)
+add_executable(gtsim_ir workloads/tilelang/main.cpp)
+target_link_libraries(gtsim_ir PRIVATE gtsim_core)
 
 add_executable(gtsim_fa3 workloads/fa3/fa3_h100.cpp)
 target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
@@ -49,6 +51,8 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME tilelang_device_ir
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME architecture_cli
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_cli.py
               $<TARGET_FILE:gtsim_gemm> $<TARGET_FILE:gtsim_fa3> ${CMAKE_CURRENT_SOURCE_DIR}/configs)
@@ -60,9 +64,10 @@ if(BUILD_TESTING)
   endif()
 endif()
 
-install(TARGETS gtsim_core gtsim_gemm gtsim_fa3
+install(TARGETS gtsim_core gtsim_gemm gtsim_fa3 gtsim_ir
   ARCHIVE DESTINATION lib
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY configs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gtsim/configs
   FILES_MATCHING PATTERN "device.cfg")
 install(DIRECTORY include/ DESTINATION include/gtsim)
+install(PROGRAMS scripts/gtsim_tilelang.py DESTINATION ${CMAKE_INSTALL_BINDIR})
