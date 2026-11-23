@@ -247,6 +247,14 @@ inline void compute_sram_address_params(const DAGNode& node, int& elem_bytes,
 inline std::uint64_t compute_sram_element_addr(const DAGNode& node, int linear_index,
                                                int elem_bytes, const int* strides,
                                                int ndims) {
+    if (!node.fragment_offsets.empty()) {
+        // Linear request order is batch, lane, then element in the lane's chunk.
+        int chunk = node.access_bytes / elem_bytes;
+        int batch = linear_index / (node.lanes * chunk);
+        int lane = (linear_index / chunk) % node.lanes;
+        int slot = batch * chunk + linear_index % chunk;
+        return static_cast<std::uint64_t>(node.fragment_offsets[lane * 8 + slot]) * elem_bytes;
+    }
     if (!node.lane_offsets.empty()) {
         int width = node.tile.element_count() / static_cast<int>(node.lane_offsets.size());
         return (static_cast<std::uint64_t>(node.lane_offsets[linear_index / width]) +
@@ -324,7 +332,17 @@ inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes
             std::vector<bool> bank_used(kBankCount, false);
             std::unordered_map<std::uint64_t, int> word_counts;
 
-            if (node.layout == Layout::Swizzled) {
+            if (node.count_distinct_bank_words) {
+                // One read port per bank, parallel banks, broadcast within a word.
+                std::vector<int> depth(kBankCount);
+                std::unordered_set<std::uint64_t> words;
+                for (int i = 0; i < elems_in_subop; ++i) {
+                    auto addr = compute_sram_element_addr(node, base_idx + i, elem_bytes, strides, ndims);
+                    for (auto word = addr / kBankWidthBytes; word <= (addr + elem_bytes - 1) / kBankWidthBytes; ++word)
+                        if (words.insert(word).second)
+                            conflicts = std::max(conflicts, ++depth[word % kBankCount] - 1);
+                }
+            } else if (node.layout == Layout::Swizzled) {
                 conflicts = 0;
             } else {
                 for (int t = 0; t < node.lanes; ++t) {
@@ -383,7 +401,7 @@ inline int compute_sram_subop_conflict(const DAGNode& node, int access_granulari
     if (subop_index < 0) {
         return 0;
     }
-    if (node.layout == Layout::Swizzled) {
+    if (!node.count_distinct_bank_words && node.layout == Layout::Swizzled) {
         return 0;
     }
     std::vector<int> subop_conflicts;

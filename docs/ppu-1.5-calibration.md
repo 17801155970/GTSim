@@ -45,7 +45,7 @@
 | AIU-03 | `copy_bytes_per_cycle` | 64 B/周期的请求发出速率，假设；缓存、队列和 TSM 写入仍可限速 | 在缓存热状态下扫 tile 大小和同时在途命令数 |
 | AIU-04 | `copy_destination` | `shared_write_port`。模型收到完整源 tile 后占用 CU 的 TSM 写端口，写完后消费者可见。分段直通、专用端口和完成通知语义待核 | 比较纯 AIU、AIU 与普通 TSM store 并发，以及依赖消费者首次可读的周期 |
 | TSM-01 | `shared_latency_cycles`、`shared_bytes_per_cycle`、`shared_queue_depth` | 8 周期、128 B/周期、64 个队列项。模型分别维护 CU 的读写服务时间 | 分别测串行读延迟、并发读/写吞吐和增加在途请求后的饱和点 |
-| TSM-02 | `tsm_read_bytes_per_lane`、bank/swizzle | 有效分块为每 lane 4 B，32 lane 时一个 512 B 片段分 4 次请求。当前 swizzle 读的 bank 冲突罚时为 0；通用模型默认 32 bank × 4 B，真实 bank 组织待核 | 扫连续、跨行、转置及不同 swizzle 的地址模式，对照 TSM 事务与冲突指标 |
+| TSM-02 | `tsm_read_bytes_per_lane`、bank/swizzle | TileLang V3 按 64/128 B 布局求物理地址，默认每个目标 lane 每次取 4 B，512 B 分 4 笔。假设 32 个 4 B 单端口 bank，同 word 合并，最忙 bank 的不同 word 数减一为额外周期。手写 GEMM 和历史 DAG 仍沿用 swizzle 零罚时近似 | 用连续、同 bank 不同 word、同 word 子字访问和转置微基准，分别核对硬件分拍、bank 数与端口、广播和罚时 |
 | LSU-01 | `load_store_batch_bytes`、`load_store_width_bytes`、`load_store_tail_cycles` | LD/ST 流水线默认每批 128 B、128 B/周期、尾延迟 4 周期。具体事务还受访问路径和合并规则约束 | 测不同宽度及对齐的 TSM 读、全局 store，区分指令发射和端口完成 |
 
 ## 4. CE L2、全片 LLC、显存与时钟

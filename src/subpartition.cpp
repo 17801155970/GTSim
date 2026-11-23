@@ -83,10 +83,10 @@ void Subpartition::complete_node(DAGNode* node, int current_cycle) {
 }
 
 void Subpartition::resolve_issue_dependencies(DAGNode* node, int current_cycle) {
-    if (node->issue_deps_resolved) {
+    if (node->issue_release_cycle >= 0) {
         return;
     }
-    node->issue_deps_resolved = true;
+    node->issue_release_cycle = current_cycle;
 
     for (auto* child : node->issue_children) wake(child, current_cycle);
 }

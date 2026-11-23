@@ -36,7 +36,7 @@ void Simulator::print_configuration(bool verbose) {
             *output_stream << name << " on " << model.pipeline << ": II=" << model.issue_interval
                            << " cycles/batch, L=" << model.result_latency << " cycles from issue\n";
     }
-    if (config.workload_type == WorkloadType::PPU_GEMM) {
+    if (config.workload_type == WorkloadType::PPU_GEMM || config.workload_type == WorkloadType::PPU_DEVICE_IR) {
         *output_stream << "Active CUs: " << config.num_sms
                        << ", CUs per CE cache: " << config.architecture.local_cache.cus_per_cache
                        << ", TSM bytes/CU: " << config.architecture.capacity.shared_bytes
@@ -74,6 +74,7 @@ void Simulator::print_configuration(bool verbose) {
     const char* workload_name = "Unknown";
     switch (config.workload_type) {
         case WorkloadType::PPU_GEMM: workload_name = "PPU GEMM"; break;
+        case WorkloadType::PPU_DEVICE_IR: workload_name = "PPU device IR"; break;
         case WorkloadType::GEMM: workload_name = "GEMM"; break;
         case WorkloadType::FA3: workload_name = "FA3"; break;
         case WorkloadType::FlashMLA: workload_name = "FlashMLA"; break;
@@ -1095,7 +1096,7 @@ void Simulator::print_results() {
     }
     *output_stream << "Matrix instructions: " << matrix_instructions << ", FLOP: " << flops
                    << ", vector elements: " << vector_elements << ", logical transfer bytes: " << logical_bytes << "\n";
-    if (config.workload_type == WorkloadType::PPU_GEMM) {
+    if (config.workload_type == WorkloadType::PPU_GEMM || config.workload_type == WorkloadType::PPU_DEVICE_IR) {
         *output_stream << "Logical bytes (AIU to TSM / TSM to registers / output store): "
                        << transfer_bytes[OpType::CP_DRAM2SRAM_TMA] << " / "
                        << transfer_bytes[OpType::LD_SRAM2REG] << " / "

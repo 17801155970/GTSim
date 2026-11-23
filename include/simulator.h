@@ -18,7 +18,8 @@ enum class WorkloadType {
     FlashMLA,
     FlashDecoding,
     ClusterReduce,
-    PPU_GEMM
+    PPU_GEMM,
+    PPU_DEVICE_IR
 };
 
 // Configuration for the simulator

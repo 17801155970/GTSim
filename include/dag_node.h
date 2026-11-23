@@ -233,6 +233,9 @@ public:
     int matrix_strides[Tile::kMaxDims]; // Per-dim strides (0 means infer)
     // For vectorized warp accesses, element offset of each lane's contiguous vector.
     std::vector<int> lane_offsets;
+    // Decoded physical TSM elements in destination lane / local slot order.
+    std::vector<int> fragment_offsets;
+    bool count_distinct_bank_words = false;
     std::vector<int> depends_on;     // Dependencies (node IDs)
     std::vector<DAGNode*> children;  // Downstream dependent nodes
     std::vector<int> issue_depends_on;     // Issue-order dependencies (node IDs)
@@ -250,7 +253,7 @@ public:
     int ready_cycle;                 // Earliest cycle this node can issue
     int issue_cycle;                 // Cycle when this node is issued
     bool issue_done;                 // All sub-ops issued
-    bool issue_deps_resolved;         // Issue dependencies already applied
+    int issue_release_cycle;          // Actual wakeup point for issue-order edges
     int tma_issue_complete_cycle;    // Cycle when all TMA transactions issued
 
     // Bank conflicts
@@ -297,7 +300,7 @@ public:
           register_change(register_change), start(-1), end(-1), finished(false),
           pending_transactions(0), total_transactions(0), next_transaction_index(0),
           remaining_deps(static_cast<int>(depends_on.size())), ready_cycle(0),
-          issue_cycle(-1), issue_done(false), issue_deps_resolved(false),
+          issue_cycle(-1), issue_done(false), issue_release_cycle(-1),
           tma_issue_complete_cycle(-1),
           shared_bank_conflict_factor(0),
           setup_latency(0),
@@ -392,7 +395,7 @@ public:
             node->remaining_deps = static_cast<int>(node->depends_on.size() +
                                                    node->issue_depends_on.size());
             node->issue_done = false;
-            node->issue_deps_resolved = false;
+            node->issue_release_cycle = -1;
         }
 
         for (auto* node : nodes) {

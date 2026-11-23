@@ -623,9 +623,74 @@ static void output_write_timing() {
     }
 }
 
+static void issue_release_timing() {
+    for (bool async : {false, true}) {
+        auto cfg = profile();
+        auto& vec = cfg.architecture.instructions.at("vec");
+        vec.issue_interval = 1;
+        vec.result_latency = 7;
+        cfg.architecture.instructions.at("matrix").issue_interval = 1;
+        for (char event : {'A', 'I', 'D'}) {
+            DAG dag;
+            auto* pred = async
+                ? add(dag, "cp.dram2sram_tma", TransferWork{OpType::CP_DRAM2SRAM_TMA}, 0, Tile(0,0,1,256))
+                : add(dag, "vec", VectorWork{32}, 0, Tile(0,0,1,32));
+            auto* succ = add(dag, "matrix", MatrixWork{8,8,16,DataType::FP16,DataType::FP32}, 1);
+            if (event == 'A') dag.add_event_dependency(pred->id, NodeEvent::CommandAccepted, succ->id);
+            if (event == 'I') succ->issue_depends_on.push_back(pred->id);
+            if (event == 'D') succ->depends_on.push_back(pred->id);
+            Simulator sim(&dag, cfg);
+            run(sim);
+            int first = pred->issue_cycle;
+            int issued = pred->event_cycles[static_cast<int>(NodeEvent::TransactionsIssued)];
+            check(pred->issue_release_cycle == first + (async ? 0 : 3), "wrong I release point");
+            if (async) check(issued > first && pred->end > issued, "async payload finished at enqueue");
+            else check(pred->total_transactions == 4 && pred->end == first + 10, "wrong four-batch timing");
+            int release = event == 'A' ? first : event == 'I' ? pred->issue_release_cycle : pred->end;
+            check(succ->issue_cycle == release + 1, "wrong successor wakeup cycle");
+        }
+    }
+}
+
+static void tsm_bank_words() {
+    // Two 128-byte-separated addresses alias bank 0. Two halfwords of one word broadcast.
+    for (auto dtype : {DataType::BF16, DataType::FP32}) {
+        DAG dag;
+        auto* n = add(dag, "read", TransferWork{OpType::LD_SRAM2REG}, 0, Tile(0,0,1,2));
+        n->data_type = dtype;
+        n->count_distinct_bank_words = true;
+        int size = n->element_size_bytes();
+        for (auto [second, penalty] : std::vector<std::pair<int,int>>{{0,0},{1,0},{128/size,1}}) {
+            n->lane_offsets = {0,second};
+            std::vector<int> bytes, conflicts;
+            compute_sram_subops(*n, size, &bytes, &conflicts);
+            check(bytes == std::vector<int>{2 * size} && conflicts == std::vector<int>{penalty},
+                  "incorrect bank-word service");
+        }
+    }
+    // Verify every native address in all four requests with a lane-major sentinel table.
+    DAG dag;
+    auto* n = add(dag, "read", TransferWork{OpType::LD_SRAM2REG}, 0, Tile(0,0,1,256));
+    n->data_type = DataType::BF16;
+    n->count_distinct_bank_words = true;
+    for (int lane = 0; lane < 32; ++lane)
+        for (int slot = 0; slot < 8; ++slot) n->fragment_offsets.push_back(8 * lane + slot);
+    int strides[Tile::kMaxDims], dims, elem;
+    compute_sram_address_params(*n, elem, strides, dims);
+    for (int reg = 0; reg < 4; ++reg)
+        for (int lane = 0; lane < 32; ++lane)
+            for (int half = 0; half < 2; ++half)
+                check(compute_sram_element_addr(*n, reg*64 + lane*2 + half, elem, strides, dims) ==
+                      static_cast<unsigned>(16*lane + 4*reg + 2*half), "wrong register/lane group");
+    std::vector<int> bytes, conflicts;
+    compute_sram_subops(*n, 4, &bytes, &conflicts);
+    check(bytes == std::vector<int>(4,128) && conflicts == std::vector<int>(4,3), "wrong x4 bank service");
+}
+
 int main(int argc, char** argv) {
     if (argc == 2) {
         const std::map<std::string,void(*)()> cases{
+            {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
             {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy",write_miss_policy},
             {"work_validation",work_validation}, {"cooperative_timing",cooperative_timing},
             {"slot_reuse",slot_reuse}, {"destination_port",destination_port},

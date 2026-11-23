@@ -66,34 +66,56 @@ instruction timing and device assumptions. FA3 currently has an H100 builder onl
 
 ### Import a TileLang PPU device module
 
-For a compiled BF16 GEMM, pass the device-side TIR serialized by
-`tvm.ir.save_json(device_mod)` to the Python frontend. It uses the Python
-standard library and the native `gtsim_ir` executable.
+Pass the device-side TIR serialized by `tvm.ir.save_json(device_mod)` to the
+Python frontend. The importer assigns tensor IDs in kernel parameter order and
+derives loads, stores, SIMD operations and their data dependencies from buffer
+accesses and expressions. It uses the Python standard library and the native
+`gtsim_ir` executable.
 
 ```bash
-python3 scripts/gtsim_tilelang.py device.json --sim ./build/gtsim_ir \
-  --dag kernel.dag --timeline timeline.tsv
+python3 scripts/gtsim_tilelang.py tests/data/tilelang/tail_add_fp32.json.gz \
+  --sim ./build/gtsim_ir --dag kernel.dag --timeline timeline.tsv
 ./build/gtsim_ir < kernel.dag
 ```
 
-The frontend expands static loops and full 32-lane warps. It imports the
-warp-issued AIU rectangles or per-lane vector copies, explicit group commits
-and waits, block barriers, swizzled fragment reads, BF16 `m16n16k16` MMA,
-accumulator initialization, casts and output writes. The timeline and replayable
-DAG share node IDs. A wait depends on completion of the retired groups. A block
-barrier joins participating warps and prior synchronous TSM accesses.
+The supported PPU 1.5 subset covers static launches and serial/unrolled loops,
+flattened compact global buffers of FP16, BF16 or FP32, local fragments,
+scalar and contiguous per-lane vector copies, casts, and elementwise add,
+subtract and multiply. Static index comparisons in `IfThenElse` select the
+participating lanes. Warp formation uses x-fastest thread order across block
+dimensions. Each active lane contributes its own addresses and bytes. Distinct
+global parameters represent distinct allocations. The importer expects race-free
+kernels. Data-dependent branches, reductions and unsupported intrinsics report
+an import error.
 
-The supported input is the straight-line, static BF16/FP32 GEMM lowering from
+The BF16 GEMM path supports AIU copies with explicit commit/wait, CTA barriers,
+swizzled fragment reads and `m16n16k16` MMA. Time and occupancy estimates use
+the selected PPU profile. Supply `--register-bytes-per-block N` when register
+allocation is known. By default GEMM uses the profile estimate and other
+kernels use zero modeled register bytes, so registers do not limit their
+residency. V3 DAGs carry element types, the occupancy override, and all 256
+physical TSM element offsets of each supported BF16 x4 fragment. V1/V2 streams
+replay with their original fragment timing.
+
+For `tl.tix_ldmatrix_swzl`, mode 1 selects a 64-byte column panel and mode 0
+selects a 128-byte panel. The importer handles both transpose settings with
+`trans_block=0`, an eight-row-aligned origin and a packet wholly inside one
+panel. It checks the touched bytes against block TSM and any known compact view.
+The default profile models one 4-byte chunk per destination lane per request.
+Different words on the busiest bank serialize, while reads within one word
+share service. The hardware bank ports, broadcast behavior and service grouping
+still need measurement. [Calibration notes](docs/ppu-1.5-calibration.md)
+
+The compressed device modules in `tests/data/tilelang` come from
 `t-head/tilelang-for-sail` revision `cd65f13dbffffef1d72fed6620c74886cb1ab877`.
-The two compressed device modules in `tests/data/tilelang` are the AIU-on/off
-outputs for M=128, N=64, K=96, tile 64×64×32, two stages. Unsupported statements,
-predicated copies and unknown intrinsics produce errors. Register occupancy uses
-the profile's per-block estimate. Fragment bank timing, AIU service and control
-instruction cost use the existing simulator models. Simulation covers performance
-events through output retirement; it does not execute numeric GEMM results.
-
-To replay the included example, use `tests/data/tilelang/aiu_on.json.gz` or
-`tests/data/tilelang/aiu_off.json.gz` in place of `device.json` above.
+They include AIU-on/off GEMM, FP16 and BF16 copy, a two-dimensional FP32 copy,
+FP32 add with full and partial output tiles, and a fused FP32 expression
+`(X + Y) * (X - Y)` with FP16 output. In `tail_add_fp32.json.gz`,
+273 elements span three 128-element tiles. The final tile has 17 active lanes.
+The DAG and timeline share node IDs so each dependency can be checked against
+its simulated issue and completion cycles. The TSV records command acceptance
+in `issue` and the actual release of I edges in `issue_release`. For TSM reads
+it also reports the bytes and modeled bank penalty of each subrequest.
 
 Run the smoke tests with `ctest --test-dir build --output-on-failure`. The
 checked reference outputs are in

@@ -129,15 +129,20 @@ void Architecture::bind(DAGNode& node) const {
         node.direct_to_last_level = path.direct_to_last_level;
     }
     if (!node.lane_offsets.empty()) {
+        int active = static_cast<int>(node.lane_offsets.size());
         if (!std::holds_alternative<TransferWork>(node.work) ||
-            node.lane_offsets.size() != static_cast<size_t>(node.lanes) ||
-            node.tile.element_count() % node.lanes != 0)
+            active > node.lanes || node.tile.element_count() % active != 0)
             reject("invalid vectorized warp access");
-        int width = node.tile.element_count() / node.lanes;
+        int width = node.tile.element_count() / active;
         for (int offset : node.lane_offsets)
             if (offset < 0 || offset > std::numeric_limits<int>::max() - width)
                 reject("invalid lane offset");
         node.access_bytes = width * node.element_size_bytes();
     }
+    if (!node.fragment_offsets.empty() &&
+        (node.lanes != 32 || node.fragment_offsets.size() != 256 || node.tile.element_count() != 256 ||
+         node.op_type != OpType::LD_SRAM2REG || node.data_type != DataType::BF16 ||
+         !node.lane_offsets.empty() || node.access_bytes % 2 != 0 || 16 % node.access_bytes != 0))
+        reject("invalid BF16 x4 fragment access geometry");
 }
 } // namespace GTSim

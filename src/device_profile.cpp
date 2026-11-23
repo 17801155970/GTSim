@@ -149,14 +149,17 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
     a.instructions["ppu15.vector_load"] = {OpType::LD_DRAM2REG, "LD"};
     a.instructions["ppu15.shared_store"] = {OpType::ST_REG2SRAM, "ST"};
-    a.instructions.at("ppu15.vector_load").types = {DataType::BF16};
-    a.instructions.at("ppu15.shared_store").types = {DataType::BF16};
+    a.instructions["ppu15.shared_load"] = {OpType::LD_SRAM2REG, "LD"};
+    for (const char* op : {"add", "sub", "mul", "cast", "move", "fill"})
+        a.instructions[std::string("ppu15.") + op] = {OpType::COMPUTE, "SIMD"};
+    for (const char* op : {"vector_load", "shared_store", "shared_load", "store", "add", "sub", "mul",
+                           "cast", "move", "fill"})
+        a.instructions.at(std::string("ppu15.") + op).types = {DataType::FP16, DataType::BF16, DataType::FP32};
     a.instructions["ppu15.clear"] = {OpType::COMPUTE, "SIMD"};
     for (const char* op : {"ppu15.commit", "ppu15.wait", "ppu15.sync"})
         a.instructions[op] = {OpType::BARRIER, ""};
     a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
-    a.instructions.at("ppu15.store").types = {DataType::BF16};
 }
 
 } // namespace

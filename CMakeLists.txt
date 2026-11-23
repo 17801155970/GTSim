@@ -44,7 +44,7 @@ if(BUILD_TESTING)
   target_include_directories(portability_tests PRIVATE workloads/gemm)
   add_test(NAME architecture_portability COMMAND portability_tests)
   foreach(scenario dynamic_collectives write_miss_policy work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
-                   dram_service fu_arbitration output_write_timing)
+                   dram_service fu_arbitration output_write_timing issue_release_timing tsm_bank_words)
     add_test(NAME ${scenario} COMMAND portability_tests ${scenario})
   endforeach()
   add_test(NAME gemm_smoke COMMAND gtsim_gemm 512 512 512)
@@ -53,6 +53,8 @@ if(BUILD_TESTING)
   if(Python3_Interpreter_FOUND)
     add_test(NAME tilelang_device_ir
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir>)
+    add_test(NAME tilelang_pointwise_ir
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir> pointwise)
     add_test(NAME architecture_cli
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_cli.py
               $<TARGET_FILE:gtsim_gemm> $<TARGET_FILE:gtsim_fa3> ${CMAKE_CURRENT_SOURCE_DIR}/configs)
