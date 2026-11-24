@@ -373,9 +373,9 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     if (node->issue_interval > 0) issue_span_override = node->issue_interval;
     int selected = pipe->work_rate
         ? pipe->issue_work(node->id, current_cycle, std::get<VectorWork>(node->work).elements,
-                           node->service_elements_per_cycle, node->service_tail_cycles)
+                           node->service_elements_per_cycle, node->service_tail_cycles, &node->fu_service_cycles)
         : pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override,
-                           node->result_latency, instance);
+                           node->result_latency, instance, &node->fu_service_cycles);
     if (subop_index == 0) node->first_fu_instance = selected;
     if (node->total_transactions > 1 && pipe->instances->multiple())
         node->batch_fu_instances.push_back(selected);

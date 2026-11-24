@@ -10,6 +10,7 @@
 #include <map>
 #include <initializer_list>
 #include <string>
+#include <string_view>
 #include <vector>
 #include <unordered_map>
 
@@ -173,6 +174,19 @@ enum class DataType {
     UINT64
 };
 
+inline DataType parse_element_type(std::string_view type) {
+    constexpr std::pair<std::string_view, DataType> types[] = {
+        {"float16", DataType::FP16}, {"bfloat16", DataType::BF16}, {"float32", DataType::FP32},
+        {"float8_e4m3", DataType::FP8}, {"float8_e8m0fnu", DataType::FP8_E8M0},
+        {"float4_e2m1fn", DataType::FP4_E2M1}, {"bool", DataType::BOOL},
+        {"int8", DataType::INT8}, {"uint8", DataType::UINT8}, {"int16", DataType::INT16},
+        {"uint16", DataType::UINT16}, {"int32", DataType::INT32}, {"uint32", DataType::UINT32},
+        {"int64", DataType::INT64}, {"uint64", DataType::UINT64}};
+    for (const auto& [name, dtype] : types)
+        if (type == name) return dtype;
+    throw std::invalid_argument("unsupported element type: " + std::string(type));
+}
+
 inline int bytes_per_element(DataType type) {
     switch (type) {
         case DataType::FP16:
@@ -214,6 +228,7 @@ struct VectorWork {
     int elements;
     int reduction_axis = -1, reduction_length = 0;
     std::optional<DataType> result_type = std::nullopt;
+    int conversion_pack = 0; // Elements per lane in the imported IR conversion. Zero means unspecified.
 };
 struct TransferWork {
     OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
@@ -245,6 +260,7 @@ public:
     int accepted_transactions = 0, expected_requests = 0;
     int issue_interval = 0, result_latency = -1, read_latency = -1, batch_elements = 0;
     int service_elements_per_cycle = 0, service_tail_cycles = -1;
+    double fu_service_cycles = 0;
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
     bool coalesce_copy_command = false;

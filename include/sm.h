@@ -32,7 +32,14 @@ public:
 
     BlockResources capacity, used;
     std::map<int, BlockResources> requirements;
-    bool admit(int tb);
+    struct ResidencyEvent {
+        int cycle, block, resident_blocks;
+        bool admitted;
+        BlockResources used;
+    };
+    bool track_residency = false;
+    std::vector<ResidencyEvent> residency;
+    bool admit(int tb, int cycle = 0);
     int max_concurrent_blocks;  // Maximum concurrent thread blocks per SM
 
     // Thread block residency scheduling

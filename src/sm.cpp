@@ -4,7 +4,7 @@
 
 namespace GTSim {
 
-bool SM::admit(int tb) {
+bool SM::admit(int tb, int cycle) {
     const auto& need = requirements.at(tb);
     if (static_cast<int>(resident_tb_ids.size()) >= max_resident_tbs ||
         need.warps > capacity.warps - used.warps ||
@@ -14,6 +14,7 @@ bool SM::admit(int tb) {
     used.register_bytes += need.register_bytes;
     used.shared_bytes += need.shared_bytes;
     resident_tb_ids.insert(tb);
+    if (track_residency) residency.push_back({cycle, tb, static_cast<int>(resident_tb_ids.size()), true, used});
     for (auto* sp : sps) sp->sp_scheduler->on_tb_dispatch(tb);
     return true;
 }
@@ -57,7 +58,7 @@ bool SM::dispatch_next_tb(int current_cycle) {
         return false;  // Dispatch delay not yet satisfied
     }
 
-    if (!admit(waiting_tb_queue.front())) return false;
+    if (!admit(waiting_tb_queue.front(), current_cycle)) return false;
     waiting_tb_queue.pop();
     if (!tb_dispatch_ready.empty()) tb_dispatch_ready.pop_front();
     return true;
@@ -176,6 +177,8 @@ void SM::step(int current_cycle, L2Cache* l2,
         used.warps -= need.warps;
         used.register_bytes -= need.register_bytes;
         used.shared_bytes -= need.shared_bytes;
+        if (track_residency)
+            residency.push_back({current_cycle, tb_id, static_cast<int>(resident_tb_ids.size()), false, used});
         if (block_schedule_latency_cycles > 0) {
             tb_dispatch_ready.push_back(current_cycle + block_schedule_latency_cycles);
         } else {

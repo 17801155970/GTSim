@@ -5,6 +5,7 @@
 #include <limits>
 #include <set>
 #include <stdexcept>
+#include <tuple>
 
 namespace GTSim {
 
@@ -26,6 +27,11 @@ struct InstructionModel {
     std::optional<DataType> result_type = std::nullopt;
     int service_elements_per_cycle = 0; // 0 inherits the CU component rate
     int service_tail_cycles = -1;       // -1 inherits the component tail
+};
+
+struct ConversionTiming {
+    std::string pipeline;
+    int elements_per_cycle, tail_cycles;
 };
 
 struct AccessPath {
@@ -62,6 +68,7 @@ struct Architecture {
     std::map<std::string, int> fu_instances;
     std::map<std::string, PipelineConfig> pipelines;
     std::set<std::string> work_rate_pipelines;
+    std::map<std::tuple<DataType, DataType, int>, ConversionTiming> conversions;
     std::map<std::string, InstructionModel> instructions;
     std::map<OpType, AccessPath> paths;
     LocalCacheConfig local_cache;

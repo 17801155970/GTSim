@@ -300,7 +300,7 @@ public:
     std::vector<int> node_id_to_sm;
     std::size_t completed_node_count;
 
-    Simulator(DAG* input_dag, const SimulatorConfig& cfg = SimulatorConfig())
+    Simulator(DAG* input_dag, const SimulatorConfig& cfg = SimulatorConfig(), bool trace_residency = false)
         : config(cfg), dag(input_dag), cycle(0), log_file(nullptr), output_stream(&std::cout),
           completed_node_count(0) {
 
@@ -444,6 +444,7 @@ public:
                 int tb = node->thread_block_id;
                 sm_inst->requirements.try_emplace(tb, dag->block_resources.at(tb));
             }
+            sm_inst->track_residency = trace_residency;
             sm_inst->initialize_tb_scheduler(sm_nodes);
         }
 

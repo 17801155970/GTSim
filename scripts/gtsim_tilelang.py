@@ -2,8 +2,11 @@
 """Import a statically shaped PPU 1.5 device TIR module and run its GTSim DAG."""
 import argparse
 from collections import Counter, defaultdict, deque
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 import gzip
+import hashlib
+from itertools import islice
 import json
 from math import prod
 import operator
@@ -12,6 +15,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
@@ -76,6 +80,7 @@ class TIR:
         functions = self.data(root["functions"], "ffi.Map")
         require(len(functions) == 2, "expected one device PrimFunc")
         fn = self.data(functions[1], "tirx.PrimFunc")
+        self.kernel = self.data(self.data(functions[0], "ir.GlobalVar")["name_hint"])
         self.body = fn["body"]
         self.params = self.data(fn["params"], "ffi.Array")
         self.tensors = {}
@@ -226,6 +231,7 @@ class Node:
     fragment_offsets: tuple = ()
     copy_destination_byte: int = None
     result_dtype: str = None
+    conversion_pack: int = 0
     matrix_shape: tuple = ()
     matrix_input: str = "bfloat16"
 
@@ -661,6 +667,7 @@ class Block:
         if result_dtype:
             self.nodes[n].detail["to"] = result_dtype
             self.nodes[n].result_dtype = result_dtype
+            self.nodes[n].conversion_pack = width
         return {n}, []
 
     def store(self, w, stmt, env):
@@ -1072,56 +1079,194 @@ class Block:
             raise ValueError(f"unsupported statement {kind} at node {ref}")
 
 
-def build(document, inputs=None):
-    ir = TIR(document, inputs)
+def launch_geometry(ir):
     launch = ir.launch
     require(all(tag in {"blockIdx.x", "blockIdx.y", "blockIdx.z", "threadIdx.x", "threadIdx.y",
                         "threadIdx.z"} and extent > 0 for tag, extent in launch.items()), "invalid launch")
     tx, ty, tz = (launch.get("threadIdx." + axis, 1) for axis in "xyz")
-    warps = (tx * ty * tz + 31) // 32
-    nx, ny, nz = (launch.get("blockIdx." + axis, 1) for axis in "xyz")
+    grid = tuple(launch.get("blockIdx." + axis, 1) for axis in "xyz")
+    return grid, tx * ty * tz
+
+
+def build_block(ir, grid, warps, block_id):
+    nx, ny, _ = grid
+    z, linear = divmod(block_id, nx * ny)
+    y, x = divmod(linear, nx)
+    if ir.swizzle:
+        panel, offset = divmod(linear, nx * ir.swizzle)
+        height = min(ir.swizzle, ny - panel * ir.swizzle)
+        x, y = divmod(offset, height)
+        if panel % 2:
+            x = nx - 1 - x
+        y += panel * ir.swizzle
     nodes = []
-    for block_id in range(nx * ny * nz):
-        z, linear = divmod(block_id, nx * ny)
-        y, x = divmod(linear, nx)
-        if ir.swizzle:
-            panel, offset = divmod(linear, nx * ir.swizzle)
-            height = min(ir.swizzle, ny - panel * ir.swizzle)
-            x, y = divmod(offset, height)
-            if panel % 2:
-                x = nx - 1 - x
-            y += panel * ir.swizzle
-        coords = {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}
-        block = Block(ir, block_id, coords, warps, nodes)
-        block.walk(ir.body, {**ir.bindings, "read_integer": block.read_integer})
-        require(all(not w.pending and not any(w.groups) for w in block.warps),
-                "unwaited AIU transfers at kernel exit")
-    return (nx * ny * nz, warps, ir.shared), nodes
+    block = Block(ir, block_id, {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}, warps, nodes)
+    block.walk(ir.body, {**ir.bindings, "read_integer": block.read_integer})
+    require(all(not w.pending and not any(w.groups) for w in block.warps),
+            "unwaited AIU transfers at kernel exit")
+    return nodes
+
+
+def build(document, inputs=None):
+    ir = TIR(document, inputs)
+    grid, threads = launch_geometry(ir)
+    warps = (threads + 31) // 32
+    launch = (prod(grid), warps, ir.shared)
+    nodes = []
+    for block_id in range(launch[0]):
+        group = build_block(ir, grid, warps, block_id)
+        base = len(nodes)
+        for node in group:
+            node.deps = {(event, base + parent) for event, parent in node.deps}
+        nodes.extend(group)
+    return launch, nodes
+
+
+def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0, spill_state="unknown"):
+    require(register_bytes is None or register_bytes >= 0, "negative register allocation")
+    budget = -1 if register_bytes is None else register_bytes
+    source = source or ("unknown" if register_bytes is None else "explicit")
+    yield "GTSIM_PPU15_DAG_V5 " + " ".join(map(str, (*launch, budget, source, granularity, spill_state))) + "\n"
+    base = 0
+    for nodes in groups:
+        for i, n in enumerate(nodes, base):
+            row = ["node", i, n.block, n.warp, n.op, n.dtype, n.tensor, *n.tile, len(n.lanes), *n.lanes]
+            if n.fragment_offsets:
+                row.extend(n.fragment_offsets)
+            row.append(len(n.deps))
+            for event, parent in sorted(n.deps):
+                row.extend((event, base + parent))
+            if n.copy_destination_byte is not None:
+                row.extend(("copy", n.copy_destination_byte))
+            elif n.result_dtype is not None:
+                row.extend(("convert", n.result_dtype, n.conversion_pack))
+            elif n.matrix_shape:
+                row.extend(("matrix", *n.matrix_shape, n.matrix_input, n.dtype))
+            else:
+                row.append("-")
+            row.append(",".join(f"{key}={value}" for key, value in sorted(n.detail.items())) or "-")
+            yield " ".join(map(str, row)) + "\n"
+        base += len(nodes)
+    yield f"end {base}\n"
 
 
 def serialize(launch, nodes, register_bytes=None):
-    require(register_bytes is None or register_bytes >= 0, "negative register allocation")
-    budget = -1 if register_bytes is None else register_bytes
-    lines = ["GTSIM_PPU15_DAG_V4 " + " ".join(map(str, (*launch, budget)))]
-    for i, n in enumerate(nodes):
-        row = ["node", i, n.block, n.warp, n.op, n.dtype, n.tensor, *n.tile, len(n.lanes), *n.lanes]
-        if n.fragment_offsets:
-            row.extend(n.fragment_offsets)
-        row.append(len(n.deps))
-        for edge in sorted(n.deps):
-            row.extend(edge)
-        if n.copy_destination_byte is not None:
-            row.extend(("copy", n.copy_destination_byte))
-        elif n.result_dtype is not None:
-            row.extend(("convert", n.result_dtype))
-        elif n.matrix_shape:
-            row.extend(("matrix", *n.matrix_shape, n.matrix_input, n.dtype))
-        else:
-            row.append("-")
-        row.append(",".join(f"{key}={value}" for key, value in sorted(n.detail.items())) or "-")
-        lines.append(" ".join(map(str, row)))
-    lines.append(f"end {len(nodes)}")
-    return "\n".join(lines) + "\n"
+    return "".join(dag_lines(launch, [nodes], register_bytes))
+
+
+def backend_resources(report, ir, grid, threads, tir_digest, input_digest, override):
+    registers, granularity, status, by_block = None, 0, "unknown", defaultdict(list)
+    if report is not None:
+        require(isinstance(report, dict) and report.get("version") == 1, "expected a version 1 backend report")
+        expected = dict(arch="ppu_15", kernel=ir.kernel, threads_per_block=threads, grid=list(grid),
+                        tir_sha256=tir_digest, inputs_sha256=input_digest)
+        for field, value in expected.items():
+            require(report.get(field) == value, f"backend report does not match {field}")
+        require(isinstance(report.get("compiler"), str) and report["compiler"].strip() and
+                re.fullmatch("[0-9a-f]{64}", str(report.get("binary_sha256"))),
+                "backend report requires compiler identity and binary SHA-256")
+        registers = report.get("register_bytes_per_block")
+        granularity = report.get("register_allocation_granularity_bytes", 0)
+        require(registers is None or (type(registers) is int and 0 <= registers < 2**31),
+                "invalid backend register allocation")
+        require(type(granularity) is int and 0 <= granularity < 2**31 and
+                (not granularity or (registers is not None and registers % granularity == 0)),
+                "invalid backend register granularity")
+        status = report.get("spill_status", "unknown")
+        records = report.get("spills", [])
+        require(status in ("unknown", "none", "trace") and isinstance(records, list) and
+                bool(records) == (status == "trace"), "inconsistent backend spill coverage")
+        for event in records:
+            require(isinstance(event, dict) and type(event.get("block")) is int and
+                    0 <= event["block"] < prod(grid), "invalid block in spill trace")
+            by_block[event["block"]].append(event)
+    source = "backend" if registers is not None else "unknown"
+    if override is not None:
+        registers, source, granularity = override, "explicit", 0
+    return dict(register_bytes=registers, source=source, granularity=granularity, spill_state=status), by_block
+
+
+def insert_spills(nodes, records, tensor):
+    anchors = defaultdict(list)
+    for record in records:
+        at, width = record.get("before_node"), record.get("bytes_per_lane")
+        starts, dependencies = record.get("byte_offsets"), record.get("depends_on", [])
+        require(type(at) is int and 0 <= at < len(nodes) and record.get("warp") == nodes[at].warp and
+                record.get("op") in ("spill_store", "spill_reload"), "invalid spill operation or CTA-local anchor")
+        require(type(width) is int and 0 < width <= 2**31 // 32 - 1 and
+                isinstance(starts, list) and 0 < len(starts) <= 32 and
+                all(type(i) is int and 0 <= i < 2**63 - width for i in starts), "invalid spill byte footprint")
+        require(isinstance(dependencies, list) and all(type(i) is int and 0 <= i < at for i in dependencies),
+                "spill dependencies must refer to earlier CTA-local nodes")
+        anchors[at].append((record["op"], width, starts, dependencies))
+
+    mapped, previous_spill, result = [], {}, []
+    for i, node in enumerate(nodes):
+        deps = {(event, mapped[parent]) for event, parent in node.deps}
+        for op, width, starts, dependencies in anchors.get(i, ()):
+            predecessors = deps | {("D", mapped[p]) for p in dependencies}
+            if node.warp in previous_spill:
+                predecessors.add(("D", previous_spill[node.warp]))
+            previous_spill[node.warp] = len(result)
+            deps.add(("D", len(result)))
+            result.append(Node(op, node.block, node.warp, tensor=tensor, dtype="uint8", lanes=tuple(starts),
+                               tile=(0, 0, 1, len(starts) * width, 0), deps=predecessors,
+                               detail=dict(address_space="local_stack", before_node=i)))
+        node.deps = deps
+        mapped.append(len(result))
+        result.append(node)
+    return result
+
+
+def init_worker(document, inputs):
+    global worker_ir
+    worker_ir = TIR(document, inputs)
+
+
+def worker_block(spec):
+    return build_block(worker_ir, *spec)
+
+
+def block_groups(document, inputs, ir, grid, warps, jobs):
+    specs = ((grid, warps, i) for i in range(prod(grid)))
+    if jobs == 1:
+        for spec in specs:
+            yield build_block(ir, *spec)
+        return
+    with ProcessPoolExecutor(max_workers=jobs, initializer=init_worker, initargs=(document, inputs)) as pool:
+        # Bound pending results and preserve the serial CTA/ID order.
+        while batch := list(islice(specs, jobs)):
+            yield from pool.map(worker_block, batch)
+
+
+def file_digest(path):
+    with path.open("rb") as source:
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def record_simulation(manifest, output):
+    for line in output.splitlines():
+        if line.startswith("Profile: "):
+            path = Path(line.split(": ", 1)[1])
+            manifest["profile"] = dict(path=str(path), text=path.read_text(), sha256=file_digest(path))
+        if line.startswith(("Local cache ", "Device cache request/")):
+            name, raw = line.split(" request/hit/downstream bytes: ")
+            values, downstream = raw.split(", downstream read/write bytes: ")
+            req, hit, forwarded = map(int, values.split("/"))
+            read, write = map(int, downstream.split("/"))
+            manifest.setdefault("cache", {})[name] = dict(request=req, hit=hit, downstream=forwarded,
+                                                           downstream_read=read, downstream_write=write)
+        if line.startswith("Kernel completion cycle"):
+            manifest["completion_cycle"] = int(line.rsplit(" ", 1)[1])
+        if line.startswith(("Register allocation source: ", "Modeled register bytes/block: ", "Backend spill coverage: ")):
+            key, value = line.split(": ", 1)
+            manifest.setdefault("effective_resources", {})[key] = value
+        if line.startswith("Spill store/reload logical bytes: "):
+            store, reload = map(int, line.split(": ", 1)[1].split("/"))
+            manifest["spill_logical_bytes"] = dict(store=store, reload=reload)
 
 
 def main():
@@ -1129,27 +1274,92 @@ def main():
     parser.add_argument("device_json", type=Path)
     parser.add_argument("--sim", help="gtsim_ir executable (default: installed sibling or PATH)")
     parser.add_argument("--dag", type=Path, help="also save the replayable native DAG")
-    parser.add_argument("--register-bytes-per-block", type=int, help="measured register allocation for occupancy")
+    parser.add_argument("--register-bytes-per-block", type=int, help="explicit occupancy override in allocated bytes")
+    parser.add_argument("--backend-report", type=Path, help="matching backend allocation and optional spill trace JSON")
+    parser.add_argument("--jobs", type=int, default=1, help="parallel CTA builders (default 1)")
     parser.add_argument("--timeline", type=Path, help="save simulated node issue/read/completion cycles")
+    parser.add_argument("--timeline-blocks", help="only write these comma-separated CTA IDs to the timeline")
+    parser.add_argument("--residency", type=Path, help="save CU admission and retirement events")
+    parser.add_argument("--report", type=Path, help="save reproducible run inputs, profile, cache results, and status")
     parser.add_argument("--inputs", type=Path, help="JSON by parameter name with integer scalars and flat read-only tensors")
     args = parser.parse_args()
-    paths = [p.resolve() for p in (args.device_json, args.inputs, args.dag, args.timeline) if p]
-    require(len(set(paths)) == len(paths), "TIR, input values, DAG and timeline must use different files")
+    paths = [p.resolve() for p in (args.device_json, args.inputs, args.dag, args.timeline,
+                                  args.backend_report, args.residency, args.report) if p]
+    require(len(set(paths)) == len(paths), "input and output paths must be distinct")
+    require(args.jobs > 0, "--jobs must be positive")
+    require(not args.timeline_blocks or args.timeline, "--timeline-blocks requires --timeline")
     opener = gzip.open if args.device_json.suffix == ".gz" else open
-    inputs = json.loads(args.inputs.read_text(encoding="utf-8")) if args.inputs else None
-    require(inputs is None or isinstance(inputs, dict), "expected a JSON object for kernel inputs")
-    with opener(args.device_json, "rt", encoding="utf-8") as source:
-        launch, nodes = build(json.load(source), inputs)
-    stream = serialize(launch, nodes, args.register_bytes_per_block)
-    if args.dag:
-        args.dag.write_text(stream, encoding="utf-8")
-    binary = args.sim or shutil.which("gtsim_ir", path=str(Path(__file__).resolve().parent)) or "gtsim_ir"
-    command = [binary]
-    if args.timeline:
-        command.extend(["--timeline", str(args.timeline)])
-    print(f"Imported {launch[0]} blocks, {launch[1]} warps/block, {launch[2]} shared bytes/block",
-          dict(sorted(Counter(n.op for n in nodes).items())), flush=True)
-    return subprocess.run(command, input=stream, text=True).returncode
+    manifest = dict(status="failed", jobs=args.jobs)
+    try:
+        input_raw = args.inputs.read_bytes() if args.inputs else None
+        inputs = json.loads(input_raw) if input_raw is not None else None
+        require(inputs is None or isinstance(inputs, dict), "expected a JSON object for kernel inputs")
+        with opener(args.device_json, "rb") as source:
+            raw = source.read()
+        document = json.loads(raw)
+        ir = TIR(document, inputs)
+        grid, threads = launch_geometry(ir)
+        warps = (threads + 31) // 32
+        launch = (prod(grid), warps, ir.shared)
+        digest = hashlib.sha256(raw).hexdigest()
+        input_digest = hashlib.sha256(input_raw).hexdigest() if input_raw is not None else None
+        report = json.loads(args.backend_report.read_bytes()) if args.backend_report else None
+        resources, spills = backend_resources(report, ir, grid, threads, digest, input_digest,
+                                               args.register_bytes_per_block)
+        manifest.update(kernel=ir.kernel, target="ppu_15", grid=grid, threads_per_block=threads,
+                        tir_path=str(args.device_json.resolve()), tir_sha256=digest,
+                        inputs=inputs, inputs_sha256=input_digest, resources=resources, backend_report=report)
+        manifest["integer_tensor_summary"] = {
+            name: dict(entries=len(values), nonnegative_entries=sum(v >= 0 for v in values),
+                       distinct_nonnegative=len({v for v in values if v >= 0}),
+                       negative_counts=dict(Counter(v for v in values if v < 0)))
+            for name, values in (inputs or {}).items() if isinstance(values, list)
+        }
+
+        def counted_groups():
+            for block_id, nodes in enumerate(block_groups(document, inputs, ir, grid, warps, args.jobs)):
+                if block_id in spills:
+                    nodes = insert_spills(nodes, spills[block_id], len(ir.params) + len(ir.nodes) + block_id)
+                counts.update(n.op for n in nodes)
+                yield nodes
+
+        counts = Counter()
+        binary = args.sim or shutil.which("gtsim_ir", path=str(Path(__file__).resolve().parent)) or "gtsim_ir"
+        command = [binary]
+        for option, argument in (("--timeline", args.timeline), ("--timeline-blocks", args.timeline_blocks),
+                                 ("--residency", args.residency)):
+            if argument:
+                command.extend((option, str(argument)))
+        with tempfile.TemporaryFile(mode="w+b") as stream:
+            for line in dag_lines(launch, counted_groups(), **resources):
+                stream.write(line.encode())
+            stream.seek(0)
+            if args.dag:
+                with args.dag.open("wb") as output:
+                    shutil.copyfileobj(stream, output)
+                stream.seek(0)
+            print(f"Imported {launch[0]} blocks, {launch[1]} warps/block, {launch[2]} shared bytes/block",
+                  dict(sorted(counts.items())), flush=True)
+            manifest["nodes"] = dict(counts)
+            if args.report:
+                resolved = Path(shutil.which(binary) or binary).resolve()
+                manifest["simulator"] = dict(executable=str(resolved), sha256=file_digest(resolved))
+                manifest["timeline_blocks"] = args.timeline_blocks
+            result = subprocess.run(command, stdin=stream, text=True, capture_output=bool(args.report))
+        if args.report:
+            sys.stdout.write(result.stdout)
+            sys.stderr.write(result.stderr)
+            record_simulation(manifest, result.stdout)
+            if result.stderr:
+                manifest["diagnostic"] = result.stderr
+        manifest.update(status="passed" if result.returncode == 0 else "failed", returncode=result.returncode)
+        return result.returncode
+    except Exception as error:
+        manifest["diagnostic"] = str(error)
+        raise
+    finally:
+        if args.report:
+            args.report.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

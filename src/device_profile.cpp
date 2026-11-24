@@ -7,6 +7,7 @@
 #include <fstream>
 #include <limits>
 #include <map>
+#include <sstream>
 
 #if defined(_WIN32)
 #define NOMINMAX
@@ -96,6 +97,13 @@ public:
         catch (const std::invalid_argument& e) { throw std::invalid_argument(key + ": " + e.what()); }
     }
     bool contains(const std::string& key) const { return entries.count(key) != 0; }
+    std::vector<std::string> keys_with_prefix(const std::string& prefix) const {
+        std::vector<std::string> keys;
+        for (auto it = entries.lower_bound(prefix); it != entries.end() &&
+             it->first.compare(0, prefix.size(), prefix) == 0; ++it)
+            keys.push_back(it->first);
+        return keys;
+    }
     double rate(const std::string& key) {
         auto value = take(key);
         size_t used = 0;
@@ -173,6 +181,10 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
     a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
     a.instructions["ppu15.vector_load"] = {OpType::LD_DRAM2REG, "LD"};
+    a.instructions["ppu15.spill_reload"] = {OpType::LD_DRAM2REG, "LD"};
+    a.instructions["ppu15.spill_store"] = {OpType::ST_REG2DRAM, "ST"};
+    a.instructions.at("ppu15.spill_reload").types = {DataType::UINT8};
+    a.instructions.at("ppu15.spill_store").types = {DataType::UINT8};
     a.instructions["ppu15.shared_store"] = {OpType::ST_REG2SRAM, "ST"};
     a.instructions["ppu15.shared_load"] = {OpType::LD_SRAM2REG, "LD"};
     for (const char* op : {"add", "sub", "mul", "cast", "move", "fill"})
@@ -220,6 +232,20 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
     a.instructions.at("ppu15.cast_bf16").result_type = DataType::BF16;
+    for (const auto& key : s.keys_with_prefix("conversion.")) {
+        auto dot = key.find('.', 11);
+        auto pack_start = dot == std::string::npos ? dot : key.find('.', dot + 1);
+        if (pack_start == std::string::npos) throw std::invalid_argument("expected conversion.SRC.DST.PACK");
+        auto source = parse_element_type(key.substr(11, dot - 11));
+        auto result = parse_element_type(key.substr(dot + 1, pack_start - dot - 1));
+        auto pack = integer(key.substr(pack_start + 1), 1);
+        std::istringstream value(s.take(key));
+        std::string component, elements, tail, extra;
+        if (!(value >> component >> elements >> tail) || (value >> extra) || !a.work_rate_pipelines.count(component))
+            throw std::invalid_argument(key + ": expected COMPONENT ELEMENTS_PER_CYCLE TAIL_CYCLES");
+        a.conversions.emplace(std::make_tuple(source, result, pack),
+                              ConversionTiming{component, integer(elements, 1), integer(tail, 0)});
+    }
 }
 
 } // namespace

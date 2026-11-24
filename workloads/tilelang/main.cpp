@@ -4,10 +4,12 @@
 #include <charconv>
 #include <cstdint>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
 #include <sstream>
+#include <set>
 #include <string_view>
 
 using namespace GTSim;
@@ -25,29 +27,10 @@ std::int64_t offset(std::istream& in) {
     return value;
 }
 
-DataType element_type(const std::string& dtype) {
-    if (dtype == "bfloat16") return DataType::BF16;
-    if (dtype == "float16") return DataType::FP16;
-    if (dtype == "float32") return DataType::FP32;
-    if (dtype == "float8_e4m3") return DataType::FP8;
-    if (dtype == "float8_e8m0fnu") return DataType::FP8_E8M0;
-    if (dtype == "float4_e2m1fn") return DataType::FP4_E2M1;
-    if (dtype == "bool") return DataType::BOOL;
-    if (dtype == "int8") return DataType::INT8;
-    if (dtype == "uint8") return DataType::UINT8;
-    if (dtype == "int16") return DataType::INT16;
-    if (dtype == "uint16") return DataType::UINT16;
-    if (dtype == "int32") return DataType::INT32;
-    if (dtype == "uint32") return DataType::UINT32;
-    if (dtype == "int64") return DataType::INT64;
-    if (dtype == "uint64") return DataType::UINT64;
-    throw std::invalid_argument("unsupported DAG element type: " + dtype);
-}
-
 DataType element_type(std::istream& in) {
     std::string dtype;
     in >> dtype;
-    return element_type(dtype);
+    return parse_element_type(dtype);
 }
 
 void write_subops(std::ostream& out, const std::vector<int>& values) {
@@ -65,7 +48,7 @@ std::string legacy_field(const std::string& detail, std::string_view key) {
     return {};
 }
 
-void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, int shared, std::string& detail) {
+void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v5, int shared, std::string& detail) {
     std::string tag;
     if (typed) in >> tag;
     auto* transfer = std::get_if<TransferWork>(&node.work);
@@ -78,6 +61,7 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, int sh
             transfer->shared_destination_byte = offset(in);
         } else if (tag == "convert" && cast) {
             vector->result_type = element_type(in);
+            if (v5) vector->conversion_pack = number(in);
         } else if (tag == "matrix" && matrix) {
             matrix->m = number(in, 1); matrix->n = number(in, 1); matrix->k = number(in, 1);
             matrix->input = element_type(in);
@@ -98,7 +82,7 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, int sh
     if (decoded && !typed && cast) {
         auto field = legacy_field(detail, "to");
         if (field.empty() && node.op == "ppu15.cast_bf16") field = "bfloat16";
-        vector->result_type = element_type(field);
+        vector->result_type = parse_element_type(field);
     }
     if (decoded && matrix && (node.tile.r != matrix->m || node.tile.c != matrix->n))
         throw std::invalid_argument("MMA tile disagrees with instruction shape");
@@ -114,16 +98,30 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, int sh
     }
 }
 
-void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std::string>& details) {
+int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std::string>& details) {
     std::string tag;
     in >> tag;
     const bool legacy = tag == "GTSIM_PPU15_DAG_V1";
-    const bool typed = tag == "GTSIM_PPU15_DAG_V4";
+    const bool v5 = tag == "GTSIM_PPU15_DAG_V5";
+    const bool typed = v5 || tag == "GTSIM_PPU15_DAG_V4";
     const bool decoded = typed || tag == "GTSIM_PPU15_DAG_V3";
     if (!legacy && !decoded && tag != "GTSIM_PPU15_DAG_V2")
         throw std::invalid_argument("expected a PPU15 DAG from gtsim_tilelang.py");
     int blocks = number(in, 1), warps = number(in, 1), shared = number(in);
     int registers = legacy ? cfg.gemm_register_bytes_per_block : number(in, -1);
+    std::string register_source = registers < 0 || legacy ? "unknown" : "explicit", spills = "unknown";
+    int granularity = 0;
+    if (v5) {
+        in >> register_source;
+        granularity = number(in);
+        in >> spills;
+        if ((register_source != "unknown" && register_source != "explicit" && register_source != "backend") ||
+            (registers < 0) != (register_source == "unknown") ||
+            (granularity && (register_source != "backend" || registers % granularity != 0)) ||
+            (spills != "unknown" && spills != "none" && spills != "trace"))
+            throw std::invalid_argument("invalid V5 register or spill provenance");
+    }
+    std::uint64_t spill_store_bytes = 0, spill_reload_bytes = 0;
     bool matrix_kernel = false;
     while (in >> tag && tag == "node") {
         int id = number(in), block = number(in), warp = number(in);
@@ -190,41 +188,103 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
             }
         }
         std::string detail;
-        bind_work(in, *node, typed, decoded, shared, detail);
+        bind_work(in, *node, typed, decoded, v5, shared, detail);
+        if (op == "spill_store" || op == "spill_reload") {
+            if (!v5 || spills != "trace" || dtype != DataType::UINT8 || !lanes)
+                throw std::invalid_argument("spill operations require a V5 trace and lane byte addresses");
+            (op == "spill_store" ? spill_store_bytes : spill_reload_bytes) += rows * cols;
+        }
         details.push_back(std::move(detail));
         dag.add_node(node.release());
     }
     if (tag != "end" || number(in, decoded ? 0 : 1) != static_cast<int>(dag.nodes.size()) || (in >> tag))
         throw std::invalid_argument("incomplete DAG or unexpected trailing data");
+    if (spills == "trace" && !(spill_store_bytes || spill_reload_bytes))
+        throw std::invalid_argument("spill trace contains no operations");
     if (registers < 0) registers = matrix_kernel ? cfg.gemm_register_bytes_per_block : 0;
     for (int b = 0; b < blocks; ++b)
         dag.block_resources[b] = {warps, registers, shared};
     std::cout << "Modeled register bytes/block: " << registers << '\n';
+    std::cout << "Register allocation source: " << register_source;
+    if (register_source == "unknown")
+        std::cout << (legacy || matrix_kernel ? " (profile matrix fallback)" : " (register constraint omitted)");
+    std::cout << ", allocation granularity bytes: ";
+    if (granularity) std::cout << granularity;
+    else std::cout << "unknown";
+    std::cout << '\n' << "Backend spill coverage: " << spills << '\n';
+    if (spills != "unknown")
+        std::cout << "Spill store/reload logical bytes: " << spill_store_bytes << '/' << spill_reload_bytes << '\n';
+    return blocks;
+}
+
+std::set<int> block_filter(std::string_view list, int blocks) {
+    std::set<int> result;
+    do {
+        auto comma = list.find(',');
+        auto item = list.substr(0, comma);
+        int block;
+        auto [end, error] = std::from_chars(item.data(), item.data() + item.size(), block);
+        if (error != std::errc{} || end != item.data() + item.size() || block < 0 || block >= blocks)
+            throw std::invalid_argument("invalid block ID in --timeline-blocks");
+        result.insert(block);
+        if (comma == std::string_view::npos) break;
+        list.remove_prefix(comma + 1);
+    } while (true);
+    return result;
+}
+
+void write_residency(std::ostream& out, const Simulator* simulator) {
+    out << "cu\tcycle\tblock\tevent\tresident_blocks\tused_warps\tused_register_bytes\tused_shared_bytes\n";
+    if (!simulator) return;
+    for (auto* cu : simulator->simulated_gpu->sms)
+        for (const auto& event : cu->residency)
+            out << cu->sm_id << '\t' << event.cycle << '\t' << event.block << '\t'
+                << (event.admitted ? "admit" : "retire") << '\t' << event.resident_blocks << '\t'
+                << event.used.warps << '\t' << event.used.register_bytes << '\t' << event.used.shared_bytes << '\n';
 }
 } // namespace
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 1 && !(argc == 3 && std::string(argv[1]) == "--timeline"))
-            throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv] < kernel.dag");
+        std::map<std::string_view, std::string_view> options;
+        for (int i = 1; i < argc; i += 2) {
+            std::string_view name(argv[i]);
+            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency") ||
+                !options.emplace(name, argv[i + 1]).second)
+                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] < kernel.dag");
+        }
+        if (options.count("--timeline-blocks") && !options.count("--timeline"))
+            throw std::invalid_argument("--timeline-blocks requires --timeline");
+        std::ios::sync_with_stdio(false);
         DAG dag;
         auto config = load_device_profile(DeviceArch::PPU15);
         config.workload_type = WorkloadType::PPU_DEVICE_IR;
         config.silence_mode = true;
         std::vector<std::string> details;
-        load(std::cin, dag, config, details);
+        const auto blocks = load(std::cin, dag, config, details);
+        auto filter = options.count("--timeline-blocks") ? block_filter(options.at("--timeline-blocks"), blocks) : std::set<int>{};
+        std::unique_ptr<Simulator> simulator;
         if (dag.nodes.empty()) {
             std::cout << "Total cycles: 0\nFinished: 0/0\n";
         } else {
-            Simulator simulator(&dag, config);
-            if (!simulator.run(100000000, true)) return 1;
+            simulator = std::make_unique<Simulator>(&dag, config, options.count("--residency") != 0);
+            if (!simulator->run(100000000, true)) return 1;
         }
-        if (argc == 3) {
-            std::ofstream out(argv[2]);
+        if (options.count("--residency")) {
+            std::ofstream out{std::string(options.at("--residency"))};
+            out.exceptions(std::ios::failbit | std::ios::badbit);
+            write_residency(out, simulator.get());
+            out.close();
+        }
+        if (options.count("--timeline")) {
+            std::ofstream out{std::string(options.at("--timeline"))};
             out.exceptions(std::ios::failbit | std::ios::badbit);
             out << "id\tblock\twarp\top\tissue\toperands_read\tend\tdetail\tissue_release"
-                   "\ttsm_subop_bytes\ttsm_bank_penalties\tcu\tfu_instance\tbatches_or_copy_transactions\n";
+                   "\ttsm_subop_bytes\ttsm_bank_penalties\tcu\tfu_instance\tbatches_or_copy_transactions"
+                   "\tcomponent\tfu_service_cycles\n";
+            out << std::setprecision(12);
             for (auto* n : dag.nodes) {
+                if (!filter.empty() && !filter.count(n->thread_block_id)) continue;
                 out << n->id << '\t' << n->thread_block_id << '\t' << n->warp_id << '\t' << n->op
                     << '\t' << n->event_cycles[static_cast<int>(NodeEvent::CommandAccepted)]
                     << '\t' << n->event_cycles[static_cast<int>(NodeEvent::OperandsRead)] << '\t' << n->end
@@ -232,7 +292,8 @@ int main(int argc, char** argv) {
                 write_subops(out, n->sram_subop_bytes);
                 out << '\t';
                 write_subops(out, n->sram_bank_penalties);
-                out << '\t' << n->sm_id << '\t' << n->first_fu_instance << '\t' << n->total_transactions << '\n';
+                out << '\t' << n->sm_id << '\t' << n->first_fu_instance << '\t' << n->total_transactions << '\t'
+                    << n->execution_pipeline << '\t' << n->fu_service_cycles << '\n';
             }
             out.close();
         }

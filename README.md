@@ -117,12 +117,30 @@ barrier settings are calibration inputs.
 
 The BF16 GEMM path supports AIU copies with explicit commit/wait, CTA barriers,
 swizzled fragment reads and `m16n16k16` MMA. Time and occupancy estimates use
-the selected PPU profile. Supply `--register-bytes-per-block N` when register
-allocation is known. By default GEMM uses the profile estimate and other
-kernels use zero modeled register bytes, so registers do not limit their
-residency. V4 DAGs carry element types, the occupancy override, all physical
-TSM offsets of each supported BF16 or FP8 x4 fragment, and typed work fields for copy
-destinations, conversions and MMA. The native reader also accepts V1–V3.
+the selected PPU profile. Supply a matching `--backend-report` for the
+allocated register budget, or set `--register-bytes-per-block N` for an
+explicit override. With unknown allocation the log shows the previous matrix
+profile estimate or that the register constraint was omitted. V5 carries
+resource provenance and the TIR conversion width per lane, as well as the
+typed work fields and physical TSM offsets. The native reader accepts V1–V4.
+
+`--jobs N` builds independent CTAs in parallel and streams them in launch order.
+`--timeline-blocks 0,17` limits TSV output to those CTAs while simulating the
+full DAG. The TSV separates `issue`, `issue_release`, and `end`. Its
+`fu_service_cycles` column measures pipeline service occupancy, including
+the front-end service of ordinary memory instructions. Cache waits and result
+tails are outside this count. AIU and barriers have no ordinary FU service
+entry. `--residency` saves the actual CU admit and retire events. `--report`
+saves run status, binary and TIR hashes, inputs, the effective resource source,
+and the profile and per-cache counters. Sparse comparisons should reuse
+identical indices across architectures.
+
+To calibrate a particular conversion, add
+`conversion.SRC.DST.PACK=COMPONENT ELEMENTS_PER_CYCLE TAIL_CYCLES` to the PPU
+profile. `PACK` is the number of elements per lane in TIR. The configured rate
+shares the chosen CU component (`SIMD` or `SFU`). Unspecified conversions
+use the default SIMD rate. The backend report format is documented in
+[Issue 004](docs/issue/004-deepseek-v41-ppu15-performance-fidelity.md#7-修复后的输入和验证口径).
 
 For `tl.tix_ldmatrix_swzl`, mode 1 selects a 64-byte column panel and mode 0
 selects a 128-byte panel. The importer handles transpose and block permutation

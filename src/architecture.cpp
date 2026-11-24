@@ -96,6 +96,21 @@ void Architecture::bind(DAGNode& node) const {
                 reject("unsupported conversion result type");
             work->result_type = model.result_type;
         }
+        if (work->conversion_pack < 0 || (work->conversion_pack &&
+            (!work->result_type || work->elements % work->conversion_pack != 0)))
+            reject("invalid per-lane conversion pack");
+        if (work->result_type) {
+            auto timing = conversions.find({node.data_type, *work->result_type, work->conversion_pack});
+            if (timing != conversions.end()) {
+                const auto& override = timing->second;
+                if (!work_rate_pipelines.count(override.pipeline) || override.elements_per_cycle <= 0 ||
+                    override.tail_cycles < 0 || (!node.pipeline_type.empty() && node.pipeline_type != override.pipeline))
+                    reject("invalid conversion component timing");
+                node.execution_pipeline = override.pipeline;
+                node.service_elements_per_cycle = override.elements_per_cycle;
+                node.service_tail_cycles = override.tail_cycles;
+            }
+        }
         if (work->elements <= 0 || work->elements > node.tile.element_count()) reject("invalid vector elements");
         int axis = work->reduction_axis;
         if (axis < -1 || axis >= node.tile.ndims) reject("invalid reduction_axis");

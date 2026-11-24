@@ -49,6 +49,7 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
         n->accepted_transactions = n->expected_requests = 0;
         n->event_cycles.fill(-1);
         n->first_fu_instance = -1;
+        n->fu_service_cycles = 0;
         n->batch_fu_instances.clear();
         arch.bind(*n);
         if (cfg.schedule_policy == SchedulePolicy::Component && n->participants > 1)

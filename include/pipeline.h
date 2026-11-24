@@ -77,12 +77,14 @@ public:
 
     // Fractional occupancy within a core cycle lets independent short requests
     // share the component capacity without rounding each request up separately.
-    int issue_work(int node_id, int cycle, int elements, int rate_override, int tail_override) {
+    int issue_work(int node_id, int cycle, int elements, int rate_override, int tail_override,
+                   double* service_cycles = nullptr) {
         if (!work_rate || !can_issue(cycle) || elements <= 0)
             throw std::logic_error("invalid CU component admission");
         const int rate = rate_override > 0 ? rate_override : pipeline_width;
         const int tail = tail_override >= 0 ? tail_override : pipeline_latency;
         const auto units = 1 + (std::int64_t(elements) * pipeline_width - 1) / rate;
+        if (service_cycles) *service_cycles += static_cast<double>(units) / pipeline_width;
         work_until = std::max(work_until, std::int64_t(cycle) * pipeline_width) + units;
         const auto ready = 1 + (work_until - 1) / pipeline_width + tail;
         if (ready > std::numeric_limits<int>::max())
@@ -93,7 +95,7 @@ public:
 
     // Issue a new operation (appends to back, maintains FIFO order)
     int issue_node(int node_id, int subop_index, int current_cycle, int issue_span_override = -1,
-                    int result_latency = -1, int instance = -1) {
+                    int result_latency = -1, int instance = -1, double* service_cycles = nullptr) {
         if (instance < 0) instance = instances->available(current_cycle);
         if (instance < 0) throw std::logic_error("issuing to a busy FU");
         int issue_span;
@@ -103,6 +105,7 @@ public:
             issue_span = (pipeline_throughput + pipeline_width - 1) / pipeline_width;
         }
         if (issue_span < 1) issue_span = 1;
+        if (service_cycles) *service_cycles += issue_span;
 
         int start_cycle = current_cycle + issue_span;
         int complete_cycle = result_latency >= 0 ? current_cycle + result_latency

@@ -248,8 +248,8 @@ void Simulator::print_results() {
             node->tma_issue_complete_cycle >= 0) {
             last_tma_issue = std::max(last_tma_issue, node->tma_issue_complete_cycle);
         }
-        if (node->op_type == OpType::CP_SRAM2DRAM_TMA ||
-            node->op_type == OpType::CP_SRAM2DRAM || node->op_type == OpType::ST_REG2DRAM) {
+        if (node->op_type == OpType::CP_SRAM2DRAM_TMA || node->op_type == OpType::CP_SRAM2DRAM ||
+            (node->op_type == OpType::ST_REG2DRAM && node->op != "ppu15.spill_store")) {
             int issued = node->event_cycles[static_cast<int>(NodeEvent::TransactionsIssued)];
             all_stores_started &= node->issue_cycle >= 0;
             all_store_transactions_issued &= issued >= 0;
