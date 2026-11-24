@@ -19,8 +19,9 @@ namespace GTSim {
 namespace fs = std::filesystem;
 namespace {
 
-int integer(const std::string& value, int minimum) {
-    int number = 0;
+template <typename Int>
+Int integer(const std::string& value, Int minimum) {
+    Int number = 0;
     auto end = value.data() + value.size();
     auto parsed = std::from_chars(value.data(), end, number);
     if (parsed.ec != std::errc{} || parsed.ptr != end || number < minimum)
@@ -88,7 +89,8 @@ public:
         if (entry.empty()) throw std::invalid_argument("missing setting " + key);
         return std::move(entry.mapped());
     }
-    int count(const std::string& key, int minimum = 1) {
+    template <typename Int = int>
+    Int count(const std::string& key, Int minimum = 1) {
         auto value = take(key);
         try { return integer(value, minimum); }
         catch (const std::invalid_argument& e) { throw std::invalid_argument(key + ": " + e.what()); }
@@ -255,7 +257,10 @@ SimulatorConfig load_device_profile(DeviceArch arch) {
             dram_bytes_per_tick > std::numeric_limits<int>::max())
             throw std::invalid_argument("dram_bandwidth_gbps / memory_frequency_mhz is outside the DRAM model range");
         a.device_write_miss = write_policy(s, "device_cache_write_miss");
-        cfg.dram_size_bytes = s.count("dram_size_gib") * (1LL << 30);
+        if (s.contains("dram_size_bytes") && s.contains("dram_size_gib"))
+            throw std::invalid_argument("use exactly one of dram_size_bytes and dram_size_gib");
+        cfg.dram_size_bytes = s.contains("dram_size_bytes") ? s.count<long long>("dram_size_bytes")
+                                                          : s.count("dram_size_gib") * (1LL << 30);
         cfg.l2_miss_penalty_cycles = s.count("dram_latency_cycles",0);
         cfg.l2_cache_size_bytes = s.count("device_cache_bytes");
         cfg.l2_line_size_bytes = s.count("cache_line_bytes");

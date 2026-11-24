@@ -41,6 +41,14 @@ void Simulator::print_configuration(bool verbose) {
                        << ", CUs per CE cache: " << config.architecture.local_cache.cus_per_cache
                        << ", TSM bytes/CU: " << config.architecture.capacity.shared_bytes
                        << ", max blocks/CU: " << config.max_concurrent_blocks_per_sm << "\n";
+        *output_stream << "Core frequency: " << config.core_frequency_mhz << " MHz"
+                       << ", register bytes/CU: " << config.architecture.capacity.register_bytes << "\n"
+                       << "HBM: " << config.dram_size_bytes << " bytes, " << config.dram_bandwidth_gbps << " GB/s\n"
+                       << "LLC: " << config.l2_cache_size_bytes << " bytes, "
+                       << config.l2_bandwidth_bytes_per_cycle << " bytes/core cycle\n"
+                       << "L2 per CE: " << config.architecture.local_cache.capacity_bytes << " bytes, "
+                       << config.architecture.local_cache.read_write_bytes_per_cycle << " bytes/core cycle\n"
+                       << "SFU width: " << config.sfu_width << " elements/core cycle/CU\n";
         return;
     }
     *output_stream << "Dynamic Allocation (O2): " << (config.O2_dynamic_allocation ? "ENABLED" : "DISABLED") << "\n";
