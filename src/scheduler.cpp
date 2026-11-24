@@ -40,10 +40,11 @@ Pipeline* Scheduler::node_ready_and_pipe(DAGNode* node, int current_cycle,
         }
     }
 
-    if (is_sram_read_op(node) && current_cycle < sram_next_issue_cycle) {
+    if (schedule_policy != SchedulePolicy::Component &&
+        is_sram_read_op(node) && current_cycle < sram_next_issue_cycle) {
         return nullptr;
     }
-    if (is_memory_op(node) && node->setup_latency > 0) {
+    if (schedule_policy != SchedulePolicy::Component && is_memory_op(node) && node->setup_latency > 0) {
         int idx = memory_op_index(node);
         if (idx >= 0 &&
             node->warp_id >= 0 &&
@@ -287,6 +288,7 @@ static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
     }
 
     auto* vec = std::get_if<VectorWork>(&node->work);
+    if (vec && pipe->work_rate) return 1;
     int elements = vec ? vec->elements : node->tile.element_count();
     int batch = node->batch_elements > 0 ? node->batch_elements : pipe->pipeline_throughput;
     return std::max(1, ceil_div(elements, batch));
@@ -294,7 +296,6 @@ static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
 
 void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
                            Memory* sram, L2Cache* l2, int issue_span_override, int instance) {
-    dispatch_cycle = current_cycle;
     (void)sram;
     int warp_id = node->scheduler_slot;
 
@@ -307,9 +308,12 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     if (is_tmem_op(node) && tmem_unit) {
         tmem_unit->on_issue(node, current_cycle);
     }
-    last_issued_warp = warp_id;
-    last_issue_cycle[warp_id] = current_cycle;
-    last_issued_pipeline[warp_id] = node->execution_pipeline;
+    if (schedule_policy != SchedulePolicy::Component) {
+        dispatch_cycle = current_cycle;
+        last_issued_warp = warp_id;
+        last_issue_cycle[warp_id] = current_cycle;
+        last_issued_pipeline[warp_id] = node->execution_pipeline;
+    }
 
     if (node->op_type == OpType::BARRIER) {
         if (node->total_transactions == 0) {
@@ -367,12 +371,15 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
         issue_span_override = node->setup_latency;
     }
     if (node->issue_interval > 0) issue_span_override = node->issue_interval;
-    int selected = pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override,
-                                    node->result_latency, instance);
+    int selected = pipe->work_rate
+        ? pipe->issue_work(node->id, current_cycle, std::get<VectorWork>(node->work).elements,
+                           node->service_elements_per_cycle, node->service_tail_cycles)
+        : pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override,
+                           node->result_latency, instance);
     if (subop_index == 0) node->first_fu_instance = selected;
     if (node->total_transactions > 1 && pipe->instances->multiple())
         node->batch_fu_instances.push_back(selected);
-    if (is_memory_op(node) && node->setup_latency > 0) {
+    if (schedule_policy != SchedulePolicy::Component && is_memory_op(node) && node->setup_latency > 0) {
         int idx = memory_op_index(node);
         if (idx >= 0) {
             throttle_memory_issue(idx, warp_id, current_cycle + node->setup_latency);
@@ -439,9 +446,38 @@ static bool is_barrier_op(const DAGNode* node) {
     return node->op_type == OpType::BARRIER;
 }
 
+std::vector<DAGNode*> Scheduler::dispatch_components(int cycle, std::vector<Pipeline*>& pipelines,
+                                                     Memory* sram, L2Cache* l2) {
+    std::vector<DAGNode*> accepted;
+    // Examine each ready request once. A busy component leaves other components free to admit work.
+    for (size_t count = component_ready.size(); count > 0; --count) {
+        auto* node = component_ready.front();
+        component_ready.pop_front();
+        if (node->finished || node->issue_done) continue;
+        if (node->ready_cycle > cycle) {
+            component_ready.push_back(node);
+            continue;
+        }
+        Pipeline* pipe = nullptr;
+        bool available = false;
+        if (is_tma_op(node)) available = tma_unit && tma_ready(node, cycle);
+        else if (is_barrier_op(node)) available = true;
+        else available = (pipe = node_ready_and_pipe(node, cycle, pipelines, sram, l2)) != nullptr;
+        if (available) {
+            issue_node(node, pipe, cycle, sram, l2);
+            accepted.push_back(node);
+        } else {
+            component_ready.push_back(node);
+        }
+    }
+    return accepted;
+}
+
 std::vector<DAGNode*> Scheduler::schedule(int current_cycle, std::vector<Pipeline*>& pipelines,
                                           Memory* sram, L2Cache* l2) {
     ensure_pipeline_map();
+    if (schedule_policy == SchedulePolicy::Component)
+        return dispatch_components(current_cycle, pipelines, sram, l2);
 
     // Residency changes only at TB dispatch/retire. Reuse the event-maintained
     // candidate list instead of rebuilding it by scanning every warp each cycle.

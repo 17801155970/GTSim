@@ -64,6 +64,13 @@ For one 64 × 64 × 32 tile, the model issues 32 MMA instructions and reports
 [PPU calibration register](docs/ppu-1.5-calibration.md) tracks kernel mapping,
 instruction timing and device assumptions. FA3 currently has an H100 builder only.
 
+PPU execution uses CU-wide component queues. SIMD and SFU service time is
+the node's element count divided by the component rate. Independent ready
+nodes share that rate and can use different components concurrently. TC02
+uses its configured fragment rate, and transfers use their path's
+bandwidth and latency. The DAG governs readiness and overlap. Warp and block
+identities describe placement, occupancy, dependencies and memory accesses.
+
 ### Import a TileLang PPU device module
 
 Pass the device-side TIR serialized by `tvm.ir.save_json(device_mod)` to the
@@ -78,16 +85,23 @@ python3 scripts/gtsim_tilelang.py tests/data/tilelang/tail_add_fp32.json.gz \
 ./build/gtsim_ir < kernel.dag
 ```
 
-The supported PPU 1.5 subset covers static launches and serial/unrolled loops,
-flattened compact global buffers of FP16, BF16 or FP32, local fragments,
-scalar and contiguous per-lane vector copies, casts, and elementwise add,
-subtract and multiply. FP32 also supports min, max, divide and exp2. Static
-index comparisons in `IfThenElse` select the
-participating lanes. Warp formation uses x-fastest thread order across block
-dimensions. Each active lane contributes its own addresses and bytes. Distinct
-global parameters represent distinct allocations. The importer expects race-free
-kernels. Data-dependent branches and unsupported intrinsics report
-an import error.
+The supported PPU 1.5 subset covers resolved launch and loop extents, local
+fragments, scalar and per-lane vector copies, and elementwise arithmetic. It
+includes FP16, BF16, FP32, FP8 E4M3, E8M0, packed FP4 and integer storage. Packed
+FP4 transfers charge the actual byte footprint. Warp formation uses x-fastest
+thread order and each active lane contributes its own addresses. Distinct
+global parameters represent distinct allocations. Supply `--inputs` with a
+JSON object keyed by device parameter name for runtime integer shape scalars
+and flat, read-only integer tensors used for control or addresses. Indirect
+indices can be staged in local registers. Unresolved memory predicates and
+unsupported intrinsics report an import error. Kernels must be race-free.
+
+The DeepSeek-V4.1 regression covers FP8 activation quantization, FP4
+quantization/dequantization, FP8 and mixed FP8/FP4 GEMM, sparse attention, and
+mHC Sinkhorn. For the bundled sparse-attention TIR, set `topk_idxs` in the
+input JSON to 128 indices into 1,024 KV rows. The input determines the gather
+addresses and masked-off loads. Use the intended workload's indices when
+comparing simulated cache behavior.
 
 FP32 Softmax uses the scalar `tl::AllReduce<...>::run` template from the PPU
 TileLang backend. The importer expands each XOR round into a shuffle and a
@@ -97,22 +111,24 @@ elements and one active thread per element. Supported reductions use full
 participating warps and static power-of-two spans and lane strides. Cross-warp
 rounds use a validated workspace and a uniform one-dimensional CTA.
 `run_batch`, named barriers and other reduction types require distinct lowering.
-The PPU profile models `exp2` on SFU and uses an effective SIMD rate for FP32
-division. SFU, division, shuffle and barrier settings are calibration inputs.
+The PPU profile models `exp` and `exp2` on the SFU and uses a separate effective rate
+for FP32 division on the shared SIMD resource. SFU, division, shuffle and
+barrier settings are calibration inputs.
 
 The BF16 GEMM path supports AIU copies with explicit commit/wait, CTA barriers,
 swizzled fragment reads and `m16n16k16` MMA. Time and occupancy estimates use
 the selected PPU profile. Supply `--register-bytes-per-block N` when register
 allocation is known. By default GEMM uses the profile estimate and other
 kernels use zero modeled register bytes, so registers do not limit their
-residency. V4 DAGs carry element types, the occupancy override, all 256 physical
-TSM offsets of each supported BF16 x4 fragment, and typed work fields for copy
+residency. V4 DAGs carry element types, the occupancy override, all physical
+TSM offsets of each supported BF16 or FP8 x4 fragment, and typed work fields for copy
 destinations, conversions and MMA. The native reader also accepts V1–V3.
 
 For `tl.tix_ldmatrix_swzl`, mode 1 selects a 64-byte column panel and mode 0
-selects a 128-byte panel. The importer handles both transpose settings with
-`trans_block=0` for a 16-byte-aligned bulk packet wholly inside one column
-panel. It decodes the packet from the effective TSM address and mode. Allocation
+selects a 128-byte panel. The importer handles transpose and block permutation
+for a 16-byte-aligned bulk packet wholly inside one column panel. It decodes
+the packet from the effective TSM address and mode. Plain non-transposed x4
+loads use the row addresses supplied by the individual lanes. Allocation
 and compact buffer declarations bound accesses through derived pointers.
 Compiler-provided shared alignment requirements apply to the declared views.
 The default profile models one 4-byte chunk per destination lane per request.

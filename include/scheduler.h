@@ -22,7 +22,8 @@ class Memory;
 
 enum class SchedulePolicy {
     GTO,
-    RR
+    RR,
+    Component
 };
 
 // Scheduler implementing per-subpartition GTO (Greedy-Then-Oldest) policy
@@ -142,7 +143,8 @@ public:
 
     void enqueue_ready(DAGNode* node) {
         if (node->scheduler_slot < 0 || node->finished || node->remaining_deps != 0) return;
-        ready_warp[node->scheduler_slot].push_back(node);
+        if (schedule_policy == SchedulePolicy::Component) component_ready.push_back(node);
+        else ready_warp[node->scheduler_slot].push_back(node);
     }
 
     void throttle_sram_issue(int next_cycle) {
@@ -198,6 +200,9 @@ public:
     }
 
 private:
+    std::deque<DAGNode*> component_ready;
+    std::vector<DAGNode*> dispatch_components(int cycle, std::vector<Pipeline*>& pipelines,
+                                              Memory* sram, L2Cache* l2);
     std::vector<DAGNode*> try_issue_collective(DAGNode* leader, int cycle,
             std::vector<Pipeline*>& pipelines, Memory* sram, L2Cache* l2);
     // Helper: Check if node is ready and find its pipeline

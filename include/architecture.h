@@ -24,6 +24,8 @@ struct InstructionModel {
     std::set<DataType> types = {DataType::FP16, DataType::BF16, DataType::FP32,
                                 DataType::INT8, DataType::FP8};
     std::optional<DataType> result_type = std::nullopt;
+    int service_elements_per_cycle = 0; // 0 inherits the CU component rate
+    int service_tail_cycles = -1;       // -1 inherits the component tail
 };
 
 struct AccessPath {
@@ -59,6 +61,7 @@ struct Architecture {
     // Every scheduler in a CU can reach the configured pool. Missing entries are private.
     std::map<std::string, int> fu_instances;
     std::map<std::string, PipelineConfig> pipelines;
+    std::set<std::string> work_rate_pipelines;
     std::map<std::string, InstructionModel> instructions;
     std::map<OpType, AccessPath> paths;
     LocalCacheConfig local_cache;

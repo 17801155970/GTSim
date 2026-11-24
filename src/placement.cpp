@@ -51,6 +51,8 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
         n->first_fu_instance = -1;
         n->batch_fu_instances.clear();
         arch.bind(*n);
+        if (cfg.schedule_policy == SchedulePolicy::Component && n->participants > 1)
+            bad("component execution requires explicitly lowered collective work");
         if (n->op_type != OpType::BARRIER && !pipelines.count(n->execution_pipeline))
             bad("unknown functional unit");
         if (std::holds_alternative<TransferWork>(n->work) && n->tile.empty())

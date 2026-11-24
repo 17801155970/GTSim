@@ -160,19 +160,39 @@ enum class DataType {
     BF16,
     FP8,
     FP32,
-    INT8
+    INT8,
+    FP8_E8M0,
+    FP4_E2M1,
+    BOOL,
+    UINT8,
+    INT16,
+    UINT16,
+    INT32,
+    UINT32,
+    INT64,
+    UINT64
 };
 
 inline int bytes_per_element(DataType type) {
     switch (type) {
         case DataType::FP16:
         case DataType::BF16:
+        case DataType::INT16:
+        case DataType::UINT16:
             return 2;
-        case DataType::FP8:
-            return 1;
         case DataType::FP32:
+        case DataType::INT32:
+        case DataType::UINT32:
             return 4;
+        case DataType::INT64:
+        case DataType::UINT64:
+            return 8;
+        case DataType::FP8:
+        case DataType::FP8_E8M0:
+        case DataType::FP4_E2M1:  // Packed transfers use physical UINT8 explicitly.
+        case DataType::BOOL:
         case DataType::INT8:
+        case DataType::UINT8:
             return 1;
         default:
             return 2;
@@ -224,6 +244,7 @@ public:
     std::vector<int> batch_fu_instances; // populated for multi-batch nodes on a multi-instance pool
     int accepted_transactions = 0, expected_requests = 0;
     int issue_interval = 0, result_latency = -1, read_latency = -1, batch_elements = 0;
+    int service_elements_per_cycle = 0, service_tail_cycles = -1;
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
     bool coalesce_copy_command = false;

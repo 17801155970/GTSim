@@ -127,8 +127,10 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
                      s.count("local_cache_latency_cycles",0), s.count("local_cache_queue_depth")};
     a.pipelines["PPU-matrix"] = {1,1,0}; // explicit II/L per modeled fragment below
     a.fu_instances["PPU-matrix"] = s.count("matrix_instances_per_cu");
-    if (s.contains("vector_instances_per_cu"))
-        a.fu_instances["SIMD"] = s.count("vector_instances_per_cu");
+    // Legacy PPU profiles used a scheduler-private vector model. The configured
+    // work rate now belongs to the whole CU.
+    if (s.contains("vector_instances_per_cu")) s.count("vector_instances_per_cu");
+    a.work_rate_pipelines = {"SIMD", "SFU"};
     a.fu_instances["CopyCommand"] = s.count("copy_command_instances_per_cu");
     InstructionModel matrix{OpType::MMA, "PPU-matrix"};
     matrix.m = ppu15::Bf16Mma::m;
@@ -141,8 +143,18 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     matrix.result_latency = s.count("tc02_mma_result_latency_cycles");
     matrix.read_latency = s.count("tc02_mma_operand_read_cycles",0);
     a.instructions.emplace(ppu15::Bf16Mma::mnemonic, matrix);
+    matrix.m = ppu15::Fp8Mma::m;
+    matrix.n = ppu15::Fp8Mma::n;
+    matrix.k = ppu15::Fp8Mma::k;
+    matrix.input = DataType::FP8;
+    if (s.contains("tc02_fp8_issue_interval_cycles")) matrix.issue_interval = s.count("tc02_fp8_issue_interval_cycles");
+    if (s.contains("tc02_fp8_result_latency_cycles")) matrix.result_latency = s.count("tc02_fp8_result_latency_cycles");
+    if (s.contains("tc02_fp8_operand_read_cycles")) matrix.read_latency = s.count("tc02_fp8_operand_read_cycles", 0);
+    a.instructions.emplace(ppu15::Fp8Mma::mnemonic, matrix);
     a.instructions["ppu15.tsm_fragment_load"] = {OpType::LD_SRAM2REG, "LD"};
     a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16};
+    a.instructions["ppu15.tsm_fragment_load_fp8"] = {OpType::LD_SRAM2REG, "LD"};
+    a.instructions.at("ppu15.tsm_fragment_load_fp8").types = {DataType::FP8};
     a.paths[OpType::LD_SRAM2REG].access_bytes = s.count("tsm_read_bytes_per_lane");
     if (s.contains("tsm_write_bytes_per_lane")) {
         auto& path = a.paths[OpType::ST_REG2SRAM];
@@ -165,33 +177,38 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.shared_load"] = {OpType::LD_SRAM2REG, "LD"};
     for (const char* op : {"add", "sub", "mul", "cast", "move", "fill"})
         a.instructions[std::string("ppu15.") + op] = {OpType::COMPUTE, "SIMD"};
-    for (const char* op : {"vector_load", "shared_store", "shared_load", "store", "add", "sub", "mul",
-                           "cast", "move", "fill"})
-        a.instructions.at(std::string("ppu15.") + op).types = {DataType::FP16, DataType::BF16, DataType::FP32};
+    const std::set<DataType> byte_types{DataType::FP16, DataType::BF16, DataType::FP32,
+        DataType::FP8, DataType::FP8_E8M0, DataType::BOOL, DataType::INT8, DataType::UINT8,
+        DataType::INT16, DataType::UINT16, DataType::INT32, DataType::UINT32, DataType::INT64, DataType::UINT64};
+    auto scalar_types = byte_types;
+    scalar_types.insert(DataType::FP4_E2M1);
+    for (const char* op : {"vector_load", "shared_store", "shared_load", "store"})
+        a.instructions.at(std::string("ppu15.") + op).types = byte_types;
+    for (const char* op : {"add", "sub", "mul", "cast", "move", "fill"})
+        a.instructions.at(std::string("ppu15.") + op).types = scalar_types;
+    for (const char* op : {"abs", "bitwise", "shift", "compare", "select", "idiv", "imod"}) {
+        InstructionModel model{OpType::COMPUTE, "SIMD"};
+        model.types = scalar_types;
+        a.instructions.emplace(std::string("ppu15.") + op, std::move(model));
+    }
     a.instructions["ppu15.clear"] = {OpType::COMPUTE, "SIMD"};
     for (const char* op : {"ppu15.commit", "ppu15.wait", "ppu15.sync"})
         a.instructions[op] = {OpType::BARRIER, ""};
     for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div"})
         a.instructions[op] = {OpType::COMPUTE, "SIMD"};
     a.instructions["ppu15.exp2"] = {OpType::COMPUTE, "SFU"};
+    a.instructions["ppu15.exp"] = {OpType::COMPUTE, "SFU"};
     a.instructions["ppu15.shuffle_xor"] = {OpType::COMPUTE, "SHFL"};
-    for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div", "ppu15.exp2", "ppu15.shuffle_xor"})
+    for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div", "ppu15.exp2", "ppu15.exp", "ppu15.shuffle_xor"})
         a.instructions.at(op).types = {DataType::FP32};
-    if (s.contains("sfu_batch_elements")) cfg.sfu_throughput = s.count("sfu_batch_elements");
+    if (s.contains("sfu_batch_elements")) s.count("sfu_batch_elements");
     if (s.contains("sfu_width_elements_per_cycle")) cfg.sfu_width = s.count("sfu_width_elements_per_cycle");
     if (s.contains("sfu_tail_cycles")) cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
     auto& div = a.instructions.at("ppu15.div");
-    div.batch_elements = cfg.simd_throughput;
-    if (s.contains("fp32_div_width_elements_per_cycle")) {
-        int width = s.count("fp32_div_width_elements_per_cycle");
-        div.issue_interval = 1 + (div.batch_elements - 1) / width;
-        if (s.contains("fp32_div_tail_cycles")) {
-            int tail = s.count("fp32_div_tail_cycles",0);
-            if (tail > std::numeric_limits<int>::max() - div.issue_interval)
-                throw std::invalid_argument("FP32 division latency exceeds the model range");
-            div.result_latency = div.issue_interval + tail;
-        }
-    }
+    if (s.contains("fp32_div_width_elements_per_cycle"))
+        div.service_elements_per_cycle = s.count("fp32_div_width_elements_per_cycle");
+    if (s.contains("fp32_div_tail_cycles"))
+        div.service_tail_cycles = s.count("fp32_div_tail_cycles",0);
     auto& shuffle = a.instructions.at("ppu15.shuffle_xor");
     shuffle.batch_elements = 32;
     if (s.contains("shuffle_issue_interval_cycles"))
@@ -240,11 +257,20 @@ SimulatorConfig load_device_profile(DeviceArch arch) {
         cfg.profile_status = s.take("status");
         a.name = s.take("name");
         cfg.num_sms = s.count("cu_count");
-        a.schedulers_per_cu = s.count("schedulers_per_cu");
-        const auto scheduler = s.take("scheduling_policy");
-        if (scheduler == "gto") cfg.schedule_policy = SchedulePolicy::GTO;
-        else if (scheduler == "rr") cfg.schedule_policy = SchedulePolicy::RR;
-        else throw std::invalid_argument("unknown scheduling_policy: " + scheduler);
+        if (arch == DeviceArch::PPU15) {
+            // Single CU event queue and memory hierarchy. Legacy warp-scheduler
+            // keys are accepted when loading older PPU profiles.
+            a.schedulers_per_cu = 1;
+            cfg.schedule_policy = SchedulePolicy::Component;
+            if (s.contains("schedulers_per_cu")) s.count("schedulers_per_cu");
+            if (s.contains("scheduling_policy")) s.take("scheduling_policy");
+        } else {
+            a.schedulers_per_cu = s.count("schedulers_per_cu");
+            const auto scheduler = s.take("scheduling_policy");
+            if (scheduler == "gto") cfg.schedule_policy = SchedulePolicy::GTO;
+            else if (scheduler == "rr") cfg.schedule_policy = SchedulePolicy::RR;
+            else throw std::invalid_argument("unknown scheduling_policy: " + scheduler);
+        }
         cfg.startup_delay_cycles = s.count("startup_delay_cycles",0);
         cfg.block_schedule_latency_cycles = s.count("block_schedule_latency_cycles",0);
         cfg.max_concurrent_blocks_per_sm = s.count("max_blocks_per_cu");
@@ -268,14 +294,21 @@ SimulatorConfig load_device_profile(DeviceArch arch) {
         cfg.l2_bandwidth_bytes_per_cycle = s.count("device_cache_bytes_per_cycle");
         cfg.l2_write_bandwidth_bytes_per_cycle = s.count("device_cache_write_bytes_per_cycle");
         cfg.l2_queue_depth = s.count("cache_queue_depth");
-        cfg.l2_max_transactions_per_cycle_per_sp = s.count("cache_transactions_per_cycle_per_scheduler");
+        if (arch == DeviceArch::PPU15) {
+            cfg.l2_max_transactions_per_cycle_per_sp = 0;
+            if (s.contains("cache_transactions_per_cycle_per_scheduler"))
+                s.count("cache_transactions_per_cycle_per_scheduler");
+        } else {
+            cfg.l2_max_transactions_per_cycle_per_sp = s.count("cache_transactions_per_cycle_per_scheduler");
+        }
         cfg.sram_latency_cycles = s.count("shared_latency_cycles",0);
         cfg.sram_bandwidth_bytes_per_cycle = s.count("shared_bytes_per_cycle");
         cfg.sram_queue_depth = s.count("shared_queue_depth");
         cfg.ls_throughput_bytes = s.count("load_store_batch_bytes");
         cfg.ls_width_bytes = s.count("load_store_width_bytes");
         cfg.ls_latency_cycles = s.count("load_store_tail_cycles",0);
-        cfg.simd_throughput = s.count("vector_batch_elements");
+        if (arch == DeviceArch::H100) cfg.simd_throughput = s.count("vector_batch_elements");
+        else if (s.contains("vector_batch_elements")) s.count("vector_batch_elements");
         cfg.simd_width = s.count("vector_width_elements_per_cycle");
         cfg.simd_latency_cycles = s.count("vector_tail_cycles",0);
         cfg.tma_issue_rate_bytes_per_cycle = s.count("copy_bytes_per_cycle");

@@ -29,6 +29,18 @@ DataType element_type(const std::string& dtype) {
     if (dtype == "bfloat16") return DataType::BF16;
     if (dtype == "float16") return DataType::FP16;
     if (dtype == "float32") return DataType::FP32;
+    if (dtype == "float8_e4m3") return DataType::FP8;
+    if (dtype == "float8_e8m0fnu") return DataType::FP8_E8M0;
+    if (dtype == "float4_e2m1fn") return DataType::FP4_E2M1;
+    if (dtype == "bool") return DataType::BOOL;
+    if (dtype == "int8") return DataType::INT8;
+    if (dtype == "uint8") return DataType::UINT8;
+    if (dtype == "int16") return DataType::INT16;
+    if (dtype == "uint16") return DataType::UINT16;
+    if (dtype == "int32") return DataType::INT32;
+    if (dtype == "uint32") return DataType::UINT32;
+    if (dtype == "int64") return DataType::INT64;
+    if (dtype == "uint64") return DataType::UINT64;
     throw std::invalid_argument("unsupported DAG element type: " + dtype);
 }
 
@@ -126,6 +138,7 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
         auto stride = offset(in);
         if (rows > std::numeric_limits<int>::max() / cols) throw std::invalid_argument("tile too large");
         auto mnemonic = op == "mma" ? std::string(ppu15::Bf16Mma::mnemonic) : "ppu15." + op;
+        if (op == "mma_fp8") mnemonic = ppu15::Fp8Mma::mnemonic;
         auto entry = cfg.architecture.instructions.find(mnemonic);
         if (entry == cfg.architecture.instructions.end())
             throw std::invalid_argument("unmodeled DAG operation: " + mnemonic);
@@ -154,11 +167,13 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
         for (int lane = 0; lane < lanes; ++lane) node->lane_offsets.push_back(offset(in));
         if (decoded && op == "shared_load" && lanes)
             node->tsm_elements_per_lane = rows * cols / lanes;
-        if (decoded && op == "tsm_fragment_load") {
-            if (lanes || rows * cols != 256 || dtype != DataType::BF16)
-                throw std::invalid_argument("expected a BF16 x4 fragment");
-            node->tsm_elements_per_lane = 8;
-            for (int i = 0; i < 256; ++i) node->fragment_offsets.push_back(number(in));
+        if (decoded && (op == "tsm_fragment_load" || op == "tsm_fragment_load_fp8")) {
+            auto expected_type = op == "tsm_fragment_load" ? DataType::BF16 : DataType::FP8;
+            int elements = 512 / bytes_per_element(expected_type);
+            if (lanes || rows * cols != elements || dtype != expected_type)
+                throw std::invalid_argument("invalid x4 fragment payload or precision");
+            node->tsm_elements_per_lane = elements / 32;
+            for (int i = 0; i < elements; ++i) node->fragment_offsets.push_back(number(in));
         }
         for (int count = number(in); count > 0; --count) {
             char event;

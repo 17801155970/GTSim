@@ -13,18 +13,40 @@ import shutil
 import subprocess
 import sys
 
-ELEMENT_BYTES = {"float16": 2, "bfloat16": 2, "float32": 4}
-STORAGE_BYTES = {**ELEMENT_BYTES, "uint8": 1, "int8": 1}
 INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
+ELEMENT_BITS = {"bool": 8, "float16": 16, "bfloat16": 16, "float32": 32,
+                "float8_e4m3": 8, "float8_e8m0fnu": 8, "float4_e2m1fn": 4,
+                **{name: modulus.bit_length() - 1 for name, (modulus, _) in INTEGER_TYPES.items()}}
+ELEMENT_BYTES = {dtype: bits // 8 for dtype, bits in ELEMENT_BITS.items() if bits % 8 == 0}
 BINARY_VALUES = {f"tirx.{op.title()}": op for op in ("add", "sub", "mul", "max", "min", "div")}
+BINARY_VALUES.update({"tirx.FloorDiv": "idiv", "tirx.FloorMod": "imod"})
+COMPARE = {"tirx.LT", "tirx.LE", "tirx.GT", "tirx.GE", "tirx.EQ", "tirx.NE"}
+BIT_OPERATORS = {"tirx.bitwise_and": operator.and_, "tirx.bitwise_or": operator.or_,
+                 "tirx.bitwise_xor": operator.xor, "tirx.shift_left": operator.lshift,
+                 "tirx.shift_right": operator.rshift}
+FP32_CALLS = {"tirx.exp2": ("exp2", 1), "tirx.exp": ("exp", 1),
+              "tl.abs2": ("abs", 1), "tl.max2": ("max", 2)}
 ALLREDUCE = re.compile(r"tl::AllReduce<tl::(Sum|Max|Min)Op,\s*(\d+),\s*(\d+),\s*(\d+)>::run")
 REDUCER_OP = {"Sum": "add", "Max": "max", "Min": "min"}
+MMA = {("m16n16k16", "bf16"): ("mma", "bfloat16", (16, 16, 16)),
+       ("m16n16k32", "e4m3"): ("mma_fp8", "float8_e4m3", (16, 16, 32))}
 
 
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def dtype_shape(dtype):
+    base, sep, lanes = dtype.rpartition("x")
+    return (base, int(lanes)) if sep and lanes.isdecimal() else (dtype, 1)
+
+
+def packed_bytes(starts, width, dtype):
+    bits = ELEMENT_BITS[dtype]
+    return tuple(start * bits // 8 for start in starts), tuple(
+        ((start + width) * bits + 7) // 8 - start * bits // 8 for start in starts)
 
 
 def typed_integer(value, dtype):
@@ -36,6 +58,10 @@ def typed_integer(value, dtype):
     return value - modulus if not unsigned and value >= modulus // 2 else value
 
 
+class UnknownScalar(ValueError):
+    pass
+
+
 class TIR:
     """Read the indexed TVM-FFI serialization without loading a device SDK."""
     binary = {"tirx.Add": operator.add, "tirx.Mul": operator.mul, "tirx.Sub": operator.sub,
@@ -44,7 +70,7 @@ class TIR:
               "tirx.GE": operator.ge, "tirx.EQ": operator.eq, "tirx.NE": operator.ne,
               "tirx.And": operator.and_, "tirx.Or": operator.or_}
 
-    def __init__(self, document):
+    def __init__(self, document, inputs=None):
         self.nodes = document["nodes"]
         root = self.data(document["root_index"], "ir.IRModule")
         functions = self.data(root["functions"], "ffi.Map")
@@ -52,14 +78,31 @@ class TIR:
         fn = self.data(functions[1], "tirx.PrimFunc")
         self.body = fn["body"]
         self.params = self.data(fn["params"], "ffi.Array")
-        self.tensors = {ptr: i for i, ptr in enumerate(self.params)}
+        self.tensors = {}
         self.types = {}
-        for param in self.params:
-            pointer = self.data(self.data(param)["type_annotation"], "ir.PointerType")
+        self.input_values, self.bindings = {}, {}
+        inputs = {} if inputs is None else dict(inputs)
+        for i, param in enumerate(self.params):
+            decl = self.data(param, "tirx.Var")
+            name = self.data(decl["name"])
+            annotation = decl["type_annotation"]
+            if self.kind(annotation) == "ir.PrimType":
+                dtype = self.data(annotation)["dtype"]
+                require(dtype in INTEGER_TYPES, f"unsupported scalar parameter {name}: {dtype}")
+                require(name in inputs, f"missing integer scalar kernel parameter {name}; pass --inputs")
+                self.bindings[param] = self.checked_input(inputs.pop(name), dtype, name)
+                continue
+            pointer = self.data(annotation, "ir.PointerType")
             dtype = self.data(pointer["element_type"])["dtype"]
-            require(dtype in ELEMENT_BYTES and self.data(pointer["storage_scope"]) == "global",
-                    f"unsupported kernel parameter: expected global floating-point pointer, got {dtype}")
+            require(dtype in ELEMENT_BITS and self.data(pointer["storage_scope"]) == "global",
+                    f"unsupported kernel parameter: expected a supported global pointer, got {dtype}")
             self.types[param] = dtype
+            self.tensors[param] = i
+            if name in inputs:
+                values = inputs.pop(name)
+                require(dtype in INTEGER_TYPES and isinstance(values, list), f"expected a flat integer tensor for {name}")
+                self.input_values[param] = tuple(self.checked_input(v, dtype, name) for v in values)
+        require(not inputs, f"unknown kernel input names: {', '.join(inputs)}")
         attrs = self.mapping(self.data(fn["attrs"])["__dict__"])
         align = attrs.get("tl.smem_alignment_map")
         self.shared_alignment = {name: self.scalar(value, {}) for name, value in self.mapping(align).items()} if align else {}
@@ -67,10 +110,26 @@ class TIR:
         target_attrs = self.mapping(target["attrs"])
         require(self.data(target["kind"]) == "ppu" and self.data(target_attrs["arch"]) == "ppu_15"
                 and self.data(target_attrs["thread_warp_size"]) == 32, "expected target ppu_15, warp size 32")
-        self.launch = {k: self.scalar(v, {}) for k, v in self.mapping(attrs["thread_extent"]).items()}
-        self.shared = self.scalar(attrs["dyn_shared_memory_buf"], {}) if "dyn_shared_memory_buf" in attrs else 0
+        self.launch = {k: self.scalar(v, self.bindings) for k, v in self.mapping(attrs["thread_extent"]).items()}
+        self.shared = self.scalar(attrs["dyn_shared_memory_buf"], self.bindings) if "dyn_shared_memory_buf" in attrs else 0
         self.readonly = {self.params[self.scalar(idx, {})] for idx in
                          (self.data(attrs["tl.readonly_param_indices"]) if "tl.readonly_param_indices" in attrs else [])}
+        require(self.input_values.keys() <= self.readonly, "integer input data must be read-only")
+        self.swizzle = None
+        for entry in self.nodes:
+            if entry["type"] == "tirx.AttrStmt" and self.data(entry["data"]["attr_key"]) == "threadblock_swizzle_pattern":
+                op, args = self.call(entry["data"]["value"])
+                require(op == "tirx.tvm_tuple" and len(args) == 2 and self.swizzle is None,
+                        "invalid CTA swizzle declaration")
+                mode, panel = (self.scalar(arg, {}) for arg in args)
+                require(mode == "rasterization2DRow" and panel > 0, f"unsupported CTA swizzle {mode}")
+                self.swizzle = panel
+
+    @staticmethod
+    def checked_input(value, dtype, name):
+        require(type(value) is int and typed_integer(value, dtype) == value,
+                f"invalid {dtype} kernel input {name}: {value}")
+        return value
 
     def kind(self, ref):
         return self.nodes[ref]["type"]
@@ -95,22 +154,42 @@ class TIR:
         if kind == "tirx.StringImm":
             return self.data(data["value"])
         if kind == "tirx.Var":
-            require(ref in env, f"unbound or dynamic scalar {self.data(data['name'])}")
+            if ref not in env:
+                raise UnknownScalar(f"unbound or dynamic scalar {self.data(data['name'])}")
             value = env[ref]
             if isinstance(value, ScalarBinding):
-                value = self.scalar(value.expr, {**value.env, **env.get("lane_values", {})})
-            return typed_integer(value, data["dtype"])
+                context = {key: env[key] for key in ("lane_values", "warp_base", "lane", "read_integer",
+                                                       "address_reads", "vector_index") if key in env}
+                value = self.scalar(value.expr, {**value.env, **context, **context.get("lane_values", {})})
+            return typed_integer(value, dtype_shape(data["dtype"])[0])
+        if kind in ("tirx.And", "tirx.Or"):
+            a = bool(self.scalar(data["a"], env))
+            return (a and bool(self.scalar(data["b"], env))) if kind == "tirx.And" else (a or bool(self.scalar(data["b"], env)))
+        if kind == "tirx.Not":
+            return not self.scalar(data["a"], env)
         if kind in self.binary:
             result = self.binary[kind](self.scalar(data["a"], env), self.scalar(data["b"], env))
-            return typed_integer(result, data.get("dtype", "bool" if isinstance(result, bool) else "int32"))
+            dtype = data.get("dtype", "bool" if isinstance(result, bool) else "int32")
+            return typed_integer(result, dtype_shape(dtype)[0])
         if kind == "tirx.Cast":
-            return typed_integer(self.scalar(data["value"], env), data["dtype"])
+            dtype = dtype_shape(data["dtype"])[0]
+            if dtype in INTEGER_TYPES or dtype == "bool":
+                return typed_integer(self.scalar(data["value"], env), dtype)
+        if kind == "tirx.Broadcast":
+            return self.scalar(data["value"], {**env, "vector_index": 0})
+        if kind == "tirx.BufferLoad" and "lane" in env and "read_integer" in env:
+            return env["read_integer"](data, env)
         if kind == "tirx.Call":
             name, args = self.call(ref)
             if name == "tl.ppu_to_uniform_b32" and "warp_base" in env:
-                return typed_integer(self.scalar(args[0], {**env, **env["warp_base"], "lane_values": env["warp_base"]}),
+                return typed_integer(self.scalar(args[0], {**env, **env["warp_base"], "lane": 0, "lane_values": env["warp_base"]}),
                                      data["dtype"])
-        raise ValueError(f"unsupported scalar expression {kind} at node {ref}")
+            if name == "tirx.if_then_else" and len(args) == 3:
+                return self.scalar(args[1] if self.scalar(args[0], env) else args[2], env)
+            if name in BIT_OPERATORS:
+                dtype = dtype_shape(data["dtype"])[0]
+                return typed_integer(BIT_OPERATORS[name](*(self.scalar(arg, env) for arg in args)), dtype)
+        raise UnknownScalar(f"unsupported scalar expression {kind} at node {ref}")
 
 
 @dataclass
@@ -148,6 +227,7 @@ class Node:
     copy_destination_byte: int = None
     result_dtype: str = None
     matrix_shape: tuple = ()
+    matrix_input: str = "bfloat16"
 
 
 @dataclass
@@ -167,8 +247,8 @@ class SharedView:
         return lower, allocation_end
 
 
-def fragment_offsets(view, offset, bounds, mode, transpose, context):
-    """BF16 x4, trans_block=0, within one TileLang half/full-bank column panel."""
+def fragment_offsets(view, offset, bounds, mode, transpose, context, *, trans_block=False):
+    """BF16 x4 within one TileLang half/full-bank column panel."""
     pitch = 64 if mode == 0 else 32  # BF16 elements
     base = view + 2 * offset
     lower, limit = bounds
@@ -185,6 +265,8 @@ def fragment_offsets(view, offset, bounds, mode, transpose, context):
     for lane in range(32):
         for slot in range(8):
             matrix, half = divmod(slot, 2)
+            if trans_block:
+                matrix = (0, 2, 1, 3)[matrix]
             r, c = lane // 4, 2 * (lane % 4) + half
             if transpose:
                 r, c = c, r
@@ -207,6 +289,7 @@ class Warp:
         self.readers = defaultdict(set)
         self.memory_writers = {}
         self.memory_readers = defaultdict(set)
+        self.integer_values = {}
 
 
 class Block:
@@ -215,7 +298,7 @@ class Block:
         self.warps = [Warp() for _ in range(warps)]
         self.shared_views = {}
         self.shared_allocation = None
-        self.buffer_bytes = {}
+        self.allocation_bytes = {}
         self.shared_traffic = set()
         self.thread_vars = {}
         self.thread_shape = tuple(ir.launch.get(f"threadIdx.{axis}", 1) for axis in "xyz")
@@ -227,7 +310,7 @@ class Block:
 
     def lane_env(self, env, lane):
         values = self.thread_values(env["warp_start"] + lane)
-        return {**env, **values, "lane_values": values}
+        return {**env, **values, "lane_values": values, "lane": lane}
 
     def prior(self, w):
         i = self.warps[w].last
@@ -262,14 +345,14 @@ class Block:
             warp.readers[slot].add(index)
 
     def local(self, ptr, starts, count, dtype, lanes):
-        size = ELEMENT_BYTES[dtype]
-        limit = self.buffer_bytes.get(ptr)
+        limit = self.allocation_bytes.get(ptr)
         require(self.scope(ptr) == "local" and limit is not None, "expected a declared local allocation")
-        require(0 <= min(starts) and (max(starts) + count) * size <= limit,
+        require(0 <= min(starts) and (max(starts) + count) * ELEMENT_BITS[dtype] <= limit * 8,
                 f"local operand outside allocation: element offsets {min(starts)}..{max(starts) + count - 1} "
                 f"of {dtype}, per-lane extent {limit}B")
-        return [key for lane, start in zip(lanes, starts)
-                for key in ByteAccess(("local", ptr, lane), (start,), count, size).keys()]
+        offsets, sizes = packed_bytes(starts, count, dtype)
+        return [(("local", ptr, lane), byte) for lane, start, size in zip(lanes, offsets, sizes)
+                for byte in range(start, start + size)]
 
     def fragment_local(self, ptr, start, count, dtype):
         return self.local(ptr, (start,) * 32, count, dtype, range(32))
@@ -277,6 +360,12 @@ class Block:
     def scope(self, ptr):
         pointer = self.ir.data(self.ir.data(ptr)["type_annotation"], "ir.PointerType")
         return self.ir.data(pointer["storage_scope"])
+
+    def check_global_range(self, ptr, dtype, starts, width):
+        limit = self.allocation_bytes.get(ptr)
+        end_bits = (max(starts) + width) * ELEMENT_BITS[dtype]
+        require(min(starts) >= 0 and (limit is None or end_bits <= limit * 8),
+                "access outside global allocation")
 
     def vector(self, access, env):
         ir = self.ir
@@ -301,18 +390,59 @@ class Block:
                         "noncontiguous or multidimensional lane vector")
                 count = width = ir.scalar(ramp["lanes"], env)
                 index = ramp["base"]
-            axis = tuple(ir.scalar(index, self.lane_env(env, lane)) for lane in env["active"])
+            index_env = {**env, "vector_index": 0}
+            axis = tuple(ir.scalar(index, self.lane_env(index_env, lane)) for lane in env["active"])
             require(count > 0 and min(axis) >= 0 and max(axis) + count <= extent, "vector outside buffer")
             bases.append(axis)
         starts = tuple(element_offset + sum(i*s for i,s in zip(coords,strides)) for coords in zip(*bases))
-        pointer, dtype = buf["data"], buf["dtype"]
-        require(dtype in ELEMENT_BYTES, f"unsupported buffer dtype {dtype}")
+        pointer, (dtype, pack) = buf["data"], dtype_shape(buf["dtype"])
+        require(dtype in ELEMENT_BITS, f"unsupported buffer dtype {dtype}")
+        starts, width = tuple(start * pack for start in starts), width * pack
         if pointer in ir.tensors:
             require(ir.types[pointer] == dtype, "unsupported reinterpreted global buffer")
-            limit = self.buffer_bytes.get(pointer)
-            require(limit is None or (max(starts) + width) * ELEMENT_BYTES[dtype] <= limit,
-                    "vector outside global allocation")
+            self.check_global_range(pointer, dtype, starts, width)
         return pointer, dtype, starts, width
+
+    def read_integer(self, access, env):
+        lane, index = env["lane"], env.get("vector_index", 0)
+        ptr, dtype, starts, width = self.vector(access, {**env, "active": (lane,)})
+        if dtype not in INTEGER_TYPES:
+            raise UnknownScalar(f"cannot resolve a {dtype} tensor value as integer control")
+        require(0 <= index < width, "integer read outside vector")
+        offset = starts[0] + index
+        slots = env.get("address_reads")
+        if ptr in self.ir.tensors:
+            require(slots is None, "stage an integer tensor load in local storage before using it as an index")
+            if ptr not in self.ir.input_values:
+                name = self.ir.data(self.ir.data(ptr)["name"])
+                raise UnknownScalar(f"missing integer tensor data for {name}; pass --inputs")
+            data = self.ir.input_values[ptr]
+            require(offset < len(data), "integer tensor input is shorter than the accessed offset")
+            return data[offset]
+        require(self.scope(ptr) == "local", "integer control requires local or read-only global values")
+        if slots is not None:
+            slots.update(self.local(ptr, (offset,), 1, dtype, (lane,)))
+        value = self.warps[env["warp_start"] // 32].integer_values.get((ptr, lane, offset))
+        if isinstance(value, UnknownScalar):
+            raise value
+        if value is None:
+            raise UnknownScalar("undefined local integer value in index or control expression")
+        return value
+
+    def remember_integers(self, w, dest, value_ref, env):
+        ptr, dtype, starts, width = dest
+        if dtype not in INTEGER_TYPES or self.scope(ptr) != "local":
+            return
+        values = {}
+        for lane, start in zip(env["active"], starts):
+            lane_env = self.lane_env(env, lane)
+            for index in range(width):
+                try:
+                    value = self.ir.scalar(value_ref, {**lane_env, "vector_index": index})
+                except UnknownScalar as error:
+                    value = UnknownScalar(str(error))
+                values[ptr, lane, start + index] = value
+        self.warps[w].integer_values.update(values)
 
     def memory_dependencies(self, w, n, access, write=False):
         warp = self.warps[w]
@@ -339,24 +469,37 @@ class Block:
             return self.shared_memory(w, self.shared_views[ptr], dtype, starts, width, write, deps)
         n = self.transfer(w, op, tensor, dtype, starts, width, deps)
         if ptr not in ir.readonly:
-            self.memory_dependencies(w, n, ByteAccess(space, starts, width, ELEMENT_BYTES[dtype]), write)
+            node = self.nodes[n]
+            self.memory_dependencies(w, n, ByteAccess(space, node.lanes, node.tile[3] // len(node.lanes),
+                                                      ELEMENT_BYTES[node.dtype]), write)
         return n
 
     def transfer(self, w, op, tensor, dtype, starts, width, deps):
+        detail = {}
+        if dtype not in ELEMENT_BYTES:
+            offsets, sizes = packed_bytes(starts, width, dtype)
+            require(len(set(sizes)) == 1, "packed transfer requires the same byte footprint per active lane")
+            if op in ("store", "shared_store"):
+                require(all(start * ELEMENT_BITS[dtype] % 8 == 0 for start in starts)
+                        and width * ELEMENT_BITS[dtype] % 8 == 0, "partial-byte packed store requires read-modify-write")
+            detail = dict(logical_dtype=dtype, logical_elements=len(starts) * width)
+            starts, width, dtype = offsets, sizes[0], "uint8"
         return self.add(w, op, tensor=tensor, tile=(0, 0, 1, len(starts) * width, 0),
-                        lanes=starts, deps=set(deps), dtype=dtype)
+                        lanes=starts, deps=set(deps), dtype=dtype, detail=detail)
 
     def shared_memory(self, w, view, dtype, starts, width, write, deps=()):
-        size = ELEMENT_BYTES[dtype]
+        bits = ELEMENT_BITS[dtype]
         lower, limit = view.bounds(self.ir.shared)
-        require(view.base % size == 0, "unaligned TSM view")
-        starts = tuple(view.base // size + start for start in starts)
-        require(lower <= min(starts) * size and (max(starts) + width) * size <= limit,
+        require(view.base * 8 % bits == 0, "unaligned TSM view")
+        starts = tuple(view.base * 8 // bits + start for start in starts)
+        require(lower * 8 <= min(starts) * bits and (max(starts) + width) * bits <= limit * 8,
                 f"access outside TSM bounds=[{lower},{limit})")
         op = "shared_store" if write else "shared_load"
         n = self.transfer(w, op, 0, dtype, starts, width, deps)
         self.shared_traffic.add(n)
-        self.memory_dependencies(w, n, ByteAccess(("shared", 0), starts, width, size), write)
+        node = self.nodes[n]
+        self.memory_dependencies(w, n, ByteAccess(("shared", 0), node.lanes, node.tile[3] // len(node.lanes),
+                                                  ELEMENT_BYTES[node.dtype]), write)
         return n
 
     def compute_value(self, w, op, dtype, elements, operands, **detail):
@@ -365,6 +508,91 @@ class Block:
         n = self.add(w, op, tile=(0, 0, 1, elements, 0), dtype=dtype, deps=deps, detail=detail)
         self.registers(w, n, reads=slots)
         return n
+
+    def expression_operand(self, ref, w, env):
+        dtype, width = dtype_shape(self.ir.data(ref)["dtype"])
+        return self.value(ref, dtype, width, w, env)
+
+    def call_value(self, ref, dtype, width, w, env):
+        ir = self.ir
+        name, args = ir.call(ref)
+        elements = len(env["active"]) * width
+
+        def emit(op, inputs):
+            return ({self.compute_value(w, op, dtype, elements, inputs)}, ())
+
+        def operands():
+            return [self.expression_operand(arg, w, env) for arg in args]
+
+        if name == "tl.infinity":
+            require(len(args) == 1 and ir.scalar(args[0], {}) == dtype, "invalid infinity constant")
+            return set(), []
+        if name == "tirx.reinterpret":
+            source, lanes = dtype_shape(ir.data(args[0])["dtype"])
+            require(len(args) == 1 and ELEMENT_BITS[source] * lanes == ELEMENT_BITS[dtype] * width,
+                    "reinterpret changes storage width")
+            return self.expression_operand(args[0], w, env)
+        if name == "tl.clamp" and len(args) == 3:
+            x, lower, upper = operands()
+            return emit("min", [emit("max", [x, lower]), upper])
+        if name == "tirx.sigmoid" and len(args) == 1 and dtype == "float32":
+            neg = emit("sub", operands())
+            exponential = emit("exp", [neg])
+            denom = emit("add", [exponential])
+            return emit("div", [denom])
+        if name == "tirx.if_then_else" and len(args) == 3:
+            return self.conditional_value(*args, dtype, width, w, env, short_circuit=True)
+        if name in BIT_OPERATORS and len(args) == 2 and dtype in INTEGER_TYPES:
+            return emit("shift" if name.startswith("tirx.shift_") else "bitwise", operands())
+        require(name in FP32_CALLS and len(args) == FP32_CALLS[name][1] and dtype == "float32",
+                f"unsupported value call {name} ({dtype}) at IR#{ref}")
+        return emit(FP32_CALLS[name][0], operands())
+
+    def conditional_value(self, condition, then, otherwise, dtype, width, w, env, *, short_circuit):
+        control = self.expression_operand(condition, w, env)
+        operands = [control]
+        # TIR if_then_else can suppress evaluating a memory operand. Select is
+        # eager, and its operands follow the ordinary expression rules.
+        if short_circuit:
+            lanes = tuple(env["active"])
+            try:
+                taken = tuple(lane for lane in lanes if self.ir.scalar(condition, self.lane_env(env, lane)))
+                masks = (taken, tuple(lane for lane in lanes if lane not in taken))
+            except UnknownScalar as error:
+                if any(self.has_memory_read(ref) for ref in (then, otherwise)):
+                    raise ValueError(f"cannot resolve conditional memory access: {error}") from error
+                masks = (lanes, lanes)
+        else:
+            masks = (env["active"], env["active"])
+        ctrl_deps = set(env.get("control_deps", ())) | {("D", n) for n in control[0]}
+        for ref, active in zip((then, otherwise), masks):
+            if active:
+                branch = {**env, "active": active}
+                if short_circuit:
+                    branch["control_deps"] = ctrl_deps
+                    branch["predicate_slots"] = set(env.get("predicate_slots", ())) | set(control[1])
+                operands.append(self.value(ref, dtype, width, w, branch))
+        n = self.compute_value(w, "select", dtype, len(env["active"]) * width, operands)
+        return {n}, []
+
+    def has_memory_read(self, ref):
+        ir = self.ir
+        kind, data = ir.kind(ref), ir.data(ref)
+        if kind == "tirx.BufferLoad":
+            return self.scope(ir.data(data["buffer"])["data"]) != "local"
+        if kind == "tirx.Call":
+            refs = ir.call(ref)[1]
+        elif kind == "tirx.Shuffle":
+            refs = ir.data(data["vectors"])
+        elif kind in ("tirx.Cast", "tirx.Broadcast", "tirx.Not"):
+            refs = (data["a" if kind == "tirx.Not" else "value"],)
+        elif kind in BINARY_VALUES or kind in ir.binary:
+            refs = (data["a"], data["b"])
+        elif kind == "tirx.Select":
+            refs = (data["condition"], data["true_value"], data["false_value"])
+        else:
+            return False
+        return any(self.has_memory_read(child) for child in refs)
 
     def value(self, ref, dtype, width, w, env):
         """Return producer nodes and local slots read by a scalar or vector expression."""
@@ -375,36 +603,58 @@ class Block:
         require(actual == expected, f"expected {expected}, got {actual} in {kind}")
         tile = (0, 0, 1, len(env["active"]) * width, 0)
         if kind == "tirx.BufferLoad":
-            ptr, typ, starts, count = self.vector(expr, env)
+            address_reads = set(env.get("predicate_slots", ()))
+            ptr, typ, starts, count = self.vector(expr, {**env, "address_reads": address_reads})
             require((typ, count) == (dtype, width), "load shape/type mismatch")
             if self.scope(ptr) == "local":
-                return set(), self.local(ptr, starts, width, dtype, env["active"])
-            return {self.memory(w, ptr, dtype, starts, width, False)}, []
-        if kind == "ir.FloatImm":
+                return set(), [*address_reads, *self.local(ptr, starts, width, dtype, env["active"])]
+            n = self.memory(w, ptr, dtype, starts, width, False, env.get("control_deps", ()))
+            self.registers(w, n, reads=address_reads)
+            if len(env["active"]) != 32:
+                self.nodes[n].detail["active_mask"] = hex(sum(1 << lane for lane in env["active"]))
+            return {n}, []
+        if kind in ("ir.FloatImm", "ir.IntImm"):
+            return set(), []
+        if kind == "tirx.Var" and width == 1 and (dtype in INTEGER_TYPES or dtype == "bool"):
+            require(not isinstance(env.get(ref), ScalarBinding), "expected a directly bound scalar operand")
+            ir.scalar(ref, env)
             return set(), []
         if kind == "tirx.Broadcast":
-            require(ir.scalar(expr["lanes"], env) == width and ir.kind(expr["value"]) == "ir.FloatImm",
-                    "unsupported broadcast operand")
-            return set(), []
+            require(ir.scalar(expr["lanes"], env) == width, "broadcast lane count mismatch")
+            return self.value(expr["value"], dtype, 1, w, env)
+        if kind == "tirx.Call":
+            return self.call_value(ref, dtype, width, w, env)
+        if kind == "tirx.Select":
+            return self.conditional_value(expr["condition"], expr["true_value"], expr["false_value"],
+                                          dtype, width, w, env, short_circuit=False)
         result_dtype = None
         if kind == "tirx.Cast":
             source = expr["value"]
-            src_type = ir.data(source)["dtype"].split("x")[0]
-            require(src_type in ELEMENT_BYTES, f"unsupported cast from {src_type}")
+            src_type = dtype_shape(ir.data(source)["dtype"])[0]
+            require(src_type in ELEMENT_BITS, f"unsupported cast from {src_type}")
             operands = [self.value(source, src_type, width, w, env)]
             op = "cast_bf16" if (src_type, dtype) == ("float32", "bfloat16") else "cast"
             work_dtype = src_type
             result_dtype = dtype
         elif kind in BINARY_VALUES:
             op, work_dtype = BINARY_VALUES[kind], dtype
-            require(op in ("add", "sub", "mul") or dtype == "float32", f"unsupported {dtype} {op}")
+            require(op != "div" or dtype == "float32", f"unsupported {dtype} {op}")
+            require(op not in ("idiv", "imod") or dtype in INTEGER_TYPES, f"unsupported {dtype} {op}")
             operands = [self.value(expr[key], dtype, width, w, env) for key in ("a", "b")]
-        elif kind == "tirx.Call":
-            name, args = ir.call(ref)
-            require(name == "tirx.exp2" and len(args) == 1 and dtype == "float32",
-                    f"unsupported value call {name} ({dtype}) at IR#{ref}")
-            op, work_dtype = "exp2", dtype
-            operands = [self.value(args[0], dtype, width, w, env)]
+        elif kind in COMPARE or kind in ("tirx.And", "tirx.Or", "tirx.Not"):
+            op, work_dtype = ("compare" if kind in COMPARE else "bitwise"), "bool"
+            keys = ("a",) if kind == "tirx.Not" else ("a", "b")
+            operands = [self.expression_operand(expr[key], w, env) for key in keys]
+        elif kind == "tirx.Shuffle":
+            vectors = ir.data(expr["vectors"])
+            indices = tuple(ir.scalar(i, env) for i in ir.data(expr["indices"]))
+            lengths = tuple(dtype_shape(ir.data(v)["dtype"])[1] for v in vectors)
+            require(len(indices) == width and all(0 <= index < sum(lengths) for index in indices),
+                    "shuffle index outside vector operands")
+            boundaries = tuple(sum(lengths[:i]) for i in range(len(vectors) + 1))
+            operands = [self.expression_operand(v, w, env) for i, v in enumerate(vectors)
+                        if any(boundaries[i] <= index < boundaries[i+1] for index in indices)]
+            op, work_dtype = "move", dtype
         else:
             raise ValueError(f"unsupported value expression {kind} at node {ref}")
         n = self.compute_value(w, op, work_dtype, tile[3], operands)
@@ -414,10 +664,12 @@ class Block:
         return {n}, []
 
     def store(self, w, stmt, env):
-        dest = self.vector(stmt, env)
+        address_reads = set(env.get("predicate_slots", ()))
+        dest = self.vector(stmt, {**env, "address_reads": address_reads})
         _, dtype, _, width = dest
         producers, slots = self.value(stmt["value"], dtype, width, w, env)
-        self.store_value(w, dest, env["active"], producers, slots, stmt["value"])
+        self.store_value(w, dest, env["active"], producers, [*slots, *address_reads], stmt["value"])
+        self.remember_integers(w, dest, stmt["value"], env)
 
     def store_value(self, w, dest, active, producers, slots, value_ref):
         ptr, dtype, starts, width = dest
@@ -449,14 +701,16 @@ class Block:
                         "lane-varying collective argument")
         return val
 
-    def access_ptr(self, ref, mode, env, dtype="bfloat16"):
+    def access_ptr(self, ref, mode, env, dtype="bfloat16", *, lane_offsets=False):
         name, args = self.ir.call(ref)
         require(name == "tirx.tvm_access_ptr" and len(args) == 5 and
                 self.ir.scalar(args[4], env) == mode, "invalid intrinsic access pointer")
         annotation, _ = self.ir.call(args[0])
         require(annotation == "tirx.type_annotation" and self.ir.data(args[0])["dtype"] == dtype,
                 f"expected {dtype} intrinsic pointer")
-        return args[1], self.uniform(args[2], env), self.uniform(args[3], env)
+        offsets = (tuple(self.ir.scalar(args[2], self.lane_env(env, lane)) for lane in range(32))
+                   if lane_offsets else self.uniform(args[2], env))
+        return args[1], offsets, self.uniform(args[3], env)
 
     def shared_pointer(self, ref, scalar):
         """Normalize pointer expressions against their declared allocation and views."""
@@ -495,8 +749,7 @@ class Block:
                          copy_destination_byte=shared_byte,
                          detail=dict(shared_byte=shared_byte, swizzle=swizzle, prefetch=prefetch))
             starts = tuple(row * (pitch // 2) + x // 2 for row in range(y, y + height))
-            limit = self.buffer_bytes.get(args[1])
-            require(limit is None or (starts[-1] * 2 + width) <= limit, "AIU source outside global buffer")
+            self.check_global_range(args[1], "bfloat16", starts, width // 2)
             if args[1] not in ir.readonly:
                 self.memory_dependencies(w, n, ByteAccess(("global", args[1]), starts, width // 2, 2, "R"))
             self.memory_dependencies(w, n, ByteAccess(("shared", 0), (shared_byte,), extent * 2, 1), write=True)
@@ -515,41 +768,88 @@ class Block:
         elif name == "tl.tix_ldmatrix_swzl":
             src, offset, extent = self.access_ptr(args[2], 1, env)
             dst, slot, count = self.access_ptr(args[3], 2, env)
-            mode, trans = val(4), val(0)
+            mode, trans, trans_block = val(4), val(0), val(5)
             require(val(1) == 4 and count == extent == 8 and
-                    trans in (0, 1) and mode in (0, 1) and val(5) == 0, "unsupported ldmatrix encoding")
+                    trans in (0, 1) and mode in (0, 1) and trans_block in (0, 1), "unsupported ldmatrix encoding")
             view = self.shared_pointer(src, lambda expr: self.uniform(expr, env))
             offsets = fragment_offsets(view.base, offset, view.bounds(ir.shared), mode, trans,
-                                       f"block={self.block} warp={w} {name} IR#{call_ref}")
+                                       f"block={self.block} warp={w} {name} IR#{call_ref}", trans_block=trans_block)
             n = self.add(w, "tsm_fragment_load", tile=(0, 0, 1, count * 32, 0),
                          fragment_offsets=offsets,
-                         detail=dict(transpose=bool(trans), swizzle=mode, trans_block=0, local_slot=slot,
+                         detail=dict(transpose=bool(trans), swizzle=mode, trans_block=int(trans_block), local_slot=slot,
                                      view_byte=view.base, offset_bf16=offset, model="x4_lane_words"))
             self.memory_dependencies(w, n, ByteAccess(("shared", 0), offsets, 1, 2))
             self.registers(w, n, writes=self.fragment_local(dst, slot, count, "bfloat16"))
             self.shared_traffic.add(n)
+        elif name == "tl.ptx_ldmatrix":
+            require(len(args) == 4 and val(0) == 0 and val(1) == 4,
+                    "expected non-transposed x4 ldmatrix")
+            dtype = ir.data(ir.call(args[2])[1][0])["dtype"]
+            require(dtype in ("bfloat16", "float8_e4m3"), f"unsupported ldmatrix dtype {dtype}")
+            src, rows, extent = self.access_ptr(args[2], 1, env, dtype, lane_offsets=True)
+            dst, slot, count = self.access_ptr(args[3], 2, env, dtype)
+            size = ELEMENT_BYTES[dtype]
+            require(count == extent == 16 // size, "expected 16-byte x4 ldmatrix payload per lane")
+            view = self.shared_pointer(src, lambda expr: self.uniform(expr, env))
+            lower, limit = view.bounds(ir.shared)
+            row_bytes = tuple(view.base + row * size for row in rows)
+            require(all(base % 16 == 0 and lower <= base <= limit - 16 for base in row_bytes),
+                    f"x4 ldmatrix source rows outside or unaligned in TSM bounds=[{lower},{limit})")
+            # Each group of eight source lanes supplies the 16-byte rows of
+            # one m8n8.b16 matrix. Four destination lanes receive one word each.
+            offsets = tuple((row_bytes[matrix * 8 + lane // 4] + (lane % 4) * 4) // size + j
+                            for lane in range(32) for matrix in range(4) for j in range(4 // size))
+            op = "tsm_fragment_load" if dtype == "bfloat16" else "tsm_fragment_load_fp8"
+            n = self.add(w, op, tile=(0, 0, 1, count * 32, 0), dtype=dtype,
+                         fragment_offsets=offsets, detail=dict(local_slot=slot, model="x4_row_addresses"))
+            self.memory_dependencies(w, n, ByteAccess(("shared", 0), offsets, 1, size))
+            self.registers(w, n, writes=self.fragment_local(dst, slot, count, dtype))
+            self.shared_traffic.add(n)
         elif name == "tirx.ptx_mma":
-            require(tuple(val(i) for i in range(6)) == ("m16n16k16", "row", "col", "bf16", "bf16", "fp32")
-                    and val(12) == 0, "unsupported MMA encoding")
-            a = self.fragment_local(args[6], val(7), 8, "bfloat16")
-            b = self.fragment_local(args[8], val(9), 8, "bfloat16")
+            shape, layout_a, layout_b, type_a, type_b, accum = (val(i) for i in range(6))
+            require((layout_a, layout_b, accum) == ("row", "col", "fp32") and type_a == type_b
+                    and (shape, type_a) in MMA and val(12) == 0, "unsupported MMA encoding")
+            op, dtype, dimensions = MMA[shape, type_a]
+            a = self.fragment_local(args[6], val(7), dimensions[0] * dimensions[2] // 32, dtype)
+            b = self.fragment_local(args[8], val(9), dimensions[1] * dimensions[2] // 32, dtype)
             acc = self.fragment_local(args[10], val(11), 8, "float32")
-            n = self.add(w, "mma", tile=(0, 0, 16, 16, 0), dtype="float32",
-                         matrix_shape=(16, 16, 16), tensor=len(ir.params) + args[10], detail=dict(acc_slot=val(11)))
+            n = self.add(w, op, tile=(0, 0, *dimensions[:2], 0), dtype="float32",
+                         matrix_shape=dimensions, matrix_input=dtype, tensor=len(ir.params) + args[10],
+                         detail=dict(acc_slot=val(11)))
             self.registers(w, n, a + b + acc, acc)
         else:
             raise ValueError(f"unsupported intrinsic {name}")
 
     def active_warps(self, env, guards):
         threads = prod(self.thread_shape)
-        for w in range(len(self.warps)):
+        for w in range(len(self.warps)) if guards is None else guards:
             base = self.thread_values(32 * w)
-            lane0 = {**env, **base, "warp_start": 32 * w, "warp_base": base, "lane_values": base}
-            lane0["active"] = tuple(lane for lane in range(min(32, threads - 32*w)) if all(
-                bool(self.ir.scalar(condition, self.lane_env(lane0, lane))) == branch
-                for condition, branch in guards))
-            if lane0["active"]:
-                yield w, lane0
+            lane0 = {**env, **base, "warp_start": 32 * w, "warp_base": base, "lane_values": base, "lane": 0,
+                     "active": tuple(range(min(32, threads - 32*w))), "control_deps": set()}
+            if guards is not None:
+                lane0["active"], lane0["control_deps"] = guards[w]
+            yield w, lane0
+
+    def split_branch(self, condition, env, guards):
+        taken, fallthrough = {}, {}
+        for w, lanes in self.active_warps(env, guards):
+            reads = set()
+            condition_env = {**lanes, "address_reads": reads}
+            yes, no = [], []
+            for lane in lanes["active"]:
+                exists = self.ir.scalar(condition, self.lane_env(condition_env, lane))
+                (yes if exists else no).append(lane)
+            deps = set(lanes["control_deps"])
+            if reads:
+                predicate = self.compute_value(w, "compare", "bool", len(lanes["active"]), [((), reads)],
+                                               predicate="branch")
+                self.nodes[predicate].deps.update(deps)
+                deps.add(("D", predicate))
+            if yes:
+                taken[w] = (tuple(yes), deps)
+            if no:
+                fallthrough[w] = (tuple(no), deps)
+        return taken, fallthrough
 
     def sync(self, scope, **detail):
         # A CTA rendezvous waits for ordinary shared accesses. AIU transfers
@@ -645,7 +945,7 @@ class Block:
             exchanged[w] = n
         return exchanged
 
-    def walk(self, ref, env, guards=()):
+    def walk(self, ref, env, guards=None):
         ir = self.ir
         kind, stmt = ir.kind(ref), ir.data(ref)
         if kind == "tirx.SeqStmt":
@@ -661,13 +961,24 @@ class Block:
                 if tag.startswith("threadIdx."):
                     self.thread_vars[tag[-1]] = axis["var"]
                 env = {**env, axis["var"]: self.coords.get(tag, 0)}
+            elif attr == "tl.assume":
+                assumption = stmt["node"]
+                message = ir.scalar(stmt["value"], env)
+                if any(var in env for var in self.thread_vars.values()):
+                    checks = (ir.scalar(assumption, self.lane_env(lanes, lane))
+                              for _, lanes in self.active_warps(env, guards) for lane in lanes["active"])
+                    require(all(checks), f"violated TIR assumption: {message}")
+                else:
+                    require(ir.scalar(assumption, env), f"violated TIR assumption: {message}")
             else:
-                require(attr == "lexical_alloc_scope", f"unsupported attribute {attr}")
+                require(attr in ("lexical_alloc_scope", "threadblock_swizzle_pattern"), f"unsupported attribute {attr}")
             self.walk(stmt["body"], env, guards)
         elif kind == "tirx.IfThenElse":
-            self.walk(stmt["then_case"], dict(env), guards + ((stmt["condition"], True),))
-            if stmt["else_case"]:
-                self.walk(stmt["else_case"], dict(env), guards + ((stmt["condition"], False),))
+            taken, fallthrough = self.split_branch(stmt["condition"], env, guards)
+            if taken:
+                self.walk(stmt["then_case"], dict(env), taken)
+            if stmt["else_case"] and fallthrough:
+                self.walk(stmt["else_case"], dict(env), fallthrough)
         elif kind == "tirx.For":
             require(stmt["kind"] in (0, 3) and not stmt["thread_binding"], "expected serial or unrolled loop")
             # Trip counts must be static for the block, independent of threadIdx.x.
@@ -680,11 +991,12 @@ class Block:
             buf = ir.data(stmt["buffer"])
             ptr = buf["data"]
             scope = self.scope(ptr)
-            element_bytes = STORAGE_BYTES.get(buf["dtype"])
-            if element_bytes and not ir.data(buf["strides"]) and ir.scalar(buf["elem_offset"], env) == 0:
-                size = prod(ir.scalar(dim, env) for dim in ir.data(buf["shape"])) * element_bytes
-                if kind == "tirx.AllocBuffer" or ptr not in self.buffer_bytes:
-                    self.buffer_bytes[ptr] = size
+            dtype, pack = dtype_shape(buf["dtype"])
+            if dtype in ELEMENT_BITS and not ir.data(buf["strides"]) and ir.scalar(buf["elem_offset"], env) == 0:
+                bits = prod(ir.scalar(dim, env) for dim in ir.data(buf["shape"])) * ELEMENT_BITS[dtype] * pack
+                size = (bits + 7) // 8
+                if kind == "tirx.AllocBuffer":
+                    self.allocation_bytes[ptr] = size
             else:
                 size = None
             if scope != "shared.dyn":
@@ -732,10 +1044,17 @@ class Block:
                     require(sum(len(lane0["active"]) for _, lane0 in active_warps) == prod(self.thread_shape),
                             "divergent CTA barrier")
                     require(scope in ("shared", "shared.dyn"), f"unsupported sync scope {scope}")
+                    n = len(self.nodes)
                     self.sync(scope)
+                    self.nodes[n].deps.update(dep for _, lane0 in active_warps for dep in lane0["control_deps"])
                     return
-            elif ir.kind(stmt["value"]) == "tirx.Call" and self.allreduce(stmt, active_warps):
-                return
+            elif ir.kind(stmt["value"]) == "tirx.Call":
+                first_node = len(self.nodes)
+                if self.allreduce(stmt, active_warps):
+                    deps = {dep for _, lane0 in active_warps for dep in lane0["control_deps"]}
+                    for node in self.nodes[first_node:]:
+                        node.deps.update(deps)
+                    return
             for w, lane0 in active_warps:
                 active = lane0["active"]
                 first_node = len(self.nodes)
@@ -744,16 +1063,17 @@ class Block:
                     self.intrinsic(w, name, args, lane0, stmt["value"])
                 else:
                     self.store(w, stmt, lane0)
-                if len(active) != 32:
-                    mask = hex(sum(1 << lane for lane in active))
-                    for node in self.nodes[first_node:]:
-                        node.detail["active_mask"] = mask
+                mask = hex(sum(1 << lane for lane in active)) if len(active) != 32 else None
+                for node in self.nodes[first_node:]:
+                    node.deps.update(lane0["control_deps"])
+                    if mask is not None:
+                        node.detail.setdefault("active_mask", mask)
         else:
             raise ValueError(f"unsupported statement {kind} at node {ref}")
 
 
-def build(document):
-    ir = TIR(document)
+def build(document, inputs=None):
+    ir = TIR(document, inputs)
     launch = ir.launch
     require(all(tag in {"blockIdx.x", "blockIdx.y", "blockIdx.z", "threadIdx.x", "threadIdx.y",
                         "threadIdx.z"} and extent > 0 for tag, extent in launch.items()), "invalid launch")
@@ -761,14 +1081,21 @@ def build(document):
     warps = (tx * ty * tz + 31) // 32
     nx, ny, nz = (launch.get("blockIdx." + axis, 1) for axis in "xyz")
     nodes = []
-    for z in range(nz):
-        for y in range(ny):
-            for x in range(nx):
-                coords = {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}
-                block = Block(ir, (z * ny + y) * nx + x, coords, warps, nodes)
-                block.walk(ir.body, {})
-                require(all(not w.pending and not any(w.groups) for w in block.warps),
-                        "unwaited AIU transfers at kernel exit")
+    for block_id in range(nx * ny * nz):
+        z, linear = divmod(block_id, nx * ny)
+        y, x = divmod(linear, nx)
+        if ir.swizzle:
+            panel, offset = divmod(linear, nx * ir.swizzle)
+            height = min(ir.swizzle, ny - panel * ir.swizzle)
+            x, y = divmod(offset, height)
+            if panel % 2:
+                x = nx - 1 - x
+            y += panel * ir.swizzle
+        coords = {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}
+        block = Block(ir, block_id, coords, warps, nodes)
+        block.walk(ir.body, {**ir.bindings, "read_integer": block.read_integer})
+        require(all(not w.pending and not any(w.groups) for w in block.warps),
+                "unwaited AIU transfers at kernel exit")
     return (nx * ny * nz, warps, ir.shared), nodes
 
 
@@ -778,7 +1105,7 @@ def serialize(launch, nodes, register_bytes=None):
     lines = ["GTSIM_PPU15_DAG_V4 " + " ".join(map(str, (*launch, budget)))]
     for i, n in enumerate(nodes):
         row = ["node", i, n.block, n.warp, n.op, n.dtype, n.tensor, *n.tile, len(n.lanes), *n.lanes]
-        if n.op == "tsm_fragment_load":
+        if n.fragment_offsets:
             row.extend(n.fragment_offsets)
         row.append(len(n.deps))
         for edge in sorted(n.deps):
@@ -788,7 +1115,7 @@ def serialize(launch, nodes, register_bytes=None):
         elif n.result_dtype is not None:
             row.extend(("convert", n.result_dtype))
         elif n.matrix_shape:
-            row.extend(("matrix", *n.matrix_shape, "bfloat16", n.dtype))
+            row.extend(("matrix", *n.matrix_shape, n.matrix_input, n.dtype))
         else:
             row.append("-")
         row.append(",".join(f"{key}={value}" for key, value in sorted(n.detail.items())) or "-")
@@ -804,12 +1131,15 @@ def main():
     parser.add_argument("--dag", type=Path, help="also save the replayable native DAG")
     parser.add_argument("--register-bytes-per-block", type=int, help="measured register allocation for occupancy")
     parser.add_argument("--timeline", type=Path, help="save simulated node issue/read/completion cycles")
+    parser.add_argument("--inputs", type=Path, help="JSON by parameter name with integer scalars and flat read-only tensors")
     args = parser.parse_args()
-    paths = [p.resolve() for p in (args.device_json, args.dag, args.timeline) if p]
-    require(len(set(paths)) == len(paths), "input, DAG and timeline must use different files")
+    paths = [p.resolve() for p in (args.device_json, args.inputs, args.dag, args.timeline) if p]
+    require(len(set(paths)) == len(paths), "TIR, input values, DAG and timeline must use different files")
     opener = gzip.open if args.device_json.suffix == ".gz" else open
+    inputs = json.loads(args.inputs.read_text(encoding="utf-8")) if args.inputs else None
+    require(inputs is None or isinstance(inputs, dict), "expected a JSON object for kernel inputs")
     with opener(args.device_json, "rt", encoding="utf-8") as source:
-        launch, nodes = build(json.load(source))
+        launch, nodes = build(json.load(source), inputs)
     stream = serialize(launch, nodes, args.register_bytes_per_block)
     if args.dag:
         args.dag.write_text(stream, encoding="utf-8")

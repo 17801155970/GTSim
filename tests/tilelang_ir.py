@@ -171,6 +171,83 @@ def verify_alias_bounds():
                 assert offsets == reference
 
 
+def verify_bound_fragment_offset():
+    reference = serialize(*build(FragmentSite().doc))
+    for depth in (1, 2):
+        site = FragmentSite()
+        value = site.ptr_args[2]
+        bindings = []
+        for layer in range(depth):
+            name = site.node("ffi.String", f"uniform_offset_{layer}")
+            var = site.node("tirx.Var", {"name": name, "dtype": "int32"})
+            bindings.append(site.node("tirx.Bind", {"var": var, "value": value}))
+            value = var
+        site.ptr_args[2] = value
+        site.surround(bindings)
+        assert serialize(*build(site.doc)) == reference
+
+
+def verify_global_view_bounds():
+    def append(ir, kind, data):
+        ir.nodes.append({"type": kind, "data": data})
+        return len(ir.nodes) - 1
+
+    def small_view(ir, template, pointer):
+        extent = append(ir, "ir.IntImm", {"dtype": "int32", "value": 16})
+        shape = append(ir, "ffi.Array", [extent])
+        return append(ir, "tirx.Buffer", {**template, "data": pointer, "shape": shape})
+
+    name = "copy_fp16"
+    reference = serialize(*build(json.loads(fixture(name))))
+    for small_first in (True, False):
+        doc = json.loads(fixture(name))
+        ir = TIR(doc)
+        original = next(i for i, n in enumerate(ir.nodes) if n["type"] == "tirx.DeclBuffer" and
+                        ir.data(n["data"]["buffer"])["data"] in ir.readonly)
+        stmt = ir.data(original)
+        buffer = ir.data(stmt["buffer"])
+        large = append(ir, "tirx.DeclBuffer", stmt)
+        small_buffer = small_view(ir, buffer, buffer["data"])
+        small = append(ir, "tirx.DeclBuffer", {"buffer": small_buffer})
+        seq = append(ir, "ffi.Array", [small, large] if small_first else [large, small])
+        ir.nodes[original] = {"type": "tirx.SeqStmt", "data": {"seq": seq}}
+        assert serialize(*build(doc)) == reference
+    original_shape = buffer["shape"]
+    buffer["shape"] = ir.data(small_buffer)["shape"]
+    try:
+        build(doc)
+    except ValueError as error:
+        assert "vector outside buffer" in str(error)
+    else:
+        raise AssertionError("access outside its global view accepted")
+    buffer["shape"] = original_shape
+    ir.nodes[small]["type"] = "tirx.AllocBuffer"
+    try:
+        build(doc)
+    except ValueError as error:
+        assert "outside global allocation" in str(error)
+    else:
+        raise AssertionError("access outside known global allocation accepted")
+
+    site = FragmentSite("aiu_on", "tl.ppu_aiu_load")
+    ir = site.ir
+    reference = serialize(*build(site.doc))
+    _, args = ir.call(ir.data(site.site)["value"])
+    template = next(n["data"] for n in ir.nodes if n["type"] == "tirx.Buffer" and
+                    n["data"]["data"] in ir.tensors)
+    buf = small_view(ir, template, args[1])
+    decl = site.node("tirx.DeclBuffer", {"buffer": buf})
+    site.surround([decl])
+    assert serialize(*build(site.doc)) == reference
+    ir.nodes[decl]["type"] = "tirx.AllocBuffer"
+    try:
+        build(site.doc)
+    except ValueError as error:
+        assert "outside global allocation" in str(error)
+    else:
+        raise AssertionError("AIU rectangle outside known global allocation accepted")
+
+
 def relocate_shared(mode, padding, chain, shrink=0, bind_each=True):
     """Translate both GEMM panels, optionally factoring their addresses through raw byte aliases."""
     doc = json.loads(fixture(mode))
@@ -654,6 +731,44 @@ def verify_softmax(sim, tmp):
         raise AssertionError("non-butterfly AllReduce span silently accepted")
 
 
+def verify_component_rates(sim, tmp):
+    path = tmp / "component.tsv"
+    profile = tmp / "ppu15" / "device.cfg"
+    profile.parent.mkdir()
+    config = (ROOT / "configs/ppu15/device.cfg").read_text()
+
+    def replay(nodes, warps=2, legacy_settings=""):
+        profile.write_text(config + legacy_settings)
+        subprocess.run([sim, "--timeline", str(path)], input=serialize((1, warps, 0), nodes),
+                       env={**os.environ, "GTSIM_CONFIG_DIR": str(tmp)},
+                       text=True, capture_output=True, check=True)
+        with path.open() as stream:
+            return list(csv.DictReader(stream, delimiter="\t"))
+
+    def work(op, warp, count=32):
+        return Node(op, 0, warp, tile=(0, 0, 1, count, 0), dtype="float32")
+
+    exp = [work("exp2", i % 2) for i in range(64)]
+    trace = replay(exp)
+    assert trace == replay(exp, legacy_settings="\nschedulers_per_cu=2\nscheduling_policy=rr\n")
+    assert sorted(int(row["end"]) for row in trace) == list(range(7, 134, 2))
+
+    chain = [work("exp2", i % 2) for i in range(4)]
+    for i, node in enumerate(chain[1:]):
+        node.deps.add(("D", i))
+    trace = replay(chain)
+    assert [int(row["issue"]) for row in trace] == [1, 8, 15, 22]
+    assert all(int(row["end"]) - int(row["issue"]) == 6 for row in trace)
+
+    mixed = replay([work("add", i % 2) for i in range(5)] + [work("exp2", 0)])
+    assert sorted(int(row["issue"]) for row in mixed[:-1]) == [1, 1, 1, 1, 2]
+    assert sorted(int(row["end"]) for row in mixed[:-1]) == [6, 6, 6, 6, 7]
+    assert (int(mixed[-1]["issue"]), int(mixed[-1]["end"])) == (1, 7)
+    single = replay([work("add", 0, 1024)])
+    split = replay([work("add", i % 2) for i in range(32)])
+    assert max(int(row["end"]) for row in single) == max(int(row["end"]) for row in split) == 13
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         if sys.argv[2:] == ["pointwise"]:
@@ -661,9 +776,12 @@ if __name__ == "__main__":
             sys.exit(0)
         if sys.argv[2:] == ["softmax"]:
             verify_softmax(sys.argv[1], Path(folder))
+            verify_component_rates(sys.argv[1], Path(folder))
             sys.exit(0)
         verify_bounds()
         verify_alias_bounds()
+        verify_bound_fragment_offset()
+        verify_global_view_bounds()
         verify_pointer_equivalence()
         verify_operand_contracts(sys.argv[1], Path(folder))
         verify_static_control()

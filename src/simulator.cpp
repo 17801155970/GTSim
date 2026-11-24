@@ -27,14 +27,20 @@ void Simulator::print_configuration(bool verbose) {
     std::int64_t launched_warps = 0;
     for (const auto& block : dag->block_resources) launched_warps += block.second.warps;
     *output_stream << "Launched warps across all blocks: " << launched_warps << "\n";
-    *output_stream << "Device: " << config.architecture.name
-                   << ", schedulers/CU: " << config.architecture.schedulers_per_cu << "\n";
+    *output_stream << "Device: " << config.architecture.name;
+    if (config.schedule_policy == SchedulePolicy::Component)
+        *output_stream << ", execution: CU component queues\n";
+    else
+        *output_stream << ", schedulers/CU: " << config.architecture.schedulers_per_cu << "\n";
     for (const auto& [name, count] : config.architecture.fu_instances)
         *output_stream << name << " instances/CU: " << count << "\n";
     for (const auto& [name, model] : config.architecture.instructions) {
         if (model.issue_interval > 0 || model.result_latency >= 0)
             *output_stream << name << " on " << model.pipeline << ": II=" << model.issue_interval
                            << " cycles/batch, L=" << model.result_latency << " cycles from issue\n";
+        if (model.service_elements_per_cycle > 0)
+            *output_stream << name << " on " << model.pipeline << ": "
+                           << model.service_elements_per_cycle << " elements/core cycle/CU\n";
     }
     if (config.workload_type == WorkloadType::PPU_GEMM || config.workload_type == WorkloadType::PPU_DEVICE_IR) {
         *output_stream << "Active CUs: " << config.num_sms
@@ -48,6 +54,7 @@ void Simulator::print_configuration(bool verbose) {
                        << config.l2_bandwidth_bytes_per_cycle << " bytes/core cycle\n"
                        << "L2 per CE: " << config.architecture.local_cache.capacity_bytes << " bytes, "
                        << config.architecture.local_cache.read_write_bytes_per_cycle << " bytes/core cycle\n"
+                       << "SIMD width: " << config.simd_width << " elements/core cycle/CU\n"
                        << "SFU width: " << config.sfu_width << " elements/core cycle/CU\n";
         return;
     }

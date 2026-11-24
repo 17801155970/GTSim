@@ -87,7 +87,10 @@ public:
             for (const auto& [name, p] : architecture.pipelines)
                 sp->pipelines.push_back(new Pipeline(name, p.tail_latency_cycles,
                                                       p.elements_per_batch, p.elements_per_cycle));
-            for (auto* pipe : sp->pipelines) pipe->instance_base = sp->subpartition_id;
+            for (auto* pipe : sp->pipelines) {
+                pipe->instance_base = sp->subpartition_id;
+                pipe->work_rate = architecture.work_rate_pipelines.count(pipe->pipeline_name) != 0;
+            }
         }
         for (const auto& [kind, count] : architecture.fu_instances) {
             auto pool = std::make_shared<FUIssuePool>(count);

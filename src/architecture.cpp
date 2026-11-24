@@ -50,6 +50,11 @@ void Architecture::bind(DAGNode& node) const {
         model.read_latency < -1 || model.batch_elements < 0 ||
         (model.result_latency >= 0 && model.read_latency > model.result_latency))
         reject("invalid timing or group size");
+    const bool work_rate = work_rate_pipelines.count(model.pipeline) != 0;
+    if ((work_rate && (model.operation != OpType::COMPUTE || model.issue_interval || model.result_latency >= 0)) ||
+        model.service_elements_per_cycle < 0 || model.service_tail_cycles < -1 ||
+        (!work_rate && (model.service_elements_per_cycle || model.service_tail_cycles >= 0)))
+        reject("invalid component work rate");
     if (model.participants > 1 && model.issue_interval == 0 && !model.time_by_fragment_width)
         reject("missing cooperative timing: set issue_interval or time_by_fragment_width");
     if (node.tile.ndims < 1 || node.tile.ndims > Tile::kMaxDims) reject("invalid tile.ndims");
@@ -62,6 +67,8 @@ void Architecture::bind(DAGNode& node) const {
     node.result_latency = model.result_latency;
     node.read_latency = model.read_latency;
     node.batch_elements = model.batch_elements;
+    node.service_elements_per_cycle = model.service_elements_per_cycle;
+    node.service_tail_cycles = model.service_tail_cycles;
     const bool copy = model.operation == OpType::CP_DRAM2SRAM_TMA || model.operation == OpType::CP_SRAM2DRAM_TMA;
     if ((copy || model.operation == OpType::BARRIER) && model.participants != 1)
         reject("collective command needs an explicit barrier and a single issuing warp");
@@ -100,6 +107,7 @@ void Architecture::bind(DAGNode& node) const {
         if (std::holds_alternative<std::monostate>(node.work)) node.work = TransferWork{model.operation};
         auto* work = std::get_if<TransferWork>(&node.work);
         if (!work || work->path != model.operation) reject("unsupported transfer endpoints");
+        if (node.data_type == DataType::FP4_E2M1) reject("packed FP4 transfer must use physical bytes");
         int bytes = node.element_size_bytes();
         bool has_stride = false, missing_stride = false;
         for (int d = 0; d < node.tile.ndims; ++d) {
@@ -152,10 +160,11 @@ void Architecture::bind(DAGNode& node) const {
         else if (node.tsm_elements_per_lane != width) reject("inconsistent vector read payload");
     }
     if (!node.fragment_offsets.empty() &&
-        (node.lanes != 32 || node.fragment_offsets.size() != 256 || node.tile.element_count() != 256 ||
-         node.op_type != OpType::LD_SRAM2REG || node.data_type != DataType::BF16 ||
-         !node.lane_offsets.empty() || node.tsm_elements_per_lane != 8))
-        reject("invalid BF16 x4 fragment access geometry");
+        (node.lanes != 32 || node.fragment_offsets.size() != static_cast<size_t>(node.tile.element_count()) ||
+         node.tile.element_count() != 512 / node.element_size_bytes() || node.op_type != OpType::LD_SRAM2REG ||
+         (node.data_type != DataType::BF16 && node.data_type != DataType::FP8) || !node.lane_offsets.empty() ||
+         node.tsm_elements_per_lane != 16 / node.element_size_bytes()))
+        reject("invalid x4 fragment access geometry");
     if (node.tsm_elements_per_lane && node.tile.element_count() > std::numeric_limits<int>::max() / node.element_size_bytes())
         reject("TSM read payload exceeds supported byte count");
     if (std::holds_alternative<TransferWork>(node.work)) transfer_end_byte(node);
