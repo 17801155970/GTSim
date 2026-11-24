@@ -1037,18 +1037,20 @@ void Simulator::print_results() {
     }
 
     std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0;
+    std::size_t issued_nodes = 0;
     std::map<OpType, std::int64_t> transfer_bytes;
     for (const auto* node : dag->nodes) {
-        if (auto work = std::get_if<MatrixWork>(&node->work)) {
+        issued_nodes += node->issue_cycle >= 0;
+        if (auto work = std::get_if<MatrixWork>(&node->work); node->finished && work) {
             int leader = node->issue_group_leader_warp >= 0 ? node->issue_group_leader_warp :
                          node->warp_id - node->warp_id % node->participants;
             if (node->warp_id == leader) {
                 ++matrix_instructions;
                 flops += 2LL * work->m * work->n * work->k;
             }
-        } else if (auto work = std::get_if<VectorWork>(&node->work)) {
+        } else if (auto work = std::get_if<VectorWork>(&node->work); node->finished && work) {
             vector_elements += work->elements;
-        } else if (std::holds_alternative<TransferWork>(node->work)) {
+        } else if (node->finished && std::holds_alternative<TransferWork>(node->work)) {
             auto bytes = static_cast<std::int64_t>(node->tile.element_count()) * node->element_size_bytes();
             logical_bytes += bytes;
             transfer_bytes[node->op_type] += bytes;
@@ -1075,7 +1077,7 @@ void Simulator::print_results() {
                 *output_stream << " elements=" << v->elements << " axis=" << v->reduction_axis
                                << " reduction_length=" << v->reduction_length;
             if (std::holds_alternative<TransferWork>(node->work)) {
-                int strides[Tile::kMaxDims]{};
+                std::int64_t strides[Tile::kMaxDims]{};
                 compute_matrix_strides(*node, node->tile.ndims, strides);
                 *output_stream << " element_bytes=" << node->element_size_bytes()
                                << " layout=" << static_cast<int>(node->layout)
@@ -1123,6 +1125,7 @@ void Simulator::print_results() {
         *output_stream << "Kernel completion cycle (all nodes retired): " << cycle << "\n";
     *output_stream << "Total cycles: " << total_cycles << "\n";
     *output_stream << "Finished: " << finished << "/" << dag->nodes.size() << "\n";
+    *output_stream << "Nodes planned/issued/retired: " << dag->nodes.size() << '/' << issued_nodes << '/' << finished << "\n";
     if (!kernel_time_line.empty()) {
         *output_stream << kernel_time_line << "\n";
     }

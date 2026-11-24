@@ -268,7 +268,7 @@ static int ceil_div(int numerator, int denominator) {
 }
 
 static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
-                                const L2Cache* l2, const Memory* /*sram*/) {
+                                const L2Cache* l2) {
     if (std::holds_alternative<MatrixWork>(node->work)) {
         return 1;
     }
@@ -277,13 +277,8 @@ static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
         return (count > 0) ? count : 1;
     }
 
-    if (node->op_type == OpType::LD_SRAM2REG ||
-        node->op_type == OpType::ST_REG2SRAM ||
-        node->op_type == OpType::LD_SRAM2REG_DSM ||
-        node->op_type == OpType::ST_REG2SRAM_DSM) {
-        int access_bytes = get_access_granularity_bytes(*node);
-        return std::max(1, compute_sram_subops(*node, access_bytes));
-    }
+    if (!node->sram_subop_bytes.empty())
+        return static_cast<int>(node->sram_subop_bytes.size());
     if (node->op_type == OpType::CP_SRAM2TMEM ||
         node->op_type == OpType::TCGEN05_LD ||
         node->op_type == OpType::TCGEN05_ST) {
@@ -350,7 +345,7 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     }
 
     if (node->total_transactions == 0) {
-        node->total_transactions = compute_total_subops(node, pipe, l2, sram);
+        node->total_transactions = compute_total_subops(node, pipe, l2);
 
         if (is_memory_op(node)) {
             if (is_l2_dram_op(node)) {

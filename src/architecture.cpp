@@ -1,4 +1,5 @@
 #include "architecture.h"
+#include "memory.h"
 #include <algorithm>
 
 namespace GTSim {
@@ -83,6 +84,11 @@ void Architecture::bind(DAGNode& node) const {
             node.work = VectorWork{node.tile.element_count()};
         auto* work = std::get_if<VectorWork>(&node.work);
         if (!work) reject("vector instruction requires VectorWork");
+        if (model.result_type) {
+            if (work->result_type && work->result_type != model.result_type)
+                reject("unsupported conversion result type");
+            work->result_type = model.result_type;
+        }
         if (work->elements <= 0 || work->elements > node.tile.element_count()) reject("invalid vector elements");
         int axis = work->reduction_axis;
         if (axis < -1 || axis >= node.tile.ndims) reject("invalid reduction_axis");
@@ -97,8 +103,9 @@ void Architecture::bind(DAGNode& node) const {
         int bytes = node.element_size_bytes();
         bool has_stride = false, missing_stride = false;
         for (int d = 0; d < node.tile.ndims; ++d) {
-            int extent = node.tile.dim(d), offset = node.tile.off(d);
-            if (offset < 0 || extent <= 0 || offset > std::numeric_limits<int>::max() - (extent - 1) ||
+            int extent = node.tile.dim(d);
+            auto offset = node.tile.off(d);
+            if (offset < 0 || extent <= 0 || offset > std::numeric_limits<std::int64_t>::max() - (extent - 1) ||
                 node.matrix_strides[d] < 0) reject("invalid transfer offset, extent or stride");
             if (bytes > std::numeric_limits<int>::max() / extent) reject("transfer byte count exceeds model range");
             bytes *= extent;
@@ -114,6 +121,7 @@ void Architecture::bind(DAGNode& node) const {
     node.banks = 32;
     node.bank_bytes = 4;
     node.direct_to_last_level = false;
+    node.coalesce_copy_command = false;
     node.segment_bytes = node.memory_coalesce_bytes;
     node.access_bytes = node.memory_access_granularity_bytes;
     auto path_it = paths.find(model.operation);
@@ -127,6 +135,12 @@ void Architecture::bind(DAGNode& node) const {
         node.access_bytes = path.access_bytes;
         node.segment_bytes = path.segment_bytes;
         node.direct_to_last_level = path.direct_to_last_level;
+        node.coalesce_copy_command = path.coalesce_copy_command;
+        if (path.indexed_write_bank_model && model.operation == OpType::ST_REG2SRAM) {
+            node.count_distinct_bank_words = true;
+            if (!node.lane_offsets.empty())
+                node.tsm_elements_per_lane = node.tile.element_count() / node.lane_offsets.size();
+        }
     }
     if (!node.lane_offsets.empty()) {
         int active = static_cast<int>(node.lane_offsets.size());
@@ -134,15 +148,16 @@ void Architecture::bind(DAGNode& node) const {
             active > node.lanes || node.tile.element_count() % active != 0)
             reject("invalid vectorized warp access");
         int width = node.tile.element_count() / active;
-        for (int offset : node.lane_offsets)
-            if (offset < 0 || offset > std::numeric_limits<int>::max() - width)
-                reject("invalid lane offset");
-        node.access_bytes = width * node.element_size_bytes();
+        if (!node.tsm_elements_per_lane) node.access_bytes = width * node.element_size_bytes();
+        else if (node.tsm_elements_per_lane != width) reject("inconsistent vector read payload");
     }
     if (!node.fragment_offsets.empty() &&
         (node.lanes != 32 || node.fragment_offsets.size() != 256 || node.tile.element_count() != 256 ||
          node.op_type != OpType::LD_SRAM2REG || node.data_type != DataType::BF16 ||
-         !node.lane_offsets.empty() || node.access_bytes % 2 != 0 || 16 % node.access_bytes != 0))
+         !node.lane_offsets.empty() || node.tsm_elements_per_lane != 8))
         reject("invalid BF16 x4 fragment access geometry");
+    if (node.tsm_elements_per_lane && node.tile.element_count() > std::numeric_limits<int>::max() / node.element_size_bytes())
+        reject("TSM read payload exceeds supported byte count");
+    if (std::holds_alternative<TransferWork>(node.work)) transfer_end_byte(node);
 }
 } // namespace GTSim

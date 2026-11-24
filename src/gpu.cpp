@@ -64,6 +64,7 @@ void GPU::step(int current_cycle) {
                     node->op_type == OpType::CP_DRAM2SRAM_TMA) {
                     // Stage the logical tile once after its final cache transaction returns.
                     if (--node->pending_transactions == 0) {
+                        sp->emit(node, NodeEvent::OperandsRead, current_cycle);
                         node->pending_transactions = 1;
                         cu->copy_writes.push_back(node);
                     }

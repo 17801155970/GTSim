@@ -375,12 +375,8 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
         // Use enum for fast dispatch
         if (is_memory_op(node)) {
             int bytes_val = 0;
-            if (node->op_type == OpType::LD_SRAM2REG ||
-                node->op_type == OpType::ST_REG2SRAM ||
-                node->op_type == OpType::LD_SRAM2REG_DSM ||
-                node->op_type == OpType::ST_REG2SRAM_DSM) {
-                bytes_val = compute_sram_subop_bytes(*node, get_access_granularity_bytes(*node),
-                                                     subop_index);
+            if (!node->sram_subop_bytes.empty()) {
+                bytes_val = node->sram_subop_bytes.at(subop_index);
             } else if (node->op_type == OpType::CP_SRAM2TMEM ||
                        node->op_type == OpType::TCGEN05_LD ||
                        node->op_type == OpType::TCGEN05_ST) {
@@ -391,13 +387,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
                 bytes_val = compute_chunk_bytes(node, subop_index, throughput_bytes);
             }
 
-            int bank_conflict_factor = 0;
-            if (node->op_type == OpType::LD_SRAM2REG ||
-                node->op_type == OpType::LD_SRAM2REG_DSM) {
-                bank_conflict_factor = compute_sram_subop_conflict(*node,
-                                                                  get_access_granularity_bytes(*node),
-                                                                  subop_index);
-            }
+            int bank_conflict_factor = node->sram_bank_penalties.empty() ? 0 : node->sram_bank_penalties.at(subop_index);
             int setup_latency = 0;
             if (is_memory_op(node)) {
                 setup_latency = std::max(0, node->setup_latency);

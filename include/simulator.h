@@ -313,7 +313,7 @@ public:
         }
 
         auto placement = prepare_device(*dag, config);
-        dag->build_dependency_graph();
+        dag->build_dependency_graph(config.architecture.name);
 
         int dram_bandwidth_bytes_per_cycle = static_cast<int>(
             std::lround((config.dram_bandwidth_gbps * 1e9) /

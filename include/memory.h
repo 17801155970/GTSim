@@ -10,6 +10,7 @@
 #include <iostream>
 #include <array>
 #include <list>
+#include <limits>
 #include <optional>
 #include <tuple>
 #include <unordered_map>
@@ -17,6 +18,11 @@
 #include <vector>
 
 namespace GTSim {
+
+inline int transfer_cycles(int bytes, std::int64_t bytes_per_cycle) {
+    if (bytes_per_cycle <= 0) throw std::invalid_argument("nonpositive memory port bandwidth");
+    return bytes == 0 ? 0 : 1 + (bytes - 1) / bytes_per_cycle;
+}
 
 // Memory subsystem (SRAM) with queues and bandwidth modeling
 class Memory {
@@ -61,12 +67,12 @@ public:
         if (is_write) {
             return enqueue_write({node_id}, bytes_val, current_cycle, bank_conflict_factor);
         }
-        // Track bank conflict statistics (only for reads)
-        if (bank_conflict_factor > 0) {
+        bool accepted = enqueue_read({node_id}, bytes_val, current_cycle, bank_conflict_factor);
+        if (accepted && bank_conflict_factor > 0) {
             total_bank_conflict_cycles += bank_conflict_factor;
             num_loads_with_conflicts++;
         }
-        return enqueue_read({node_id}, bytes_val, current_cycle, bank_conflict_factor);
+        return accepted;
     }
 
     // Process queues and return completed node IDs
@@ -112,7 +118,7 @@ private:
             T_queuing = memory_occupied_until - (current_cycle + T_frontend);
         }
 
-        int T_data = static_cast<int>(std::ceil(static_cast<double>(bytes_val) / memory_bandwidth));
+        int T_data = transfer_cycles(bytes_val, memory_bandwidth);
         int T_bank_conflict = bank_conflict_factor;
 
         int T_sum = T_frontend + T_queuing + T_data + T_bank_conflict;
@@ -163,7 +169,7 @@ inline int tile_total_elements(const Tile& tile) {
     return tile.element_count();
 }
 
-inline void compute_matrix_strides(const DAGNode& node, int ndims, int* strides) {
+inline void compute_matrix_strides(const DAGNode& node, int ndims, std::int64_t* strides) {
     for (int i = 0; i < Tile::kMaxDims; ++i) {
         strides[i] = 0;
     }
@@ -214,15 +220,43 @@ inline bool has_explicit_strides(const DAGNode& node, int ndims) {
     return ndims > 0;
 }
 
-inline void compute_dim_order(const DAGNode& node, const int* strides, int ndims, int* order) {
+inline std::uint64_t transfer_end_byte(const DAGNode& node) {
+    const auto elem = static_cast<std::uint64_t>(node.element_size_bytes());
+    const auto limit = std::numeric_limits<std::uint64_t>::max() / elem;
+    auto indexed_end = [&](const auto& offsets, std::uint64_t width) {
+        auto [lo, hi] = std::minmax_element(offsets.begin(), offsets.end());
+        if (*lo < 0 || static_cast<std::uint64_t>(*hi) > limit - width)
+            throw std::invalid_argument("transfer address outside representable byte range");
+        return (static_cast<std::uint64_t>(*hi) + width) * elem;
+    };
+    if (!node.fragment_offsets.empty()) return indexed_end(node.fragment_offsets, 1);
+    if (!node.lane_offsets.empty()) {
+        if (node.tile.element_count() % node.lane_offsets.size() != 0)
+            throw std::invalid_argument("unequal per-lane transfer payload");
+        return indexed_end(node.lane_offsets, node.tile.element_count() / node.lane_offsets.size());
+    }
+    std::int64_t strides[Tile::kMaxDims];
+    int dims = tile_ndims(node.tile);
+    compute_matrix_strides(node, dims, strides);
+    std::uint64_t end = 1;
+    for (int i = 0; i < dims; ++i) {
+        auto offset = static_cast<std::uint64_t>(node.tile.off(i)) + node.tile.dim(i) - 1;
+        if (offset > (limit - end) / strides[i])
+            throw std::invalid_argument("transfer address outside representable byte range");
+        end += offset * strides[i];
+    }
+    return end * elem;
+}
+
+inline void compute_dim_order(const DAGNode& node, const std::int64_t* strides, int ndims, int* order) {
     for (int i = 0; i < ndims; ++i) {
         order[i] = i;
     }
     if (has_explicit_strides(node, ndims)) {
         // Smallest stride is the fastest-changing dimension.
         std::stable_sort(order, order + ndims, [&](int a, int b) {
-            int sa = strides[a];
-            int sb = strides[b];
+            auto sa = strides[a];
+            auto sb = strides[b];
             if (sa <= 0 && sb <= 0) return a < b;
             if (sa <= 0) return false;
             if (sb <= 0) return true;
@@ -238,23 +272,15 @@ inline void compute_dim_order(const DAGNode& node, const int* strides, int ndims
 }
 
 inline void compute_sram_address_params(const DAGNode& node, int& elem_bytes,
-                                        int* strides, int& ndims) {
+                                        std::int64_t* strides, int& ndims) {
     elem_bytes = node.element_size_bytes();
     ndims = tile_ndims(node.tile);
     compute_matrix_strides(node, ndims, strides);
 }
 
 inline std::uint64_t compute_sram_element_addr(const DAGNode& node, int linear_index,
-                                               int elem_bytes, const int* strides,
+                                               int elem_bytes, const std::int64_t* strides,
                                                int ndims) {
-    if (!node.fragment_offsets.empty()) {
-        // Linear request order is batch, lane, then element in the lane's chunk.
-        int chunk = node.access_bytes / elem_bytes;
-        int batch = linear_index / (node.lanes * chunk);
-        int lane = (linear_index / chunk) % node.lanes;
-        int slot = batch * chunk + linear_index % chunk;
-        return static_cast<std::uint64_t>(node.fragment_offsets[lane * 8 + slot]) * elem_bytes;
-    }
     if (!node.lane_offsets.empty()) {
         int width = node.tile.element_count() / static_cast<int>(node.lane_offsets.size());
         return (static_cast<std::uint64_t>(node.lane_offsets[linear_index / width]) +
@@ -269,7 +295,7 @@ inline std::uint64_t compute_sram_element_addr(const DAGNode& node, int linear_i
         int dim = node.tile.dim(i);
         int idx = (dim > 0) ? (remaining % dim) : 0;
         remaining = (dim > 0) ? (remaining / dim) : 0;
-        elem_index += static_cast<std::uint64_t>(node.tile.off(i) + idx) *
+        elem_index += (static_cast<std::uint64_t>(node.tile.off(i)) + idx) *
                       static_cast<std::uint64_t>(strides[i]);
     }
     return elem_index * static_cast<std::uint64_t>(elem_bytes);
@@ -282,9 +308,28 @@ inline int get_access_granularity_bytes(const DAGNode& node) {
     return 4;
 }
 
+// Visit each physical span of a single service beat, including partial elements.
+template <typename Visitor>
+inline void visit_tsm_read_beat(const DAGNode& node, int first_byte, int bytes_per_lane, Visitor visit) {
+    int width = node.tsm_elements_per_lane;
+    int active = node.tile.element_count() / width;
+    int elem = node.element_size_bytes();
+    for (int lane = 0; lane < active; ++lane) {
+        for (int byte = first_byte; byte < first_byte + bytes_per_lane;) {
+            int slot = byte / elem;
+            auto start = node.fragment_offsets.empty() ? static_cast<std::uint64_t>(node.lane_offsets[lane]) + slot
+                                                      : static_cast<std::uint64_t>(node.fragment_offsets[lane * width + slot]);
+            int size = std::min(elem - byte % elem, first_byte + bytes_per_lane - byte);
+            visit(static_cast<std::uint64_t>(start) * elem + byte % elem, size);
+            byte += size;
+        }
+    }
+}
+
 inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes,
                                std::vector<int>* subop_bytes = nullptr,
-                               std::vector<int>* subop_conflicts = nullptr) {
+                               std::vector<int>* subop_conflicts = nullptr,
+                               std::optional<int> read_bandwidth = std::nullopt) {
     const int kBankWidthBytes = node.bank_bytes;
     const int kBankCount = node.banks;
 
@@ -307,25 +352,30 @@ inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes
 
     int elem_bytes = 0;
     int ndims = 0;
-    int strides[Tile::kMaxDims];
+    std::int64_t strides[Tile::kMaxDims];
     compute_sram_address_params(node, elem_bytes, strides, ndims);
     int total_elements = tile_total_elements(node.tile);
 
     int access_bytes = access_granularity_bytes > 0 ? access_granularity_bytes : 4;
-    int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
-    int elems_per_subop = node.lanes * elems_per_thread;
-    int subops = (total_elements + elems_per_subop - 1) / elems_per_subop;
+    int elems_per_thread = 1 + (access_bytes - 1) / elem_bytes;
+    int payload = node.tsm_elements_per_lane * elem_bytes;
+    // Indexed reads advance in bytes per active lane. Legacy tiles advance in elements.
+    int active = payload ? total_elements / node.tsm_elements_per_lane : node.lanes;
+    int unit_bytes = payload ? 1 : elem_bytes;
+    int total_units = payload ? total_elements * elem_bytes : total_elements;
+    int lane_units = payload ? std::min(access_bytes, payload) : elems_per_thread;
+    int units_per_subop = static_cast<int>(std::min<std::int64_t>(total_units, std::int64_t(active) * lane_units));
+    int subops = 1 + (total_units - 1) / units_per_subop;
 
     if (!subop_bytes && !subop_conflicts) {
         return std::max(1, subops);
     }
 
     for (int subop = 0; subop < subops; ++subop) {
-        int base_idx = subop * elems_per_subop;
-        int remaining = total_elements - base_idx;
-        int elems_in_subop = std::min(remaining, elems_per_subop);
+        int base_idx = subop * units_per_subop;
+        int count = std::min(total_units - base_idx, units_per_subop);
         if (subop_bytes) {
-            subop_bytes->push_back(elems_in_subop * elem_bytes);
+            subop_bytes->push_back(count * unit_bytes);
         }
         if (subop_conflicts) {
             int conflicts = 0;
@@ -336,12 +386,22 @@ inline int compute_sram_subops(const DAGNode& node, int access_granularity_bytes
                 // One read port per bank, parallel banks, broadcast within a word.
                 std::vector<int> depth(kBankCount);
                 std::unordered_set<std::uint64_t> words;
-                for (int i = 0; i < elems_in_subop; ++i) {
-                    auto addr = compute_sram_element_addr(node, base_idx + i, elem_bytes, strides, ndims);
-                    for (auto word = addr / kBankWidthBytes; word <= (addr + elem_bytes - 1) / kBankWidthBytes; ++word)
+                int bank_cycles = 0;
+                auto count_span = [&](std::uint64_t addr, int size) {
+                    for (auto word = addr / kBankWidthBytes; word <= (addr + size - 1) / kBankWidthBytes; ++word)
                         if (words.insert(word).second)
-                            conflicts = std::max(conflicts, ++depth[word % kBankCount] - 1);
+                            bank_cycles = std::max(bank_cycles, ++depth[word % kBankCount]);
+                };
+                if (payload) {
+                    visit_tsm_read_beat(node, base_idx / active, count / active, count_span);
+                } else {
+                    for (int i = 0; i < count; ++i)
+                        count_span(compute_sram_element_addr(node, base_idx + i, elem_bytes, strides, ndims), elem_bytes);
                 }
+                // Bank ports and aggregate bandwidth serve the same bytes concurrently.
+                // Standalone geometry queries assume one word per bank per cycle.
+                auto bandwidth = read_bandwidth ? std::int64_t(*read_bandwidth) : std::int64_t(kBankCount) * kBankWidthBytes;
+                conflicts = std::max(0, bank_cycles - transfer_cycles(count * unit_bytes, bandwidth));
             } else if (node.layout == Layout::Swizzled) {
                 conflicts = 0;
             } else {
@@ -397,7 +457,7 @@ inline int compute_sram_subop_bytes(const DAGNode& node, int access_granularity_
 }
 
 inline int compute_sram_subop_conflict(const DAGNode& node, int access_granularity_bytes,
-                                       int subop_index) {
+                                       int subop_index, std::optional<int> read_bandwidth = std::nullopt) {
     if (subop_index < 0) {
         return 0;
     }
@@ -405,7 +465,7 @@ inline int compute_sram_subop_conflict(const DAGNode& node, int access_granulari
         return 0;
     }
     std::vector<int> subop_conflicts;
-    compute_sram_subops(node, access_granularity_bytes, nullptr, &subop_conflicts);
+    compute_sram_subops(node, access_granularity_bytes, nullptr, &subop_conflicts, read_bandwidth);
     if (subop_index >= static_cast<int>(subop_conflicts.size())) {
         return 0;
     }
@@ -452,7 +512,7 @@ inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
     }
     int elem_bytes = 0;
     int ndims = 0;
-    int strides[Tile::kMaxDims];
+    std::int64_t strides[Tile::kMaxDims];
     compute_sram_address_params(node, elem_bytes, strides, ndims);
     int access_bytes = access_granularity_bytes > 0 ? access_granularity_bytes : 4;
     int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
@@ -668,18 +728,13 @@ public:
         }
         completion_queue = std::move(remaining_completions);
 
-        // Process L2 queue within bandwidth (read can borrow unused write budget)
-        // Preserve the reference profile's whole-line service slots; narrow ports
-        // carry credit to the next cycle. An idle port cannot accumulate a burst.
-        auto budget = [&](int rate, int& credit) {
-            if (rate >= line_size_bytes) return (rate / line_size_bytes) * line_size_bytes;
-            credit = std::min(line_size_bytes, credit + rate);
-            return credit;
-        };
-        int total_budget = budget(l2_bandwidth_bytes_per_cycle, total_credit);
-        int write_budget = std::min(total_budget, budget(l2_write_bandwidth_bytes_per_cycle, write_credit));
+        // Carry only the remainder of a partially funded next transaction.
+        // Reads may use unused aggregate bandwidth. An empty queue banks no credit.
+        std::int64_t total_budget = l2_bandwidth_bytes_per_cycle + total_credit;
+        std::int64_t write_port_budget = l2_write_bandwidth_bytes_per_cycle + write_credit;
+        auto write_budget = std::min(total_budget, write_port_budget);
         const bool cache_enabled = (!bypass_cache && max_lines > 0);
-        int writes_processed = 0;
+        std::int64_t writes_processed = 0;
         while (!l2_queue_write.empty() && writes_processed + l2_queue_write.front().bytes <= write_budget) {
             Transaction tx = l2_queue_write.front();
             l2_queue_write.pop_front();
@@ -688,8 +743,13 @@ public:
             service(tx, current_cycle, cache_enabled);
         }
 
-        int read_budget = total_budget - writes_processed;
-        int reads_processed = 0;
+        auto read_budget = total_budget - writes_processed;
+        const bool write_waits_for_shared_budget = !l2_queue_write.empty() &&
+            l2_queue_write.front().bytes <= write_port_budget - writes_processed;
+        // A write that has earned its port credit claims the aggregate remainder.
+        // Otherwise short reads could spend it every cycle and starve a full-line write.
+        if (write_waits_for_shared_budget) read_budget = 0;
+        std::int64_t reads_processed = 0;
         while (!l2_queue_read.empty() && reads_processed + l2_queue_read.front().bytes <= read_budget) {
             Transaction tx = l2_queue_read.front();
             l2_queue_read.pop_front();
@@ -698,9 +758,27 @@ public:
             service(tx, current_cycle, cache_enabled);
         }
 
-        if (l2_bandwidth_bytes_per_cycle < line_size_bytes)
-            total_credit -= writes_processed + reads_processed;
-        if (l2_write_bandwidth_bytes_per_cycle < line_size_bytes) write_credit -= writes_processed;
+        auto carry = [](const auto& queue, std::int64_t unused) {
+            return queue.empty() ? std::int64_t{0} : std::min(unused, std::int64_t(queue.front().bytes - 1));
+        };
+        auto total_unused = total_budget - writes_processed - reads_processed;
+        if (write_waits_for_shared_budget)
+            total_credit = carry(l2_queue_write, total_unused);
+        else if (!l2_queue_read.empty())
+            total_credit = carry(l2_queue_read, total_unused);
+        else if (l2_queue_write.empty() || write_port_budget < total_budget)
+            total_credit = 0;
+        else
+            total_credit = carry(l2_queue_write, total_unused);
+        auto write_unused = write_port_budget - writes_processed;
+        if (write_waits_for_shared_budget) {
+            // Keep the funded write plus one cycle's fractional remainder while
+            // waiting for the shared port. Dropping a byte here reduces sustained I/O.
+            auto limit = std::int64_t(l2_queue_write.front().bytes) + l2_write_bandwidth_bytes_per_cycle - 1;
+            write_credit = std::min(write_unused, limit);
+        } else {
+            write_credit = carry(l2_queue_write, write_unused);
+        }
         if (downstream) {
             while (!unsent.empty() && downstream->can_accept_transaction()) {
                 auto request = unsent.front();
@@ -729,7 +807,8 @@ private:
     struct Fill { L2Cache* cache; LowerTransfer transfer; };
     std::unordered_map<int, Fill> fills;
     std::deque<LowerTransfer> unsent;
-    int next_fill_token = -1, total_credit = 0, write_credit = 0;
+    int next_fill_token = -1;
+    std::int64_t total_credit = 0, write_credit = 0;
 
     void service(const Transaction& tx, int cycle, bool enabled) {
         auto hit = cache.find(tx.key);
@@ -794,7 +873,7 @@ private:
 
         int elem_bytes = node.element_size_bytes();
         int ndims = 0;
-        int strides[Tile::kMaxDims];
+        std::int64_t strides[Tile::kMaxDims];
         compute_sram_address_params(node, elem_bytes, strides, ndims);
 
         std::unordered_set<std::uint64_t> seen;
@@ -805,7 +884,7 @@ private:
         };
 
         if (ndims <= 2 && node.lane_offsets.empty()) {
-            int ld = layout_is_row_major(node) ? strides[0] : strides[1];
+            auto ld = layout_is_row_major(node) ? strides[0] : strides[1];
             if (layout_is_row_major(node)) {
                 int row_bytes = node.tile.c * elem_bytes;
                 for (int r = 0; r < node.tile.r; ++r) {
@@ -852,7 +931,7 @@ private:
         if (!node.lane_offsets.empty())
             return static_cast<std::uint64_t>(node.lane_offsets.front()) * elem_bytes;
         int ndims = 0;
-        int strides[Tile::kMaxDims];
+        std::int64_t strides[Tile::kMaxDims];
         compute_sram_address_params(node, elem_bytes, strides, ndims);
         std::uint64_t base_element = 0;
         for (int i = 0; i < ndims; ++i) {

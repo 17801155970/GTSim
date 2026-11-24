@@ -341,6 +341,38 @@ static void write_miss_policy() {
 
 }
 
+static void cache_byte_budget() {
+    for (int rate : {64,96,128,192,256}) {
+        for (int mode = 0; mode < 3; ++mode) {
+            int write_rate = mode == 2 ? rate / 2 : rate;
+            L2Cache cache(0,128,1,rate,write_rate,2048,true,1024,1,1000,1000);
+            for (int i = 0; i < 1024; ++i)
+                check(cache.enqueue_transaction_key(i,{0,128ULL*i}, mode == 1 || (mode == 2 && i % 2)),
+                      "cache fixture failed enqueue");
+            for (int cycle = 0; cycle < 256; ++cycle) cache.step(cycle);
+            check(cache.downstream_bytes == static_cast<std::uint64_t>(rate * 256), "fractional cache bandwidth lost credit");
+            if (mode == 2)
+                check(cache.downstream_write_bytes == static_cast<std::uint64_t>(write_rate * 256),
+                      "mixed cache traffic exceeded or lost write credit");
+        }
+    }
+    L2Cache idle(0,128,1,96,96,8,true,1024,1,1000,1000);
+    for (int cycle = 0; cycle < 32; ++cycle) idle.step(cycle);
+    idle.enqueue_transaction_key(0,{0,0},false);
+    idle.step(32);
+    check(idle.downstream_bytes == 0, "idle cache stored budget");
+    idle.step(33);
+    check(idle.downstream_bytes == 128, "cache dropped queued credit");
+    L2Cache mixed(0,128,1,64,32,2048,true,1024,1,1000,1000);
+    for (int i = 0; i < 256; ++i) {
+        mixed.enqueue_transaction_key(i,{0,128ULL*i},false,16);
+        mixed.enqueue_transaction_key(i+256,{1,128ULL*i},true,128);
+    }
+    for (int cycle = 0; cycle < 64; ++cycle) mixed.step(cycle);
+    check(mixed.downstream_write_bytes >= 15*128 && mixed.downstream_bytes >= 63*64,
+          "short reads starved full-line writes");
+}
+
 static void work_validation() {
     auto cfg = profile();
     DAG matrix, reduction, endpoint, range;
@@ -352,6 +384,12 @@ static void work_validation() {
     rejected(reduction,cfg,"reduction_length");
     rejected(endpoint,cfg,"endpoints");
     rejected(range,cfg,"offset");
+    DAG cycle;
+    auto* a = add(cycle,"vec",VectorWork{8},0);
+    auto* b = add(cycle,"vec",VectorWork{8},1);
+    a->issue_depends_on = {b->id};
+    cycle.add_event_dependency(a->id,NodeEvent::OperandsRead,b->id);
+    rejected(cycle,cfg,"dependency cycle");
     timing(); // legal 9-element reduction in two batches
 }
 
@@ -653,6 +691,11 @@ static void issue_release_timing() {
 }
 
 static void tsm_bank_words() {
+    Memory port(0,128,1);
+    check(port.enqueue(0,256,0,2) && !port.enqueue(1,256,1,2), "expected read queue backpressure");
+    check(port.step(3).empty() && port.step(4) == std::vector<int>{0}, "wrong accepted read duration");
+    check(port.enqueue(1,256,4,2) && port.num_loads_with_conflicts == 2 &&
+          port.total_bank_conflict_cycles == 4, "rejected retry inflated conflict stats");
     // Two 128-byte-separated addresses alias bank 0. Two halfwords of one word broadcast.
     for (auto dtype : {DataType::BF16, DataType::FP32}) {
         DAG dag;
@@ -663,7 +706,7 @@ static void tsm_bank_words() {
         for (auto [second, penalty] : std::vector<std::pair<int,int>>{{0,0},{1,0},{128/size,1}}) {
             n->lane_offsets = {0,second};
             std::vector<int> bytes, conflicts;
-            compute_sram_subops(*n, size, &bytes, &conflicts);
+            compute_sram_subops(*n, size, &bytes, &conflicts, 128);
             check(bytes == std::vector<int>{2 * size} && conflicts == std::vector<int>{penalty},
                   "incorrect bank-word service");
         }
@@ -673,25 +716,39 @@ static void tsm_bank_words() {
     auto* n = add(dag, "read", TransferWork{OpType::LD_SRAM2REG}, 0, Tile(0,0,1,256));
     n->data_type = DataType::BF16;
     n->count_distinct_bank_words = true;
+    n->tsm_elements_per_lane = 8;
     for (int lane = 0; lane < 32; ++lane)
         for (int slot = 0; slot < 8; ++slot) n->fragment_offsets.push_back(8 * lane + slot);
-    int strides[Tile::kMaxDims], dims, elem;
-    compute_sram_address_params(*n, elem, strides, dims);
-    for (int reg = 0; reg < 4; ++reg)
-        for (int lane = 0; lane < 32; ++lane)
-            for (int half = 0; half < 2; ++half)
-                check(compute_sram_element_addr(*n, reg*64 + lane*2 + half, elem, strides, dims) ==
-                      static_cast<unsigned>(16*lane + 4*reg + 2*half), "wrong register/lane group");
     std::vector<int> bytes, conflicts;
-    compute_sram_subops(*n, 4, &bytes, &conflicts);
+    compute_sram_subops(*n, 4, &bytes, &conflicts, 128);
     check(bytes == std::vector<int>(4,128) && conflicts == std::vector<int>(4,3), "wrong x4 bank service");
+    // Compare both source representations at every lane/slot for both service widths.
+    auto* vec = add(dag, "read", TransferWork{OpType::LD_SRAM2REG}, 0, Tile(0,0,1,256));
+    vec->data_type = DataType::BF16;
+    vec->tsm_elements_per_lane = 8;
+    for (int lane = 0; lane < 32; ++lane) vec->lane_offsets.push_back(8 * lane);
+    for (int chunk : {3,4,8}) {
+        for (int first = 0; first < 16; first += chunk) {
+            int count = std::min(chunk,16-first);
+            std::vector<std::uint64_t> expected;
+            for (int lane = 0; lane < 32; ++lane)
+                for (int b = first; b < first+count; ++b) expected.push_back(16*lane+b);
+            for (auto* read : {vec,n}) {
+                std::vector<std::uint64_t> addresses;
+                visit_tsm_read_beat(*read, first, count, [&](std::uint64_t addr, int size) {
+                    for (int b = 0; b < size; ++b) addresses.push_back(addr+b);
+                });
+                check(addresses == expected, "vector/fragment service address mismatch");
+            }
+        }
+    }
 }
 
 int main(int argc, char** argv) {
     if (argc == 2) {
         const std::map<std::string,void(*)()> cases{
             {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
-            {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy",write_miss_policy},
+            {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy", [] { write_miss_policy(); cache_byte_budget(); }},
             {"work_validation",work_validation}, {"cooperative_timing",cooperative_timing},
             {"slot_reuse",slot_reuse}, {"destination_port",destination_port},
             {"ppu_gemm_dependencies",ppu_gemm_dependencies}, {"dram_service",dram_service},

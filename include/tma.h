@@ -39,10 +39,12 @@ public:
         if (node->direct_to_last_level && l2->downstream) l2 = l2->downstream;
         int line_size = l2->transaction_bytes(*node);
         std::vector<CacheLineKey> lines;
+        std::unordered_set<CacheLineKey, CacheLineKeyHash> seen;
         int subops = l2->get_subop_count(*node);
         for (int subop = 0; subop < subops; ++subop) {
             auto sub_lines = l2->get_subop_lines(*node, subop);
-            lines.insert(lines.end(), sub_lines.begin(), sub_lines.end());
+            for (const auto& line : sub_lines)
+                if (!node->coalesce_copy_command || seen.insert(line).second) lines.push_back(line);
         }
         if (lines.empty()) {
             lines.push_back({node->matrix_id, 0});

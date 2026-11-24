@@ -55,6 +55,8 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_pointwise_ir
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir> pointwise)
+    add_test(NAME tilelang_softmax_ir
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir> softmax)
     add_test(NAME architecture_cli
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/architecture_cli.py
               $<TARGET_FILE:gtsim_gemm> $<TARGET_FILE:gtsim_fa3> ${CMAKE_CURRENT_SOURCE_DIR}/configs)

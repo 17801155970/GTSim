@@ -1,9 +1,14 @@
 #include "device_profile.h"
 #include "ppu15_isa.h"
+#include <algorithm>
+#include <charconv>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <sstream>
+#include <string_view>
 
 using namespace GTSim;
 
@@ -14,13 +19,23 @@ int number(std::istream& in, int min = 0) {
     return value;
 }
 
-DataType element_type(std::istream& in) {
-    std::string dtype;
-    in >> dtype;
+std::int64_t offset(std::istream& in) {
+    std::int64_t value;
+    if (!(in >> value) || value < 0) throw std::invalid_argument("invalid transfer offset in DAG stream");
+    return value;
+}
+
+DataType element_type(const std::string& dtype) {
     if (dtype == "bfloat16") return DataType::BF16;
     if (dtype == "float16") return DataType::FP16;
     if (dtype == "float32") return DataType::FP32;
     throw std::invalid_argument("unsupported DAG element type: " + dtype);
+}
+
+DataType element_type(std::istream& in) {
+    std::string dtype;
+    in >> dtype;
+    return element_type(dtype);
 }
 
 void write_subops(std::ostream& out, const std::vector<int>& values) {
@@ -30,11 +45,69 @@ void write_subops(std::ostream& out, const std::vector<int>& values) {
     }
 }
 
+std::string legacy_field(const std::string& detail, std::string_view key) {
+    std::istringstream fields(detail);
+    for (std::string field; std::getline(fields, field, ',');)
+        if (field.size() > key.size() && field.compare(0, key.size(), key) == 0 && field[key.size()] == '=')
+            return field.substr(key.size() + 1);
+    return {};
+}
+
+void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, int shared, std::string& detail) {
+    std::string tag;
+    if (typed) in >> tag;
+    auto* transfer = std::get_if<TransferWork>(&node.work);
+    auto* vector = std::get_if<VectorWork>(&node.work);
+    auto* matrix = std::get_if<MatrixWork>(&node.work);
+    const bool copy = transfer && transfer->path == OpType::CP_DRAM2SRAM_TMA;
+    const bool cast = node.op == "ppu15.cast" || node.op == "ppu15.cast_bf16";
+    if (typed) {
+        if (tag == "copy" && copy) {
+            transfer->shared_destination_byte = offset(in);
+        } else if (tag == "convert" && cast) {
+            vector->result_type = element_type(in);
+        } else if (tag == "matrix" && matrix) {
+            matrix->m = number(in, 1); matrix->n = number(in, 1); matrix->k = number(in, 1);
+            matrix->input = element_type(in);
+            matrix->accumulator = element_type(in);
+        } else if (tag != "-" || copy || cast || matrix) {
+            throw std::invalid_argument("missing or incompatible work descriptor for " + node.op);
+        }
+    }
+    if (!(in >> detail)) throw std::invalid_argument("missing node detail");
+    if (decoded && !typed && copy) {
+        auto field = legacy_field(detail, "shared_byte");
+        std::uint64_t value;
+        auto [end, error] = std::from_chars(field.data(), field.data() + field.size(), value);
+        if (error != std::errc{} || end != field.data() + field.size())
+            throw std::invalid_argument("V3 async copy requires a shared_byte destination");
+        transfer->shared_destination_byte = value;
+    }
+    if (decoded && !typed && cast) {
+        auto field = legacy_field(detail, "to");
+        if (field.empty() && node.op == "ppu15.cast_bf16") field = "bfloat16";
+        vector->result_type = element_type(field);
+    }
+    if (decoded && matrix && (node.tile.r != matrix->m || node.tile.c != matrix->n))
+        throw std::invalid_argument("MMA tile disagrees with instruction shape");
+    if (decoded && transfer) {
+        auto capacity = static_cast<std::uint64_t>(shared);
+        bool outside = (transfer->path == OpType::LD_SRAM2REG || transfer->path == OpType::ST_REG2SRAM)
+                       && transfer_end_byte(node) > capacity;
+        if (auto dst = transfer->shared_destination_byte) {
+            int size = node.element_size_bytes();
+            outside = *dst > capacity || *dst % size || std::uint64_t(node.tile.element_count()) * size > capacity - *dst;
+        }
+        if (outside) throw std::invalid_argument("access outside block TSM at node " + std::to_string(node.id));
+    }
+}
+
 void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std::string>& details) {
     std::string tag;
     in >> tag;
     const bool legacy = tag == "GTSIM_PPU15_DAG_V1";
-    const bool decoded = tag == "GTSIM_PPU15_DAG_V3";
+    const bool typed = tag == "GTSIM_PPU15_DAG_V4";
+    const bool decoded = typed || tag == "GTSIM_PPU15_DAG_V3";
     if (!legacy && !decoded && tag != "GTSIM_PPU15_DAG_V2")
         throw std::invalid_argument("expected a PPU15 DAG from gtsim_tilelang.py");
     int blocks = number(in, 1), warps = number(in, 1), shared = number(in);
@@ -47,8 +120,10 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
         auto dtype = legacy ? DataType::BF16 : element_type(in);
         if (id != static_cast<int>(dag.nodes.size()) || block >= blocks || warp >= warps)
             throw std::invalid_argument("invalid node ID or placement");
-        int tensor = number(in), row = number(in), col = number(in);
-        int rows = number(in, 1), cols = number(in, 1), stride = number(in);
+        int tensor = number(in);
+        auto row = offset(in), col = offset(in);
+        int rows = number(in, 1), cols = number(in, 1);
+        auto stride = offset(in);
         if (rows > std::numeric_limits<int>::max() / cols) throw std::invalid_argument("tile too large");
         auto mnemonic = op == "mma" ? std::string(ppu15::Bf16Mma::mnemonic) : "ppu15." + op;
         auto entry = cfg.architecture.instructions.find(mnemonic);
@@ -76,16 +151,14 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
         if (!decoded && op == "tsm_fragment_load") node->layout = Layout::Swizzled;
         int lanes = number(in);
         if (lanes > 32 || (legacy && lanes != 0 && lanes != 32)) throw std::invalid_argument("invalid lane count");
-        for (int lane = 0; lane < lanes; ++lane) node->lane_offsets.push_back(number(in));
+        for (int lane = 0; lane < lanes; ++lane) node->lane_offsets.push_back(offset(in));
+        if (decoded && op == "shared_load" && lanes)
+            node->tsm_elements_per_lane = rows * cols / lanes;
         if (decoded && op == "tsm_fragment_load") {
             if (lanes || rows * cols != 256 || dtype != DataType::BF16)
                 throw std::invalid_argument("expected a BF16 x4 fragment");
-            for (int i = 0; i < 256; ++i) {
-                int elem = number(in);
-                if (elem >= shared / 2)
-                    throw std::invalid_argument("fragment element outside block TSM at node " + std::to_string(id));
-                node->fragment_offsets.push_back(elem);
-            }
+            node->tsm_elements_per_lane = 8;
+            for (int i = 0; i < 256; ++i) node->fragment_offsets.push_back(number(in));
         }
         for (int count = number(in); count > 0; --count) {
             char event;
@@ -102,11 +175,11 @@ void load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<st
             }
         }
         std::string detail;
-        if (!(in >> detail)) throw std::invalid_argument("missing node detail");
+        bind_work(in, *node, typed, decoded, shared, detail);
         details.push_back(std::move(detail));
         dag.add_node(node.release());
     }
-    if (tag != "end" || number(in, 1) != static_cast<int>(dag.nodes.size()) || (in >> tag))
+    if (tag != "end" || number(in, decoded ? 0 : 1) != static_cast<int>(dag.nodes.size()) || (in >> tag))
         throw std::invalid_argument("incomplete DAG or unexpected trailing data");
     if (registers < 0) registers = matrix_kernel ? cfg.gemm_register_bytes_per_block : 0;
     for (int b = 0; b < blocks; ++b)
@@ -125,25 +198,26 @@ int main(int argc, char** argv) {
         config.silence_mode = true;
         std::vector<std::string> details;
         load(std::cin, dag, config, details);
-        Simulator simulator(&dag, config);
-        if (!simulator.run(100000000, true)) return 1;
+        if (dag.nodes.empty()) {
+            std::cout << "Total cycles: 0\nFinished: 0/0\n";
+        } else {
+            Simulator simulator(&dag, config);
+            if (!simulator.run(100000000, true)) return 1;
+        }
         if (argc == 3) {
             std::ofstream out(argv[2]);
             out.exceptions(std::ios::failbit | std::ios::badbit);
             out << "id\tblock\twarp\top\tissue\toperands_read\tend\tdetail\tissue_release"
-                   "\ttsm_subop_bytes\ttsm_bank_penalties\n";
+                   "\ttsm_subop_bytes\ttsm_bank_penalties\tcu\tfu_instance\tbatches_or_copy_transactions\n";
             for (auto* n : dag.nodes) {
                 out << n->id << '\t' << n->thread_block_id << '\t' << n->warp_id << '\t' << n->op
                     << '\t' << n->event_cycles[static_cast<int>(NodeEvent::CommandAccepted)]
                     << '\t' << n->event_cycles[static_cast<int>(NodeEvent::OperandsRead)] << '\t' << n->end
                     << '\t' << details[n->id] << '\t' << n->issue_release_cycle << '\t';
-                std::vector<int> bytes, penalties;
-                if (n->op_type == OpType::LD_SRAM2REG)
-                    compute_sram_subops(*n, get_access_granularity_bytes(*n), &bytes, &penalties);
-                write_subops(out, bytes);
+                write_subops(out, n->sram_subop_bytes);
                 out << '\t';
-                write_subops(out, penalties);
-                out << '\n';
+                write_subops(out, n->sram_bank_penalties);
+                out << '\t' << n->sm_id << '\t' << n->first_fu_instance << '\t' << n->total_transactions << '\n';
             }
             out.close();
         }

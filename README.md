@@ -81,30 +81,50 @@ python3 scripts/gtsim_tilelang.py tests/data/tilelang/tail_add_fp32.json.gz \
 The supported PPU 1.5 subset covers static launches and serial/unrolled loops,
 flattened compact global buffers of FP16, BF16 or FP32, local fragments,
 scalar and contiguous per-lane vector copies, casts, and elementwise add,
-subtract and multiply. Static index comparisons in `IfThenElse` select the
+subtract and multiply. FP32 also supports min, max, divide and exp2. Static
+index comparisons in `IfThenElse` select the
 participating lanes. Warp formation uses x-fastest thread order across block
 dimensions. Each active lane contributes its own addresses and bytes. Distinct
 global parameters represent distinct allocations. The importer expects race-free
-kernels. Data-dependent branches, reductions and unsupported intrinsics report
+kernels. Data-dependent branches and unsupported intrinsics report
 an import error.
+
+FP32 Softmax uses the scalar `tl::AllReduce<...>::run` template from the PPU
+TileLang backend. The importer expands each XOR round into a shuffle and a
+combine, or into a TSM store, load and combine with the template's CTA barriers
+for cross-warp rounds. The device TIR samples contain one row with 32 or 128
+elements and one active thread per element. Supported reductions use full
+participating warps and static power-of-two spans and lane strides. Cross-warp
+rounds use a validated workspace and a uniform one-dimensional CTA.
+`run_batch`, named barriers and other reduction types require distinct lowering.
+The PPU profile models `exp2` on SFU and uses an effective SIMD rate for FP32
+division. SFU, division, shuffle and barrier settings are calibration inputs.
 
 The BF16 GEMM path supports AIU copies with explicit commit/wait, CTA barriers,
 swizzled fragment reads and `m16n16k16` MMA. Time and occupancy estimates use
 the selected PPU profile. Supply `--register-bytes-per-block N` when register
 allocation is known. By default GEMM uses the profile estimate and other
 kernels use zero modeled register bytes, so registers do not limit their
-residency. V3 DAGs carry element types, the occupancy override, and all 256
-physical TSM element offsets of each supported BF16 x4 fragment. V1/V2 streams
-replay with their original fragment timing.
+residency. V4 DAGs carry element types, the occupancy override, all 256 physical
+TSM offsets of each supported BF16 x4 fragment, and typed work fields for copy
+destinations, conversions and MMA. The native reader also accepts V1–V3.
 
 For `tl.tix_ldmatrix_swzl`, mode 1 selects a 64-byte column panel and mode 0
 selects a 128-byte panel. The importer handles both transpose settings with
-`trans_block=0`, an eight-row-aligned origin and a packet wholly inside one
-panel. It checks the touched bytes against block TSM and any known compact view.
+`trans_block=0` for a 16-byte-aligned bulk packet wholly inside one column
+panel. It decodes the packet from the effective TSM address and mode. Allocation
+and compact buffer declarations bound accesses through derived pointers.
+Compiler-provided shared alignment requirements apply to the declared views.
 The default profile models one 4-byte chunk per destination lane per request.
 Different words on the busiest bank serialize, while reads within one word
-share service. The hardware bank ports, broadcast behavior and service grouping
+share service. Each request takes the larger of its bandwidth service time and
+its busiest bank's service time. The hardware bank ports, broadcast behavior and service grouping
 still need measurement. [Calibration notes](docs/ppu-1.5-calibration.md)
+
+The PPU profile can opt into a bank model for indexed TSM stores with
+`tsm_write_bytes_per_lane`. The model assumes same-word service can merge.
+`copy_coalescing=command` merges cache transactions within an AIU command,
+while the default `subrequest` uses the existing subrequest coalescing domain.
 
 The compressed device modules in `tests/data/tilelang` come from
 `t-head/tilelang-for-sail` revision `cd65f13dbffffef1d72fed6620c74886cb1ab877`.
@@ -114,8 +134,10 @@ FP32 add with full and partial output tiles, and a fused FP32 expression
 273 elements span three 128-element tiles. The final tile has 17 active lanes.
 The DAG and timeline share node IDs so each dependency can be checked against
 its simulated issue and completion cycles. The TSV records command acceptance
-in `issue` and the actual release of I edges in `issue_release`. For TSM reads
-it also reports the bytes and modeled bank penalty of each subrequest.
+in `issue` and the actual release of I edges in `issue_release`. For AIU loads,
+`operands_read` marks when source data has returned and `end` marks when the
+destination is visible. The TSV includes CU, FU instance, batch or copy
+transaction count, and each ordinary TSM request's bytes and modeled penalty.
 
 Run the smoke tests with `ctest --test-dir build --output-on-failure`. The
 checked reference outputs are in

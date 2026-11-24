@@ -58,6 +58,13 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
         if (n->op_type == OpType::OTHER) bad("no execution model");
         if ((n->op_type == OpType::LD_SRAM2REG_DSM || n->op_type == OpType::ST_REG2SRAM_DSM)
             && !cfg.noc_enabled) bad("DSM route disabled");
+        const bool sram_read = n->op_type == OpType::LD_SRAM2REG || n->op_type == OpType::LD_SRAM2REG_DSM;
+        n->sram_subop_bytes.clear();
+        n->sram_bank_penalties.clear();
+        if (sram_read || n->op_type == OpType::ST_REG2SRAM || n->op_type == OpType::ST_REG2SRAM_DSM)
+            compute_sram_subops(*n, get_access_granularity_bytes(*n), &n->sram_subop_bytes,
+                                (sram_read || n->count_distinct_bank_words) ? &n->sram_bank_penalties : nullptr,
+                                cfg.sram_bandwidth_bytes_per_cycle);
         for (const auto* deps : {&n->depends_on, &n->issue_depends_on})
             for (int id : *deps) if (!dag.nodes_dict.count(id)) bad("missing dependency");
         for (const auto& edge : n->event_edges)

@@ -33,6 +33,9 @@
 | KER-03 | `gemm_register_bytes_per_block` | 默认 16384 B/block，等于 64×64 个 FP32 累加器，仅作为本构图的驻留下界。A/B 片段、地址、生产 warp 和分配取整会提高实际用量 | 由编译器寄存器报告和 Asight 交叉确定分配量；检查 spill 后再填写此键 |
 | KER-04 | 槽位、同步与输出转换 | A/B 两个槽位各自等旧 TSM 读取完成才覆盖。MMA 等寄存器片段和同一输出片段的累加结果。每个 warp 收齐 4 个最终片段后执行逻辑 cast/store；显式 barrier、地址指令及 spill 待建模 | 在反汇编定位同步、转换、写出指令，按真实发布范围和指令顺序比对 DAG |
 | VEC-01 | `vector_batch_elements`、`vector_width_elements_per_cycle`、`vector_tail_cycles` | 转换路径假设每批 32 元素、32 元素/周期、尾延迟 4 周期 | 单测 FP32 → BF16 的依赖延迟、独立向量吞吐，确认打包转换宽度 |
+| SFU-01 | `sfu_batch_elements`、`sfu_width_elements_per_cycle`、`sfu_tail_cycles` | FP32 `exp2` 使用 SFU 场景值，每批 32 元素、4 元素/周期、尾延迟 4 周期 | 反汇编核对 SFU 指令，再用独立与串联 `exp2f` 测吞吐和结果延迟 |
+| VEC-02 | `fp32_div_width_elements_per_cycle`、`fp32_div_tail_cycles` | FP32 除法暂用 SIMD 的有效服务率 4 元素/周期和 4 周期尾延迟 | 按编译选项确认指令路径，测依赖链和独立吞吐 |
+| RED-01 | `shuffle_issue_interval_cycles`、`shuffle_result_latency_cycles`、`cta_barrier_result_latency_cycles` | shuffle 发射间隔和结果延迟设为 1、5 周期。CTA 到齐后，屏障释放成本设为 1 周期。归约的 TSM 读写沿用普通访存模型 | 分别测单 warp shuffle 链、独立 shuffle 吞吐和多 warp 屏障，核对到齐等待与释放开销 |
 
 配置中的 TC02 时序键按**单条 16×16×16 指令**计量。已有自定义 PPU profile 的聚合 `matrix_*` 时序需要按新粒度重新填写。源码确认硬件接受该指令，目标算子二进制所选指令和实机时序仍分别按 ISA-01 至 ISA-04 校验。
 
@@ -45,7 +48,7 @@
 | AIU-03 | `copy_bytes_per_cycle` | 64 B/周期的请求发出速率，假设；缓存、队列和 TSM 写入仍可限速 | 在缓存热状态下扫 tile 大小和同时在途命令数 |
 | AIU-04 | `copy_destination` | `shared_write_port`。模型收到完整源 tile 后占用 CU 的 TSM 写端口，写完后消费者可见。分段直通、专用端口和完成通知语义待核 | 比较纯 AIU、AIU 与普通 TSM store 并发，以及依赖消费者首次可读的周期 |
 | TSM-01 | `shared_latency_cycles`、`shared_bytes_per_cycle`、`shared_queue_depth` | 8 周期、128 B/周期、64 个队列项。模型分别维护 CU 的读写服务时间 | 分别测串行读延迟、并发读/写吞吐和增加在途请求后的饱和点 |
-| TSM-02 | `tsm_read_bytes_per_lane`、bank/swizzle | TileLang V3 按 64/128 B 布局求物理地址，默认每个目标 lane 每次取 4 B，512 B 分 4 笔。假设 32 个 4 B 单端口 bank，同 word 合并，最忙 bank 的不同 word 数减一为额外周期。手写 GEMM 和历史 DAG 仍沿用 swizzle 零罚时近似 | 用连续、同 bank 不同 word、同 word 子字访问和转置微基准，分别核对硬件分拍、bank 数与端口、广播和罚时 |
+| TSM-02 | `tsm_read_bytes_per_lane`、bank/swizzle | TileLang V3 按 64/128 B 布局求物理地址，默认每个目标 lane 每次取 4 B，512 B 分 4 笔。假设 32 个 4 B 单端口 bank，同 word 合并。每笔的数据服务周期取两个下限的较大值，即请求字节数除以读带宽向上取整，以及最忙 bank 的不同 word 数。手写 GEMM 和历史 DAG 仍沿用 swizzle 零罚时近似 | 用连续、同 bank 不同 word、同 word 子字访问和转置微基准，分别核对硬件分拍、bank 数与端口、广播和罚时 |
 | LSU-01 | `load_store_batch_bytes`、`load_store_width_bytes`、`load_store_tail_cycles` | LD/ST 流水线默认每批 128 B、128 B/周期、尾延迟 4 周期。具体事务还受访问路径和合并规则约束 | 测不同宽度及对齐的 TSM 读、全局 store，区分指令发射和端口完成 |
 
 ## 4. CE L2、全片 LLC、显存与时钟

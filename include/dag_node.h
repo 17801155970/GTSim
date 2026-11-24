@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <stdexcept>
 #include <variant>
+#include <optional>
+#include <deque>
 #include <map>
 #include <initializer_list>
 #include <string>
@@ -49,16 +51,16 @@ enum class IssueGroupKind {
 struct Tile {
     static constexpr int kMaxDims = 4;
 
-    int r_off;  // Row offset
-    int c_off;  // Column offset
+    std::int64_t r_off;  // Row offset
+    std::int64_t c_off;  // Column offset
     int r;      // Row size
     int c;      // Column size
 
     int ndims;  // Number of dimensions (1-4); 2 keeps legacy behavior
     int dims[kMaxDims];
-    int offs[kMaxDims];
+    std::int64_t offs[kMaxDims];
 
-    Tile(int r_off = 0, int c_off = 0, int r = 0, int c = 0)
+    Tile(std::int64_t r_off = 0, std::int64_t c_off = 0, int r = 0, int c = 0)
         : r_off(r_off), c_off(c_off), r(r), c(c), ndims(2) {
         dims[0] = r;
         dims[1] = c;
@@ -71,7 +73,7 @@ struct Tile {
     }
 
     void set_dims(std::initializer_list<int> dims_list,
-                  std::initializer_list<int> offs_list = {}) {
+                  std::initializer_list<std::int64_t> offs_list = {}) {
         int d = 0;
         for (int v : dims_list) {
             if (d >= kMaxDims) break;
@@ -91,7 +93,7 @@ struct Tile {
         }
 
         int o = 0;
-        for (int v : offs_list) {
+            for (auto v : offs_list) {
             if (o >= kMaxDims) break;
             offs[o++] = v;
         }
@@ -116,7 +118,7 @@ struct Tile {
         return dims[idx];
     }
 
-    int off(int idx) const {
+    std::int64_t off(int idx) const {
         return offs[idx];
     }
 
@@ -191,9 +193,11 @@ struct MatrixWork {
 struct VectorWork {
     int elements;
     int reduction_axis = -1, reduction_length = 0;
+    std::optional<DataType> result_type = std::nullopt;
 };
 struct TransferWork {
     OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
+    std::optional<std::uint64_t> shared_destination_byte = std::nullopt;
 };
 using OperationWork = std::variant<std::monostate, MatrixWork, VectorWork, TransferWork>;
 
@@ -222,6 +226,7 @@ public:
     int issue_interval = 0, result_latency = -1, read_latency = -1, batch_elements = 0;
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
+    bool coalesce_copy_command = false;
     std::array<int, 4> event_cycles{{-1, -1, -1, -1}};
     std::vector<EventEdge> event_edges;
     int warp_id;                     // Which warp (0-15) executes this
@@ -229,13 +234,17 @@ public:
     Layout layout;                   // Tile memory layout
     DataType data_type;              // Tile element type
     int matrix_id;                   // Matrix identifier for cache indexing
-    int matrix_leading_dim;          // Leading dimension (0 means derive from tile)
-    int matrix_strides[Tile::kMaxDims]; // Per-dim strides (0 means infer)
+    std::int64_t matrix_leading_dim;          // Leading dimension (0 means derive from tile)
+    std::int64_t matrix_strides[Tile::kMaxDims]; // Per-dim strides (0 means infer)
     // For vectorized warp accesses, element offset of each lane's contiguous vector.
-    std::vector<int> lane_offsets;
+    std::vector<std::int64_t> lane_offsets;
     // Decoded physical TSM elements in destination lane / local slot order.
     std::vector<int> fragment_offsets;
+    // Indexed TSM read payload. access_bytes is the path's service width per lane.
+    int tsm_elements_per_lane = 0;
     bool count_distinct_bank_words = false;
+    // Bound once per run. Execution and the timeline use the same subrequests.
+    std::vector<int> sram_subop_bytes, sram_bank_penalties;
     std::vector<int> depends_on;     // Dependencies (node IDs)
     std::vector<DAGNode*> children;  // Downstream dependent nodes
     std::vector<int> issue_depends_on;     // Issue-order dependencies (node IDs)
@@ -332,9 +341,9 @@ public:
         this->work = std::move(work);
     }
 
-    void set_matrix_strides(std::initializer_list<int> strides) {
+    void set_matrix_strides(std::initializer_list<std::int64_t> strides) {
         int i = 0;
-        for (int v : strides) {
+        for (auto v : strides) {
             if (i >= Tile::kMaxDims) break;
             matrix_strides[i++] = v;
         }
@@ -368,7 +377,7 @@ public:
                          const std::string& op, int warp_id,
                          const std::vector<int>& depends_on, int register_change,
                          std::initializer_list<int> dims,
-                         std::initializer_list<int> offs = {},
+                         std::initializer_list<std::int64_t> offs = {},
                          DataType dtype = DataType::FP16) {
         Tile tile;
         tile.set_dims(dims, offs);
@@ -388,7 +397,7 @@ public:
         it->second->issue_depends_on.push_back(from_id);
     }
 
-    void build_dependency_graph() {
+    void build_dependency_graph(const std::string& context = "DAG") {
         for (auto* node : nodes) {
             node->children.clear();
             node->issue_children.clear();
@@ -400,6 +409,8 @@ public:
 
         for (auto* node : nodes) {
             for (const auto& edge : node->event_edges) {
+                if (edge.event < NodeEvent::CommandAccepted || edge.event > NodeEvent::ResultReady)
+                    throw std::invalid_argument(context + ": invalid event from node " + std::to_string(node->id));
                 ++nodes_dict.at(edge.target)->remaining_deps;
             }
             for (int dep_id : node->depends_on) {
@@ -414,6 +425,35 @@ public:
                     it->second->issue_children.push_back(node);
                 }
             }
+        }
+
+        std::unordered_map<int, int> degree;
+        std::deque<DAGNode*> ready;
+        for (auto* node : nodes) {
+            degree[node->id] = node->remaining_deps;
+            if (node->remaining_deps == 0) ready.push_back(node);
+        }
+        auto release = [&](DAGNode* child) {
+            if (--degree.at(child->id) == 0) ready.push_back(child);
+        };
+        while (!ready.empty()) {
+            auto* node = ready.front();
+            ready.pop_front();
+            for (auto* child : node->children) release(child);
+            for (auto* child : node->issue_children) release(child);
+            for (const auto& edge : node->event_edges) release(nodes_dict.at(edge.target));
+        }
+        for (auto* source : nodes) {
+            if (!degree.at(source->id)) continue;
+            auto check_edge = [&](int target, const std::string& event) {
+                if (degree.at(target))
+                    throw std::invalid_argument(context + ": dependency cycle blocks edge " +
+                        std::to_string(source->id) + " -> " + std::to_string(target) + " (" + event + ")");
+            };
+            for (auto* child : source->children) check_edge(child->id, "completion");
+            for (auto* child : source->issue_children) check_edge(child->id, "issue");
+            for (auto edge : source->event_edges)
+                check_edge(edge.target, "event " + std::to_string(static_cast<int>(edge.event)));
         }
     }
 

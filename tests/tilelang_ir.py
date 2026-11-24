@@ -3,6 +3,7 @@ from collections import Counter
 import csv
 import gzip
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -70,11 +71,11 @@ def verify_bounds():
     # Last aligned packet of a nonzero view, in its second 4 KiB pipeline slot.
     start, end = 8192, 16384
     offset = 2048 + 16*64
-    args = start, offset, end, 0, True, "second slot"
+    args = start, offset, (start, end), 0, True, "second slot"
     offsets = fragment_offsets(*args)
     assert min(offsets)*2 >= 12288 and (max(offsets)+1)*2 == end
     try:
-        fragment_offsets(start, offset, end-2, 0, True, "second slot")
+        fragment_offsets(start, offset, (start, end-2), 0, True, "second slot")
     except ValueError as e:
         assert "touches [16382,16384)B" in str(e)
     else:
@@ -97,11 +98,273 @@ def verify_bounds():
             raise AssertionError("invalid fragment origin silently accepted")
 
 
+class FragmentSite:
+    """Edit the first A ldmatrix in the actual AIU-off device module."""
+    def __init__(self, mode="aiu_off", op="tl.tix_ldmatrix_swzl"):
+        self.doc = json.loads(fixture(mode))
+        self.ir = ir = TIR(self.doc)
+        self.site = next(i for i,n in enumerate(ir.nodes) if n["type"] == "tirx.Evaluate" and
+                         ir.call(n["data"]["value"])[0] == op)
+        _, args = ir.call(ir.data(self.site)["value"])
+        _, self.ptr_args = ir.call(args[2 if op == "tl.tix_ldmatrix_swzl" else 0])
+        self.ptr = self.ptr_args[1]
+
+    def node(self, kind, data):
+        self.ir.nodes.append({"type": kind, "data": data})
+        return len(self.ir.nodes) - 1
+
+    def integer(self, value):
+        return self.node("ir.IntImm", {"dtype": "int32", "value": value})
+
+    def surround(self, before, after=()):
+        original = self.node("tirx.Evaluate", self.ir.data(self.site))
+        seq = self.node("ffi.Array", [*before, original, *after])
+        self.ir.nodes[self.site] = {"type": "tirx.SeqStmt", "data": {"seq": seq}}
+
+    def bind_alias(self, byte_offset):
+        ir = self.ir
+        template = next(n["data"] for n in ir.nodes if n["type"] == "tirx.Bind" and n["data"]["var"] == self.ptr)
+        name = self.node("ffi.String", f"test_alias_{len(ir.nodes)}")
+        alias = self.node("tirx.Var", {**ir.data(self.ptr), "name":name})
+        args = self.node("ffi.Array", [self.ptr_args[1], self.integer(byte_offset)])
+        value = self.node("tirx.Call", {**ir.data(template["value"]), "args": args})
+        self.ptr_args[1] = alias
+        return self.node("tirx.Bind", {"var": alias, "value": value})
+
+    def lane_zero_store(self, element):
+        ir = self.ir
+        buf = next((i for i,n in enumerate(ir.nodes) if n["type"] == "tirx.Buffer" and n["data"]["data"] == self.ptr), None)
+        if buf is None:
+            template = next(n["data"] for n in ir.nodes if n["type"] == "tirx.Buffer" and n["data"]["dtype"] == "bfloat16")
+            shape = self.node("ffi.Array", [self.integer(12288)])
+            buf = self.node("tirx.Buffer", {**template, "data":self.ptr, "shape":shape})
+        tx = next(n["data"]["var"] for n in ir.nodes if n["type"] == "tirx.IterVar" and
+                  ir.data(n["data"]["thread_tag"]) == "threadIdx.x")
+        store = self.node("tirx.BufferStore", {"buffer": buf, "predicate": 0,
+                          "indices": self.node("ffi.Array", [self.integer(element)]),
+                          "value": self.node("ir.FloatImm", {"dtype": "bfloat16", "value": 1.0})})
+        guard = self.node("tirx.EQ", {"a": tx, "b": self.integer(0)})
+        return self.node("tirx.IfThenElse", {"condition": guard, "then_case": store, "else_case": 0})
+
+
+def verify_alias_bounds():
+    for element in (3584, 4096):
+        reference = None
+        for chain in ((), (0,), (64,), (2, 62), (65, -1)):
+            site = FragmentSite()
+            site.surround([site.bind_alias(n) for n in chain])
+            base = sum(chain)
+            site.ptr_args[2] = site.integer(element - base//2)
+            if element == 4096:
+                try:
+                    build(site.doc)
+                except ValueError as exc:
+                    assert "bounds=[0,8192)" in str(exc) and "base=8192B" in str(exc), str(exc)
+                else:
+                    raise AssertionError("fragment crossed parent view end")
+            else:
+                _, nodes = build(site.doc)
+                offsets = next(n.fragment_offsets for n in nodes if n.op == "tsm_fragment_load")
+                assert 2 * (max(offsets) + 1) == 8192
+                if reference is None:
+                    reference = offsets
+                assert offsets == reference
+
+
+def relocate_shared(mode, padding, chain, shrink=0, bind_each=True):
+    """Translate both GEMM panels, optionally factoring their addresses through raw byte aliases."""
+    doc = json.loads(fixture(mode))
+    ir = TIR(doc)
+    def append(kind, data):
+        ir.nodes.append({"type": kind, "data": data})
+        return len(ir.nodes) - 1
+    def integer(value):
+        return append("ir.IntImm", {"dtype":"int32", "value":value})
+    seq = next(ir.data(n["data"]["seq"]) for n in ir.nodes if n["type"] == "tirx.SeqStmt"
+               and any(ir.kind(s) == "tirx.Bind" for s in ir.data(n["data"]["seq"])))
+    binds = [s for s in seq if ir.kind(s) == "tirx.Bind"]
+    first = ir.data(binds[0])["value"]
+    root, _ = ir.call(first)[1]
+    buf = next(n["data"] for n in ir.nodes if n["type"] == "tirx.Buffer" and n["data"]["data"] == root)
+    ir.data(buf["shape"])[0] = integer(ir.shared + padding - shrink)
+    fn = next(n["data"] for n in ir.nodes if n["type"] == "tirx.PrimFunc")
+    attrs = ir.mapping(ir.data(fn["attrs"])["__dict__"])
+    ir.data(attrs["dyn_shared_memory_buf"])["value"] = ir.shared + padding
+    parent = root
+    for byte in chain:
+        if byte is not None:
+            args = append("ffi.Array", [parent, integer(byte)])
+            parent = append("tirx.Call", {**ir.data(first), "args":args})
+        if bind_each:
+            alias = append("tirx.Var", dict(ir.data(root)))
+            seq.insert(seq.index(binds[0]), append("tirx.Bind", {"var":alias, "value":parent}))
+            parent = alias
+    for bind in binds:
+        _, args = ir.call(ir.data(bind)["value"])
+        args[1] = integer(ir.scalar(args[1], {}) + padding - sum(b for b in chain if b is not None))
+        args[0] = parent
+    return doc
+
+
+def verify_pointer_equivalence():
+    for mode in ("aiu_on", "aiu_off"):
+        _, original = build(json.loads(fixture(mode)))
+        for padding, chain, bound in [(128, (), True), (128, (0,None), True), (384, (5,258,-7), True),
+                                      (384, (5,258,-7), False), (128, (129,), True)]:
+            launch, moved = build(relocate_shared(mode, padding, chain, bind_each=bound))
+            assert launch[2] == 16384 + padding and len(original) == len(moved)
+            for a,b in zip(original,moved):
+                assert (a.op,a.deps) == (b.op,b.deps)
+                if a.op == "tsm_fragment_load":
+                    assert b.fragment_offsets == tuple(i + padding//2 for i in a.fragment_offsets)
+                elif a.op == "aiu_load":
+                    assert b.detail["shared_byte"] == a.detail["shared_byte"] + padding
+                elif a.op == "shared_store":
+                    assert b.lanes == tuple(i + padding//2 for i in a.lanes)
+        try:
+            build(relocate_shared(mode, 128, (0,), shrink=2))
+        except ValueError as e:
+            assert "bounds=" in str(e) and "16510)" in str(e), str(e)
+        else:
+            raise AssertionError("access past the backing allocation accepted")
+    try:
+        build(relocate_shared("aiu_off", 64, (0,)))
+    except ValueError as e:
+        assert "B_shared at 8256B requires 128B alignment" in str(e)
+    else:
+        raise AssertionError("violation of compiler's swizzle alignment accepted")
+
+
+def verify_operand_contracts(sim, tmp):
+    site = FragmentSite()
+    call = site.ir.data(site.site)["value"]
+    _, args = site.ir.call(call)
+    _, dst = site.ir.call(args[3])
+    dst[2] = site.integer(9)
+    try:
+        build(site.doc)
+    except ValueError as e:
+        assert "local operand outside allocation" in str(e) and "32B" in str(e)
+    else:
+        raise AssertionError("fragment wrote past the local allocation")
+
+    site = FragmentSite("aiu_on", "tl.ppu_aiu_load")
+    ir = site.ir
+    fn = next(n["data"] for n in ir.nodes if n["type"] == "tirx.PrimFunc")
+    attrs = ir.mapping(ir.data(fn["attrs"])["__dict__"])
+    ir.data(attrs["tl.readonly_param_indices"]).pop(0)
+    site.ptr = ir.params[0]
+    site.surround([site.lane_zero_store(64), site.lane_zero_store(0)], [site.lane_zero_store(0)])
+    launch, nodes = build(site.doc)
+    first = next(i for i,n in enumerate(nodes) if n.op == "aiu_load")
+    stores = [i for i,n in enumerate(nodes) if n.op == "store" and n.detail.get("active_mask") == "0x1"]
+    disjoint, before, after = stores[:3]
+    assert ("D", disjoint) not in nodes[first].deps
+    assert ("D", before) in nodes[first].deps and ("R", first) in nodes[after].deps
+    path = tmp / "aiu-dependencies.tsv"
+    result = subprocess.run([sim, "--timeline", str(path)], input=serialize(launch, nodes),
+                            text=True, capture_output=True, check=True)
+    assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout
+    with path.open() as source:
+        events = list(csv.DictReader(source, delimiter="\t"))
+    aiu = events[first]
+    assert int(events[before]["end"]) < int(aiu["issue"]) < int(aiu["operands_read"]) < int(aiu["end"])
+    assert int(events[after]["issue"]) > int(aiu["operands_read"])
+
+    def replay(nodes, shared=0):
+        return subprocess.run([sim], input=serialize((1,1,shared), nodes), text=True, capture_output=True)
+    read = Node("vector_load",0,0,tile=(0,0,1,1,0),lanes=(2**31,))
+    result = replay([read])
+    assert result.returncode == 0 and "logical transfer bytes: 2" in result.stdout
+    read.lanes = (2**63 - 1,)
+    assert "outside representable byte range" in replay([read]).stderr
+    copy = Node("aiu_load",0,0,tile=(0,0,1,64,64),copy_destination_byte=32)
+    assert replay([copy], 160).returncode == 0
+    assert "outside block TSM" in replay([copy], 159).stderr
+    cast = Node("cast",0,0,dtype="float32")
+    assert "work descriptor" in replay([cast]).stderr
+    cast.result_dtype = "float16"
+    assert replay([cast]).returncode == 0
+    cast.op = "cast_bf16"
+    assert "unsupported conversion result type" in replay([cast]).stderr
+    mma = Node("mma",0,0,dtype="float32",matrix_shape=(16,16,16))
+    assert "tile disagrees" in replay([mma]).stderr
+    mma.tile = (0,0,16,16,0)
+    assert "8192" in replay([mma]).stdout
+    assert "Total cycles: 0" in replay([]).stdout
+
+
+def verify_static_control():
+    doc = json.loads(fixture("copy_fp16"))
+    ir = TIR(doc)
+    def add(kind, **data):
+        ir.nodes.append({"type":kind, "data":data})
+        return len(ir.nodes) - 1
+    def integer(value, dtype="uint32"):
+        return add("ir.IntImm", dtype=dtype, value=value)
+    eq = add("tirx.Add", dtype="uint32", a=integer(2**32-1), b=integer(1))
+    assert ir.scalar(eq,{}) == 0
+    assert ir.scalar(add("tirx.Cast", dtype="int8", value=integer(255)),{}) == -1
+    idx = next(i for i,n in enumerate(ir.nodes) if n["type"] == "tirx.BufferStore")
+    store = add("tirx.BufferStore", **ir.data(idx))
+    ramp = ir.data(ir.data(ir.data(store)["indices"])[0], "tirx.Ramp")
+    original = ramp["base"]
+    name = next(n["data"]["name"] for n in ir.nodes if n["type"] == "tirx.Var")
+    var = add("tirx.Var", dtype="int32", name=name)
+    ramp["base"] = var
+    expr = add("tirx.Add", dtype="int32", a=original, b=add("tirx.Cast", dtype="int32", value=eq))
+    seq = [add("tirx.Bind", var=var, value=expr), store]
+    array = add("ffi.Array")
+    ir.nodes[array]["data"] = seq
+    ir.nodes[idx] = {"type":"tirx.SeqStmt", "data":{"seq":array}}
+    _, nodes = build(doc)
+    indices = [j for n in nodes if n.op == "store" for j in addresses(n)]
+    assert sorted(indices) == list(range(256))
+    guard = add("tirx.IfThenElse", condition=integer(0,"bool"), then_case=store, else_case=0)
+    seq[-1] = guard
+    assert build(doc)[1] == []
+
+    doc = json.loads(fixture("tail_add_fp32"))
+    ir = TIR(doc)
+    for node in list(ir.nodes):
+        if node["type"] == "tirx.Buffer" and node["data"]["data"] in ir.params:
+            buf = node["data"]
+            offset = integer(5)
+            stride = integer(3)
+            ir.nodes.append({"type":"ffi.Array", "data":[stride]})
+            buf["strides"] = len(ir.nodes) - 1
+            buf["elem_offset"] = offset
+    _, nodes = build(doc)
+    for op, count in [("vector_load",2), ("store",1)]:
+        visits = Counter(i for n in nodes if n.op == op for i in addresses(n))
+        assert visits == Counter({5+3*i:count for i in range(273)})
+
+
+def verify_shared_hazards(sim, tmp):
+    site = FragmentSite()
+    hit, miss = site.lane_zero_store(0), site.lane_zero_store(2047)
+    site.surround([miss, hit], [hit, miss])
+    launch, nodes = build(site.doc)
+    frag = next(i for i,n in enumerate(nodes) if n.op == "tsm_fragment_load")
+    writes = [i for i,n in enumerate(nodes) if n.op == "shared_store" and n.block == n.warp == 0
+              and n.detail.get("active_mask") == "0x1"]
+    miss_before, hit_before, hit_after, miss_after = writes[:4]
+    assert ("D", hit_before) in nodes[frag].deps and ("D", miss_before) not in nodes[frag].deps
+    assert ("D", frag) in nodes[hit_after].deps and ("D", frag) not in nodes[miss_after].deps
+    path = tmp / "hazards.tsv"
+    subprocess.run([sim, "--timeline", str(path)], input=serialize(launch, nodes),
+                   text=True, capture_output=True, check=True)
+    with path.open() as source:
+        events = list(csv.DictReader(source, delimiter="\t"))
+    for prev, succ in ((hit_before, frag), (frag, hit_after)):
+        assert int(events[succ]["issue"]) > int(events[prev]["end"])
+
+
 def verify_fragment_replay(sim, tmp):
     # Same bytes, different bank service. Check the native timing path as well as the trace.
-    def replay(stream):
+    def replay(stream, env=None):
         path = tmp / "fragment.tsv"
-        subprocess.run([sim, "--timeline", str(path)], input=stream, text=True, capture_output=True, check=True)
+        subprocess.run([sim, "--timeline", str(path)], input=stream, env=env, text=True, capture_output=True, check=True)
         with path.open() as source:
             return next(csv.DictReader(source, delimiter="\t"))
 
@@ -118,6 +381,68 @@ def verify_fragment_replay(sim, tmp):
     assert plain["tsm_bank_penalties"] == old["tsm_bank_penalties"] == "0,0,0,0"
     assert plain["end"] == old["end"]
     assert conflict["tsm_bank_penalties"] == "3,3,3,3" and int(conflict["end"]) > int(plain["end"])
+    vec = Node("shared_load", 0, 0, tile=(0,0,1,256,0), lanes=tuple(range(0,256,8)))
+    profile = tmp / "configs" / "ppu15" / "device.cfg"
+    profile.parent.mkdir(parents=True)
+    default = (ROOT / "configs/ppu15/device.cfg").read_text()
+    env = {**os.environ, "GTSIM_CONFIG_DIR": str(profile.parent.parent)}
+    for width, sizes, penalties, release in [(4,"128,128,128,128","3,3,3,3","4"), (8,"256,256","2,2","2")]:
+        profile.write_text(default.replace("tsm_read_bytes_per_lane=4", f"tsm_read_bytes_per_lane={width}"))
+        for read in (node, vec):
+            ev = replay(serialize((1,1,512), [read]), env)
+            assert (ev["tsm_subop_bytes"], ev["tsm_bank_penalties"], ev["issue_release"]) == (sizes, penalties, release), ev
+    # Compare single- and two-beat reads to a one-cycle reference on the same pipeline.
+    small = Node("shared_load", 0, 0, tile=(0,0,1,64,0), lanes=tuple(range(0,64,4)))
+    ref = replay(serialize((1,1,512), [small]), env)
+    assert (ref["tsm_subop_bytes"], ref["tsm_bank_penalties"]) == ("128","0")
+    overhead = int(ref["end"]) - int(ref["issue"]) - 1
+    for bandwidth in (64, 96, 128, 256):
+        profile.write_text(default.replace("tsm_read_bytes_per_lane=4", "tsm_read_bytes_per_lane=8")
+                           .replace("shared_bytes_per_cycle=128", f"shared_bytes_per_cycle={bandwidth}"))
+        bus_cycles = (256 + bandwidth - 1) // bandwidth
+        for stride, depth in [(4,2), (8,4), (0,1)]:
+            lanes = tuple(i * stride for i in range(32))
+            for op, width in [("shared_load",4), ("shared_load",8), ("tsm_fragment_load",8)]:
+                frag = op == "tsm_fragment_load"
+                offsets = tuple(i+j for i in lanes for j in range(width))
+                read = Node(op, 0, 0, tile=(0,0,1,32*width,0), lanes=() if frag else lanes,
+                            fragment_offsets=offsets if frag else ())
+                trace = replay(serialize((1,1,512), [read]), env)
+                beats = width // 4
+                assert trace["tsm_bank_penalties"].split(",") == [str(max(0,depth-bus_cycles))]*beats
+                assert trace["tsm_subop_bytes"].split(",") == ["256"]*beats
+                assert int(trace["issue_release"]) == int(trace["issue"]) + beats - 1
+                assert int(trace["end"]) - int(trace["issue"]) == overhead + beats * max(depth,bus_cycles)
+    # Three active lanes, five BF16 per lane, a short final beat.
+    vec = Node("shared_load", 0, 0, tile=(0,0,1,15,0), lanes=(0,64,128))
+    tail = replay(serialize((1,1,512), [vec]))
+    assert tail["tsm_subop_bytes"] == "12,12,6" and tail["tsm_bank_penalties"] == "2,2,2"
+    profile.write_text(default.replace("tsm_read_bytes_per_lane=4", "tsm_read_bytes_per_lane=2"))
+    vec = Node("shared_load", 0, 0, tile=(0,0,1,2,0), lanes=(0,32), dtype="float32")
+    split = replay(serialize((1,1,512), [vec]), env)
+    assert split["tsm_subop_bytes"] == "4,4" and split["tsm_bank_penalties"] == "1,1"
+    for op in ("shared_load","shared_store","tsm_fragment_load"):
+        reads = ([Node(op,0,0, tile=(0,0,1,256,0), fragment_offsets=tuple(reversed(range(256))))]
+                 if op == "tsm_fragment_load" else
+                 [Node(op,0,0, tile=(0,0,1,4,0), lanes=(254,0)),
+                  Node(op,0,0, tile=(14,12,2,4,16))])
+        for read in reads:
+            replay(serialize((1,1,512), [read]))
+            rejected = subprocess.run([sim], input=serialize((1,1,511), [read]), text=True, capture_output=True)
+            assert rejected.returncode and "outside block TSM at node 0" in rejected.stderr
+    profile.write_text(default + "\ntsm_write_bytes_per_lane=4\ncopy_coalescing=command\n")
+    for stride, penalty in [(1,"0"), (32,"31")]:
+        scatter = Node("shared_store",0,0,dtype="float32",tile=(0,0,1,32,0),
+                       lanes=tuple(i*stride for i in range(32)))
+        row = replay(serialize((1,1,4096), [scatter]), env)
+        assert row["tsm_subop_bytes"] == "128" and row["tsm_bank_penalties"] == penalty
+    for start in (0,1):
+        copy = Node("aiu_load",0,0,tile=(0,start,1,66,128),copy_destination_byte=0)
+        stream = serialize((1,1,256), [copy])
+        row = replay(stream, env)
+        assert row["batches_or_copy_transactions"] == "2"
+        old = replay(stream)
+        assert old["batches_or_copy_transactions"] == str(2+start)
 
 
 def verify(mode, sim, tmp):
@@ -220,7 +545,7 @@ def verify_pointwise(sim, tmp):
         assert f"vector elements: {size if inputs == 2 else 0}, logical transfer bytes: {byte_count}" in result.stdout
         assert "Modeled register bytes/block: 512" in result.stdout
         assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout
-        assert dag.read_text().startswith("GTSIM_PPU15_DAG_V3 ")
+        assert dag.read_text().startswith("GTSIM_PPU15_DAG_V4 ")
     fused_path = ROOT / "tests/data/tilelang/fused_cast.json.gz"
     _, nodes = build(json.loads(fixture("fused_cast")))
     counts = Counter(n.op for n in nodes)
@@ -238,11 +563,11 @@ def verify_pointwise(sim, tmp):
     assert "logical transfer bytes: 2560" in fused.stdout and "Finished: 28/28" in fused.stdout
     invalid = json.loads(fixture("add_fp32"))
     store = next(n["data"] for n in invalid["nodes"] if n["type"] == "tirx.BufferStore")
-    invalid["nodes"][store["value"]]["type"] = "tirx.Div"
+    invalid["nodes"][store["value"]]["type"] = "tirx.Pow"
     try:
         build(invalid)
     except ValueError as error:
-        assert "unsupported value expression tirx.Div" in str(error)
+        assert "unsupported value expression tirx.Pow" in str(error)
     else:
         raise AssertionError("unmodeled arithmetic silently accepted")
     # The old stream encodes BF16 memory implicitly and has no register-budget field.
@@ -251,12 +576,98 @@ def verify_pointwise(sim, tmp):
     assert "logical transfer bytes: 64" in output.stdout and "Finished: 1/1" in output.stdout
 
 
+def verify_softmax(sim, tmp):
+    for threads in (32, 128):
+        mode = f"softmax{threads}"
+        file = ROOT / "tests/data/tilelang" / (mode + ".json.gz")
+        launch, nodes = build(json.loads(fixture(mode)))
+        warp_count = threads // 32
+        assert launch == (1, warp_count, 0 if threads == 32 else 512)
+        expected_rounds = [16, 8, 4, 2, 1]
+        for w in range(warp_count):
+            warp = [(i, n) for i, n in enumerate(nodes) if n.warp == w]
+            for reducer in ("max", "sum"):
+                shuffles = [n for _, n in warp if n.op == "shuffle_xor" and n.detail["reducer"] == reducer]
+                assert [n.detail["xor"] for n in shuffles] == expected_rounds
+                merges = [(i, n) for i, n in warp if n.op == ("add" if reducer == "sum" else "max")
+                          and n.detail.get("reducer") == reducer]
+                assert [n.detail["xor"] for _, n in merges] == ([64, 32] if threads == 128 else []) + expected_rounds
+                for i, n in merges:
+                    exchange, = [nodes[p] for event, p in n.deps if event == "D" and
+                                 nodes[p].op in ("shuffle_xor", "shared_load")]
+                    assert exchange.detail["xor"] == n.detail["xor"]
+                consumer = "exp2" if reducer == "max" else "div"
+                found = [i for i, n in warp if n.op == consumer]
+                assert len(found) == 1
+                pending = found[:]
+                ancestors = set()
+                while pending:
+                    for event, p in nodes[pending.pop()].deps:
+                        if event == "D" and p not in ancestors:
+                            ancestors.add(p)
+                            pending.append(p)
+                assert merges[-1][0] in ancestors
+        for op in ("vector_load", "store"):
+            visits = [i for n in nodes if n.op == op for i in addresses(n)]
+            assert sorted(visits) == list(range(threads))
+        if threads == 32:
+            assert not any(n.op in ("shared_load", "shared_store", "sync") for n in nodes)
+        else:
+            for reducer in ("max", "sum"):
+                for distance in (64, 32):
+                    def stage(op):
+                        return [(i, n) for i, n in enumerate(nodes) if n.op == op
+                                and n.detail.get("reducer") == reducer and n.detail["xor"] == distance]
+                    stores = stage("shared_store")
+                    loads = stage("shared_load")
+                    assert len(stores) == len(loads) == 4
+                    _, barrier = stage("sync")[0]
+                    after, write_barrier = stage("sync")[1]
+                    assert barrier.detail["phase"] == "before_store" and write_barrier.detail["phase"] == "before_load"
+                    assert {("D", i) for i, _ in stores} <= write_barrier.deps
+                    for _, load in loads:
+                        partner = stores[load.warp ^ (distance // 32)][1]
+                        assert load.lanes == partner.lanes and ("D", after) in load.deps
+        timeline = tmp / f"{mode}.tsv"
+        dag = tmp / f"{mode}.dag"
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/gtsim_tilelang.py"), str(file),
+                                 "--sim", sim, "--dag", str(dag), "--timeline", str(timeline)],
+                                capture_output=True, text=True, check=True)
+        assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout
+        replay = subprocess.run([sim], input=dag.read_text(), capture_output=True, text=True, check=True)
+        assert replay.stdout == result.stdout[result.stdout.index("Modeled register bytes/block:"):]
+        with timeline.open() as source:
+            trace = list(csv.DictReader(source, delimiter="\t"))
+        assert len(trace) == len(nodes)
+        for i,n in enumerate(nodes):
+            assert int(trace[i]["end"]) >= int(trace[i]["issue"]) >= 0
+            for event, p in n.deps:
+                field = {"A": "issue", "I": "issue_release", "D": "end", "R": "operands_read"}[event]
+                assert 0 <= int(trace[p][field]) < int(trace[i]["issue"]), (trace[p], trace[i])
+
+    invalid = fixture("softmax128").replace(b"128, 1, 0>::run", b"96, 1, 0>::run")
+    try:
+        build(json.loads(invalid))
+    except ValueError as error:
+        assert "invalid AllReduce span or stride" in str(error)
+    else:
+        raise AssertionError("non-butterfly AllReduce span silently accepted")
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         if sys.argv[2:] == ["pointwise"]:
             verify_pointwise(sys.argv[1], Path(folder))
             sys.exit(0)
+        if sys.argv[2:] == ["softmax"]:
+            verify_softmax(sys.argv[1], Path(folder))
+            sys.exit(0)
         verify_bounds()
+        verify_alias_bounds()
+        verify_pointer_equivalence()
+        verify_operand_contracts(sys.argv[1], Path(folder))
+        verify_static_control()
+        verify_shared_hazards(sys.argv[1], Path(folder))
         verify_fragment_replay(sys.argv[1], Path(folder))
         for mode in ("aiu_on", "aiu_off"):
             raw = verify(mode, sys.argv[1], Path(folder))

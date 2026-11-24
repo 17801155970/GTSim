@@ -142,6 +142,17 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.tsm_fragment_load"] = {OpType::LD_SRAM2REG, "LD"};
     a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16};
     a.paths[OpType::LD_SRAM2REG].access_bytes = s.count("tsm_read_bytes_per_lane");
+    if (s.contains("tsm_write_bytes_per_lane")) {
+        auto& path = a.paths[OpType::ST_REG2SRAM];
+        path.access_bytes = s.count("tsm_write_bytes_per_lane");
+        path.indexed_write_bank_model = true;
+    }
+    if (s.contains("copy_coalescing")) {
+        auto mode = s.take("copy_coalescing");
+        if (mode != "subrequest" && mode != "command")
+            throw std::invalid_argument("expected copy_coalescing=subrequest or command");
+        a.paths[OpType::CP_DRAM2SRAM_TMA].coalesce_copy_command = mode == "command";
+    }
     cfg.gemm_register_bytes_per_block = s.count("gemm_register_bytes_per_block");
     // Reuse the bulk transfer resource and its typed completion events for AIU loads.
     a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
@@ -158,8 +169,38 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.clear"] = {OpType::COMPUTE, "SIMD"};
     for (const char* op : {"ppu15.commit", "ppu15.wait", "ppu15.sync"})
         a.instructions[op] = {OpType::BARRIER, ""};
+    for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div"})
+        a.instructions[op] = {OpType::COMPUTE, "SIMD"};
+    a.instructions["ppu15.exp2"] = {OpType::COMPUTE, "SFU"};
+    a.instructions["ppu15.shuffle_xor"] = {OpType::COMPUTE, "SHFL"};
+    for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div", "ppu15.exp2", "ppu15.shuffle_xor"})
+        a.instructions.at(op).types = {DataType::FP32};
+    if (s.contains("sfu_batch_elements")) cfg.sfu_throughput = s.count("sfu_batch_elements");
+    if (s.contains("sfu_width_elements_per_cycle")) cfg.sfu_width = s.count("sfu_width_elements_per_cycle");
+    if (s.contains("sfu_tail_cycles")) cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
+    auto& div = a.instructions.at("ppu15.div");
+    div.batch_elements = cfg.simd_throughput;
+    if (s.contains("fp32_div_width_elements_per_cycle")) {
+        int width = s.count("fp32_div_width_elements_per_cycle");
+        div.issue_interval = 1 + (div.batch_elements - 1) / width;
+        if (s.contains("fp32_div_tail_cycles")) {
+            int tail = s.count("fp32_div_tail_cycles",0);
+            if (tail > std::numeric_limits<int>::max() - div.issue_interval)
+                throw std::invalid_argument("FP32 division latency exceeds the model range");
+            div.result_latency = div.issue_interval + tail;
+        }
+    }
+    auto& shuffle = a.instructions.at("ppu15.shuffle_xor");
+    shuffle.batch_elements = 32;
+    if (s.contains("shuffle_issue_interval_cycles"))
+        shuffle.issue_interval = s.count("shuffle_issue_interval_cycles");
+    if (s.contains("shuffle_result_latency_cycles"))
+        shuffle.result_latency = s.count("shuffle_result_latency_cycles");
+    if (s.contains("cta_barrier_result_latency_cycles"))
+        a.instructions.at("ppu15.sync").result_latency = s.count("cta_barrier_result_latency_cycles");
     a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
+    a.instructions.at("ppu15.cast_bf16").result_type = DataType::BF16;
 }
 
 } // namespace

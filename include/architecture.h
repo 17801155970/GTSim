@@ -23,6 +23,7 @@ struct InstructionModel {
     bool time_by_fragment_width = false;
     std::set<DataType> types = {DataType::FP16, DataType::BF16, DataType::FP32,
                                 DataType::INT8, DataType::FP8};
+    std::optional<DataType> result_type = std::nullopt;
 };
 
 struct AccessPath {
@@ -32,6 +33,8 @@ struct AccessPath {
     int access_bytes = 4;
     int segment_bytes = 0; // 0 selects cache line size
     bool direct_to_last_level = false;
+    bool coalesce_copy_command = false;
+    bool indexed_write_bank_model = false;
 };
 
 struct LocalCacheConfig {
