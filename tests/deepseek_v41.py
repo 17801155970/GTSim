@@ -50,7 +50,7 @@ def replay(sim, tmp, name, launch, nodes, inputs=None):
         dag = tmp / (name + ".dag")
         result = subprocess.run([sys.executable, str(ROOT / "scripts/gtsim_tilelang.py"),
                                  str(DATA / (name + ".json.gz")), "--inputs", str(data), "--dag", str(dag),
-                                 "--timeline", str(trace), "--sim", sim],
+                                 "--timeline", str(trace), "--sim", sim, "--register-policy", "legacy"],
                                 text=True, capture_output=True, check=True)
         assert dag.read_text() == serialize(launch, nodes)
     assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout, result.stdout[-1000:]

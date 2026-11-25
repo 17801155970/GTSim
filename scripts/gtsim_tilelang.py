@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Import a statically shaped PPU 1.5 device TIR module and run its GTSim DAG."""
 import argparse
+from bisect import bisect_left
 from collections import Counter, defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
@@ -286,8 +287,62 @@ def fragment_offsets(view, offset, bounds, mode, transpose, context, *, trans_bl
     return tuple(offsets)
 
 
-class Warp:
+class RegisterPressure:
+    """Sweep logical byte lifetimes using read-before-write phases per operation."""
+
     def __init__(self):
+        self.changes = defaultdict(lambda: [0] * 32)
+        self.local_ends = {}
+        self.temporaries = {}
+        self.temporary_uses = {}
+
+    def interval(self, lane, size, start, end):
+        self.changes[start][lane] += size
+        self.changes[end][lane] -= size
+
+    def local_access(self, index, reads, writes):
+        before, after = 2 * index, 2 * index + 1
+        for slot in reads:
+            end = self.local_ends[slot]
+            if end <= before:
+                lane = slot[0][2]
+                self.interval(lane, 1, end, after)
+                self.local_ends[slot] = after
+        if writes:
+            for lane, size in Counter(slot[0][2] for slot in writes).items():
+                self.interval(lane, size, after, after + 1)
+            for slot in writes:
+                self.local_ends[slot] = after + 1
+
+    def define_temporary(self, index, active, bits_per_lane):
+        self.temporaries[index] = (active, (bits_per_lane + 7) // 8)
+
+    def use_temporaries(self, index, producers):
+        for producer in producers:
+            self.temporary_uses[producer] = max(index, self.temporary_uses.get(producer, index))
+
+    def bind_local(self, index):
+        # A producer attached directly to a local destination defines one value.
+        self.temporaries.pop(index, None)
+
+    def peak_bytes(self):
+        for index, (active, size) in self.temporaries.items():
+            start = 2 * index + 1
+            end = max(start + 1, 2 * self.temporary_uses.get(index, index) + 1)
+            for lane in active:
+                self.interval(lane, size, start, end)
+        self.temporaries.clear()
+        self.temporary_uses.clear()
+        live = [0] * 32
+        peak = 0
+        for phase in sorted(self.changes):
+            live = [before + delta for before, delta in zip(live, self.changes[phase])]
+            peak = max(peak, max(live))
+        return peak
+
+
+class Warp:
+    def __init__(self, estimate_registers=False):
         self.last = None
         self.pending = []
         self.groups = deque()
@@ -296,12 +351,13 @@ class Warp:
         self.memory_writers = {}
         self.memory_readers = defaultdict(set)
         self.integer_values = {}
+        self.pressure = RegisterPressure() if estimate_registers else None
 
 
 class Block:
-    def __init__(self, ir, block, coords, warps, nodes):
+    def __init__(self, ir, block, coords, warps, nodes, *, estimate_registers=False):
         self.ir, self.block, self.coords, self.nodes = ir, block, coords, nodes
-        self.warps = [Warp() for _ in range(warps)]
+        self.warps = [Warp(estimate_registers) for _ in range(warps)]
         self.shared_views = {}
         self.shared_allocation = None
         self.allocation_bytes = {}
@@ -341,6 +397,8 @@ class Block:
         reads, writes = set(reads), set(writes)
         for slot in reads:
             require(slot in warp.writers, f"uninitialized local operand {slot}")
+        if warp.pressure is not None:
+            warp.pressure.local_access(index, reads, writes)
         for slot in reads | writes:
             if slot in warp.writers:
                 self.nodes[index].deps.add(("D", warp.writers[slot]))
@@ -508,11 +566,14 @@ class Block:
                                                   ELEMENT_BYTES[node.dtype]), write)
         return n
 
-    def compute_value(self, w, op, dtype, elements, operands, **detail):
+    def compute_value(self, w, op, dtype, elements, operands, *, active, result_dtype=None, **detail):
         deps = {("D", p) for producers, _ in operands for p in producers}
         slots = [slot for _, reads in operands for slot in reads]
         n = self.add(w, op, tile=(0, 0, 1, elements, 0), dtype=dtype, deps=deps, detail=detail)
         self.registers(w, n, reads=slots)
+        if (pressure := self.warps[w].pressure) is not None:
+            pressure.use_temporaries(n, (producer for _, producer in deps))
+            pressure.define_temporary(n, active, ELEMENT_BITS[result_dtype or dtype] * (elements // len(active)))
         return n
 
     def expression_operand(self, ref, w, env):
@@ -525,7 +586,7 @@ class Block:
         elements = len(env["active"]) * width
 
         def emit(op, inputs):
-            return ({self.compute_value(w, op, dtype, elements, inputs)}, ())
+            return ({self.compute_value(w, op, dtype, elements, inputs, active=env["active"])}, ())
 
         def operands():
             return [self.expression_operand(arg, w, env) for arg in args]
@@ -578,7 +639,7 @@ class Block:
                     branch["control_deps"] = ctrl_deps
                     branch["predicate_slots"] = set(env.get("predicate_slots", ())) | set(control[1])
                 operands.append(self.value(ref, dtype, width, w, branch))
-        n = self.compute_value(w, "select", dtype, len(env["active"]) * width, operands)
+        n = self.compute_value(w, "select", dtype, len(env["active"]) * width, operands, active=env["active"])
         return {n}, []
 
     def has_memory_read(self, ref):
@@ -616,6 +677,8 @@ class Block:
                 return set(), [*address_reads, *self.local(ptr, starts, width, dtype, env["active"])]
             n = self.memory(w, ptr, dtype, starts, width, False, env.get("control_deps", ()))
             self.registers(w, n, reads=address_reads)
+            if (pressure := self.warps[w].pressure) is not None:
+                pressure.define_temporary(n, env["active"], ELEMENT_BITS[dtype] * width)
             if len(env["active"]) != 32:
                 self.nodes[n].detail["active_mask"] = hex(sum(1 << lane for lane in env["active"]))
             return {n}, []
@@ -663,7 +726,7 @@ class Block:
             op, work_dtype = "move", dtype
         else:
             raise ValueError(f"unsupported value expression {kind} at node {ref}")
-        n = self.compute_value(w, op, work_dtype, tile[3], operands)
+        n = self.compute_value(w, op, work_dtype, tile[3], operands, active=env["active"], result_dtype=result_dtype)
         if result_dtype:
             self.nodes[n].detail["to"] = result_dtype
             self.nodes[n].result_dtype = result_dtype
@@ -681,9 +744,12 @@ class Block:
     def store_value(self, w, dest, active, producers, slots, value_ref):
         ptr, dtype, starts, width = dest
         local = self.scope(ptr) == "local"
+        pressure = self.warps[w].pressure
         if local and producers:
             # Attach the local destination to the instruction that produced the value.
             n, = producers
+            if pressure is not None:
+                pressure.bind_local(n)
         elif local or not (producers or slots):
             kind = self.ir.kind(value_ref)
             op = "move" if slots else "fill"
@@ -694,11 +760,15 @@ class Block:
             n = self.add(w, op, tile=(0, 0, 1, width * len(starts), 0), dtype=dtype)
             if not local:
                 producers = {n}
+                if pressure is not None:
+                    pressure.define_temporary(n, active, ELEMENT_BITS[dtype] * width)
         if local:
             self.registers(w, n, reads=slots, writes=self.local(ptr, starts, width, dtype, active))
         else:
             n = self.memory(w, ptr, dtype, starts, width, True, (("D", i) for i in producers))
             self.registers(w, n, reads=slots)
+            if pressure is not None:
+                pressure.use_temporaries(n, producers)
 
     def uniform(self, expr, env):
         val = self.ir.scalar(expr, env)
@@ -849,7 +919,7 @@ class Block:
             deps = set(lanes["control_deps"])
             if reads:
                 predicate = self.compute_value(w, "compare", "bool", len(lanes["active"]), [((), reads)],
-                                               predicate="branch")
+                                               active=lanes["active"], predicate="branch")
                 self.nodes[predicate].deps.update(deps)
                 deps.add(("D", predicate))
             if yes:
@@ -908,10 +978,10 @@ class Block:
             if distance >= 32:
                 exchanged = self.shared_exchange(workspace, rows, values, distance, detail)
             else:
-                exchanged = {w: self.compute_value(w, "shuffle_xor", "float32", 32, [value], **detail)
+                exchanged = {w: self.compute_value(w, "shuffle_xor", "float32", 32, [value], active=range(32), **detail)
                              for w, value in values.items()}
             values = {w: ({self.compute_value(w, REDUCER_OP[reducer], "float32", 32,
-                                             [value, ({exchanged[w]}, ())], **detail)}, ())
+                                             [value, ({exchanged[w]}, ())], active=range(32), **detail)}, ())
                       for w, value in values.items()}
         for w, env in active_warps:
             self.store_value(w, dests[w], env["active"], *values[w], ref)
@@ -944,12 +1014,16 @@ class Block:
                                    (("D", p) for p in producers))
             self.nodes[n].detail.update(detail)
             self.registers(w, n, reads=slots)
+            if (pressure := self.warps[w].pressure) is not None:
+                pressure.use_temporaries(n, producers)
         self.sync("shared.dyn", phase="before_load", **detail)
         exchanged = {}
         for w, indices in rows.items():
             n = self.shared_memory(w, workspace, "float32", tuple(i ^ distance for i in indices), 1, False)
             self.nodes[n].detail.update(detail)
             exchanged[w] = n
+            if (pressure := self.warps[w].pressure) is not None:
+                pressure.define_temporary(n, range(32), 32)
         return exchanged
 
     def walk(self, ref, env, guards=None):
@@ -1088,7 +1162,7 @@ def launch_geometry(ir):
     return grid, tx * ty * tz
 
 
-def build_block(ir, grid, warps, block_id):
+def build_block(ir, grid, warps, block_id, estimate_registers=False):
     nx, ny, _ = grid
     z, linear = divmod(block_id, nx * ny)
     y, x = divmod(linear, nx)
@@ -1100,11 +1174,13 @@ def build_block(ir, grid, warps, block_id):
             x = nx - 1 - x
         y += panel * ir.swizzle
     nodes = []
-    block = Block(ir, block_id, {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}, warps, nodes)
+    block = Block(ir, block_id, {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}, warps, nodes,
+                  estimate_registers=estimate_registers)
     block.walk(ir.body, {**ir.bindings, "read_integer": block.read_integer})
     require(all(not w.pending and not any(w.groups) for w in block.warps),
             "unwaited AIU transfers at kernel exit")
-    return nodes
+    peak = max(w.pressure.peak_bytes() for w in block.warps) if estimate_registers else None
+    return nodes, peak
 
 
 def build(document, inputs=None):
@@ -1114,7 +1190,7 @@ def build(document, inputs=None):
     launch = (prod(grid), warps, ir.shared)
     nodes = []
     for block_id in range(launch[0]):
-        group = build_block(ir, grid, warps, block_id)
+        group, _ = build_block(ir, grid, warps, block_id)
         base = len(nodes)
         for node in group:
             node.deps = {(event, base + parent) for event, parent in node.deps}
@@ -1122,11 +1198,17 @@ def build(document, inputs=None):
     return launch, nodes
 
 
-def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0, spill_state="unknown"):
+def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0, spill_state="unknown",
+              register_peak=None):
     require(register_bytes is None or register_bytes >= 0, "negative register allocation")
     budget = -1 if register_bytes is None else register_bytes
     source = source or ("unknown" if register_bytes is None else "explicit")
-    yield "GTSIM_PPU15_DAG_V5 " + " ".join(map(str, (*launch, budget, source, granularity, spill_state))) + "\n"
+    version = 6 if register_peak is not None else 5
+    if register_peak is not None:
+        require(register_bytes is None and source == "unknown" and not granularity,
+                "estimated register peak cannot override a supplied allocation")
+        source = "estimated"
+    yield f"GTSIM_PPU15_DAG_V{version} " + " ".join(map(str, (*launch, budget, source, granularity, spill_state))) + "\n"
     base = 0
     for nodes in groups:
         for i, n in enumerate(nodes, base):
@@ -1148,6 +1230,8 @@ def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0
             yield " ".join(map(str, row)) + "\n"
         base += len(nodes)
     yield f"end {base}\n"
+    if register_peak is not None:
+        yield f"register_peak {register_peak()}\n"
 
 
 def serialize(launch, nodes, register_bytes=None):
@@ -1188,6 +1272,7 @@ def backend_resources(report, ir, grid, threads, tir_digest, input_digest, overr
 
 def insert_spills(nodes, records, tensor):
     anchors = defaultdict(list)
+    boundaries = set()
     for record in records:
         at, width = record.get("before_node"), record.get("bytes_per_lane")
         starts, dependencies = record.get("byte_offsets"), record.get("depends_on", [])
@@ -1199,20 +1284,39 @@ def insert_spills(nodes, records, tensor):
         require(isinstance(dependencies, list) and all(type(i) is int and 0 <= i < at for i in dependencies),
                 "spill dependencies must refer to earlier CTA-local nodes")
         anchors[at].append((record["op"], width, starts, dependencies))
+        for start in starts:
+            boundaries.update((start, start + width))
 
+    # Partition the stack footprint at access boundaries, so partial overlap
+    # is tracked without allocating one entry for each transferred byte.
+    bounds = sorted(boundaries)
+    writers, readers = {}, defaultdict(set)
     mapped, previous_spill, result = [], {}, []
     for i, node in enumerate(nodes):
         deps = {(event, mapped[parent]) for event, parent in node.deps}
+        inserted = set()
         for op, width, starts, dependencies in anchors.get(i, ()):
             predecessors = deps | {("D", mapped[p]) for p in dependencies}
-            if node.warp in previous_spill:
-                predecessors.add(("D", previous_spill[node.warp]))
-            previous_spill[node.warp] = len(result)
-            deps.add(("D", len(result)))
+            footprint = {segment for start in starts
+                         for segment in range(bisect_left(bounds, start), bisect_left(bounds, start + width))}
+            index = len(result)
+            for segment in footprint:
+                if segment in writers:
+                    predecessors.add(("D", writers[segment]))
+                if op == "spill_store":
+                    predecessors.update(("D", reader) for reader in readers.pop(segment, ()))
+                    writers[segment] = index
+                else:
+                    readers[segment].add(index)
+            prior = previous_spill.get(node.warp)
+            if prior is not None and ("D", prior) not in predecessors:
+                predecessors.add(("I", prior))
+            previous_spill[node.warp] = index
+            inserted.add(("D", index))
             result.append(Node(op, node.block, node.warp, tensor=tensor, dtype="uint8", lanes=tuple(starts),
                                tile=(0, 0, 1, len(starts) * width, 0), deps=predecessors,
                                detail=dict(address_space="local_stack", before_node=i)))
-        node.deps = deps
+        node.deps = deps | inserted
         mapped.append(len(result))
         result.append(node)
     return result
@@ -1227,8 +1331,8 @@ def worker_block(spec):
     return build_block(worker_ir, *spec)
 
 
-def block_groups(document, inputs, ir, grid, warps, jobs):
-    specs = ((grid, warps, i) for i in range(prod(grid)))
+def block_groups(document, inputs, ir, grid, warps, jobs, estimate_registers):
+    specs = ((grid, warps, i, estimate_registers) for i in range(prod(grid)))
     if jobs == 1:
         for spec in specs:
             yield build_block(ir, *spec)
@@ -1247,7 +1351,74 @@ def file_digest(path):
     return digest.hexdigest()
 
 
+def safe_report_path(report, other_paths):
+    if report is None:
+        return None
+    target = report.resolve()
+    for path in other_paths:
+        if path.resolve() == target:
+            return None
+        try:
+            if target.samefile(path):
+                return None
+        except FileNotFoundError:
+            pass
+    return report
+
+
+def write_manifest(path, manifest):
+    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+
+def report_after_parse_error(argv):
+    # A failed parse may not supply a namespace. Recover a single report
+    # option and treat other values conservatively as potential file paths.
+    report = None
+    other_paths = []
+    options = True
+    args = iter(argv)
+    for token in args:
+        if options and token == "--":
+            options = False
+            continue
+        flag, equals, value = token.partition("=")
+        if options and flag.startswith("--rep") and "--report".startswith(flag):
+            if report is not None:
+                return None
+            if not equals:
+                value = next(args, "")
+                if value.startswith("-"):
+                    return None
+            if not value:
+                return None
+            report = Path(value)
+        elif options and token.startswith("-"):
+            if equals:
+                other_paths.append(Path(value))
+        else:
+            other_paths.append(Path(token))
+    return safe_report_path(report, other_paths)
+
+
+class TileLangArgumentParser(argparse.ArgumentParser):
+    def error(self, message):
+        try:
+            path = report_after_parse_error(sys.argv[1:])
+            if path is not None:
+                write_manifest(path, dict(status="failed", returncode=2, diagnostic=message))
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"gtsim_tilelang: could not write failure report: {error}", file=sys.stderr)
+        super().error(message)
+
+
 def record_simulation(manifest, output):
+    estimate_fields = {"Register estimate logical bytes/thread": "logical_bytes_per_thread",
+                       "Register estimate rounded bytes/block": "rounded_bytes_per_block",
+                       "Register estimate effective bytes/block": "effective_bytes_per_block",
+                       "Register estimate CU capacity bytes": "capacity_bytes_per_cu",
+                       "Register estimate word bytes": "word_bytes",
+                       "Register estimate warp granularity bytes": "warp_granularity_bytes",
+                       "Register estimate block granularity bytes": "block_granularity_bytes"}
     for line in output.splitlines():
         if line.startswith("Profile: "):
             path = Path(line.split(": ", 1)[1])
@@ -1261,36 +1432,55 @@ def record_simulation(manifest, output):
                                                            downstream_read=read, downstream_write=write)
         if line.startswith("Kernel completion cycle"):
             manifest["completion_cycle"] = int(line.rsplit(" ", 1)[1])
-        if line.startswith(("Register allocation source: ", "Modeled register bytes/block: ", "Backend spill coverage: ")):
+        if line.startswith(("Register allocation source: ", "Modeled register bytes/block: ", "Backend spill coverage: ",
+                            "Modeled resident block limits")):
             key, value = line.split(": ", 1)
             manifest.setdefault("effective_resources", {})[key] = value
+        label, _, value = line.partition(": ")
+        if label in estimate_fields:
+            manifest.setdefault("register_estimate", {})[estimate_fields[label]] = int(value)
+        if label == "Register estimate cap reason":
+            manifest.setdefault("register_estimate", {})["cap_reason"] = value
         if line.startswith("Spill store/reload logical bytes: "):
             store, reload = map(int, line.split(": ", 1)[1].split("/"))
             manifest["spill_logical_bytes"] = dict(store=store, reload=reload)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = TileLangArgumentParser(description=__doc__)
     parser.add_argument("device_json", type=Path)
     parser.add_argument("--sim", help="gtsim_ir executable (default: installed sibling or PATH)")
     parser.add_argument("--dag", type=Path, help="also save the replayable native DAG")
-    parser.add_argument("--register-bytes-per-block", type=int, help="explicit occupancy override in allocated bytes")
+    parser.add_argument("--register-bytes-per-block", help="explicit occupancy override in allocated bytes")
+    parser.add_argument("--register-policy", default="auto", metavar="{auto,legacy}",
+                        help="estimate unknown budgets from TIR, or use the legacy profile fallback")
     parser.add_argument("--backend-report", type=Path, help="matching backend allocation and optional spill trace JSON")
-    parser.add_argument("--jobs", type=int, default=1, help="parallel CTA builders (default 1)")
+    parser.add_argument("--jobs", default="1", help="parallel CTA builders (default 1)")
     parser.add_argument("--timeline", type=Path, help="save simulated node issue/read/completion cycles")
     parser.add_argument("--timeline-blocks", help="only write these comma-separated CTA IDs to the timeline")
     parser.add_argument("--residency", type=Path, help="save CU admission and retirement events")
     parser.add_argument("--report", type=Path, help="save reproducible run inputs, profile, cache results, and status")
     parser.add_argument("--inputs", type=Path, help="JSON by parameter name with integer scalars and flat read-only tensors")
     args = parser.parse_args()
-    paths = [p.resolve() for p in (args.device_json, args.inputs, args.dag, args.timeline,
-                                  args.backend_report, args.residency, args.report) if p]
-    require(len(set(paths)) == len(paths), "input and output paths must be distinct")
-    require(args.jobs > 0, "--jobs must be positive")
-    require(not args.timeline_blocks or args.timeline, "--timeline-blocks requires --timeline")
+    other_paths = [p for p in (args.device_json, args.inputs, args.dag, args.timeline,
+                               args.backend_report, args.residency) if p]
+    safe_report = safe_report_path(args.report, other_paths)
     opener = gzip.open if args.device_json.suffix == ".gz" else open
-    manifest = dict(status="failed", jobs=args.jobs)
+    manifest = dict(status="failed", returncode=1, jobs=args.jobs)
     try:
+        require((args.report is None or safe_report is not None)
+                and len({p.resolve() for p in other_paths}) == len(other_paths),
+                "input and output paths must be distinct")
+        require(re.fullmatch("[0-9]+", args.jobs) and int(args.jobs) > 0, "--jobs must be a positive integer")
+        args.jobs = int(args.jobs)
+        manifest["jobs"] = args.jobs
+        require(args.register_policy in ("auto", "legacy"), "--register-policy must be auto or legacy")
+        if args.register_bytes_per_block is not None:
+            require(re.fullmatch("[0-9]+", args.register_bytes_per_block),
+                    "--register-bytes-per-block must be a nonnegative integer")
+            args.register_bytes_per_block = int(args.register_bytes_per_block)
+            require(args.register_bytes_per_block < 2**31, "--register-bytes-per-block exceeds the supported range")
+        require(not args.timeline_blocks or args.timeline, "--timeline-blocks requires --timeline")
         input_raw = args.inputs.read_bytes() if args.inputs else None
         inputs = json.loads(input_raw) if input_raw is not None else None
         require(inputs is None or isinstance(inputs, dict), "expected a JSON object for kernel inputs")
@@ -1306,9 +1496,12 @@ def main():
         report = json.loads(args.backend_report.read_bytes()) if args.backend_report else None
         resources, spills = backend_resources(report, ir, grid, threads, digest, input_digest,
                                                args.register_bytes_per_block)
+        estimate_registers = args.register_policy == "auto" and resources["register_bytes"] is None
+        register_peak = 0
         manifest.update(kernel=ir.kernel, target="ppu_15", grid=grid, threads_per_block=threads,
                         tir_path=str(args.device_json.resolve()), tir_sha256=digest,
-                        inputs=inputs, inputs_sha256=input_digest, resources=resources, backend_report=report)
+                        inputs=inputs, inputs_sha256=input_digest, resources=resources, backend_report=report,
+                        register_policy=args.register_policy)
         manifest["integer_tensor_summary"] = {
             name: dict(entries=len(values), nonnegative_entries=sum(v >= 0 for v in values),
                        distinct_nonnegative=len({v for v in values if v >= 0}),
@@ -1317,7 +1510,11 @@ def main():
         }
 
         def counted_groups():
-            for block_id, nodes in enumerate(block_groups(document, inputs, ir, grid, warps, args.jobs)):
+            nonlocal register_peak
+            for block_id, (nodes, peak) in enumerate(block_groups(document, inputs, ir, grid, warps, args.jobs,
+                                                                  estimate_registers)):
+                if peak is not None:
+                    register_peak = max(register_peak, peak)
                 if block_id in spills:
                     nodes = insert_spills(nodes, spills[block_id], len(ir.params) + len(ir.nodes) + block_id)
                 counts.update(n.op for n in nodes)
@@ -1331,7 +1528,8 @@ def main():
             if argument:
                 command.extend((option, str(argument)))
         with tempfile.TemporaryFile(mode="w+b") as stream:
-            for line in dag_lines(launch, counted_groups(), **resources):
+            for line in dag_lines(launch, counted_groups(), **resources,
+                                  register_peak=(lambda: register_peak) if estimate_registers else None):
                 stream.write(line.encode())
             stream.seek(0)
             if args.dag:
@@ -1358,8 +1556,8 @@ def main():
         manifest["diagnostic"] = str(error)
         raise
     finally:
-        if args.report:
-            args.report.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        if safe_report:
+            write_manifest(safe_report, manifest)
 
 
 if __name__ == "__main__":

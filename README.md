@@ -119,10 +119,16 @@ The BF16 GEMM path supports AIU copies with explicit commit/wait, CTA barriers,
 swizzled fragment reads and `m16n16k16` MMA. Time and occupancy estimates use
 the selected PPU profile. Supply a matching `--backend-report` for the
 allocated register budget, or set `--register-bytes-per-block N` for an
-explicit override. With unknown allocation the log shows the previous matrix
-profile estimate or that the register constraint was omitted. V5 carries
-resource provenance and the TIR conversion width per lane, as well as the
-typed work fields and physical TSM offsets. The native reader accepts V1–V4.
+explicit override. Otherwise the frontend estimates peak live TIR bytes per
+thread, then the native reader rounds this peak for the launched warps and
+the profile's allocation units. The maximum across the kernel is applied to
+each CTA and capped at the CU's register capacity. A capped CTA uses the
+entire register budget of its CU until retirement. The log and report record
+the rounded estimate, effective budget, CU capacity, and cap reason.
+`--register-policy legacy` selects the historical budget.
+V6 carries the raw register peak. V5 and later carry resource provenance,
+conversion width per lane, typed work fields, and physical TSM offsets.
+The native reader also accepts V1–V5.
 
 `--jobs N` builds independent CTAs in parallel and streams them in launch order.
 `--timeline-blocks 0,17` limits TSV output to those CTAs while simulating the
@@ -132,7 +138,10 @@ the front-end service of ordinary memory instructions. Cache waits and result
 tails are outside this count. AIU and barriers have no ordinary FU service
 entry. `--residency` saves the actual CU admit and retire events. `--report`
 saves run status, binary and TIR hashes, inputs, the effective resource source,
-and the profile and per-cache counters. Sparse comparisons should reuse
+and the profile, completion cycle, and per-cache counters, including runs
+with zero compiled work. Invalid commands record a failure when the report
+path can be identified uniquely and does not alias another file argument.
+Sparse comparisons should reuse
 identical indices across architectures.
 
 To calibrate a particular conversion, add

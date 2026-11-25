@@ -27,6 +27,9 @@ struct SimulatorConfig {
     Architecture architecture;
     std::string profile_path, profile_status;
     int gemm_register_bytes_per_block = 0; // PPU GEMM kernel allocation for residency
+    int register_estimate_word_bytes = 4;
+    int register_estimate_warp_granularity_bytes = 0;
+    int register_estimate_block_granularity_bytes = 0;
     int warp_count;
     int tensor_core_throughput;
     int tensor_core_latency_cycles;

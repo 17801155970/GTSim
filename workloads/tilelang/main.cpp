@@ -98,11 +98,28 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
     }
 }
 
+std::int64_t round_allocation(std::int64_t bytes, int granularity) {
+    if (!granularity || bytes % granularity == 0) return bytes;
+    int pad = granularity - bytes % granularity;
+    if (bytes > std::numeric_limits<std::int64_t>::max() - pad)
+        throw std::invalid_argument("estimated register allocation overflows");
+    return bytes + pad;
+}
+
+std::int64_t estimate_register_allocation(const SimulatorConfig& cfg, int warps, int peak) {
+    const auto thread_bytes = round_allocation(peak, cfg.register_estimate_word_bytes);
+    const auto warp_bytes = round_allocation(32 * thread_bytes, cfg.register_estimate_warp_granularity_bytes);
+    if (warp_bytes > std::numeric_limits<std::int64_t>::max() / warps)
+        throw std::invalid_argument("estimated register allocation overflows");
+    return round_allocation(warp_bytes * warps, cfg.register_estimate_block_granularity_bytes);
+}
+
 int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std::string>& details) {
     std::string tag;
     in >> tag;
     const bool legacy = tag == "GTSIM_PPU15_DAG_V1";
-    const bool v5 = tag == "GTSIM_PPU15_DAG_V5";
+    const bool v6 = tag == "GTSIM_PPU15_DAG_V6";
+    const bool v5 = v6 || tag == "GTSIM_PPU15_DAG_V5";
     const bool typed = v5 || tag == "GTSIM_PPU15_DAG_V4";
     const bool decoded = typed || tag == "GTSIM_PPU15_DAG_V3";
     if (!legacy && !decoded && tag != "GTSIM_PPU15_DAG_V2")
@@ -115,11 +132,13 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
         in >> register_source;
         granularity = number(in);
         in >> spills;
-        if ((register_source != "unknown" && register_source != "explicit" && register_source != "backend") ||
-            (registers < 0) != (register_source == "unknown") ||
+        const bool estimated = register_source == "estimated";
+        if (v6 != estimated ||
+            (!estimated && register_source != "unknown" && register_source != "explicit" && register_source != "backend") ||
+            (registers < 0) != (estimated || register_source == "unknown") ||
             (granularity && (register_source != "backend" || registers % granularity != 0)) ||
             (spills != "unknown" && spills != "none" && spills != "trace"))
-            throw std::invalid_argument("invalid V5 register or spill provenance");
+            throw std::invalid_argument("invalid register or spill provenance");
     }
     std::uint64_t spill_store_bytes = 0, spill_reload_bytes = 0;
     bool matrix_kernel = false;
@@ -197,10 +216,21 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
         details.push_back(std::move(detail));
         dag.add_node(node.release());
     }
-    if (tag != "end" || number(in, decoded ? 0 : 1) != static_cast<int>(dag.nodes.size()) || (in >> tag))
-        throw std::invalid_argument("incomplete DAG or unexpected trailing data");
+    if (tag != "end" || number(in, decoded ? 0 : 1) != static_cast<int>(dag.nodes.size()))
+        throw std::invalid_argument("incomplete DAG");
+    int peak = -1;
+    if (v6) {
+        if (!(in >> tag) || tag != "register_peak")
+            throw std::invalid_argument("missing V6 register pressure estimate");
+        peak = number(in);
+    }
+    if (in >> tag) throw std::invalid_argument("unexpected trailing DAG data");
     if (spills == "trace" && !(spill_store_bytes || spill_reload_bytes))
         throw std::invalid_argument("spill trace contains no operations");
+    const auto& capacity = cfg.architecture.capacity;
+    const auto rounded = peak >= 0 ? estimate_register_allocation(cfg, warps, peak) : 0;
+    if (peak >= 0)
+        registers = static_cast<int>(std::min<std::int64_t>(rounded, capacity.register_bytes));
     if (registers < 0) registers = matrix_kernel ? cfg.gemm_register_bytes_per_block : 0;
     for (int b = 0; b < blocks; ++b)
         dag.block_resources[b] = {warps, registers, shared};
@@ -211,6 +241,20 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
     std::cout << ", allocation granularity bytes: ";
     if (granularity) std::cout << granularity;
     else std::cout << "unknown";
+    auto limit = [](int bytes, int need) { return need ? std::to_string(bytes / need) : "unconstrained"; };
+    std::cout << '\n' << "Modeled resident block limits (registers / TSM / warps / blocks): "
+              << limit(capacity.register_bytes, registers) << " / " << limit(capacity.shared_bytes, shared)
+              << " / " << capacity.warps / warps << " / " << cfg.max_concurrent_blocks_per_sm;
+    if (peak >= 0)
+        std::cout << '\n' << "Register estimate logical bytes/thread: " << peak << '\n'
+                  << "Register estimate word bytes: " << cfg.register_estimate_word_bytes << '\n'
+                  << "Register estimate warp granularity bytes: " << cfg.register_estimate_warp_granularity_bytes << '\n'
+                  << "Register estimate block granularity bytes: " << cfg.register_estimate_block_granularity_bytes << '\n'
+                  << "Register estimate rounded bytes/block: " << rounded << '\n'
+                  << "Register estimate effective bytes/block: " << registers << '\n'
+                  << "Register estimate CU capacity bytes: " << capacity.register_bytes << '\n'
+                  << "Register estimate cap reason: "
+                  << (rounded > capacity.register_bytes ? "exceeds_cu_capacity" : "none");
     std::cout << '\n' << "Backend spill coverage: " << spills << '\n';
     if (spills != "unknown")
         std::cout << "Spill store/reload logical bytes: " << spill_store_bytes << '/' << spill_reload_bytes << '\n';
@@ -233,10 +277,9 @@ std::set<int> block_filter(std::string_view list, int blocks) {
     return result;
 }
 
-void write_residency(std::ostream& out, const Simulator* simulator) {
+void write_residency(std::ostream& out, const Simulator& simulator) {
     out << "cu\tcycle\tblock\tevent\tresident_blocks\tused_warps\tused_register_bytes\tused_shared_bytes\n";
-    if (!simulator) return;
-    for (auto* cu : simulator->simulated_gpu->sms)
+    for (auto* cu : simulator.simulated_gpu->sms)
         for (const auto& event : cu->residency)
             out << cu->sm_id << '\t' << event.cycle << '\t' << event.block << '\t'
                 << (event.admitted ? "admit" : "retire") << '\t' << event.resident_blocks << '\t'
@@ -263,17 +306,12 @@ int main(int argc, char** argv) {
         std::vector<std::string> details;
         const auto blocks = load(std::cin, dag, config, details);
         auto filter = options.count("--timeline-blocks") ? block_filter(options.at("--timeline-blocks"), blocks) : std::set<int>{};
-        std::unique_ptr<Simulator> simulator;
-        if (dag.nodes.empty()) {
-            std::cout << "Total cycles: 0\nFinished: 0/0\n";
-        } else {
-            simulator = std::make_unique<Simulator>(&dag, config, options.count("--residency") != 0);
-            if (!simulator->run(100000000, true)) return 1;
-        }
+        Simulator simulator(&dag, config, options.count("--residency") != 0);
+        if (!simulator.run(100000000, true)) return 1;
         if (options.count("--residency")) {
             std::ofstream out{std::string(options.at("--residency"))};
             out.exceptions(std::ios::failbit | std::ios::badbit);
-            write_residency(out, simulator.get());
+            write_residency(out, simulator);
             out.close();
         }
         if (options.count("--timeline")) {

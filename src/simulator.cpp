@@ -155,21 +155,22 @@ void Simulator::print_statistics(bool verbose) {
 bool Simulator::run(int max_cycles, bool verbose) {
     print_configuration(verbose);
 
-    if (cycle == 0 && config.startup_delay_cycles > 0) {
+    if (cycle == 0 && !dag->nodes.empty() && config.startup_delay_cycles > 0) {
         cycle = std::max(0, config.startup_delay_cycles - 1);
     }
 
-    while (cycle < max_cycles) {
+    while (cycle < max_cycles && completed_node_count < dag->nodes.size()) {
         step();
         if (verbose && cycle % 10000 == 0) {
             *output_stream << "Progress: cycle " << cycle << "\n";
         }
 
-        if (completed_node_count == dag->nodes.size()) {
-            print_statistics(verbose);
-            print_results();
-            return true;
-        }
+    }
+
+    if (completed_node_count == dag->nodes.size()) {
+        print_statistics(verbose);
+        print_results();
+        return true;
     }
 
     if (verbose) {
@@ -1051,7 +1052,7 @@ void Simulator::print_results() {
         }
     }
 
-    std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0;
+    std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0, output_bytes = 0;
     std::size_t issued_nodes = 0;
     std::map<OpType, std::int64_t> transfer_bytes;
     for (const auto* node : dag->nodes) {
@@ -1069,6 +1070,8 @@ void Simulator::print_results() {
             auto bytes = static_cast<std::int64_t>(node->tile.element_count()) * node->element_size_bytes();
             logical_bytes += bytes;
             transfer_bytes[node->op_type] += bytes;
+            if (node->op_type == OpType::ST_REG2DRAM && node->op != "ppu15.spill_store")
+                output_bytes += bytes;
         }
         if (!config.silence_mode) {
             int scheduler = node->warp_id % config.architecture.schedulers_per_cu;
@@ -1117,7 +1120,7 @@ void Simulator::print_results() {
         *output_stream << "Logical bytes (AIU to TSM / TSM to registers / output store): "
                        << transfer_bytes[OpType::CP_DRAM2SRAM_TMA] << " / "
                        << transfer_bytes[OpType::LD_SRAM2REG] << " / "
-                       << transfer_bytes[OpType::ST_REG2DRAM] << "\n";
+                       << output_bytes << "\n";
     }
     auto cache_stats = [&](const L2Cache& cache) {
         *output_stream << " request/hit/downstream bytes: " << cache.request_bytes << '/'

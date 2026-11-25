@@ -18,6 +18,8 @@
 | OCC-03 | `register_bytes_per_cu`、分配粒度 | 按 8 WE × 512 项/WE × 32 B/项得到 128 KiB/CU。模型按 block 字节数从 CU 总容量扣减 | 分开扫描每线程寄存器数和 block 大小，记录 Block Limit Registers 的阶跃 |
 | OCC-04 | `shared_bytes_per_cu` | 用户规格为 256 KB，按 256 KiB/CU 建模，按 block 扣减 | 扫描动态共享内存字节数，记录单 block 可申请上限和 Block Limit Shared Mem |
 
+使用 device TIR 估算驻留时，`register_estimate_word_bytes` 默认 4 B。`register_estimate_warp_granularity_bytes` 和 `register_estimate_block_granularity_bytes` 控制额外取整，默认 0 表示该粒度尚未建模。TIR 估值按逻辑活跃字节并假设窄值可打包。取整后的估值若超过 CU 容量，按整 CU 容量扣减驻留预算，此时每个 CU 最多驻留一个 block。匹配的后端报告按实际分配字节替换估值。溢出搬运量由后端 trace 提供。
+
 历史截图中 16384 个 block、256 线程/block、40 个寄存器/线程、0 B 共享内存、52.51 waves。将 waves 当作按 39 CU 均匀分组且每 CU 驻留 8 个 block 时，声明用量为 `8 × 256 × 40 × 4 = 327680 B`，与本轮规格按 128 KiB/CU 解释的结果冲突。对同一 SKU 使用 Block Limit Registers 和寄存器分配报告复核。[Asight Launch Statistics 与 Occupancy](https://help.aliyun.com/zh/document_detail/3030030.html)
 
 ## 2. 矩阵指令、寄存器与 kernel 映射

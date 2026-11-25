@@ -176,6 +176,12 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
         a.paths[OpType::CP_DRAM2SRAM_TMA].coalesce_copy_command = mode == "command";
     }
     cfg.gemm_register_bytes_per_block = s.count("gemm_register_bytes_per_block");
+    if (s.contains("register_estimate_word_bytes"))
+        cfg.register_estimate_word_bytes = s.count("register_estimate_word_bytes");
+    if (s.contains("register_estimate_warp_granularity_bytes"))
+        cfg.register_estimate_warp_granularity_bytes = s.count("register_estimate_warp_granularity_bytes", 0);
+    if (s.contains("register_estimate_block_granularity_bytes"))
+        cfg.register_estimate_block_granularity_bytes = s.count("register_estimate_block_granularity_bytes", 0);
     // Reuse the bulk transfer resource and its typed completion events for AIU loads.
     a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
     a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
