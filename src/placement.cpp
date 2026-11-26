@@ -28,7 +28,7 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
         local.cus_per_cache < 0 || (local.cus_per_cache > 0 &&
         (local.capacity_bytes < cfg.l2_line_size_bytes || local.queue_depth <= 0 ||
          local.read_write_bytes_per_cycle <= 0 || local.write_bytes_per_cycle <= 0 ||
-         local.latency_cycles < 0)))
+         local.latency_cycles < 0 || local.fabric_read_bytes_per_cycle < 0)))
         throw std::invalid_argument(arch.name + ": invalid cache configuration");
     std::map<int, int> owners;
     std::map<int, std::set<int>> warps;

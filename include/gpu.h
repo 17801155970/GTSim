@@ -119,7 +119,8 @@ public:
                 auto cache = std::make_unique<L2Cache>(local.capacity_bytes, l2_line_size_bytes,
                     local.latency_cycles, local.read_write_bytes_per_cycle,
                     local.write_bytes_per_cycle, local.queue_depth, false,
-                    dram_bandwidth_bytes_per_cycle, dram_latency_cycles, core_freq_mhz, dram_freq_mhz);
+                    dram_bandwidth_bytes_per_cycle, dram_latency_cycles, core_freq_mhz, dram_freq_mhz,
+                    local.fabric_read_bytes_per_cycle);
                 cache->write_miss = architecture.local_write_miss;
                 cache->downstream = l2;
                 local_caches.push_back(std::move(cache));

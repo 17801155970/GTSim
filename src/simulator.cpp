@@ -54,6 +54,8 @@ void Simulator::print_configuration(bool verbose) {
                        << config.l2_bandwidth_bytes_per_cycle << " bytes/core cycle\n"
                        << "L2 per CE: " << config.architecture.local_cache.capacity_bytes << " bytes, "
                        << config.architecture.local_cache.read_write_bytes_per_cycle << " bytes/core cycle\n"
+                       << "L2 fabric read per CE: "
+                       << config.architecture.local_cache.fabric_read_bytes_per_cycle << " bytes/core cycle (0 = unlimited)\n"
                        << "SIMD width: " << config.simd_width << " elements/core cycle/CU\n"
                        << "SFU width: " << config.sfu_width << " elements/core cycle/CU\n";
         return;

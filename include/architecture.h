@@ -52,6 +52,7 @@ struct LocalCacheConfig {
     int write_bytes_per_cycle = 0;
     int latency_cycles = 0;
     int queue_depth = 0;
+    int fabric_read_bytes_per_cycle = 0; // 0 leaves lower-cache fills unthrottled
 };
 
 // An additional named FU pipeline, private by default. Scope can be changed via fu_instances.

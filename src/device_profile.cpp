@@ -133,6 +133,8 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.local_cache = {s.count("cus_per_local_cache"), s.count("local_cache_bytes"),
                      s.count("local_cache_bytes_per_cycle"), s.count("local_cache_write_bytes_per_cycle"),
                      s.count("local_cache_latency_cycles",0), s.count("local_cache_queue_depth")};
+    if (s.contains("local_cache_fabric_read_bytes_per_cycle"))
+        a.local_cache.fabric_read_bytes_per_cycle = s.count("local_cache_fabric_read_bytes_per_cycle", 0);
     a.pipelines["PPU-matrix"] = {1,1,0}; // explicit II/L per modeled fragment below
     a.fu_instances["PPU-matrix"] = s.count("matrix_instances_per_cu");
     // Legacy PPU profiles used a scheduler-private vector model. The configured

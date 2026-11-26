@@ -33,10 +33,12 @@ def main():
         out = run(gemm, ppu)
         assert str(root / "ppu15" / "device.cfg") in out and "UNCALIBRATED" in out
         for line in (
-            "Core frequency: 1300 MHz, register bytes/CU: 131072",
-            "HBM: 144000000000 bytes, 3200 GB/s",
-            "LLC: 33554432 bytes, 4923 bytes/core cycle",
-            "L2 per CE: 1572864 bytes, 215 bytes/core cycle",
+            "TSM bytes/CU: 262144, max blocks/CU: 64",
+            "Core frequency: 1300 MHz, register bytes/CU: 524288",
+            "HBM: 154618822656 bytes, 3200 GB/s",
+            "LLC: 33554432 bytes, 2048 bytes/core cycle",
+            "L2 per CE: 1572864 bytes, 1024 bytes/core cycle",
+            "L2 fabric read per CE: 256 bytes/core cycle",
             "SFU width: 16 elements/core cycle/CU",
             "on PPU-matrix: II=1 cycles/batch, L=16 cycles from issue",
         ):
@@ -58,8 +60,10 @@ def main():
         assert cycles(run(gemm, ppu)) > cycles(out)
         file.write_text(baseline.replace("gemm_register_bytes_per_block=16384", "gemm_register_bytes_per_block=16383"))
         run(gemm, ppu, "must cover 16384 bytes")
-        file.write_text(baseline.replace("register_bytes_per_cu=131072", "register_bytes_per_cu=16000"))
+        file.write_text(baseline.replace("register_bytes_per_cu=524288", "register_bytes_per_cu=16000"))
         run(gemm, ppu, "cannot fit CU resources")
+        file.write_text(baseline.replace("local_cache_fabric_read_bytes_per_cycle=256\n", ""))
+        assert "L2 fabric read per CE: 0 bytes/core cycle" in run(gemm, ppu)
         file.write_text(baseline + "\ndram_size_gib=96\n")
         run(gemm, ppu, "use exactly one of dram_size_bytes and dram_size_gib")
         file.write_text(baseline + "\nunknown_key=1\n")

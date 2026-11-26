@@ -633,7 +633,7 @@ public:
             int l2_write_bandwidth_bytes_per_cycle, int l2_queue_depth,
             bool bypass_cache,
             int dram_bandwidth_bytes_per_cycle, int dram_latency_cycles,
-            double core_freq_mhz, double dram_freq_mhz)
+            double core_freq_mhz, double dram_freq_mhz, int fabric_read_bytes_per_cycle = 0)
         : line_size_bytes(line_size_bytes),
           hit_latency_cycles(hit_latency_cycles),
           l2_bandwidth_bytes_per_cycle(l2_bandwidth_bytes_per_cycle),
@@ -641,6 +641,7 @@ public:
           l2_queue_depth(l2_queue_depth),
           bypass_cache(bypass_cache),
           max_lines(static_cast<size_t>(cache_size_bytes / line_size_bytes)),
+          fabric_read_bytes_per_cycle(fabric_read_bytes_per_cycle),
           dram(dram_bandwidth_bytes_per_cycle, dram_latency_cycles, line_size_bytes,
                core_freq_mhz, dram_freq_mhz) {}
 
@@ -716,6 +717,7 @@ public:
 
     std::vector<int> step(int current_cycle) {
         std::vector<int> completed;
+        service_read_fills(current_cycle);
 
         // Drain completion queue
         std::vector<std::pair<int, int>> remaining_completions;
@@ -798,7 +800,10 @@ public:
             if (token >= 0) return false;
             auto fill = fills.at(token);
             fills.erase(token);
-            fill.cache->finish_transfer(fill.transfer, cycle);
+            if (!fill.transfer.write && fill.cache->fabric_read_bytes_per_cycle > 0)
+                fill.cache->pending_read_fills.push_back(fill.transfer);
+            else
+                fill.cache->finish_transfer(fill.transfer, cycle);
             return true;
         }), completed.end());
     }
@@ -809,6 +814,19 @@ private:
     std::deque<LowerTransfer> unsent;
     int next_fill_token = -1;
     std::int64_t total_credit = 0, write_credit = 0;
+
+    void service_read_fills(int cycle) {
+        if (pending_read_fills.empty()) return;
+        auto budget = fabric_read_bytes_per_cycle + fabric_read_credit;
+        while (!pending_read_fills.empty() && pending_read_fills.front().bytes <= budget) {
+            auto transfer = pending_read_fills.front();
+            pending_read_fills.pop_front();
+            budget -= transfer.bytes;
+            finish_transfer(transfer, cycle);
+        }
+        // Credit only the waiting line. Idle cycles have no service to carry.
+        fabric_read_credit = pending_read_fills.empty() ? 0 : budget;
+    }
 
     void service(const Transaction& tx, int cycle, bool enabled) {
         auto hit = cache.find(tx.key);
@@ -857,6 +875,9 @@ private:
     int l2_queue_depth;
     bool bypass_cache;
     size_t max_lines;
+    int fabric_read_bytes_per_cycle;
+    std::int64_t fabric_read_credit = 0;
+    std::deque<LowerTransfer> pending_read_fills;
 
     std::list<CacheLineKey> lru_list;
     std::unordered_map<CacheLineKey, CacheLineState, CacheLineKeyHash> cache;

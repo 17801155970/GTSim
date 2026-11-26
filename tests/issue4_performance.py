@@ -60,6 +60,17 @@ def verify_residency(sim, tmp, env, config):
             assert admitted[resident] == retired[0]
 
 
+def verify_m890p_residency(sim, tmp, env):
+    nodes = [Node("add", block, 0, dtype="float32", tile=(0, 0, 1, 32, 0)) for block in range(64)]
+    for threads, shared, maximum in ((256, 0, 7), (64, 0, 28), (64, 32768, 8), (64, 163840, 1)):
+        budget = threads * 72 * 4
+        rows = replay(sim, tmp, (64, threads // 32, shared), nodes, budget, env=env, residency=True)
+        assert len(rows) == 2 * len(nodes)
+        assert max(int(row["resident_blocks"]) for row in rows) == maximum
+        assert all(int(row["used_register_bytes"]) == int(row["resident_blocks"]) * budget for row in rows)
+        assert sum(row["event"] == "admit" and row["cycle"] == "0" for row in rows) == maximum
+
+
 def verify_conversion(sim, tmp, env, config):
     with config.open("a") as output:
         output.write("\nconversion.float4_e2m1fn.float32.4=SIMD 16 7\n"
@@ -309,10 +320,13 @@ def verify_sparse_pair(sim, tmp):
     repeats = [-1 if i % 7 == 0 else 512 + (i * 11) % 57 for i in range(128)]
     distinct = [-1 if i % 7 == 0 else 512 + i for i in range(128)]
     reports = []
+    trace = tmp / "sparse-residency.tsv"
     for values in (repeats, distinct):
         inputs = json_file(tmp / "indices.json", {"topk_idxs": values})
         manifest = tmp / "sparse.json"
-        run_frontend(sim, name, "--inputs", inputs, "--report", manifest)
+        run_frontend(sim, name, "--inputs", inputs, "--report", manifest, "--residency", trace)
+        assert max(int(row["resident_blocks"]) for row in table(trace)) == 1
+        assert max(int(row["used_register_bytes"]) for row in table(trace)) == 204800
         reports.append(json.loads(manifest.read_text()))
     repeated, unique = reports
     assert repeated["nodes"] == unique["nodes"] and repeated["nodes"]["mma"] == 2048
@@ -323,8 +337,8 @@ def verify_sparse_pair(sim, tmp):
     for run in reports:
         estimate = run["register_estimate"]
         assert estimate["rounded_bytes_per_block"] == 204800
-        assert estimate["effective_bytes_per_block"] == estimate["capacity_bytes_per_cu"] == 131072
-        assert estimate["cap_reason"] == "exceeds_cu_capacity"
+        assert estimate["effective_bytes_per_block"] == 204800
+        assert estimate["capacity_bytes_per_cu"] == 524288 and estimate["cap_reason"] == "none"
     downstream = [run["cache"]["Local cache 0"]["downstream"] for run in reports]
     assert downstream[1] - downstream[0] == 52 * 1024
     assert unique["completion_cycle"] > repeated["completion_cycle"]
@@ -337,16 +351,20 @@ if __name__ == "__main__":
         device.mkdir()
         path = device / "device.cfg"
         profile = (ROOT / "configs/ppu15/device.cfg").read_text().replace("cu_count=39", "cu_count=1")
-        path.write_text(profile)
         environment = {**os.environ, "GTSIM_CONFIG_DIR": folder}
+        path.write_text(profile)
+        verify_m890p_residency(sys.argv[1], tmp, environment)
+        small_profile = profile.replace("register_bytes_per_cu=524288", "register_bytes_per_cu=131072").replace(
+            "max_blocks_per_cu=64", "max_blocks_per_cu=8")
+        path.write_text(small_profile)
         verify_residency(sys.argv[1], tmp, environment, path)
         path.write_text(profile)
         verify_conversion(sys.argv[1], tmp, environment, path)
         verify_liveness()
-        path.write_text("\n".join(line for line in profile.splitlines()
+        path.write_text("\n".join(line for line in small_profile.splitlines()
                                  if not line.startswith(("register_estimate_warp_", "register_estimate_block_"))) + "\n")
         verify_estimated_residency(sys.argv[1], tmp, environment, path)
-        path.write_text(profile)
+        path.write_text(small_profile)
         verify_estimate_cap(sys.argv[1], tmp, environment, path)
         path.write_text(profile.replace("startup_delay_cycles=0", "startup_delay_cycles=17"))
         verify_empty_manifest(sys.argv[1], tmp, environment, path)

@@ -373,6 +373,44 @@ static void cache_byte_budget() {
           "short reads starved full-line writes");
 }
 
+static void local_cache_fabric() {
+    for (int rate : {0, 64, 256}) {
+        L2Cache llc(4096,128,1,4096,4096,32,false,4096,1,1000,1000);
+        L2Cache first(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate);
+        L2Cache second(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate);
+        first.downstream = second.downstream = &llc;
+        for (int line = 0; line < 4; ++line) {
+            check(first.enqueue_transaction_key(line,{0,128ULL*line},false), "first CE enqueue");
+            check(second.enqueue_transaction_key(5+line,{1,128ULL*line},false), "second CE enqueue");
+        }
+        check(first.enqueue_transaction_key(4,{0,0},false), "duplicate read enqueue");
+
+        std::vector<int> returned(10,-1);
+        auto step = [&](int cycle) {
+            auto completed = llc.step(cycle);
+            llc.deliver_fills(completed, cycle);
+            for (auto* cache : {&first,&second})
+                for (int id : cache->step(cycle)) {
+                    check(returned.at(id) < 0, "duplicate completion");
+                    returned[id] = cycle;
+                }
+        };
+        for (int cycle = 0; cycle < 16; ++cycle) step(cycle);
+        check(returned[0] >= 0 && returned[0] == returned[4], "merged read consumed extra fabric bandwidth");
+        for (int line = 0; line < 4; ++line) {
+            int span = rate == 64 ? 2 * line : rate == 256 ? line / 2 : 0;
+            check(returned[line] == returned[0] + span, "read fills ignored the CE fabric budget");
+            check(returned[5+line] == returned[line], "CEs did not have independent fabric budgets");
+        }
+        check(first.enqueue_transaction_key(9,{0,0},false), "warm read enqueue");
+        step(16);
+        step(17);
+        check(returned[9] == 17 && first.hit_bytes == 128, "L2 hit was limited by fabric fill bandwidth");
+        check(first.downstream_read_bytes == 512 && second.downstream_read_bytes == 512 &&
+              llc.downstream_read_bytes == 1024, "fabric timing changed the physical traffic");
+    }
+}
+
 static void work_validation() {
     auto cfg = profile();
     DAG matrix, reduction, endpoint, range;
@@ -749,6 +787,7 @@ int main(int argc, char** argv) {
         const std::map<std::string,void(*)()> cases{
             {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
             {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy", [] { write_miss_policy(); cache_byte_budget(); }},
+            {"local_cache_fabric",local_cache_fabric},
             {"work_validation",work_validation}, {"cooperative_timing",cooperative_timing},
             {"slot_reuse",slot_reuse}, {"destination_port",destination_port},
             {"ppu_gemm_dependencies",ppu_gemm_dependencies}, {"dram_service",dram_service},

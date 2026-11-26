@@ -43,7 +43,7 @@ if(BUILD_TESTING)
   target_link_libraries(portability_tests PRIVATE gtsim_core)
   target_include_directories(portability_tests PRIVATE workloads/gemm)
   add_test(NAME architecture_portability COMMAND portability_tests)
-  foreach(scenario dynamic_collectives write_miss_policy work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
+  foreach(scenario dynamic_collectives write_miss_policy local_cache_fabric work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
                    dram_service fu_arbitration output_write_timing issue_release_timing tsm_bank_words)
     add_test(NAME ${scenario} COMMAND portability_tests ${scenario})
   endforeach()

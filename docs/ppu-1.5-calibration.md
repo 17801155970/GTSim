@@ -14,13 +14,13 @@
 | TOP-04 | `matrix_instances_per_cu`、`copy_command_instances_per_cu` | 规格给出 8 TFU/CU。模型用一个聚合矩阵实例和一个 AIU 命令入口。SIMD 与 SFU 各有一份 CU 容量 | 同一 CU 分别运行独立 MMA 和 AIU，再并行运行两类，比较吞吐 |
 | TOP-05 | `startup_delay_cycles`、`block_schedule_latency_cycles` | 均取 0 周期。模型按 block 轮转放置，驻留资源足够时补入 | 比较空 kernel、单 block 和多轮短 block 的设备端周期 |
 | OCC-01 | warp 宽度、`warp_slots_per_cu` | 32 线程/warp，按提供的 8 WE/CU × 8 warp/WE 得 64 个驻留 warp/CU | 记录 Theoretical Active Warps Per CU 和 Block Limit Warps |
-| OCC-02 | `max_blocks_per_cu` | 8 block/CU，暂用作所有形状的上限。截图只约束其对应 kernel | 选低寄存器、低 TSM 的 32/64 线程 block，读取 **Block Limit CU** |
-| OCC-03 | `register_bytes_per_cu`、分配粒度 | 按 8 WE × 512 项/WE × 32 B/项得到 128 KiB/CU。模型按 block 字节数从 CU 总容量扣减 | 分开扫描每线程寄存器数和 block 大小，记录 Block Limit Registers 的阶跃 |
+| OCC-02 | `max_blocks_per_cu` | M890P 设备报告给出 64 block/CU。准入还受 warp、寄存器和 TSM 容量约束。[原始报告与内网对照](issue/005-ppu15-public-performance-parameters.md#mem-20261126) | 选低寄存器、低 TSM 的 32/64 线程 block，读取 **Block Limit CU** |
+| OCC-03 | `register_bytes_per_cu`、分配粒度 | M890P 报告 131,072 个线程寄存器/CU，按 4 B/个折合 512 KiB/CU。按 block 的分配字节数扣减。WE 内的物理分配及 warp/block 取整仍需校准。[原始报告与内网对照](issue/005-ppu15-public-performance-parameters.md#mem-20261126) | 分开扫描每线程寄存器数和 block 大小，记录 Block Limit Registers 的阶跃 |
 | OCC-04 | `shared_bytes_per_cu` | 用户规格为 256 KB，按 256 KiB/CU 建模，按 block 扣减 | 扫描动态共享内存字节数，记录单 block 可申请上限和 Block Limit Shared Mem |
 
 使用 device TIR 估算驻留时，`register_estimate_word_bytes` 默认 4 B。`register_estimate_warp_granularity_bytes` 和 `register_estimate_block_granularity_bytes` 控制额外取整，默认 0 表示该粒度尚未建模。TIR 估值按逻辑活跃字节并假设窄值可打包。取整后的估值若超过 CU 容量，按整 CU 容量扣减驻留预算，此时每个 CU 最多驻留一个 block。匹配的后端报告按实际分配字节替换估值。溢出搬运量由后端 trace 提供。
 
-历史截图中 16384 个 block、256 线程/block、40 个寄存器/线程、0 B 共享内存、52.51 waves。将 waves 当作按 39 CU 均匀分组且每 CU 驻留 8 个 block 时，声明用量为 `8 × 256 × 40 × 4 = 327680 B`，与本轮规格按 128 KiB/CU 解释的结果冲突。对同一 SKU 使用 Block Limit Registers 和寄存器分配报告复核。[Asight Launch Statistics 与 Occupancy](https://help.aliyun.com/zh/document_detail/3030030.html)
+历史截图中 16384 个 block、256 线程/block、40 个寄存器/线程、0 B 共享内存、52.51 waves。若截图使用了 39 个活跃 CU，按每 CU 8 个 block 计算得到 52.51 waves。8 个 block 共需 320 KiB 寄存器，在 512 KiB 配置下能容纳，且恰用满 64 个 warp 槽位。[Asight Launch Statistics 与 Occupancy](https://help.aliyun.com/zh/document_detail/3030030.html)
 
 ## 2. 矩阵指令、寄存器与 kernel 映射
 
@@ -61,16 +61,18 @@
 
 | 编号 | 层级与配置键 | 当前取值与依据 | 如何校验 |
 | --- | --- | --- | --- |
+| KVD-01 | 向量 L1 数据缓存的共享范围（假设，待建模） | 每个 CU 一份 KVD。同一 CU 内各 WE 的 warp（包括不同 block 的 warp）访问同一全局缓存行时，可复用本 CU 已缓存的数据。另一 CU 独立判断 KVD 命中。当前阶段聚焦向量与张量路径，标量执行和 KSD 暂缓。 | 固定只读地址，确认 warp 放置后，对比同 CU 跨 WE 与同 CE 跨 CU 的复读；用 ACU 的 KVD 命中与下行 L2 字节区分两级复用。 |
 | L2-01 | `local_cache_bytes`、`local_cache_latency_cycles` | 将估计的容量解释为每 CE 1.5 MiB，命中 30 周期为假设 | 单 CE 扫依赖访问工作集，再跨 CE 测相同地址 |
-| L2-02 | `local_cache_bytes_per_cycle`、`local_cache_write_bytes_per_cycle`、`local_cache_queue_depth` | 估计的 2.79 TB/s 按整卡、10 个 CE 均分，折合每 CE 215 B/核心周期。写端口 128 B/周期、128 队列项仍为假设 | 同 CE 多 CU 扫读写比例、并发度，记录上下行流量 |
+| L2-02 | `local_cache_bytes_per_cycle`、`local_cache_write_bytes_per_cycle`、`local_cache_queue_depth` | 由 BM 的 L2 面向 L1 的向量流量反推，每 CE 单向读约 1024 B/周期、单向写约 256 B/周期。模型使用 1024 B/周期总预算，写上限 256 B/周期。128 个队列项和混合仲裁均为假设。 | 同 CE 多 CU 扫读写比例，对比实测和模型的并发读写吞吐。[计数器与数据来源](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
+| L2-04 | `local_cache_fabric_read_bytes_per_cycle` | 每 CE 用独立的 256 B/核心周期预算接收 LLC 返回的填充数据。合并的 miss 按一条返回缓存行计量。旧配置省略此键时沿用无独立限制的模式。 | 固定下行字节数，对照同 CE 与跨 CE 的访问。fabric 写预算和混合仲裁待测。[接口速率](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
 | L2-03 | `local_cache_write_miss` | `allocate`，冷写缺失分配。模型中的下行读和写回对结果有影响 | 对比冷写、热写、先读后写，检查下层读流量 |
 | LLC-01 | `device_cache_bytes`、`device_cache_latency_cycles` | 全片 32 MiB、命中 100 周期，假设。架构图两侧 LLC 合为一个共享资源，Fabric、分片哈希及逐跳延迟待建模 | 选超过 CE L2 的工作集，改变地址分布及跨 CE 的访问组合 |
-| LLC-02 | `device_cache_bytes_per_cycle`、`device_cache_write_bytes_per_cycle`、`cache_queue_depth` | 估计全卡 6.4 TB/s 折合 4,923 B/核心周期。写带宽 1,024 B/周期、1,024 队列项仍为假设 | 多 CE 扫并发读写，对比饱和流量与排队延迟 |
+| LLC-02 | `device_cache_bytes_per_cycle`、`device_cache_write_bytes_per_cycle`、`cache_queue_depth` | 全卡 LLC fabric 的单向读和单向写在 1.3 GHz 时各约 2.66 TB/s。模型配置总预算和写上限均为 2048 B/周期。混合流量共用该预算和 1024 个队列项仍为假设。 | 扫并发读写比例，核对 LLC fabric 流量、利用率及等待。[计数器与数据来源](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
 | LLC-03 | `device_cache_write_miss` | `allocate`，假设 | 使输出跨过 LLC 容量，分别比对显存读、写事务 |
 | MEM-01 | `cache_line_bytes` | 两级缓存共享 128 B 行。请求由路径带宽、端口和队列限制。分扇区、端口与物理事务粒度待核 | 扫偏移、步长、小块尺寸和发起 warp 数，对比逻辑字节与各层请求字节 |
-| MEM-02 | `dram_size_bytes` 或 `dram_size_gib`、`dram_bandwidth_gbps` | 将 144 GB 按十进制写入 144,000,000,000 B，峰值带宽 3,200 GB/s。规格给出的 4,096 位总线宽记录为设备属性，模型按聚合字节率服务 | 查设备可见容量，分别测超 LLC 连续读、写和混合的持续带宽 |
+| MEM-02 | `dram_size_bytes` 或 `dram_size_gib`、`dram_bandwidth_gbps` | M890P 运行时容量 154,618,822,656 B（144 GiB），模型读写共享 3,200 GB/s 整卡预算。 | 分别测超 LLC 连续读、写和混合的持续带宽。[原始报告与内网对照](issue/005-ppu15-public-performance-parameters.md#mem-20261126) |
 | MEM-03 | `dram_latency_cycles` | 下层 miss 额外延迟 300 周期，假设；与各级缓存命中时间分开 | 用超 LLC 的冷依赖链测端到端时间，以冷热差值约束 miss 开销 |
-| CLK-01 | `core_frequency_mhz`、`memory_frequency_mhz` | 核心采用规格中的 1,300 MHz，显存服务 tick 仍用模型假设 1,000 MHz。3,200 GB/s 折合约 2,462 B/核心周期 | 同次运行记录核心/显存工作频率、负载和功耗状态，再换算微秒 |
+| CLK-01 | `core_frequency_mhz`、`memory_frequency_mhz` | 按设备名义频率取 1,300 MHz 核心和 1,600 MHz 显存服务 tick。每 tick 2,000 B，折合约 2,462 B/核心周期。DRAM 延迟仍按核心周期计量。 | 同次运行记录核心/显存工作频率、负载和功耗状态，再换算微秒 |
 
 ## 5. 首轮校验与记录
 
