@@ -146,7 +146,7 @@ struct Tile {
 };
 
 // Memory layout for tile data
-enum class WriteMissPolicy { Allocate, Forward };
+enum class WriteMissPolicy { Allocate, Forward, WriteThrough, AllocateWrittenBytes };
 enum class CopyDestination { EndToEnd, SharedWritePort, DedicatedWritePort };
 
 enum class Layout {
@@ -263,7 +263,10 @@ public:
     double fu_service_cycles = 0;
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
+    bool bypass_kvd = false;
     bool coalesce_copy_command = false;
+    bool charge_global_payload_bytes = false;
+    std::uint64_t global_request_bytes = 0;
     std::array<int, 4> event_cycles{{-1, -1, -1, -1}};
     std::vector<EventEdge> event_edges;
     int warp_id;                     // Which warp (0-15) executes this

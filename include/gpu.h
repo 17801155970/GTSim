@@ -35,6 +35,7 @@ class GPU {
 public:
     std::vector<SM*> sms;
     std::vector<std::unique_ptr<L2Cache>> local_caches;
+    std::vector<std::unique_ptr<L2Cache>> kvd_caches;
     std::vector<L2Cache*> cache_by_cu;
     L2Cache* l2;  // L2 cache
     NoC* noc;  // NoC interconnect (nullptr if disabled)
@@ -114,18 +115,29 @@ public:
                          core_freq_mhz, dram_freq_mhz);
         l2->write_miss = architecture.device_write_miss;
         auto& local = architecture.local_cache;
+        auto& kvd = architecture.kvd_cache;
+        auto make_cache = [&](const LocalCacheConfig& level, L2Cache* downstream, WriteMissPolicy policy) {
+            auto cache = std::make_unique<L2Cache>(level.capacity_bytes, l2_line_size_bytes,
+                level.latency_cycles, level.read_write_bytes_per_cycle, level.write_bytes_per_cycle,
+                level.queue_depth, false, dram_bandwidth_bytes_per_cycle, dram_latency_cycles,
+                core_freq_mhz, dram_freq_mhz, level.fabric_read_bytes_per_cycle);
+            cache->write_miss = policy;
+            cache->downstream = downstream;
+            return cache;
+        };
+        auto* ce_cache = l2;
         for (int cu = 0; cu < num_sms; ++cu) {
-            if (local.cus_per_cache > 0 && cu % local.cus_per_cache == 0) {
-                auto cache = std::make_unique<L2Cache>(local.capacity_bytes, l2_line_size_bytes,
-                    local.latency_cycles, local.read_write_bytes_per_cycle,
-                    local.write_bytes_per_cycle, local.queue_depth, false,
-                    dram_bandwidth_bytes_per_cycle, dram_latency_cycles, core_freq_mhz, dram_freq_mhz,
-                    local.fabric_read_bytes_per_cycle);
-                cache->write_miss = architecture.local_write_miss;
-                cache->downstream = l2;
-                local_caches.push_back(std::move(cache));
+            int ce_offset = local.cus_per_cache > 0 ? cu % local.cus_per_cache : cu;
+            if (local.cus_per_cache > 0 && ce_offset == 0) {
+                local_caches.push_back(make_cache(local, l2, architecture.local_write_miss));
+                ce_cache = local_caches.back().get();
             }
-            cache_by_cu.push_back(local_caches.empty() ? l2 : local_caches.back().get());
+            if (kvd.cus_per_cache > 0 && ce_offset % kvd.cus_per_cache == 0) {
+                auto cache = make_cache(kvd, ce_cache, WriteMissPolicy::WriteThrough);
+                cache->is_kvd = true;
+                kvd_caches.push_back(std::move(cache));
+            }
+            cache_by_cu.push_back(kvd_caches.empty() ? ce_cache : kvd_caches.back().get());
         }
         node_id_to_sp = nullptr;
         node_id_to_sm = nullptr;

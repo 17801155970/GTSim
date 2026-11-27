@@ -123,6 +123,8 @@ WriteMissPolicy write_policy(Settings& settings, const std::string& key) {
     auto policy = settings.take(key);
     if (policy == "allocate") return WriteMissPolicy::Allocate;
     if (policy == "forward") return WriteMissPolicy::Forward;
+    if (policy == "write_through") return WriteMissPolicy::WriteThrough;
+    if (policy == "allocate_written_bytes") return WriteMissPolicy::AllocateWrittenBytes;
     throw std::invalid_argument("unknown " + key + ": " + policy);
 }
 
@@ -130,11 +132,25 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     auto& a = cfg.architecture;
     a.instructions.clear();
     a.local_write_miss = write_policy(s, "local_cache_write_miss");
+    a.charge_global_payload_bytes = true;
     a.local_cache = {s.count("cus_per_local_cache"), s.count("local_cache_bytes"),
                      s.count("local_cache_bytes_per_cycle"), s.count("local_cache_write_bytes_per_cycle"),
                      s.count("local_cache_latency_cycles",0), s.count("local_cache_queue_depth")};
     if (s.contains("local_cache_fabric_read_bytes_per_cycle"))
         a.local_cache.fabric_read_bytes_per_cycle = s.count("local_cache_fabric_read_bytes_per_cycle", 0);
+    if (s.contains("cus_per_kvd")) {
+        auto& kvd = a.kvd_cache;
+        kvd.cus_per_cache = s.count("cus_per_kvd", 0);
+        auto setting = [&](const char* key, int minimum = 1) {
+            return kvd.cus_per_cache || s.contains(key) ? s.count(key, minimum) : 0;
+        };
+        kvd.capacity_bytes = setting("kvd_bytes");
+        kvd.read_write_bytes_per_cycle = setting("kvd_bytes_per_cycle");
+        kvd.write_bytes_per_cycle = setting("kvd_write_bytes_per_cycle");
+        kvd.latency_cycles = setting("kvd_latency_cycles", 0);
+        kvd.queue_depth = setting("kvd_queue_depth");
+    }
+    a.paths[OpType::CP_DRAM2SRAM_TMA].bypass_kvd = true;
     a.pipelines["PPU-matrix"] = {1,1,0}; // explicit II/L per modeled fragment below
     a.fu_instances["PPU-matrix"] = s.count("matrix_instances_per_cu");
     // Legacy PPU profiles used a scheduler-private vector model. The configured

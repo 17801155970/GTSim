@@ -353,7 +353,7 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
 
         if (is_memory_op(node)) {
             if (is_l2_dram_op(node)) {
-                node->pending_transactions = l2->get_total_transaction_count(*node);
+                node->pending_transactions = l2->entry_for(*node)->get_total_transaction_count(*node);
             } else {
                 node->pending_transactions = node->total_transactions;
             }

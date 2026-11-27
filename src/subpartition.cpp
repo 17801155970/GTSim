@@ -119,20 +119,18 @@ void Subpartition::handle_tma_issue_complete(int node_id, int current_cycle) {
 }
 
 bool Subpartition::try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
-                                       int bank_conflict_factor, int subop_index,
-                                       const CacheLineKey& line_key, bool use_line_key,
+                                       int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
                                        Memory* sram, Memory* tmem_mem, L2Cache* l2) {
-    if (node->direct_to_last_level && l2->downstream) l2 = l2->downstream;
+    if (source_request) l2 = l2->entry_for(*node);
     bool accepted = enqueue_transaction(node, bytes_val, current_cycle, bank_conflict_factor,
-                                        subop_index, line_key, use_line_key, sram, tmem_mem, l2);
+                                        source_request, sram, tmem_mem, l2);
     if (accepted && ++node->accepted_transactions == node->expected_requests)
         emit(node, NodeEvent::TransactionsIssued, current_cycle);
     return accepted;
 }
 
 bool Subpartition::enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
-                                       int bank_conflict_factor, int subop_index,
-                                       const CacheLineKey& line_key, bool use_line_key,
+                                       int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
                                        Memory* sram, Memory* tmem_mem, L2Cache* l2) {
     // Dispatch based on operation type
     if (node->op_type == OpType::LD_SRAM2REG) {
@@ -227,14 +225,7 @@ bool Subpartition::enqueue_transaction(DAGNode* node, int bytes_val, int current
             return false;
         }
         bool is_write = (node->op_type == OpType::ST_REG2DRAM || node->op_type == OpType::CP_SRAM2DRAM);
-        if (use_line_key) {
-            if (l2->enqueue_transaction_key(node->id, line_key, is_write, l2->transaction_bytes(*node))) {
-                l2_issue_count++;
-                return true;
-            }
-            return false;
-        }
-        if (l2->enqueue_transaction(*node, is_write, subop_index)) {
+        if (l2->enqueue_source_request(*node, is_write, source_request.value())) {
             l2_issue_count++;
             return true;
         }
@@ -290,8 +281,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
     retry_queue_sram.erase(
         std::remove_if(retry_queue_sram.begin(), retry_queue_sram.end(),
             [&](const auto& retry) {
-                const auto& [node_id, bytes_val, bank_conflict_factor, subop_index,
-                             is_l2, ready_cycle, line_key, use_line_key] = retry;
+                const auto& [node_id, bytes_val, bank_conflict_factor, ready_cycle, source_request] = retry;
 
                 if (current_cycle < ready_cycle) {
                     return false;  // Not ready to retry yet
@@ -306,9 +296,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
 
                 // Try to enqueue using helper function
                 bool success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                                 bank_conflict_factor,
-                                                 is_l2 ? subop_index : 0,
-                                                 line_key, use_line_key, sram, tmem_mem, l2);
+                                                 bank_conflict_factor, source_request, sram, tmem_mem, l2);
 
                 if (success) {
                     pending_memory_ops[node->id] = node->op;
@@ -326,8 +314,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
     retry_queue_l2.erase(
         std::remove_if(retry_queue_l2.begin(), retry_queue_l2.end(),
             [&](const auto& retry) {
-                const auto& [node_id, bytes_val, bank_conflict_factor, subop_index,
-                             is_l2, ready_cycle, line_key, use_line_key] = retry;
+                const auto& [node_id, bytes_val, bank_conflict_factor, ready_cycle, source_request] = retry;
 
                 if (current_cycle < ready_cycle) {
                     return false;
@@ -341,9 +328,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
                 DAGNode* node = it->second;
 
                 bool success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                                 bank_conflict_factor,
-                                                 is_l2 ? subop_index : 0,
-                                                 line_key, use_line_key, sram, tmem_mem, l2);
+                                                 bank_conflict_factor, source_request, sram, tmem_mem, l2);
 
                 if (success) {
                     pending_memory_ops[node->id] = node->op;
@@ -394,30 +379,18 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
             }
 
             if (is_l2_dram_op(node)) {
-                auto lines = l2->get_subop_lines(*node, subop_index);
-                if (lines.empty()) {
-                    lines.push_back({node->matrix_id, 0});
-                }
-                for (const auto& line_key : lines) {
-                    bool success = false;
-                    if (setup_latency > 0) {
-                        retry_queue_l2.push_back({node_id, bytes_val, bank_conflict_factor,
-                                                  subop_index, true, current_cycle + setup_latency,
-                                                  line_key, true});
-                    } else {
-                        success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                                     bank_conflict_factor, subop_index,
-                                                     line_key, true, sram, tmem_mem, l2);
-                    }
-
-                    if (success) {
+                auto* entry = l2->entry_for(*node);
+                auto requests = entry->get_dram_requests(*node, subop_index);
+                if (requests.empty())
+                    requests.push_back({{node->matrix_id, 0}, entry->transaction_segment_bytes(*node)});
+                for (const auto& request : requests) {
+                    if (setup_latency == 0 &&
+                        try_enqueue_memory(node, request.bytes, current_cycle, bank_conflict_factor,
+                                           request, sram, tmem_mem, l2)) {
                         pending_memory_ops[node->id] = node->op;
                     } else {
-                        if (setup_latency == 0) {
-                            retry_queue_l2.push_back({node_id, bytes_val, bank_conflict_factor,
-                                                      subop_index, true, current_cycle,
-                                                      line_key, true});
-                        }
+                        retry_queue_l2.push_back({node_id, request.bytes, bank_conflict_factor,
+                                                  current_cycle + setup_latency, request});
                     }
                 }
                 continue;
@@ -427,12 +400,10 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
             bool success = false;
             if (setup_latency > 0) {
                 retry_queue_sram.push_back({node_id, bytes_val, bank_conflict_factor,
-                                            subop_index, false, current_cycle + setup_latency,
-                                            CacheLineKey{0, 0}, false});
+                                            current_cycle + setup_latency, std::nullopt});
             } else {
                 success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                             bank_conflict_factor, subop_index,
-                                             CacheLineKey{0, 0}, false, sram, tmem_mem, l2);
+                                             bank_conflict_factor, std::nullopt, sram, tmem_mem, l2);
             }
 
             if (success) {
@@ -445,8 +416,7 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
             } else {
                 if (setup_latency == 0) {
                     retry_queue_sram.push_back({node_id, bytes_val, bank_conflict_factor,
-                                                subop_index, false, current_cycle,
-                                                CacheLineKey{0, 0}, false});
+                                                current_cycle, std::nullopt});
                 }
             }
         } else {

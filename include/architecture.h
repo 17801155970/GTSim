@@ -43,6 +43,7 @@ struct AccessPath {
     bool direct_to_last_level = false;
     bool coalesce_copy_command = false;
     bool indexed_write_bank_model = false;
+    bool bypass_kvd = false;
 };
 
 struct LocalCacheConfig {
@@ -73,10 +74,12 @@ struct Architecture {
     std::map<std::string, InstructionModel> instructions;
     std::map<OpType, AccessPath> paths;
     LocalCacheConfig local_cache;
+    LocalCacheConfig kvd_cache;
     WriteMissPolicy device_write_miss = WriteMissPolicy::Allocate;
     WriteMissPolicy local_write_miss = WriteMissPolicy::Allocate;
     CopyDestination async_load_destination = CopyDestination::EndToEnd;
     int dedicated_write_bytes_per_cycle = 0;
+    bool charge_global_payload_bytes = false;
 
 
     Architecture();

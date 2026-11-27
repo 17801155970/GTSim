@@ -502,14 +502,37 @@ inline int compute_dram_subops(const DAGNode& node, int access_granularity_bytes
     return std::max(1, subops);
 }
 
-inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
-                                                          int access_granularity_bytes,
-                                                          int subop_index,
-                                                          int line_size_bytes) {
-    std::vector<CacheLineKey> lines;
-    if (node.tile.empty() || subop_index < 0) {
-        return lines;
+struct CacheByteRange {
+    int begin;
+    int end;
+};
+
+using CacheByteRanges = std::vector<CacheByteRange>;
+
+inline void merge_cache_ranges(CacheByteRanges& ranges) {
+    std::sort(ranges.begin(), ranges.end(), [](auto a, auto b) { return a.begin < b.begin; });
+    std::size_t count = 0;
+    for (const auto range : ranges) {
+        if (count && range.begin <= ranges[count-1].end)
+            ranges[count-1].end = std::max(ranges[count-1].end, range.end);
+        else
+            ranges[count++] = range;
     }
+    ranges.resize(count);
+}
+
+struct GlobalMemoryRequest {
+    CacheLineKey key;
+    int bytes;
+    CacheByteRanges ranges{}; // Empty represents bytes contiguous from key.line_addr.
+};
+
+inline std::vector<GlobalMemoryRequest> compute_dram_requests(const DAGNode& node,
+                                                              int access_granularity_bytes,
+                                                              std::optional<int> subop,
+                                                              int segment_bytes) {
+    std::vector<GlobalMemoryRequest> requests;
+    if (node.tile.empty() || (subop && *subop < 0)) return requests;
     int elem_bytes = 0;
     int ndims = 0;
     std::int64_t strides[Tile::kMaxDims];
@@ -518,26 +541,54 @@ inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
     int elems_per_thread = std::max(1, (access_bytes + elem_bytes - 1) / elem_bytes);
     int elems_per_subop = node.lanes * elems_per_thread;
     int total_elements = tile_total_elements(node.tile);
-    int base_idx = subop_index * elems_per_subop;
-    if (base_idx >= total_elements) {
-        return lines;
-    }
+    const std::int64_t first = subop ? std::int64_t(*subop) * elems_per_subop : 0;
+    const auto end = subop ? std::min<std::int64_t>(total_elements, first + elems_per_subop) : total_elements;
 
-    std::unordered_set<std::uint64_t> seen;
-    for (int t = 0; t < node.lanes; ++t) {
-        for (int e = 0; e < elems_per_thread; ++e) {
-            int linear = base_idx + t * elems_per_thread + e;
-            if (linear >= total_elements) {
-                break;
-            }
-            std::uint64_t addr =
-                compute_sram_element_addr(node, linear, elem_bytes, strides, ndims);
-            std::uint64_t line_addr = (addr / line_size_bytes) * line_size_bytes;
-            if (seen.insert(line_addr).second) {
-                lines.push_back({node.matrix_id, line_addr});
-            }
+    std::unordered_map<std::uint64_t, std::size_t> segments;
+    std::unordered_set<std::uint64_t> seen_elements;
+    auto add = [&](std::uint64_t address, int bytes) -> GlobalMemoryRequest& {
+        auto [entry, inserted] = segments.try_emplace(address, requests.size());
+        if (inserted) requests.push_back({{node.matrix_id, address}, bytes});
+        return requests[entry->second];
+    };
+    for (auto i = first; i < end; ++i) {
+        auto address = compute_sram_element_addr(node, static_cast<int>(i), elem_bytes, strides, ndims);
+        if (!node.charge_global_payload_bytes) {
+            add(address - address % segment_bytes, segment_bytes);
+            continue;
+        }
+        // Distinct elements in this request cover disjoint bytes. Repeated
+        // lane addresses may share a transaction within the coalescing scope.
+        if (!seen_elements.insert(address).second) continue;
+        for (int remaining = elem_bytes; remaining > 0;) {
+            int offset = address % segment_bytes;
+            int bytes = std::min(remaining, segment_bytes - offset);
+            auto& request = add(address - offset, 0);
+            request.bytes += bytes;
+            auto& ranges = request.ranges;
+            if (!ranges.empty() && ranges.back().end == offset)
+                ranges.back().end += bytes;
+            else
+                ranges.push_back({offset, offset + bytes});
+            address += bytes;
+            remaining -= bytes;
         }
     }
+    for (auto& request : requests) {
+        merge_cache_ranges(request.ranges);
+        if (request.ranges.size() == 1 && request.ranges.front().begin == 0)
+            request.ranges.clear();
+    }
+    return requests;
+}
+
+inline std::vector<CacheLineKey> compute_dram_subop_lines(const DAGNode& node,
+                                                          int access_granularity_bytes,
+                                                          int subop_index,
+                                                          int line_size_bytes) {
+    std::vector<CacheLineKey> lines;
+    for (const auto& request : compute_dram_requests(node, access_granularity_bytes, subop_index, line_size_bytes))
+        lines.push_back(request.key);
     return lines;
 }
 
@@ -562,6 +613,9 @@ struct LowerTransfer {
     int bytes;
     bool write;
     std::optional<int> acknowledge;
+    bool write_allocate_fill = false;
+    CacheByteRanges ranges{};
+    bool writeback = false;
 };
 
 class DRAMModel {
@@ -615,12 +669,16 @@ public:
         CacheLineKey key;
         bool is_write;
         int bytes;
+        bool write_allocate_fill;
+        CacheByteRanges ranges;
+        bool writeback;
     };
 
 
     struct CacheLineState {
         bool dirty;
         std::list<CacheLineKey>::iterator lru_it;
+        CacheByteRanges partial; // Empty denotes a fully valid line.
     };
 
     struct MSHREntry {
@@ -659,41 +717,53 @@ public:
         return get_total_transaction_count(node);
     }
 
-    CacheLineKey get_transaction_key(const DAGNode& node, int index) const {
-        if (index < 0) {
-            return {node.matrix_id, 0};
-        }
-        int access_bytes = get_access_granularity_bytes(node);
-        int subops = compute_dram_subops(node, access_bytes);
-        int offset = index;
-        for (int subop = 0; subop < subops; ++subop) {
-            auto lines = get_subop_lines(node, subop);
-            if (offset < static_cast<int>(lines.size())) {
-                return lines[static_cast<size_t>(offset)];
-            }
-            offset -= static_cast<int>(lines.size());
-        }
-        return {node.matrix_id, 0};
+    bool enqueue_source_request(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
+        if (!enqueue_transaction_key(node.id, request.key, is_write, request.bytes, false,
+                                     request.ranges)) return false;
+        node.global_request_bytes += request.bytes;
+        return true;
     }
 
-    bool enqueue_transaction(const DAGNode& node, bool is_write, int index) {
-        return enqueue_transaction_key(node.id, get_transaction_key(node, index), is_write,
-                                       transaction_bytes(node));
-    }
-
-    int transaction_bytes(const DAGNode& node) const {
+    int transaction_segment_bytes(const DAGNode& node) const {
         return node.segment_bytes > 0 ? node.segment_bytes : line_size_bytes;
     }
 
     L2Cache* downstream = nullptr;
+    bool is_kvd = false;
+    L2Cache* entry_for(const DAGNode& node) {
+        auto* cache = this;
+        if (node.direct_to_last_level) {
+            while (cache->downstream) cache = cache->downstream;
+        } else if (node.bypass_kvd && is_kvd) {
+            cache = downstream;
+        }
+        return cache;
+    }
     WriteMissPolicy write_miss = WriteMissPolicy::Allocate;
     std::uint64_t downstream_read_bytes = 0, downstream_write_bytes = 0;
+    std::uint64_t downstream_write_allocate_read_bytes = 0;
+    std::uint64_t downstream_writeback_bytes = 0;
+    std::uint64_t completed_downstream_write_bytes = 0, completed_downstream_writeback_bytes = 0;
+    int last_downstream_write_cycle = -1, last_downstream_writeback_cycle = -1;
     std::uint64_t request_bytes = 0, hit_bytes = 0, downstream_bytes = 0;
-    bool enqueue_transaction_key(int node_id, CacheLineKey key, bool is_write, int bytes = 0) {
+    std::uint64_t read_lookups = 0, read_hits = 0, read_merged_misses = 0;
+    std::uint64_t read_lookup_bytes = 0, read_hit_bytes = 0;
+    bool enqueue_transaction_key(int node_id, CacheLineKey key, bool is_write, int bytes = 0,
+                                 bool write_allocate_fill = false, CacheByteRanges ranges = {},
+                                 bool writeback = false) {
         if (!can_accept_transaction()) return false;
-        key.line_addr -= key.line_addr % line_size_bytes;
+        int offset = key.line_addr % line_size_bytes;
+        key.line_addr -= offset;
         int size = bytes > 0 ? bytes : line_size_bytes;
-        (is_write ? l2_queue_write : l2_queue_read).push_back({node_id, key, is_write, size});
+        if (offset && bytes > 0) {
+            if (ranges.empty()) ranges.push_back({0, size});
+            for (auto& range : ranges) {
+                range.begin += offset;
+                range.end += offset;
+            }
+        }
+        (is_write ? l2_queue_write : l2_queue_read).push_back({node_id, key, is_write, size, write_allocate_fill,
+                                                            std::move(ranges), writeback});
         request_bytes += size;
         return true;
     }
@@ -706,13 +776,13 @@ public:
     int get_total_transaction_count(const DAGNode& node) const {
         int total = 0;
         for (int i = 0; i < get_subop_count(node); ++i)
-            total += static_cast<int>(get_subop_lines(node, i).size());
+            total += static_cast<int>(get_dram_requests(node, i).size());
         return std::max(1, total);
     }
 
-    std::vector<CacheLineKey> get_subop_lines(const DAGNode& node, int subop_index) const {
-        return compute_dram_subop_lines(node, get_access_granularity_bytes(node), subop_index,
-                                        transaction_bytes(node));
+    std::vector<GlobalMemoryRequest> get_dram_requests(const DAGNode& node, std::optional<int> subop) const {
+        return compute_dram_requests(node, get_access_granularity_bytes(node), subop,
+                                     transaction_segment_bytes(node));
     }
 
     std::vector<int> step(int current_cycle) {
@@ -738,7 +808,7 @@ public:
         const bool cache_enabled = (!bypass_cache && max_lines > 0);
         std::int64_t writes_processed = 0;
         while (!l2_queue_write.empty() && writes_processed + l2_queue_write.front().bytes <= write_budget) {
-            Transaction tx = l2_queue_write.front();
+            auto tx = std::move(l2_queue_write.front());
             l2_queue_write.pop_front();
             writes_processed += tx.bytes;
 
@@ -753,7 +823,7 @@ public:
         if (write_waits_for_shared_budget) read_budget = 0;
         std::int64_t reads_processed = 0;
         while (!l2_queue_read.empty() && reads_processed + l2_queue_read.front().bytes <= read_budget) {
-            Transaction tx = l2_queue_read.front();
+            auto tx = std::move(l2_queue_read.front());
             l2_queue_read.pop_front();
             reads_processed += tx.bytes;
 
@@ -787,7 +857,8 @@ public:
                 unsent.pop_front();
                 int token = downstream->next_fill_token--;
                 downstream->fills.emplace(token, Fill{this, request});
-                downstream->enqueue_transaction_key(token, request.key, request.write, request.bytes);
+                downstream->enqueue_transaction_key(token, request.key, request.write, request.bytes,
+                                                    request.write_allocate_fill, request.ranges, request.writeback);
             }
         } else {
             for (const auto& transfer : dram.step(current_cycle)) finish_transfer(transfer, current_cycle);
@@ -829,33 +900,79 @@ private:
     }
 
     void service(const Transaction& tx, int cycle, bool enabled) {
+        if (!tx.is_write) {
+            ++read_lookups;
+            read_lookup_bytes += tx.bytes;
+        }
         auto hit = cache.find(tx.key);
-        if (enabled && hit != cache.end()) {
+        const bool resident = enabled && hit != cache.end();
+        if (tx.is_write && enabled && write_miss == WriteMissPolicy::AllocateWrittenBytes) {
+            if (resident) hit_bytes += tx.bytes;
+            auto written = tx.ranges.empty() ? CacheByteRanges{{0, tx.bytes}} : tx.ranges;
+            insert_line(tx.key, true, cycle, written);
+            completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
+            return;
+        }
+        if (tx.is_write && write_miss == WriteMissPolicy::WriteThrough) {
+            if (resident) {
+                hit_bytes += tx.bytes;
+                touch_lru(tx.key);
+            }
+            send_downstream({tx.key, tx.bytes, true, tx.node_id, false, tx.ranges, tx.writeback}, cycle);
+            return;
+        }
+        if (resident && (tx.is_write || covers_read(hit->second.partial, tx))) {
             hit_bytes += tx.bytes;
+            if (!tx.is_write) {
+                ++read_hits;
+                read_hit_bytes += tx.bytes;
+            }
             touch_lru(tx.key);
             hit->second.dirty |= tx.is_write;
             completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
             return;
         }
         if (tx.is_write && (!enabled || write_miss == WriteMissPolicy::Forward)) {
-            send_downstream({tx.key, tx.bytes, true, tx.node_id}, cycle);
+            send_downstream({tx.key, tx.bytes, true, tx.node_id, false, tx.ranges, tx.writeback}, cycle);
             return;
         }
         auto [it, inserted] = mshr.try_emplace(tx.key);
+        if (!inserted && !tx.is_write) ++read_merged_misses;
         it->second.any_write |= tx.is_write;
         it->second.waiting.push_back(tx);
-        if (inserted) send_downstream({tx.key, line_size_bytes, false, std::nullopt}, cycle);
+        if (inserted)
+            send_downstream({tx.key, line_size_bytes, false, std::nullopt,
+                             tx.is_write || tx.write_allocate_fill}, cycle);
+    }
+
+    static bool covers_read(const CacheByteRanges& valid, const Transaction& read) {
+        if (valid.empty()) return true;
+        auto covered = [&](CacheByteRange requested) {
+            return std::any_of(valid.begin(), valid.end(), [&](CacheByteRange span) {
+                return span.begin <= requested.begin && span.end >= requested.end;
+            });
+        };
+        if (read.ranges.empty()) return covered({0, read.bytes});
+        return std::all_of(read.ranges.begin(), read.ranges.end(), covered);
     }
 
     void send_downstream(LowerTransfer transfer, int cycle) {
         downstream_bytes += transfer.bytes;
         (transfer.write ? downstream_write_bytes : downstream_read_bytes) += transfer.bytes;
-        if (downstream) unsent.push_back(transfer);
-        else dram.enqueue(transfer, cycle);
+        if (transfer.write_allocate_fill) downstream_write_allocate_read_bytes += transfer.bytes;
+        if (transfer.writeback) downstream_writeback_bytes += transfer.bytes;
+        if (downstream) unsent.push_back(std::move(transfer));
+        else dram.enqueue(std::move(transfer), cycle);
     }
 
     void finish_transfer(const LowerTransfer& transfer, int cycle) {
         if (transfer.write) {
+            completed_downstream_write_bytes += transfer.bytes;
+            last_downstream_write_cycle = cycle;
+            if (transfer.writeback) {
+                completed_downstream_writeback_bytes += transfer.bytes;
+                last_downstream_writeback_cycle = cycle;
+            }
             if (transfer.acknowledge) completion_queue.emplace_back(*transfer.acknowledge, cycle + hit_latency_cycles);
             return;
         }
@@ -970,10 +1087,21 @@ private:
         it->second.lru_it = lru_list.begin();
     }
 
-    void insert_line(const CacheLineKey& key, bool dirty, int current_cycle) {
+    void insert_line(const CacheLineKey& key, bool dirty, int current_cycle, CacheByteRanges written = {}) {
+        auto mark_full_line = [&](CacheByteRanges& ranges) {
+            if (ranges.size() == 1 && ranges.front().begin == 0 && ranges.front().end == line_size_bytes)
+                ranges.clear();
+        };
         auto it = cache.find(key);
         if (it != cache.end()) {
             it->second.dirty = it->second.dirty || dirty;
+            auto& partial = it->second.partial;
+            if (written.empty()) partial.clear();
+            else if (!partial.empty()) {
+                partial.insert(partial.end(), written.begin(), written.end());
+                merge_cache_ranges(partial);
+                mark_full_line(partial);
+            }
             touch_lru(key);
             return;
         }
@@ -984,14 +1112,22 @@ private:
             auto victim_it = cache.find(victim);
             if (victim_it != cache.end()) {
                 if (victim_it->second.dirty) {
-                    send_downstream({victim, line_size_bytes, true, std::nullopt}, current_cycle);
+                    auto partial = std::move(victim_it->second.partial);
+                    int bytes = line_size_bytes;
+                    if (!partial.empty()) {
+                        bytes = 0;
+                        for (auto range : partial) bytes += range.end - range.begin;
+                    }
+                    send_downstream({victim, bytes, true, std::nullopt, false, std::move(partial), true},
+                                     current_cycle);
                 }
                 cache.erase(victim_it);
             }
         }
 
         lru_list.push_front(key);
-        cache.emplace(key, CacheLineState{dirty, lru_list.begin()});
+        mark_full_line(written);
+        cache.emplace(key, CacheLineState{dirty, lru_list.begin(), std::move(written)});
     }
 
 

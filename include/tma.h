@@ -9,15 +9,14 @@
 namespace GTSim {
 
 struct TMARequest {
-    int node_id;
+    DAGNode* node;
     L2Cache* destination;
     bool is_write;
     int ready_cycle;
-    int line_size_bytes;
     int issue_rate_bytes_per_cycle;
-    double credit_bytes;
-    size_t next_line;
-    std::vector<CacheLineKey> lines;
+    std::int64_t credit_bytes;
+    size_t next_request;
+    std::vector<GlobalMemoryRequest> requests;
 };
 
 class TMAUnit {
@@ -36,19 +35,18 @@ public:
     }
 
     int enqueue(DAGNode* node, int current_cycle, L2Cache* l2) {
-        if (node->direct_to_last_level && l2->downstream) l2 = l2->downstream;
-        int line_size = l2->transaction_bytes(*node);
-        std::vector<CacheLineKey> lines;
-        std::unordered_set<CacheLineKey, CacheLineKeyHash> seen;
-        int subops = l2->get_subop_count(*node);
-        for (int subop = 0; subop < subops; ++subop) {
-            auto sub_lines = l2->get_subop_lines(*node, subop);
-            for (const auto& line : sub_lines)
-                if (!node->coalesce_copy_command || seen.insert(line).second) lines.push_back(line);
+        l2 = l2->entry_for(*node);
+        std::vector<GlobalMemoryRequest> requests;
+        if (node->coalesce_copy_command) {
+            requests = l2->get_dram_requests(*node, std::nullopt);
+        } else {
+            int subops = l2->get_subop_count(*node);
+            for (int subop = 0; subop < subops; ++subop) {
+                auto batch = l2->get_dram_requests(*node, subop);
+                requests.insert(requests.end(), batch.begin(), batch.end());
+            }
         }
-        if (lines.empty()) {
-            lines.push_back({node->matrix_id, 0});
-        }
+        if (requests.empty()) requests.push_back({{node->matrix_id, 0}, l2->transaction_segment_bytes(*node)});
 
         int node_setup = node->tma_setup_latency >= 0 ? node->tma_setup_latency
                                                       : setup_latency_cycles;
@@ -56,17 +54,16 @@ public:
                                   ? node->tma_issue_rate_bytes_per_cycle
                                   : issue_rate_bytes_per_cycle;
         TMARequest req{
-            node->id, l2,
+            node, l2,
             node->op_type == OpType::CP_SRAM2DRAM_TMA,
             current_cycle + node_setup,
-            line_size,
             node_issue_rate,
-            0.0,
             0,
-            std::move(lines)
+            0,
+            std::move(requests)
         };
         setup_queue.push_back(std::move(req));
-        return static_cast<int>(setup_queue.back().lines.size());
+        return static_cast<int>(setup_queue.back().requests.size());
     }
 
     std::vector<int> step(int current_cycle) {
@@ -86,20 +83,23 @@ public:
             return issued_complete;
         }
 
-        active.credit_bytes += static_cast<double>(active.issue_rate_bytes_per_cycle);
+        active.credit_bytes += active.issue_rate_bytes_per_cycle;
 
-        while (active.next_line < active.lines.size() &&
-               active.credit_bytes >= active.line_size_bytes) {
-            const auto& line_key = active.lines[active.next_line];
-            if (!active.destination->enqueue_transaction_key(active.node_id, line_key, active.is_write, active.line_size_bytes)) {
+        while (active.next_request < active.requests.size()) {
+            const auto& request = active.requests[active.next_request];
+            if (active.credit_bytes < request.bytes) break;
+            if (!active.destination->enqueue_source_request(*active.node, active.is_write, request)) {
+                // Keep only the progress that lets the head request finish on
+                // the next service cycle. A stalled port cannot bank a burst.
+                active.credit_bytes = std::max(0, request.bytes - active.issue_rate_bytes_per_cycle);
                 break;
             }
-            active.credit_bytes -= active.line_size_bytes;
-            active.next_line++;
+            active.credit_bytes -= request.bytes;
+            active.next_request++;
         }
 
-        if (active.next_line >= active.lines.size()) {
-            issued_complete.push_back(active.node_id);
+        if (active.next_request >= active.requests.size()) {
+            issued_complete.push_back(active.node->id);
             active_valid = false;
         }
         return issued_complete;

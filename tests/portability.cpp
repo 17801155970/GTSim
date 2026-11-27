@@ -411,6 +411,216 @@ static void local_cache_fabric() {
     }
 }
 
+static void global_payload_service() {
+    DAG dag;
+    auto* first = add(dag, "copy", TransferWork{OpType::CP_DRAM2SRAM_TMA}, 0, Tile(0,0,4,32));
+    first->data_type = DataType::BF16;
+    first->op_type = OpType::CP_DRAM2SRAM_TMA;
+    first->matrix_leading_dim = 64; // Four 64 B spans in four separate 128 B lines.
+    first->charge_global_payload_bytes = true;
+    auto* second = add(dag, "copy", TransferWork{OpType::CP_DRAM2SRAM_TMA}, 1, first->tile);
+    second->data_type = first->data_type;
+    second->op_type = first->op_type;
+    second->matrix_leading_dim = first->matrix_leading_dim;
+    second->charge_global_payload_bytes = true;
+    L2Cache cache(2048,128,1,64,64,16,false,2048,1,1000,1000);
+    TMAUnit engine(0,1,64);
+    check(engine.enqueue(first,0,&cache) == 4 && engine.enqueue(second,0,&cache) == 4, "wrong AIU request geometry");
+    std::vector<int> completion_cycles;
+    for (int cycle = 0; cycle < 8; ++cycle) {
+        auto issued = engine.step(cycle);
+        cache.step(cycle);
+        check(cache.request_bytes == 64u * (cycle + 1), "concurrent AIU commands exceeded source service rate");
+        if (!issued.empty()) completion_cycles.push_back(cycle);
+    }
+    check(first->global_request_bytes == 256 && second->global_request_bytes == 256 &&
+          completion_cycles == std::vector<int>{3,7}, "wrong effective AIU payload or completion time");
+    check(cache.downstream_read_bytes == 512, "source service changed cache fill size or coalesced misses");
+
+    auto* load = add(dag, "read", TransferWork{OpType::LD_DRAM2REG}, 0, Tile(0,0,1,4));
+    load->data_type = DataType::BF16;
+    load->charge_global_payload_bytes = true;
+    load->lane_offsets = {63,63};
+    auto requests = cache.get_dram_requests(*load, 0);
+    check(requests.size() == 2 && requests[0].key.line_addr == 0 && requests[0].bytes == 2 &&
+          requests[1].key.line_addr == 128 && requests[1].bytes == 2, "overlapping lanes or line crossing miscounted");
+}
+
+static void partial_writeback() {
+    L2Cache llc(128,128,1,64,64,32,false,64,10,1000,1000);
+    L2Cache ce(512,128,1,64,64,32,false,64,10,1000,1000);
+    ce.downstream = &llc;
+    ce.write_miss = WriteMissPolicy::WriteThrough;
+    llc.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+    int cycle = 0;
+    auto step = [&]() {
+        auto done = llc.step(cycle);
+        llc.deliver_fills(done, cycle);
+        auto local = ce.step(cycle++);
+        done.insert(done.end(), local.begin(), local.end());
+        return done;
+    };
+    auto await = [&](int id) {
+        const int limit = cycle + 100;
+        while (cycle < limit) {
+            auto done = step();
+            if (std::find(done.begin(), done.end(), id) != done.end()) return;
+        }
+        check(false, "cache transaction did not complete");
+    };
+
+    // Complementary writes from two requests cover one full cache line.
+    ce.enqueue_transaction_key(0,{0,0},true,64,false,{{0,32},{64,96}});
+    ce.enqueue_transaction_key(1,{0,32},true,64,false,{{0,32},{64,96}});
+    await(1);
+    check(ce.completed_downstream_write_bytes == 128 && llc.downstream_bytes == 0,
+          "full coverage from split writes fetched old data or waited for HBM");
+    ce.enqueue_transaction_key(2,{0,0},false);
+    await(2);
+    check(llc.downstream_read_bytes == 0, "read of fully covered line missed LLC");
+
+    ce.enqueue_transaction_key(3,{0,128},true,32,false,{{16,32},{48,64}});
+    await(3);
+    check(llc.downstream_writeback_bytes == 128 && llc.completed_downstream_writeback_bytes == 0,
+          "eviction did not separate store acknowledgement from HBM completion");
+    llc.enqueue_transaction_key(4,{0,144},false,16);
+    await(4);
+    check(llc.downstream_read_bytes == 0, "written bytes on a partial line missed");
+    llc.enqueue_transaction_key(5,{0,160},false,16);
+    await(5);
+    check(llc.downstream_read_bytes == 128 && llc.downstream_write_allocate_read_bytes == 0 &&
+          llc.completed_downstream_writeback_bytes == 128 && llc.last_downstream_writeback_cycle >= 0,
+          "unwritten bytes did not demand a fill or dirty writeback was lost");
+
+    ce.enqueue_transaction_key(6,{0,256},true,32,false,{{0,16},{64,80}});
+    await(6);
+    ce.enqueue_transaction_key(7,{0,384},true,32);
+    await(7);
+    check(llc.downstream_writeback_bytes == 288, "partial eviction wrote unwritten bytes");
+    int store_done = cycle - 1;
+    while (cycle < store_done + 32) step();
+    check(llc.completed_downstream_writeback_bytes == 288 &&
+          llc.last_downstream_writeback_cycle > store_done, "dirty data did not retire after the store");
+}
+
+static void copy_backpressure() {
+    for (int rate : {64,128}) {
+        for (int mode = 0; mode < 4; ++mode) {
+            DAG dag;
+            auto* copy = add(dag,"copy",TransferWork{OpType::CP_DRAM2SRAM_TMA},0,Tile(0,0,1,1024));
+            copy->op_type = OpType::CP_DRAM2SRAM_TMA;
+            L2Cache cache(4096,128,1,2048,2048,16,false,2048,1,1000,1000);
+            TMAUnit engine(0,1,rate);
+            check(engine.enqueue(copy,0,&cache) == 16, "wrong number of blocked copy requests");
+            std::vector<int> arrivals;
+            int done = -1;
+            for (int cycle = 0; cycle < 128 && done < 0; ++cycle) {
+                cache.step(cycle);
+                bool blocked = (mode == 1 && cycle < 32) || (mode == 2 && cycle >= 8 && cycle < 24) ||
+                               (mode == 3 && (cycle % 5 < 2));
+                if (blocked)
+                    for (int i = 0; i < 16; ++i)
+                        check(cache.enqueue_transaction_key(i+1,{1,0},false), "test failed to fill cache queue");
+                auto before = copy->global_request_bytes;
+                auto complete = engine.step(cycle);
+                auto accepted = copy->global_request_bytes - before;
+                check(accepted == 0 || (!blocked && accepted == 128), "copy banked excess bandwidth while blocked");
+                if (accepted) {
+                    if (!arrivals.empty())
+                        check(cycle - arrivals.back() >= 128 / rate, "copy violated configured byte rate");
+                    arrivals.push_back(cycle);
+                }
+                if (!complete.empty()) {
+                    check(complete == std::vector<int>{copy->id}, "copy acknowledged the wrong command");
+                    done = cycle;
+                }
+            }
+            check(arrivals.size() == 16 && done == arrivals.back() && copy->global_request_bytes == 2048,
+                  "copy retry lost or duplicated a request");
+            if (mode == 0) check(done == 2048 / rate - 1, "unblocked copy lost bandwidth");
+            if (mode == 1) check(arrivals.front() == 32 && done == 32 + 15 * (128/rate),
+                                 "recovered copy did not sustain its configured service rate");
+            if (mode == 2)
+                check(std::find(arrivals.begin(), arrivals.end(), 24) != arrivals.end(),
+                      "mid-command copy lost partial request progress");
+        }
+    }
+}
+
+static void kvd_cache_hierarchy() {
+    auto cfg = profile();
+    cfg.num_sms = 4;
+    cfg.architecture.local_cache = {2,1024,256,128,11,16};
+    cfg.architecture.kvd_cache = {1,256,128,128,3,16};
+    cfg.architecture.local_write_miss = WriteMissPolicy::WriteThrough;
+    cfg.architecture.device_write_miss = WriteMissPolicy::AllocateWrittenBytes;
+    cfg.architecture.charge_global_payload_bytes = true;
+    auto read = [](DAG& dag, int block, int cu, int offset, DAGNode* predecessor = nullptr) {
+        auto* load = add(dag, "ld.dram2reg", TransferWork{OpType::LD_DRAM2REG}, 0, Tile(0,offset,1,8), block);
+        load->sm_id = cu;
+        if (predecessor) load->depends_on = {predecessor->id};
+        return load;
+    };
+    {
+        DAG dag;
+        auto* cold = read(dag,0,0,0);
+        auto* kvd_hit = read(dag,0,0,0,cold);
+        auto* ce_hit = read(dag,1,1,0,kvd_hit);
+        auto* llc_hit = read(dag,2,2,0,ce_hit);
+        auto* consumer = add(dag,"vec",VectorWork{8},0,Tile(0,0,1,8),2);
+        consumer->depends_on = {llc_hit->id};
+        Simulator sim(&dag,cfg);
+        run(sim);
+        auto duration = [](auto* node) { return node->end - node->issue_cycle; };
+        check(duration(cold) > duration(llc_hit) && duration(llc_hit) > duration(ce_hit) &&
+              duration(ce_hit) > duration(kvd_hit), "incorrect per-level read completion timing");
+        check(consumer->issue_cycle > llc_hit->end, "consumer became ready before the fill returned");
+        auto* gpu = sim.simulated_gpu;
+        check(gpu->kvd_caches[0]->read_hits == 1 && gpu->kvd_caches[1]->read_hits == 0 &&
+              gpu->kvd_caches[2]->read_hits == 0 &&
+              gpu->local_caches[0]->read_hits == 1 && gpu->local_caches[1]->read_hits == 0 &&
+              gpu->l2->read_hits == 1 && gpu->l2->downstream_read_bytes == 128,
+              "incorrect cache sharing or cold-miss traffic");
+        check(gpu->kvd_caches[0]->read_lookup_bytes == 32 && gpu->kvd_caches[0]->read_hit_bytes == 16 &&
+              gpu->local_caches[0]->read_lookup_bytes == 256, "lost distinction between payload and fill bytes");
+    }
+    {
+        // A, B, A, C refreshes A and evicts B. Two blocks share this KVD.
+        DAG dag;
+        DAGNode* previous = nullptr;
+        for (int offset : {0,64,0,128,0,64})
+            previous = read(dag,dag.nodes.size() % 2,0,offset,previous);
+        Simulator sim(&dag,cfg);
+        run(sim);
+        auto* gpu = sim.simulated_gpu;
+        check(gpu->kvd_caches[0]->read_hits == 2 && gpu->kvd_caches[0]->downstream_read_bytes == 512 &&
+              gpu->local_caches[0]->read_hits == 1 && gpu->l2->downstream_read_bytes == 384,
+              "LRU refresh, re-read after eviction, or same-CU sharing failed");
+    }
+    {
+        // The configured group shares a fill across distinct CUs.
+        DAG dag;
+        cfg.architecture.kvd_cache.cus_per_cache = 2;
+        auto* first = read(dag,0,0,0);
+        auto* second = read(dag,1,1,0);
+        auto* store = add(dag, "st.reg2dram", TransferWork{OpType::ST_REG2DRAM}, 0, Tile(0,0,1,8), 1);
+        store->depends_on = {first->id, second->id};
+        auto* reread = read(dag,0,0,0,store);
+        Simulator sim(&dag,cfg);
+        run(sim);
+        auto* gpu = sim.simulated_gpu;
+        check(gpu->kvd_caches.size() == 2 && gpu->cache_by_cu[0] == gpu->cache_by_cu[1] &&
+              gpu->cache_by_cu[0] != gpu->cache_by_cu[2], "wrong configured KVD grouping");
+        check(first->end == second->end && gpu->kvd_caches[0]->read_merged_misses == 1 &&
+              gpu->kvd_caches[0]->read_hits == 1 && reread->issue_cycle > store->end,
+              "pending fill merge or write-after-read completion failed");
+        check(gpu->kvd_caches[0]->completed_downstream_write_bytes == 16 &&
+              gpu->local_caches[0]->completed_downstream_write_bytes == 16 &&
+              gpu->l2->downstream_write_allocate_read_bytes == 0 && gpu->l2->downstream_read_bytes == 128,
+              "warm KVD store did not write through without a read fill");
+    }
+}
+
 static void work_validation() {
     auto cfg = profile();
     DAG matrix, reduction, endpoint, range;
@@ -788,6 +998,9 @@ int main(int argc, char** argv) {
             {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
             {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy", [] { write_miss_policy(); cache_byte_budget(); }},
             {"local_cache_fabric",local_cache_fabric},
+            {"global_payload_service",global_payload_service},
+            {"partial_writeback",partial_writeback}, {"copy_backpressure",copy_backpressure},
+            {"kvd_cache_hierarchy",kvd_cache_hierarchy},
             {"work_validation",work_validation}, {"cooperative_timing",cooperative_timing},
             {"slot_reuse",slot_reuse}, {"destination_port",destination_port},
             {"ppu_gemm_dependencies",ppu_gemm_dependencies}, {"dram_service",dram_service},

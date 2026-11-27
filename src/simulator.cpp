@@ -43,6 +43,7 @@ void Simulator::print_configuration(bool verbose) {
                            << model.service_elements_per_cycle << " elements/core cycle/CU\n";
     }
     if (config.workload_type == WorkloadType::PPU_GEMM || config.workload_type == WorkloadType::PPU_DEVICE_IR) {
+        const auto& kvd = config.architecture.kvd_cache;
         *output_stream << "Active CUs: " << config.num_sms
                        << ", CUs per CE cache: " << config.architecture.local_cache.cus_per_cache
                        << ", TSM bytes/CU: " << config.architecture.capacity.shared_bytes
@@ -58,6 +59,13 @@ void Simulator::print_configuration(bool verbose) {
                        << config.architecture.local_cache.fabric_read_bytes_per_cycle << " bytes/core cycle (0 = unlimited)\n"
                        << "SIMD width: " << config.simd_width << " elements/core cycle/CU\n"
                        << "SFU width: " << config.sfu_width << " elements/core cycle/CU\n";
+        if (kvd.cus_per_cache > 0)
+            *output_stream << "KVD: " << kvd.capacity_bytes << " bytes per instance, "
+                           << kvd.cus_per_cache << " CU(s) per instance, "
+                           << kvd.read_write_bytes_per_cycle << " bytes/core cycle, "
+                           << kvd.latency_cycles << " cycle latency\n";
+        else
+            *output_stream << "KVD: disabled\n";
         return;
     }
     *output_stream << "Dynamic Allocation (O2): " << (config.O2_dynamic_allocation ? "ENABLED" : "DISABLED") << "\n";
@@ -1057,6 +1065,7 @@ void Simulator::print_results() {
     std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0, output_bytes = 0;
     std::size_t issued_nodes = 0;
     std::map<OpType, std::int64_t> transfer_bytes;
+    std::map<std::pair<std::string, int>, std::uint64_t> source_requests;
     for (const auto* node : dag->nodes) {
         issued_nodes += node->issue_cycle >= 0;
         if (auto work = std::get_if<MatrixWork>(&node->work); node->finished && work) {
@@ -1072,6 +1081,8 @@ void Simulator::print_results() {
             auto bytes = static_cast<std::int64_t>(node->tile.element_count()) * node->element_size_bytes();
             logical_bytes += bytes;
             transfer_bytes[node->op_type] += bytes;
+            if (node->global_request_bytes)
+                source_requests[{node->op, node->matrix_id}] += node->global_request_bytes;
             if (node->op_type == OpType::ST_REG2DRAM && node->op != "ppu15.spill_store")
                 output_bytes += bytes;
         }
@@ -1123,13 +1134,34 @@ void Simulator::print_results() {
                        << transfer_bytes[OpType::CP_DRAM2SRAM_TMA] << " / "
                        << transfer_bytes[OpType::LD_SRAM2REG] << " / "
                        << output_bytes << "\n";
+        *output_stream << "Global source request bytes by operation/tensor:";
+        for (const auto& [key, bytes] : source_requests)
+            *output_stream << ' ' << key.first << ',' << key.second << ',' << bytes;
+        *output_stream << '\n';
     }
     auto cache_stats = [&](const L2Cache& cache) {
         *output_stream << " request/hit/downstream bytes: " << cache.request_bytes << '/'
                        << cache.hit_bytes << '/' << cache.downstream_bytes
                        << ", downstream read/write bytes: " << cache.downstream_read_bytes
-                       << '/' << cache.downstream_write_bytes << "\n";
+                       << '/' << cache.downstream_write_bytes
+                       << ", demand/write-allocate read bytes: "
+                       << cache.downstream_read_bytes - cache.downstream_write_allocate_read_bytes
+                       << '/' << cache.downstream_write_allocate_read_bytes
+                       << ", dirty writeback bytes: " << cache.downstream_writeback_bytes
+                       << ", completed write/writeback bytes: " << cache.completed_downstream_write_bytes
+                       << '/' << cache.completed_downstream_writeback_bytes
+                       << ", last downstream write/writeback cycles: " << cache.last_downstream_write_cycle
+                       << '/' << cache.last_downstream_writeback_cycle
+                       << ", read lookups/hits/merged misses: " << cache.read_lookups
+                       << '/' << cache.read_hits << '/' << cache.read_merged_misses
+                       << ", read lookup/hit bytes: " << cache.read_lookup_bytes
+                       << '/' << cache.read_hit_bytes << "\n";
     };
+    *output_stream << "Cache initial state: cold\n";
+    for (size_t i = 0; i < simulated_gpu->kvd_caches.size(); ++i) {
+        *output_stream << "KVD cache " << i;
+        cache_stats(*simulated_gpu->kvd_caches[i]);
+    }
     for (size_t i = 0; i < simulated_gpu->local_caches.size(); ++i) {
         *output_stream << "Local cache " << i;
         cache_stats(*simulated_gpu->local_caches[i]);

@@ -39,6 +39,7 @@ def main():
             "LLC: 33554432 bytes, 2048 bytes/core cycle",
             "L2 per CE: 1572864 bytes, 1024 bytes/core cycle",
             "L2 fabric read per CE: 256 bytes/core cycle",
+            "KVD: 65536 bytes per instance, 1 CU(s) per instance",
             "SFU width: 16 elements/core cycle/CU",
             "on PPU-matrix: II=1 cycles/batch, L=16 cycles from issue",
         ):
@@ -64,6 +65,10 @@ def main():
         run(gemm, ppu, "cannot fit CU resources")
         file.write_text(baseline.replace("local_cache_fabric_read_bytes_per_cycle=256\n", ""))
         assert "L2 fabric read per CE: 0 bytes/core cycle" in run(gemm, ppu)
+        file.write_text(baseline.replace("cus_per_kvd=1", "cus_per_kvd=0"))
+        assert "KVD: disabled" in run(gemm, ppu)
+        file.write_text(baseline.replace("cus_per_kvd=1", "cus_per_kvd=5"))
+        run(gemm, ppu, "KVD sharing group cannot cross a CE")
         file.write_text(baseline + "\ndram_size_gib=96\n")
         run(gemm, ppu, "use exactly one of dram_size_bytes and dram_size_gib")
         file.write_text(baseline + "\nunknown_key=1\n")

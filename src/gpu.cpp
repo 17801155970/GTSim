@@ -47,13 +47,17 @@ static bool enqueue_forward_to_destination_sram(
 }
 
 void GPU::step(int current_cycle) {
-    // Step 1: Step L2/DRAM and handle completions (unchanged)
-    auto completed = l2->step(current_cycle);
-    l2->deliver_fills(completed, current_cycle);
-    for (auto& cache : local_caches) {
-        auto local = cache->step(current_cycle);
+    // Step from memory toward the CU so lower-level completions return through
+    // each cache before ordinary node completions reach the scheduler.
+    std::vector<int> completed;
+    auto step_cache = [&](L2Cache& cache) {
+        auto local = cache.step(current_cycle);
+        cache.deliver_fills(local, current_cycle);
         completed.insert(completed.end(), local.begin(), local.end());
-    }
+    };
+    step_cache(*l2);
+    for (auto& cache : local_caches) step_cache(*cache);
+    for (auto& cache : kvd_caches) step_cache(*cache);
     for (int node_id : completed) {
         if (node_id_to_sp && node_id >= 0 &&
             node_id < static_cast<int>(node_id_to_sp->size())) {

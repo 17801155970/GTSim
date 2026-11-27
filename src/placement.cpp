@@ -22,14 +22,20 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
           arch.dedicated_write_bytes_per_cycle <= 0)))
         throw std::invalid_argument(arch.name + ": invalid async destination write port");
     const auto& local = arch.local_cache;
+    const auto& kvd = arch.kvd_cache;
+    auto invalid_level = [&](const LocalCacheConfig& level) {
+        return level.cus_per_cache < 0 || (level.cus_per_cache > 0 &&
+               (level.capacity_bytes < cfg.l2_line_size_bytes || level.queue_depth <= 0 ||
+                level.read_write_bytes_per_cycle <= 0 || level.write_bytes_per_cycle <= 0 ||
+                level.latency_cycles < 0 || level.fabric_read_bytes_per_cycle < 0));
+    };
     if (cfg.l2_line_size_bytes <= 0 || cfg.l2_queue_depth <= 0 ||
         cfg.l2_write_bandwidth_bytes_per_cycle <= 0 || cfg.l2_bandwidth_bytes_per_cycle <= 0 ||
         cfg.core_frequency_mhz <= 0 || cfg.dram_frequency_mhz <= 0 ||
-        local.cus_per_cache < 0 || (local.cus_per_cache > 0 &&
-        (local.capacity_bytes < cfg.l2_line_size_bytes || local.queue_depth <= 0 ||
-         local.read_write_bytes_per_cycle <= 0 || local.write_bytes_per_cycle <= 0 ||
-         local.latency_cycles < 0 || local.fabric_read_bytes_per_cycle < 0)))
+        invalid_level(local) || invalid_level(kvd))
         throw std::invalid_argument(arch.name + ": invalid cache configuration");
+    if (local.cus_per_cache > 0 && kvd.cus_per_cache > local.cus_per_cache)
+        throw std::invalid_argument(arch.name + ": KVD sharing group cannot cross a CE");
     std::map<int, int> owners;
     std::map<int, std::set<int>> warps;
     std::vector<bool> seen(dag.nodes.size());

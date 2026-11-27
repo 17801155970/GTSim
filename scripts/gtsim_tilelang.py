@@ -1423,13 +1423,43 @@ def record_simulation(manifest, output):
         if line.startswith("Profile: "):
             path = Path(line.split(": ", 1)[1])
             manifest["profile"] = dict(path=str(path), text=path.read_text(), sha256=file_digest(path))
-        if line.startswith(("Local cache ", "Device cache request/")):
+        if line.startswith("Cache initial state: "):
+            manifest["cache_initial_state"] = line.partition(": ")[2]
+        if line.startswith(("KVD cache ", "Local cache ", "Device cache request/")):
             name, raw = line.split(" request/hit/downstream bytes: ")
             values, downstream = raw.split(", downstream read/write bytes: ")
+            downstream, _, reads = downstream.partition(", read lookups/hits/merged misses: ")
+            downstream, _, breakdown = downstream.partition(", demand/write-allocate read bytes: ")
             req, hit, forwarded = map(int, values.split("/"))
             read, write = map(int, downstream.split("/"))
-            manifest.setdefault("cache", {})[name] = dict(request=req, hit=hit, downstream=forwarded,
-                                                           downstream_read=read, downstream_write=write)
+            cache = dict(request=req, hit=hit, downstream=forwarded, downstream_read=read, downstream_write=write)
+            if reads:
+                lookups, lookup_bytes = reads.split(", read lookup/hit bytes: ")
+                count, hits, merged = map(int, lookups.split("/"))
+                read_bytes, read_hit_bytes = map(int, lookup_bytes.split("/"))
+                cache.update(read_requests=count, read_hits=hits, read_misses=count-hits,
+                             read_merged_misses=merged, read_request_bytes=read_bytes,
+                             read_hit_bytes=read_hit_bytes, read_miss_bytes=read_bytes-read_hit_bytes)
+            if breakdown:
+                breakdown, _, writeback = breakdown.partition(", dirty writeback bytes: ")
+                demand, allocate = map(int, breakdown.split("/"))
+                cache.update(downstream_demand_read=demand, downstream_write_allocate_read=allocate)
+                if writeback:
+                    dirty, completed = writeback.split(", completed write/writeback bytes: ")
+                    completed, cycles = completed.split(", last downstream write/writeback cycles: ")
+                    write_done, dirty_done = map(int, completed.split("/"))
+                    last_write, last_dirty = map(int, cycles.split("/"))
+                    cache.update(downstream_writeback=int(dirty), downstream_completed_write=write_done,
+                                 downstream_completed_writeback=dirty_done,
+                                 last_downstream_write_cycle=last_write if last_write >= 0 else None,
+                                 last_downstream_writeback_cycle=last_dirty if last_dirty >= 0 else None)
+            manifest.setdefault("cache", {})[name] = cache
+        if line.startswith("Global source request bytes by operation/tensor:"):
+            requests = {}
+            for field in line.split(":", 1)[1].split():
+                op, tensor, size = field.split(",")
+                requests.setdefault(op, {})[tensor] = int(size)
+            manifest["global_source_request_bytes"] = requests
         if line.startswith("Kernel completion cycle"):
             manifest["completion_cycle"] = int(line.rsplit(" ", 1)[1])
         if line.startswith(("Register allocation source: ", "Modeled register bytes/block: ", "Backend spill coverage: ",

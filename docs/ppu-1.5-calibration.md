@@ -61,14 +61,15 @@
 
 | 编号 | 层级与配置键 | 当前取值与依据 | 如何校验 |
 | --- | --- | --- | --- |
-| KVD-01 | 向量 L1 数据缓存的共享范围（假设，待建模） | 每个 CU 一份 KVD。同一 CU 内各 WE 的 warp（包括不同 block 的 warp）访问同一全局缓存行时，可复用本 CU 已缓存的数据。另一 CU 独立判断 KVD 命中。当前阶段聚焦向量与张量路径，标量执行和 KSD 暂缓。 | 固定只读地址，确认 warp 放置后，对比同 CU 跨 WE 与同 CE 跨 CU 的复读；用 ACU 的 KVD 命中与下行 L2 字节区分两级复用。 |
+| KVD-01 | `cus_per_kvd`、`kvd_bytes` | 默认每 CU 一份 64 KiB 的 KVD，容量和分组均为实验假设。实例跨 block 保留缓存状态，共享组限于同一 CE。设 `cus_per_kvd=0` 可对照关闭。 | 固定只读地址，确认 warp 放置后，对比同 CU 跨 WE 与同 CE 跨 CU 的复读；用 ACU 的 KVD 命中与下行 L2 字节区分两级复用。[ISSUE 6](issue/006-ppu15-roofline-transfer-bytes.md#kvd-lru) |
+| KVD-02 | `kvd_bytes_per_cycle`、`kvd_write_bytes_per_cycle`、`kvd_latency_cycles`、`kvd_queue_depth` | 每实例总预算和写上限均为 128 B/核心周期，访问延迟 8 周期，队列 128 项，均待校准。普通全局读分配，store 写穿且仅刷新热行。AIU 从 CE L2 进入。 | 分别测 KVD 热读、冷热 store 和 AIU 的请求计数。跨 CU 一致性、KVD 与 TSM 的容量联动待测。 |
 | L2-01 | `local_cache_bytes`、`local_cache_latency_cycles` | 将估计的容量解释为每 CE 1.5 MiB，命中 30 周期为假设 | 单 CE 扫依赖访问工作集，再跨 CE 测相同地址 |
 | L2-02 | `local_cache_bytes_per_cycle`、`local_cache_write_bytes_per_cycle`、`local_cache_queue_depth` | 由 BM 的 L2 面向 L1 的向量流量反推，每 CE 单向读约 1024 B/周期、单向写约 256 B/周期。模型使用 1024 B/周期总预算，写上限 256 B/周期。128 个队列项和混合仲裁均为假设。 | 同 CE 多 CU 扫读写比例，对比实测和模型的并发读写吞吐。[计数器与数据来源](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
 | L2-04 | `local_cache_fabric_read_bytes_per_cycle` | 每 CE 用独立的 256 B/核心周期预算接收 LLC 返回的填充数据。合并的 miss 按一条返回缓存行计量。旧配置省略此键时沿用无独立限制的模式。 | 固定下行字节数，对照同 CE 与跨 CE 的访问。fabric 写预算和混合仲裁待测。[接口速率](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
-| L2-03 | `local_cache_write_miss` | `allocate`，冷写缺失分配。模型中的下行读和写回对结果有影响 | 对比冷写、热写、先读后写，检查下层读流量 |
+| L2-03 | `local_cache_write_miss` | `write_through`。CE L2 按有效字节把 store 交到 LLC，冷写无需分配本地缓存行。store 等待下层接收及两级缓存延迟。 | 对比冷写、热写、先读后写与 CE → LLC 的写计数 |
 | LLC-01 | `device_cache_bytes`、`device_cache_latency_cycles` | 全片 32 MiB、命中 100 周期，假设。架构图两侧 LLC 合为一个共享资源，Fabric、分片哈希及逐跳延迟待建模 | 选超过 CE L2 的工作集，改变地址分布及跨 CE 的访问组合 |
 | LLC-02 | `device_cache_bytes_per_cycle`、`device_cache_write_bytes_per_cycle`、`cache_queue_depth` | 全卡 LLC fabric 的单向读和单向写在 1.3 GHz 时各约 2.66 TB/s。模型配置总预算和写上限均为 2048 B/周期。混合流量共用该预算和 1024 个队列项仍为假设。 | 扫并发读写比例，核对 LLC fabric 流量、利用率及等待。[计数器与数据来源](issue/005-ppu15-public-performance-parameters.md#bw-20261126) |
-| LLC-03 | `device_cache_write_miss` | `allocate`，假设 | 使输出跨过 LLC 容量，分别比对显存读、写事务 |
+| LLC-03 | `device_cache_write_miss` | `allocate_written_bytes`。LLC 写回缓存累积同一行的已写范围，读取未覆盖的数据时才填充。驱逐时按缓存行的有效范围计写回字节。 | 扫连续覆盖、稀疏写、写后读与容量驱逐，分别对账 kernel 窗口写入和 HBM 回写 |
 | MEM-01 | `cache_line_bytes` | 两级缓存共享 128 B 行。请求由路径带宽、端口和队列限制。分扇区、端口与物理事务粒度待核 | 扫偏移、步长、小块尺寸和发起 warp 数，对比逻辑字节与各层请求字节 |
 | MEM-02 | `dram_size_bytes` 或 `dram_size_gib`、`dram_bandwidth_gbps` | M890P 运行时容量 154,618,822,656 B（144 GiB），模型读写共享 3,200 GB/s 整卡预算。 | 分别测超 LLC 连续读、写和混合的持续带宽。[原始报告与内网对照](issue/005-ppu15-public-performance-parameters.md#mem-20261126) |
 | MEM-03 | `dram_latency_cycles` | 下层 miss 额外延迟 300 周期，假设；与各级缓存命中时间分开 | 用超 LLC 的冷依赖链测端到端时间，以冷热差值约束 miss 开销 |

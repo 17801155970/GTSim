@@ -33,11 +33,8 @@ public:
         int node_id;
         int bytes;
         int bank_conflict;
-        int subop_index;
-        bool is_l2;
         int ready_cycle;
-        CacheLineKey line_key;
-        bool use_line_key;
+        std::optional<GlobalMemoryRequest> source_request;
     };
 
     std::unordered_map<int, std::string> pending_memory_ops;  // node_id -> op type
@@ -118,12 +115,10 @@ public:
 private:
     // Helper: Try to enqueue memory operation based on node's OpType
     bool enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
-                           int bank_conflict_factor, int subop_index,
-                           const CacheLineKey& line_key, bool use_line_key,
+                           int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
                            Memory* sram, Memory* tmem_mem, L2Cache* l2);
     bool try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
-                           int bank_conflict_factor, int subop_index,
-                           const CacheLineKey& line_key, bool use_line_key,
+                           int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
                            Memory* sram, Memory* tmem_mem, L2Cache* l2);
 
     void resolve_issue_dependencies(DAGNode* node, int current_cycle);

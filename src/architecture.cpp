@@ -144,7 +144,9 @@ void Architecture::bind(DAGNode& node) const {
     node.banks = 32;
     node.bank_bytes = 4;
     node.direct_to_last_level = false;
+    node.bypass_kvd = false;
     node.coalesce_copy_command = false;
+    node.charge_global_payload_bytes = charge_global_payload_bytes;
     node.segment_bytes = node.memory_coalesce_bytes;
     node.access_bytes = node.memory_access_granularity_bytes;
     auto path_it = paths.find(model.operation);
@@ -158,6 +160,7 @@ void Architecture::bind(DAGNode& node) const {
         node.access_bytes = path.access_bytes;
         node.segment_bytes = path.segment_bytes;
         node.direct_to_last_level = path.direct_to_last_level;
+        node.bypass_kvd = path.bypass_kvd;
         node.coalesce_copy_command = path.coalesce_copy_command;
         if (path.indexed_write_bank_model && model.operation == OpType::ST_REG2SRAM) {
             node.count_distinct_bank_words = true;

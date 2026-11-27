@@ -546,11 +546,30 @@ def verify(mode, sim, tmp):
 
     result = subprocess.run([sys.executable, str(ROOT / "scripts/gtsim_tilelang.py"), str(device),
                              "--sim", sim, "--dag", str(tmp / "kernel.dag"),
-                             "--timeline", str(tmp / "timeline.tsv")], capture_output=True, text=True)
+                             "--timeline", str(tmp / "timeline.tsv"), "--report", str(tmp / "report.json")],
+                            capture_output=True, text=True)
     assert result.returncode == 0, (result.stderr, result.stdout)
     assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout
     assert "Matrix instructions: 192, FLOP: 1572864" in result.stdout
     assert "Last output write transaction accepted by cache cycle:" in result.stdout
+    report = json.loads((tmp / "report.json").read_text())
+    load_op = "ppu15.aiu_load" if aiu else "ppu15.vector_load"
+    assert report["global_source_request_bytes"] == {load_op: {"0": 24576, "1": 24576},
+                                                      "ppu15.store": {"2": 16384}}
+    tsm_store_bytes = sum(n.tile[2] * n.tile[3] * 2 for n in nodes if n.op == "shared_store")
+    assert tsm_store_bytes == (0 if aiu else 49152)
+    kvd = [cache for name, cache in report["cache"].items() if name.startswith("KVD cache ")]
+    assert len(kvd) == 39 and report["cache_initial_state"] == "cold"
+    assert sum(cache["read_request_bytes"] for cache in kvd) == (0 if aiu else 49152)
+    assert sum(cache["downstream_completed_write"] for cache in kvd) == 16384
+    llc = report["cache"]["Device cache"]
+    assert llc["downstream_demand_read"] == 36864
+    assert llc["downstream_write_allocate_read"] == 0
+    assert llc["downstream_read"] == 36864 and llc["downstream_write"] == 0
+    assert llc["downstream_writeback"] == llc["downstream_completed_writeback"] == 0
+    assert llc["last_downstream_writeback_cycle"] is None
+    assert sum(cache["downstream_completed_write"] for name, cache in report["cache"].items()
+               if name.startswith("Local cache ")) == 16384
     with (tmp / "timeline.tsv").open() as source:
         events = list(csv.DictReader(source, delimiter="\t"))
     assert len(events) == len(nodes)
