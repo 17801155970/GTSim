@@ -1068,6 +1068,8 @@ void Simulator::print_results() {
     std::map<std::pair<std::string, int>, std::uint64_t> source_requests;
     for (const auto* node : dag->nodes) {
         issued_nodes += node->issue_cycle >= 0;
+        if (node->global_request_bytes)
+            source_requests[{node->op, node->matrix_id}] += node->global_request_bytes;
         if (auto work = std::get_if<MatrixWork>(&node->work); node->finished && work) {
             int leader = node->issue_group_leader_warp >= 0 ? node->issue_group_leader_warp :
                          node->warp_id - node->warp_id % node->participants;
@@ -1081,8 +1083,6 @@ void Simulator::print_results() {
             auto bytes = static_cast<std::int64_t>(node->tile.element_count()) * node->element_size_bytes();
             logical_bytes += bytes;
             transfer_bytes[node->op_type] += bytes;
-            if (node->global_request_bytes)
-                source_requests[{node->op, node->matrix_id}] += node->global_request_bytes;
             if (node->op_type == OpType::ST_REG2DRAM && node->op != "ppu15.spill_store")
                 output_bytes += bytes;
         }

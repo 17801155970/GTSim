@@ -521,6 +521,28 @@ inline void merge_cache_ranges(CacheByteRanges& ranges) {
     ranges.resize(count);
 }
 
+inline CacheByteRanges subtract_cache_ranges(const CacheByteRanges& requested, const CacheByteRanges& covered) {
+    CacheByteRanges missing;
+    std::size_t i = 0;
+    for (auto span : requested) {
+        while (i < covered.size() && covered[i].end <= span.begin) ++i;
+        while (i < covered.size() && covered[i].begin < span.end) {
+            if (span.begin < covered[i].begin) missing.push_back({span.begin, covered[i].begin});
+            span.begin = std::max(span.begin, covered[i].end);
+            if (span.begin >= span.end) break;
+            ++i;
+        }
+        if (span.begin < span.end) missing.push_back(span);
+    }
+    return missing;
+}
+
+inline int cache_range_bytes(const CacheByteRanges& ranges) {
+    int bytes = 0;
+    for (auto range : ranges) bytes += range.end - range.begin;
+    return bytes;
+}
+
 struct GlobalMemoryRequest {
     CacheLineKey key;
     int bytes;
@@ -606,8 +628,8 @@ inline int compute_dram_total_transactions(const DAGNode& node,
     return std::max(1, total);
 }
 
-// A returned read fills one MSHR; a forwarded write acknowledges its original
-// transaction (including an upper-cache token); dirty evictions need no node ack.
+// A returned read supplies bytes to a pending miss. Forwarded writes can
+// acknowledge their original transaction. Dirty evictions need no node ack.
 struct LowerTransfer {
     CacheLineKey key;
     int bytes;
@@ -679,10 +701,17 @@ public:
         bool dirty;
         std::list<CacheLineKey>::iterator lru_it;
         CacheByteRanges partial; // Empty denotes a fully valid line.
+        CacheByteRanges dirty_ranges; // Effective-byte mode tracks dirty bytes separately.
+    };
+
+    struct FillWaiter {
+        int node_id;
+        CacheByteRanges remaining;
     };
 
     struct MSHREntry {
-        std::vector<Transaction> waiting;
+        std::vector<FillWaiter> waiting;
+        CacheByteRanges in_flight;
         bool any_write = false;
     };
 
@@ -691,7 +720,8 @@ public:
             int l2_write_bandwidth_bytes_per_cycle, int l2_queue_depth,
             bool bypass_cache,
             int dram_bandwidth_bytes_per_cycle, int dram_latency_cycles,
-            double core_freq_mhz, double dram_freq_mhz, int fabric_read_bytes_per_cycle = 0)
+            double core_freq_mhz, double dram_freq_mhz, int fabric_read_bytes_per_cycle = 0,
+            bool effective_byte_fills = false)
         : line_size_bytes(line_size_bytes),
           hit_latency_cycles(hit_latency_cycles),
           l2_bandwidth_bytes_per_cycle(l2_bandwidth_bytes_per_cycle),
@@ -700,6 +730,7 @@ public:
           bypass_cache(bypass_cache),
           max_lines(static_cast<size_t>(cache_size_bytes / line_size_bytes)),
           fabric_read_bytes_per_cycle(fabric_read_bytes_per_cycle),
+          effective_byte_fills(effective_byte_fills),
           dram(dram_bandwidth_bytes_per_cycle, dram_latency_cycles, line_size_bytes,
                core_freq_mhz, dram_freq_mhz) {}
 
@@ -906,19 +937,20 @@ private:
         }
         auto hit = cache.find(tx.key);
         const bool resident = enabled && hit != cache.end();
-        if (tx.is_write && enabled && write_miss == WriteMissPolicy::AllocateWrittenBytes) {
-            if (resident) hit_bytes += tx.bytes;
-            auto written = tx.ranges.empty() ? CacheByteRanges{{0, tx.bytes}} : tx.ranges;
-            insert_line(tx.key, true, cycle, written);
-            completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
-            return;
-        }
         if (tx.is_write && write_miss == WriteMissPolicy::WriteThrough) {
             if (resident) {
-                hit_bytes += tx.bytes;
-                touch_lru(tx.key);
+                int served = resident_write_bytes(hit->second, tx);
+                hit_bytes += served;
+                if (served) touch_lru(tx.key);
             }
             send_downstream({tx.key, tx.bytes, true, tx.node_id, false, tx.ranges, tx.writeback}, cycle);
+            return;
+        }
+        if (tx.is_write && enabled && (write_miss == WriteMissPolicy::AllocateWrittenBytes ||
+            (effective_byte_fills && (resident || write_miss == WriteMissPolicy::Allocate)))) {
+            if (resident) hit_bytes += resident_write_bytes(hit->second, tx);
+            insert_line(tx.key, true, cycle, request_ranges(tx));
+            completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
             return;
         }
         if (resident && (tx.is_write || covers_read(hit->second.partial, tx))) {
@@ -937,12 +969,46 @@ private:
             return;
         }
         auto [it, inserted] = mshr.try_emplace(tx.key);
-        if (!inserted && !tx.is_write) ++read_merged_misses;
-        it->second.any_write |= tx.is_write;
-        it->second.waiting.push_back(tx);
-        if (inserted)
-            send_downstream({tx.key, line_size_bytes, false, std::nullopt,
-                             tx.is_write || tx.write_allocate_fill}, cycle);
+        auto& fill = it->second;
+        if (!effective_byte_fills) {
+            if (!inserted && !tx.is_write) ++read_merged_misses;
+            fill.any_write |= tx.is_write;
+            fill.waiting.push_back({tx.node_id, {}});
+            if (inserted)
+                send_downstream({tx.key, line_size_bytes, false, std::nullopt,
+                                 tx.is_write || tx.write_allocate_fill}, cycle);
+            return;
+        }
+
+        auto needed = request_ranges(tx);
+        if (resident) {
+            needed = subtract_cache_ranges(needed, hit->second.partial);
+            int served = tx.bytes - cache_range_bytes(needed);
+            hit_bytes += served;
+            read_hit_bytes += served;
+            if (served) touch_lru(tx.key);
+        }
+        auto new_ranges = subtract_cache_ranges(needed, fill.in_flight);
+        int bytes = cache_range_bytes(new_ranges);
+        if (bytes < cache_range_bytes(needed)) ++read_merged_misses;
+        // A waiter owns its already-served bytes even if the cache line is
+        // evicted before its remaining data returns.
+        fill.waiting.push_back({tx.node_id, std::move(needed)});
+        if (bytes) {
+            fill.in_flight.insert(fill.in_flight.end(), new_ranges.begin(), new_ranges.end());
+            merge_cache_ranges(fill.in_flight);
+            send_downstream({tx.key, bytes, false, std::nullopt, tx.write_allocate_fill,
+                             std::move(new_ranges)}, cycle);
+        }
+    }
+
+    static CacheByteRanges request_ranges(const Transaction& tx) {
+        return tx.ranges.empty() ? CacheByteRanges{{0, tx.bytes}} : tx.ranges;
+    }
+
+    int resident_write_bytes(const CacheLineState& line, const Transaction& write) const {
+        if (!effective_byte_fills || line.partial.empty()) return write.bytes;
+        return write.bytes - cache_range_bytes(subtract_cache_ranges(request_ranges(write), line.partial));
     }
 
     static bool covers_read(const CacheByteRanges& valid, const Transaction& read) {
@@ -979,11 +1045,21 @@ private:
         auto key = transfer.key;
         auto it = mshr.find(key);
         if (it == mshr.end()) return;
+        auto& fill = it->second;
         if (!bypass_cache && max_lines)
-            insert_line(key, it->second.any_write, cycle);
-        for (const auto& tx : it->second.waiting)
-            completion_queue.push_back({tx.node_id, cycle + hit_latency_cycles});
-        mshr.erase(it);
+            insert_line(key, fill.any_write, cycle, transfer.ranges);
+        auto& waiting = fill.waiting;
+        if (effective_byte_fills) {
+            fill.in_flight = subtract_cache_ranges(fill.in_flight, transfer.ranges);
+            for (auto& waiter : waiting)
+                waiter.remaining = subtract_cache_ranges(waiter.remaining, transfer.ranges);
+        }
+        waiting.erase(std::remove_if(waiting.begin(), waiting.end(), [&](const FillWaiter& waiter) {
+            if (!waiter.remaining.empty()) return false;
+            completion_queue.emplace_back(waiter.node_id, cycle + hit_latency_cycles);
+            return true;
+        }), waiting.end());
+        if (waiting.empty() && fill.in_flight.empty()) mshr.erase(it);
     }
     int line_size_bytes;
     int hit_latency_cycles;
@@ -993,6 +1069,7 @@ private:
     bool bypass_cache;
     size_t max_lines;
     int fabric_read_bytes_per_cycle;
+    bool effective_byte_fills;
     std::int64_t fabric_read_credit = 0;
     std::deque<LowerTransfer> pending_read_fills;
 
@@ -1087,18 +1164,25 @@ private:
         it->second.lru_it = lru_list.begin();
     }
 
-    void insert_line(const CacheLineKey& key, bool dirty, int current_cycle, CacheByteRanges written = {}) {
+    void insert_line(const CacheLineKey& key, bool dirty, int current_cycle, CacheByteRanges valid = {}) {
         auto mark_full_line = [&](CacheByteRanges& ranges) {
             if (ranges.size() == 1 && ranges.front().begin == 0 && ranges.front().end == line_size_bytes)
                 ranges.clear();
         };
+        auto add_dirty_ranges = [&](CacheByteRanges& ranges) {
+            if (effective_byte_fills && dirty) {
+                ranges.insert(ranges.end(), valid.begin(), valid.end());
+                merge_cache_ranges(ranges);
+            }
+        };
         auto it = cache.find(key);
         if (it != cache.end()) {
             it->second.dirty = it->second.dirty || dirty;
+            add_dirty_ranges(it->second.dirty_ranges);
             auto& partial = it->second.partial;
-            if (written.empty()) partial.clear();
+            if (valid.empty()) partial.clear();
             else if (!partial.empty()) {
-                partial.insert(partial.end(), written.begin(), written.end());
+                partial.insert(partial.end(), valid.begin(), valid.end());
                 merge_cache_ranges(partial);
                 mark_full_line(partial);
             }
@@ -1112,12 +1196,9 @@ private:
             auto victim_it = cache.find(victim);
             if (victim_it != cache.end()) {
                 if (victim_it->second.dirty) {
-                    auto partial = std::move(victim_it->second.partial);
-                    int bytes = line_size_bytes;
-                    if (!partial.empty()) {
-                        bytes = 0;
-                        for (auto range : partial) bytes += range.end - range.begin;
-                    }
+                    auto partial = effective_byte_fills ? std::move(victim_it->second.dirty_ranges)
+                                                       : std::move(victim_it->second.partial);
+                    int bytes = partial.empty() ? line_size_bytes : cache_range_bytes(partial);
                     send_downstream({victim, bytes, true, std::nullopt, false, std::move(partial), true},
                                      current_cycle);
                 }
@@ -1126,8 +1207,10 @@ private:
         }
 
         lru_list.push_front(key);
-        mark_full_line(written);
-        cache.emplace(key, CacheLineState{dirty, lru_list.begin(), std::move(written)});
+        CacheByteRanges dirty_ranges;
+        add_dirty_ranges(dirty_ranges);
+        mark_full_line(valid);
+        cache.emplace(key, CacheLineState{dirty, lru_list.begin(), std::move(valid), std::move(dirty_ranges)});
     }
 
 

@@ -373,17 +373,18 @@ static void cache_byte_budget() {
           "short reads starved full-line writes");
 }
 
-static void local_cache_fabric() {
-    for (int rate : {0, 64, 256}) {
-        L2Cache llc(4096,128,1,4096,4096,32,false,4096,1,1000,1000);
-        L2Cache first(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate);
-        L2Cache second(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate);
+static void local_cache_fabric(int fill_bytes) {
+    const bool effective = fill_bytes < 128;
+    for (int rate : {0, fill_bytes / 2, 2 * fill_bytes}) {
+        L2Cache llc(4096,128,1,4096,4096,32,false,4096,1,1000,1000,0,effective);
+        L2Cache first(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate,effective);
+        L2Cache second(1024,128,1,1024,256,16,false,4096,1,1000,1000,rate,effective);
         first.downstream = second.downstream = &llc;
         for (int line = 0; line < 4; ++line) {
-            check(first.enqueue_transaction_key(line,{0,128ULL*line},false), "first CE enqueue");
-            check(second.enqueue_transaction_key(5+line,{1,128ULL*line},false), "second CE enqueue");
+            check(first.enqueue_transaction_key(line,{0,128ULL*line},false,fill_bytes), "first CE enqueue");
+            check(second.enqueue_transaction_key(5+line,{1,128ULL*line},false,fill_bytes), "second CE enqueue");
         }
-        check(first.enqueue_transaction_key(4,{0,0},false), "duplicate read enqueue");
+        check(first.enqueue_transaction_key(4,{0,0},false,fill_bytes), "duplicate read enqueue");
 
         std::vector<int> returned(10,-1);
         auto step = [&](int cycle) {
@@ -398,16 +399,18 @@ static void local_cache_fabric() {
         for (int cycle = 0; cycle < 16; ++cycle) step(cycle);
         check(returned[0] >= 0 && returned[0] == returned[4], "merged read consumed extra fabric bandwidth");
         for (int line = 0; line < 4; ++line) {
-            int span = rate == 64 ? 2 * line : rate == 256 ? line / 2 : 0;
+            int span = rate == fill_bytes / 2 ? 2 * line : rate == 2 * fill_bytes ? line / 2 : 0;
             check(returned[line] == returned[0] + span, "read fills ignored the CE fabric budget");
             check(returned[5+line] == returned[line], "CEs did not have independent fabric budgets");
         }
-        check(first.enqueue_transaction_key(9,{0,0},false), "warm read enqueue");
+        check(first.enqueue_transaction_key(9,{0,0},false,fill_bytes), "warm read enqueue");
         step(16);
         step(17);
-        check(returned[9] == 17 && first.hit_bytes == 128, "L2 hit was limited by fabric fill bandwidth");
-        check(first.downstream_read_bytes == 512 && second.downstream_read_bytes == 512 &&
-              llc.downstream_read_bytes == 1024, "fabric timing changed the physical traffic");
+        check(returned[9] == 17 && first.hit_bytes == static_cast<unsigned>(fill_bytes),
+              "L2 hit was limited by fabric fill bandwidth");
+        const auto ce_bytes = std::uint64_t{4} * fill_bytes;
+        check(first.downstream_read_bytes == ce_bytes && second.downstream_read_bytes == ce_bytes &&
+              llc.downstream_read_bytes == 2 * ce_bytes, "fabric timing changed the transmitted bytes");
     }
 }
 
@@ -423,7 +426,7 @@ static void global_payload_service() {
     second->op_type = first->op_type;
     second->matrix_leading_dim = first->matrix_leading_dim;
     second->charge_global_payload_bytes = true;
-    L2Cache cache(2048,128,1,64,64,16,false,2048,1,1000,1000);
+    L2Cache cache(2048,128,1,64,64,16,false,2048,1,1000,1000,0,true);
     TMAUnit engine(0,1,64);
     check(engine.enqueue(first,0,&cache) == 4 && engine.enqueue(second,0,&cache) == 4, "wrong AIU request geometry");
     std::vector<int> completion_cycles;
@@ -435,7 +438,7 @@ static void global_payload_service() {
     }
     check(first->global_request_bytes == 256 && second->global_request_bytes == 256 &&
           completion_cycles == std::vector<int>{3,7}, "wrong effective AIU payload or completion time");
-    check(cache.downstream_read_bytes == 512, "source service changed cache fill size or coalesced misses");
+    check(cache.downstream_read_bytes == 256, "AIU did not fill or reuse the requested ranges");
 
     auto* load = add(dag, "read", TransferWork{OpType::LD_DRAM2REG}, 0, Tile(0,0,1,4));
     load->data_type = DataType::BF16;
@@ -446,9 +449,36 @@ static void global_payload_service() {
           requests[1].key.line_addr == 128 && requests[1].bytes == 2, "overlapping lanes or line crossing miscounted");
 }
 
+static void global_payload_replay() {
+    auto cfg = profile();
+    cfg.workload_type = WorkloadType::PPU_DEVICE_IR;
+    cfg.architecture.charge_global_payload_bytes = true;
+    DAG dag;
+    auto* load = add(dag,"ld.dram2reg",TransferWork{OpType::LD_DRAM2REG},0);
+    auto* copy = add(dag,"cp.dram2sram_tma",TransferWork{OpType::CP_DRAM2SRAM_TMA},0);
+    copy->depends_on = {load->id};
+
+    for (int run_index = 0; run_index < 2; ++run_index) {
+        Simulator sim(&dag,cfg);
+        check(load->global_request_bytes == 0 && copy->global_request_bytes == 0,
+              "source traffic leaked into a new simulation");
+        while (!load->global_request_bytes && sim.cycle < 100) sim.step();
+        check(load->global_request_bytes == 16 && !load->finished, "load should be in flight");
+        std::ostringstream report;
+        sim.output_stream = &report;
+        sim.print_results();
+        check(report.str().find("Global source request bytes by operation/tensor: ld.dram2reg,0,16\n") !=
+              std::string::npos, "in-flight source traffic was omitted from the report");
+
+        run(sim);
+        check(load->global_request_bytes == 16 && copy->global_request_bytes == 16 &&
+              sim.simulated_gpu->l2->request_bytes == 32, "source report differs from cache ingress");
+    }
+}
+
 static void partial_writeback() {
-    L2Cache llc(128,128,1,64,64,32,false,64,10,1000,1000);
-    L2Cache ce(512,128,1,64,64,32,false,64,10,1000,1000);
+    L2Cache llc(128,128,1,64,64,32,false,64,10,1000,1000,0,true);
+    L2Cache ce(512,128,1,64,64,32,false,64,10,1000,1000,0,true);
     ce.downstream = &llc;
     ce.write_miss = WriteMissPolicy::WriteThrough;
     llc.write_miss = WriteMissPolicy::AllocateWrittenBytes;
@@ -488,7 +518,7 @@ static void partial_writeback() {
     check(llc.downstream_read_bytes == 0, "written bytes on a partial line missed");
     llc.enqueue_transaction_key(5,{0,160},false,16);
     await(5);
-    check(llc.downstream_read_bytes == 128 && llc.downstream_write_allocate_read_bytes == 0 &&
+    check(llc.downstream_read_bytes == 16 && llc.downstream_write_allocate_read_bytes == 0 &&
           llc.completed_downstream_writeback_bytes == 128 && llc.last_downstream_writeback_cycle >= 0,
           "unwritten bytes did not demand a fill or dirty writeback was lost");
 
@@ -496,11 +526,61 @@ static void partial_writeback() {
     await(6);
     ce.enqueue_transaction_key(7,{0,384},true,32);
     await(7);
-    check(llc.downstream_writeback_bytes == 288, "partial eviction wrote unwritten bytes");
+    check(llc.downstream_writeback_bytes == 192, "partial eviction wrote unwritten bytes");
     int store_done = cycle - 1;
     while (cycle < store_done + 32) step();
-    check(llc.completed_downstream_writeback_bytes == 288 &&
+    check(llc.completed_downstream_writeback_bytes == 192 &&
           llc.last_downstream_writeback_cycle > store_done, "dirty data did not retire after the store");
+
+    // A cached read covers 16 B. A 32 B store overlaps only its last 8 B.
+    ce.enqueue_transaction_key(8,{0,512},false,16);
+    await(8);
+    auto ce_hits = ce.hit_bytes;
+    auto llc_hits = llc.hit_bytes;
+    ce.enqueue_transaction_key(9,{0,520},true,32);
+    await(9);
+    check(ce.hit_bytes - ce_hits == 8 && llc.hit_bytes - llc_hits == 8,
+          "partial store reported bytes outside the valid range as hits");
+    auto hbm_reads = llc.downstream_read_bytes;
+    auto ce_reads = ce.downstream_read_bytes;
+    ce.enqueue_transaction_key(10,{0,520},false,32);
+    await(10);
+    check(ce.downstream_read_bytes - ce_reads == 24 && llc.downstream_read_bytes == hbm_reads,
+          "write-through allocated at CE or failed to allocate at LLC");
+}
+
+static void effective_cache_ranges() {
+    L2Cache cache(256,128,1,64,64,16,false,8,4,1000,1000,0,true);
+    cache.enqueue_transaction_key(0,{0,0},false,16);
+    cache.enqueue_transaction_key(1,{0,0},false,16);
+    cache.enqueue_transaction_key(2,{0,8},false,16);
+    cache.enqueue_transaction_key(3,{0,32},false,8);
+    cache.enqueue_transaction_key(4,{0,0},false,12,false,{{4,12},{36,40}});
+
+    std::vector<int> completed(7, -1);
+    auto advance = [&](int first, int last) {
+        for (int cycle = first; cycle < last; ++cycle) {
+            for (int id : cache.step(cycle)) {
+                check(completed.at(id) < 0, "cache completed a request twice");
+                completed[id] = cycle;
+            }
+        }
+    };
+    advance(0, 20);
+    check(completed[0] >= 0 && completed[0] == completed[1] &&
+          completed[2] == completed[0] + 1 && completed[3] == completed[2] + 1 &&
+          completed[4] == completed[3], "a waiter finished at the wrong range's return time");
+    check(cache.downstream_read_bytes == 32 && cache.read_merged_misses == 3,
+          "overlapping and disjoint ranges generated incorrect traffic");
+
+    cache.enqueue_transaction_key(5,{0,8},false,32);
+    advance(20, 40);
+    check(completed[5] >= 20 && cache.downstream_read_bytes == 40 && cache.read_hit_bytes == 24 &&
+          cache.read_hits == 0, "partial hit did not fetch only the missing bytes");
+    cache.enqueue_transaction_key(6,{0,8},false,32);
+    advance(40, 60);
+    check(completed[6] >= 40 && cache.read_hits == 1 && cache.read_hit_bytes == 56 &&
+          cache.downstream_read_bytes == 40, "completed fill did not become resident");
 }
 
 static void copy_backpressure() {
@@ -579,10 +659,10 @@ static void kvd_cache_hierarchy() {
         check(gpu->kvd_caches[0]->read_hits == 1 && gpu->kvd_caches[1]->read_hits == 0 &&
               gpu->kvd_caches[2]->read_hits == 0 &&
               gpu->local_caches[0]->read_hits == 1 && gpu->local_caches[1]->read_hits == 0 &&
-              gpu->l2->read_hits == 1 && gpu->l2->downstream_read_bytes == 128,
+              gpu->l2->read_hits == 1 && gpu->l2->downstream_read_bytes == 16,
               "incorrect cache sharing or cold-miss traffic");
         check(gpu->kvd_caches[0]->read_lookup_bytes == 32 && gpu->kvd_caches[0]->read_hit_bytes == 16 &&
-              gpu->local_caches[0]->read_lookup_bytes == 256, "lost distinction between payload and fill bytes");
+              gpu->local_caches[0]->read_lookup_bytes == 32, "lower cache looked up bytes outside the payload");
     }
     {
         // A, B, A, C refreshes A and evicts B. Two blocks share this KVD.
@@ -593,8 +673,8 @@ static void kvd_cache_hierarchy() {
         Simulator sim(&dag,cfg);
         run(sim);
         auto* gpu = sim.simulated_gpu;
-        check(gpu->kvd_caches[0]->read_hits == 2 && gpu->kvd_caches[0]->downstream_read_bytes == 512 &&
-              gpu->local_caches[0]->read_hits == 1 && gpu->l2->downstream_read_bytes == 384,
+        check(gpu->kvd_caches[0]->read_hits == 2 && gpu->kvd_caches[0]->downstream_read_bytes == 64 &&
+              gpu->local_caches[0]->read_hits == 1 && gpu->l2->downstream_read_bytes == 48,
               "LRU refresh, re-read after eviction, or same-CU sharing failed");
     }
     {
@@ -616,7 +696,7 @@ static void kvd_cache_hierarchy() {
               "pending fill merge or write-after-read completion failed");
         check(gpu->kvd_caches[0]->completed_downstream_write_bytes == 16 &&
               gpu->local_caches[0]->completed_downstream_write_bytes == 16 &&
-              gpu->l2->downstream_write_allocate_read_bytes == 0 && gpu->l2->downstream_read_bytes == 128,
+              gpu->l2->downstream_write_allocate_read_bytes == 0 && gpu->l2->downstream_read_bytes == 16,
               "warm KVD store did not write through without a read fill");
     }
 }
@@ -997,8 +1077,10 @@ int main(int argc, char** argv) {
         const std::map<std::string,void(*)()> cases{
             {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
             {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy", [] { write_miss_policy(); cache_byte_budget(); }},
-            {"local_cache_fabric",local_cache_fabric},
+            {"local_cache_fabric",[] { local_cache_fabric(128); local_cache_fabric(16); }},
             {"global_payload_service",global_payload_service},
+            {"global_payload_replay",global_payload_replay},
+            {"effective_cache_ranges",effective_cache_ranges},
             {"partial_writeback",partial_writeback}, {"copy_backpressure",copy_backpressure},
             {"kvd_cache_hierarchy",kvd_cache_hierarchy},
             {"work_validation",work_validation}, {"cooperative_timing",cooperative_timing},

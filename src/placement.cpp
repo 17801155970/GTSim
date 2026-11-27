@@ -53,6 +53,7 @@ Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
         n->start = n->end = n->issue_cycle = n->tma_issue_complete_cycle = -1;
         n->ready_cycle = n->pending_transactions = n->total_transactions = n->next_transaction_index = 0;
         n->accepted_transactions = n->expected_requests = 0;
+        n->global_request_bytes = 0;
         n->event_cycles.fill(-1);
         n->first_fu_instance = -1;
         n->fu_service_cycles = 0;

@@ -112,7 +112,7 @@ public:
                          l2_write_bandwidth_bytes_per_cycle, l2_queue_depth,
                          l2_bypass_cache,
                          dram_bandwidth_bytes_per_cycle, dram_latency_cycles,
-                         core_freq_mhz, dram_freq_mhz);
+                         core_freq_mhz, dram_freq_mhz, 0, architecture.charge_global_payload_bytes);
         l2->write_miss = architecture.device_write_miss;
         auto& local = architecture.local_cache;
         auto& kvd = architecture.kvd_cache;
@@ -120,7 +120,8 @@ public:
             auto cache = std::make_unique<L2Cache>(level.capacity_bytes, l2_line_size_bytes,
                 level.latency_cycles, level.read_write_bytes_per_cycle, level.write_bytes_per_cycle,
                 level.queue_depth, false, dram_bandwidth_bytes_per_cycle, dram_latency_cycles,
-                core_freq_mhz, dram_freq_mhz, level.fabric_read_bytes_per_cycle);
+                core_freq_mhz, dram_freq_mhz, level.fabric_read_bytes_per_cycle,
+                architecture.charge_global_payload_bytes);
             cache->write_miss = policy;
             cache->downstream = downstream;
             return cache;

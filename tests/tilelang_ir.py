@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from gtsim_tilelang import Node, TIR, build, fragment_offsets, serialize
+from gtsim_tilelang import Node, TIR, build, fragment_offsets, record_simulation, serialize
 
 
 def fixture(mode):
@@ -522,6 +522,30 @@ def verify_fragment_replay(sim, tmp):
         assert old["batches_or_copy_transactions"] == str(2+start)
 
 
+def verify_global_cache_fills(sim):
+    def replay(*ops):
+        nodes = [Node(op, 0, 0, dtype="float32", tile=(0, 0, 1, width, width))
+                 for op, width in ops]
+        for i, node in enumerate(nodes[1:]):
+            node.deps.add(("D", i))
+        result = subprocess.run([sim], input=serialize((1, 1, 0), nodes, 1024),
+                                text=True, capture_output=True, check=True)
+        report = {}
+        record_simulation(report, result.stdout)
+        return [report["cache"][level] for level in ("KVD cache 0", "Local cache 0", "Device cache")]
+
+    cold = replay(("vector_load", 4))
+    assert [level["downstream_read"] for level in cold] == [16, 16, 16]
+
+    read_after_write = replay(("store", 4), ("vector_load", 4))
+    assert [level["downstream_read"] for level in read_after_write] == [16, 16, 0]
+    assert [level["downstream_completed_write"] for level in read_after_write] == [16, 16, 0]
+
+    partial = replay(("vector_load", 4), ("vector_load", 8))
+    assert [level["downstream_read"] for level in partial] == [32, 32, 32]
+    assert [level["read_request_bytes"] for level in partial] == [48, 32, 32]
+
+
 def verify(mode, sim, tmp):
     raw = fixture(mode)
     device = tmp / "device.json"
@@ -806,6 +830,7 @@ if __name__ == "__main__":
         verify_static_control()
         verify_shared_hazards(sys.argv[1], Path(folder))
         verify_fragment_replay(sys.argv[1], Path(folder))
+        verify_global_cache_fills(sys.argv[1])
         for mode in ("aiu_on", "aiu_off"):
             raw = verify(mode, sys.argv[1], Path(folder))
         invalid = raw.replace(b'tirx.ptx_mma"', b'tirx.unmodeled_mma"')
