@@ -27,7 +27,12 @@ def main():
             return int(re.search(r"^Total cycles: (\d+)$", output, re.M)[1])
 
         h100 = ["512", "512", "512"]
-        assert cycles(run(gemm, h100)) == cycles(run(gemm, [*h100,"--arch=h100"])) == 12956
+        h100_output = run(gemm, h100)
+        assert cycles(h100_output) == cycles(run(gemm, [*h100,"--arch=h100"])) == 12956
+        # One collective WGMMA has four warp records but owns one matrix work item.
+        matrix_flops = int(re.search(r"Matrix instructions: \d+, FLOP: (\d+)", h100_output)[1])
+        summary_flops = sum(int(match) for match in re.findall(r"^Compute cost Tensor/.* valid=(\d+)", h100_output, re.M))
+        assert summary_flops == matrix_flops
         assert cycles(run(fa3, ["1","1","--arch=h100","1","128","128"])) == 7168
         ppu = ["--arch=ppu15","128","64","96"]
         out = run(gemm, ppu)
@@ -57,7 +62,8 @@ def main():
         file.write_text(baseline.replace("matrix_instances_per_cu=1", "matrix_instances_per_cu=2"))
         two_units = run(gemm, ["--arch=ppu15", "64", "64", "32"])
         assert "PPU-matrix instances/CU: 2" in two_units and "Finished: 82/82" in two_units
-        file.write_text(baseline.replace("tc02_mma_result_latency_cycles=16", "tc02_mma_result_latency_cycles=2048"))
+        file.write_text(baseline.replace("cube.bfloat16.float32=16 16 16 1 16 1",
+                                         "cube.bfloat16.float32=16 16 16 1 2048 1"))
         assert cycles(run(gemm, ppu)) > cycles(out)
         file.write_text(baseline.replace("gemm_register_bytes_per_block=16384", "gemm_register_bytes_per_block=16383"))
         run(gemm, ppu, "must cover 16384 bytes")

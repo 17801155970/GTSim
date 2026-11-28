@@ -27,11 +27,27 @@ struct InstructionModel {
     std::optional<DataType> result_type = std::nullopt;
     int service_elements_per_cycle = 0; // 0 inherits the CU component rate
     int service_tail_cycles = -1;       // -1 inherits the component tail
+    bool use_matrix_cost = false;       // encoded fragment resolves timing from matrix_costs
+    std::string cost_source = {};
 };
 
 struct ConversionTiming {
     std::string pipeline;
     int elements_per_cycle, tail_cycles;
+};
+
+// All vector operations, including conversions, use this same lookup. "*"
+// dtype/output and pack=0 are explicit fallback entries, never inferred rates.
+struct ComputeCost {
+    std::string pipeline;
+    int rate, granularity, lowered_granularity, tail;
+    std::string unit, source;
+    int flops = 0;
+};
+using ComputeKey = std::tuple<std::string, std::string, std::string, int>;
+struct MatrixCost {
+    int m, n, k, ii, latency, read_latency;
+    std::string source;
 };
 
 struct AccessPath {
@@ -54,6 +70,8 @@ struct LocalCacheConfig {
     int latency_cycles = 0;
     int queue_depth = 0;
     int fabric_read_bytes_per_cycle = 0; // 0 leaves lower-cache fills unthrottled
+    int inflight_requests = 1024;
+    int writeback_bytes = 262144;
 };
 
 // An additional named FU pipeline, private by default. Scope can be changed via fu_instances.
@@ -71,6 +89,8 @@ struct Architecture {
     std::map<std::string, PipelineConfig> pipelines;
     std::set<std::string> work_rate_pipelines;
     std::map<std::tuple<DataType, DataType, int>, ConversionTiming> conversions;
+    std::map<ComputeKey, ComputeCost> compute_costs;
+    std::map<std::pair<DataType, DataType>, MatrixCost> matrix_costs;
     std::map<std::string, InstructionModel> instructions;
     std::map<OpType, AccessPath> paths;
     LocalCacheConfig local_cache;
@@ -80,9 +100,18 @@ struct Architecture {
     CopyDestination async_load_destination = CopyDestination::EndToEnd;
     int dedicated_write_bytes_per_cycle = 0;
     bool charge_global_payload_bytes = false;
+    bool dynamic_blocks = false;
+    int cache_inflight_requests = 1024;
+    int cache_writeback_bytes = 262144;
+    int shared_requests_per_cycle = 1; // 0 selects byte bandwidth only, per read/write port.
+    bool shared_duplex_budget = false;
+    bool fair_fabric = false;
+    int fabric_latency_cycles = 0, fabric_ce_write_bytes_per_cycle = 0;
+    std::string fabric_source;
 
 
     Architecture();
+    InstructionModel instruction_model(const std::string& mnemonic) const;
     void bind(DAGNode& node) const;
 };
 

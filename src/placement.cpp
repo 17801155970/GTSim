@@ -4,6 +4,10 @@ namespace GTSim {
 
 Placement prepare_device(DAG& dag, const SimulatorConfig& cfg) {
     const auto& arch = cfg.architecture;
+    if (arch.shared_requests_per_cycle < 0 || arch.cache_inflight_requests <= 0 || arch.cache_writeback_bytes <= 0 ||
+        arch.local_cache.inflight_requests <= 0 || arch.local_cache.writeback_bytes <= 0 ||
+        arch.kvd_cache.inflight_requests <= 0 || arch.kvd_cache.writeback_bytes <= 0)
+        throw std::invalid_argument("invalid memory flow-control limits");
     if (cfg.num_sms <= 0 || arch.schedulers_per_cu <= 0 || cfg.max_concurrent_blocks_per_sm <= 0)
         throw std::invalid_argument(arch.name + ": empty execution topology");
     std::set<std::string> pipelines{"LD", "ST", "Tensor", "SIMD", "SFU", "SHFL"};

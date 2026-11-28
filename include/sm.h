@@ -40,6 +40,8 @@ public:
     bool track_residency = false;
     std::vector<ResidencyEvent> residency;
     bool admit(int tb, int cycle = 0);
+    bool fits(int tb) const;
+    bool dynamic_blocks = false;
     int max_concurrent_blocks;  // Maximum concurrent thread blocks per SM
 
     // Thread block residency scheduling
@@ -77,6 +79,7 @@ public:
           block_schedule_latency_cycles(block_schedule_latency_cycles) {
 
         capacity = architecture.capacity;
+        dynamic_blocks = architecture.dynamic_blocks;
         copy_destination = architecture.async_load_destination;
         if (copy_destination == CopyDestination::DedicatedWritePort)
             dedicated_copy_port = std::make_unique<Memory>(sram_latency_cycles,
@@ -119,8 +122,11 @@ public:
             sp->sp_scheduler->set_peer_schedulers(&sp_schedulers);
         }
 
-        // Create shared memory (SRAM) with separate read/write ports
+        // CU-wide read/write queues, with the architecture's shared or independent budget.
         sram = new Memory(sram_latency_cycles, sram_bandwidth_bytes_per_cycle, sram_queue_depth);
+        sram->requests_per_cycle = architecture.shared_requests_per_cycle;
+        sram->shared_duplex_budget = architecture.shared_duplex_budget;
+        if (dedicated_copy_port) dedicated_copy_port->requests_per_cycle = architecture.shared_requests_per_cycle;
         tmem_mem = new Memory(tmem_read_latency_cycles, tmem_read_bandwidth_bytes_per_cycle,
                               tmem_queue_depth);
         tmem_mem->memory_write_bandwidth = tmem_write_bandwidth_bytes_per_cycle;

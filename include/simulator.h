@@ -296,6 +296,7 @@ public:
     GPU* simulated_gpu;
     DAG* dag;
     int cycle;
+    int kernel_completion_cycle = -1;
     std::ofstream* log_file;
     std::ostream* output_stream;
     std::vector<std::uint8_t> global_scoreboard;
@@ -449,8 +450,14 @@ public:
             }
             sm_inst->track_residency = trace_residency;
             sm_inst->initialize_tb_scheduler(sm_nodes);
+            if (config.architecture.dynamic_blocks) {
+                while (!sm_inst->waiting_tb_queue.empty()) {
+                    simulated_gpu->pending_blocks.emplace(sm_inst->waiting_tb_queue.front(), sm_inst->sm_id);
+                    sm_inst->waiting_tb_queue.pop();
+                }
+            }
         }
-
+        simulated_gpu->dispatch_blocks(0);
     }
 
     ~Simulator() {

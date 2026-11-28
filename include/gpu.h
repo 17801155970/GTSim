@@ -53,6 +53,9 @@ public:
     std::deque<NoCReturnRetryEntry> return_retry_queue;
 
     int num_sms;
+    int next_dispatch_cu = 0;
+    std::map<int, int> pending_blocks; // block -> provisional owner, until admission
+    void dispatch_blocks(int cycle);
 
     GPU(int num_streaming_multiprocessors, int warp_count, int tensor_throughput,
         int simd_throughput, int sfu_throughput, int ls_throughput_bytes,
@@ -114,8 +117,17 @@ public:
                          dram_bandwidth_bytes_per_cycle, dram_latency_cycles,
                          core_freq_mhz, dram_freq_mhz, 0, architecture.charge_global_payload_bytes);
         l2->write_miss = architecture.device_write_miss;
+        l2->inflight_limit = architecture.cache_inflight_requests;
+        l2->writeback_limit_bytes = architecture.cache_writeback_bytes;
         auto& local = architecture.local_cache;
         auto& kvd = architecture.kvd_cache;
+        int ce_group = std::max(1,local.cus_per_cache);
+        if (architecture.fair_fabric) {
+            l2->configure_fabric((num_sms + ce_group - 1) / ce_group,
+                local.fabric_read_bytes_per_cycle, architecture.fabric_ce_write_bytes_per_cycle,
+                architecture.fabric_latency_cycles);
+            l2->source_cus_per_endpoint = ce_group;
+        }
         auto make_cache = [&](const LocalCacheConfig& level, L2Cache* downstream, WriteMissPolicy policy) {
             auto cache = std::make_unique<L2Cache>(level.capacity_bytes, l2_line_size_bytes,
                 level.latency_cycles, level.read_write_bytes_per_cycle, level.write_bytes_per_cycle,
@@ -123,6 +135,8 @@ public:
                 core_freq_mhz, dram_freq_mhz, level.fabric_read_bytes_per_cycle,
                 architecture.charge_global_payload_bytes);
             cache->write_miss = policy;
+            cache->inflight_limit = level.inflight_requests;
+            cache->writeback_limit_bytes = level.writeback_bytes;
             cache->downstream = downstream;
             return cache;
         };
@@ -132,10 +146,12 @@ public:
             if (local.cus_per_cache > 0 && ce_offset == 0) {
                 local_caches.push_back(make_cache(local, l2, architecture.local_write_miss));
                 ce_cache = local_caches.back().get();
+                ce_cache->endpoint = cu / ce_group;
             }
             if (kvd.cus_per_cache > 0 && ce_offset % kvd.cus_per_cache == 0) {
                 auto cache = make_cache(kvd, ce_cache, WriteMissPolicy::WriteThrough);
                 cache->is_kvd = true;
+                cache->endpoint = cu / ce_group;
                 kvd_caches.push_back(std::move(cache));
             }
             cache_by_cu.push_back(kvd_caches.empty() ? ce_cache : kvd_caches.back().get());
@@ -162,6 +178,13 @@ public:
     }
 
     // Step function for GPU
+    bool fabric_pending() const {
+        if (!l2->fabric) return false;
+        if (l2->busy()) return true;
+        for (const auto& cache : local_caches) if (cache->busy()) return true;
+        for (const auto& cache : kvd_caches) if (cache->busy()) return true;
+        return false;
+    }
     void step(int current_cycle);
 };
 

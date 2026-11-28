@@ -62,8 +62,22 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
         } else if (tag == "convert" && cast) {
             vector->result_type = element_type(in);
             if (v5) vector->conversion_pack = number(in);
-        } else if (tag == "matrix" && matrix) {
-            matrix->m = number(in, 1); matrix->n = number(in, 1); matrix->k = number(in, 1);
+        } else if (tag == "vector" && vector && v5) {
+            vector->result_type = element_type(in);
+            vector->conversion_pack = number(in);
+            int lowered = number(in);
+            if (lowered > 1) throw std::invalid_argument("invalid vector execution scope");
+            vector->lowered = lowered;
+            int ranges = number(in);
+            if (ranges > vector->elements) throw std::invalid_argument("too many vector execution ranges");
+            for (int i=0;i<ranges;++i) vector->execution_ranges.push_back(number(in,1));
+            int groups=number(in);
+            if (groups && groups!=ranges) throw std::invalid_argument("execution group count does not match ranges");
+            for (int i=0;i<groups;++i) vector->execution_groups.push_back(number(in));
+        } else if ((tag == "matrix" || tag == "matrix_tile") && matrix) {
+            matrix->logical_tile = tag == "matrix_tile";
+            const int minimum = matrix->logical_tile ? 0 : 1;
+            matrix->m = number(in, minimum); matrix->n = number(in, minimum); matrix->k = number(in, minimum);
             matrix->input = element_type(in);
             matrix->accumulator = element_type(in);
         } else if (tag != "-" || copy || cast || matrix) {
@@ -84,7 +98,7 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
         if (field.empty() && node.op == "ppu15.cast_bf16") field = "bfloat16";
         vector->result_type = parse_element_type(field);
     }
-    if (decoded && matrix && (node.tile.r != matrix->m || node.tile.c != matrix->n))
+    if (decoded && matrix && !matrix->logical_tile && (node.tile.r != matrix->m || node.tile.c != matrix->n))
         throw std::invalid_argument("MMA tile disagrees with instruction shape");
     if (decoded && transfer) {
         auto capacity = static_cast<std::uint64_t>(shared);
@@ -292,9 +306,9 @@ int main(int argc, char** argv) {
         std::map<std::string_view, std::string_view> options;
         for (int i = 1; i < argc; i += 2) {
             std::string_view name(argv[i]);
-            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency") ||
+            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency" && name != "--fabric-trace") ||
                 !options.emplace(name, argv[i + 1]).second)
-                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] < kernel.dag");
+                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] [--fabric-trace file.tsv] < kernel.dag");
         }
         if (options.count("--timeline-blocks") && !options.count("--timeline"))
             throw std::invalid_argument("--timeline-blocks requires --timeline");
@@ -307,7 +321,20 @@ int main(int argc, char** argv) {
         const auto blocks = load(std::cin, dag, config, details);
         auto filter = options.count("--timeline-blocks") ? block_filter(options.at("--timeline-blocks"), blocks) : std::set<int>{};
         Simulator simulator(&dag, config, options.count("--residency") != 0);
+        if (options.count("--fabric-trace")) {
+            if (!simulator.simulated_gpu->l2->fabric) throw std::invalid_argument("--fabric-trace requires ce_equal fabric");
+            simulator.simulated_gpu->l2->fabric->trace_enabled = true;
+        }
         if (!simulator.run(100000000, true)) return 1;
+        if (options.count("--fabric-trace")) {
+            std::ofstream out{std::string(options.at("--fabric-trace"))};
+            out.exceptions(std::ios::failbit | std::ios::badbit);
+            out << "cycle\tce\tread_demand_capped\twrite_demand_capped\tread_bytes\twrite_bytes\tblocked\n" << std::setprecision(12);
+            for (const auto& s : simulator.simulated_gpu->l2->fabric->trace)
+                out << s.cycle << '\t' << s.endpoint << '\t' << s.read_demand << '\t' << s.write_demand
+                    << '\t' << s.read_bytes << '\t' << s.write_bytes << '\t' << s.blocked << '\n';
+            out.close();
+        }
         if (options.count("--residency")) {
             std::ofstream out{std::string(options.at("--residency"))};
             out.exceptions(std::ios::failbit | std::ios::badbit);
@@ -319,7 +346,9 @@ int main(int argc, char** argv) {
             out.exceptions(std::ios::failbit | std::ios::badbit);
             out << "id\tblock\twarp\top\tissue\toperands_read\tend\tdetail\tissue_release"
                    "\ttsm_subop_bytes\ttsm_bank_penalties\tcu\tfu_instance\tbatches_or_copy_transactions"
-                   "\tcomponent\tfu_service_cycles\n";
+                   "\tcomponent\tfu_service_cycles\tcompute_dtype\tresult_dtype\tvalid_elements\texecution_elements"
+                   "\tgrain\trate\ttail\tmatrix_quanta\tcost_source\twork_unit"
+                   "\tissue_interval\tresult_latency\tread_latency\n";
             out << std::setprecision(12);
             for (auto* n : dag.nodes) {
                 if (!filter.empty() && !filter.count(n->thread_block_id)) continue;
@@ -331,7 +360,13 @@ int main(int argc, char** argv) {
                 out << '\t';
                 write_subops(out, n->sram_bank_penalties);
                 out << '\t' << n->sm_id << '\t' << n->first_fu_instance << '\t' << n->total_transactions << '\t'
-                    << n->execution_pipeline << '\t' << n->fu_service_cycles << '\n';
+                    << n->execution_pipeline << '\t' << n->fu_service_cycles << '\t' << element_type_name(n->data_type);
+                const auto* v=std::get_if<VectorWork>(&n->work);
+                out << '\t' << element_type_name(v ? v->result_type.value_or(n->data_type) : n->data_type)
+                    << '\t' << (v ? v->elements : 0) << '\t' << n->execution_elements << '\t' << n->execution_granularity
+                    << '\t' << n->service_elements_per_cycle << '\t' << n->service_tail_cycles
+                    << '\t' << n->matrix_quanta << '\t' << n->cost_source << '\t' << n->work_unit
+                    << '\t' << n->issue_interval << '\t' << n->result_latency << '\t' << n->read_latency << '\n';
             }
             out.close();
         }

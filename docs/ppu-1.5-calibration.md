@@ -1,5 +1,7 @@
 # PPU 1.5 参数校验清单
 
+**2026-11-28 实卡补测入口：** [内网校准操作手册](../../PPU-benchmark/docs/INTRANET_CALIBRATION.md) 提供运行命令、独立吞吐/依赖链、Cube/Vector 执行粒度、TSM 混合带宽、缓存依赖读取和参数分析方法；[ISSUE 7](issue/007-ppu15-compute-roofline-model.md) 记录对应模型要求。数据和分析结果均留内网。新探针尚待 PPU SDK 编译与上板验证，不能将脚本生成的候选值直接视为已校准参数。
+
 适用范围为 PPU 1.5 的单卡 BF16 GEMM 和 TileLang 导入算子。设备峰值和容量使用 2026-11-24 用户提供的规格，周期级时序仍标记为 **UNCALIBRATED**。报告实机预测误差需要该 SKU 的微基准和独立验证形状。默认值见 [PPU 配置](../configs/ppu15/device.cfg)，手写 GEMM 的分块、复用和依赖见 [GEMM 构图器](../workloads/gemm/gemm_ppu15.cpp)。
 
 **如何逐项更新**　每一行有固定编号。标为「源码」的部分可由列出的软件实现复核，「条件推断」需同时保留其前提，「假设」是可替换的模型输入，「待建模」表示目前由其他参数合并表示或省略。取得证据后在文末登记编号、设备 SKU、SDK/编译器版本、测量条件、原始报告位置、实测范围和采用值。一个字段的测量结果只更新对应字段。多个字段并列时按配置键分别登记。
@@ -27,23 +29,31 @@
 | 编号 | 指令或参数 | 当前取值与依据 | 如何校验 |
 | --- | --- | --- | --- |
 | ISA-01 | TC02 BF16 MMA | 源码可核。选用 `m16n16k16.row.col.f32.bf16.bf16.f32`，一个 warp 计算 8192 FLOP。每 lane 的 A/B 各 4 个 32 位输入，C/D 各 8 个 FP32。C 与 D 是指令接口，物理分配可复用 | 核对目标 kernel 的反汇编与动态 MMA 数。不同形状的 TC02 指令需分别绑定 [ACTLIZE 架构 150 分支](https://github.com/t-head/actlize/blob/v1.0.0/include/cute/arch/mma_ppu0010.hpp#L113-L146) |
-| ISA-02 | `tc02_mma_issue_interval_cycles` | 1 周期/条/聚合 CU 实例。若 BF16 和 FP16 同峰值，则 8,192 FLOP/周期/CU 在 39 CU、1.3 GHz 下约为 415.3 TFLOP/s | 单 CU 运行足够多的独立 BF16 累加链，增加链数直到吞吐饱和 |
-| ISA-03 | `tc02_mma_result_latency_cycles` | 发射至结果可用 16 周期，假设 | 对同一 FP32 累加片段执行不同长度的依赖链，取周期斜率并扣除循环开销 |
-| ISA-04 | `tc02_mma_operand_read_cycles` | 发射后 1 周期释放输入寄存器片段，假设。影响下一次片段覆盖 | 固定 MMA 数，比较交替使用两套寄存器和复用一套时的发射间距 |
-| ISA-05 | `tc02_fp8_issue_interval_cycles`、`tc02_fp8_result_latency_cycles`、`tc02_fp8_operand_read_cycles` | TileLang 的 FP8 GEMM 使用 `m16n16k32.row.col.f32.e4m3.e4m3.f32`，每条 16,384 FLOP。默认 1、16、1 周期均为假设。DeepSeek V4.1 参考实现的混合 GEMM 先读打包 FP4 权重并转为 FP8，再执行同一 MMA。 | 分别测 FP8 独立链吞吐、串联依赖延迟和片段复用，核对最终编译所选指令 |
+| ISA-02 | `cube.bfloat16.float32` 的 II 字段 | 1 周期/条/聚合 CU 实例。若 BF16 和 FP16 同峰值，则 8,192 FLOP/周期/CU 在 39 CU、1.3 GHz 下约为 415.3 TFLOP/s | 单 CU 运行足够多的独立 BF16 累加链，增加链数直到吞吐饱和 |
+| ISA-03 | `cube.bfloat16.float32` 的 L 字段 | 发射至结果可用 16 周期，假设 | 对同一 FP32 累加片段执行不同长度的依赖链，取周期斜率并扣除循环开销 |
+| ISA-04 | `cube.bfloat16.float32` 的 READ 字段 | 发射后 1 周期释放输入寄存器片段，假设。影响下一次片段覆盖 | 固定 MMA 数，比较交替使用两套寄存器和复用一套时的发射间距 |
+| ISA-05 | `cube.float8_e4m3.float32` 的 II、L、READ 字段 | TileLang 的 FP8 GEMM 使用 `m16n16k32.row.col.f32.e4m3.e4m3.f32`，每条 16,384 FLOP。默认 1、16、1 周期均为假设。DeepSeek V4.1 参考实现的混合 GEMM 先读打包 FP4 权重并转为 FP8，再执行同一 MMA。 | 分别测 FP8 独立链吞吐、串联依赖延迟和片段复用，核对最终编译所选指令 |
 | KER-01 | tile、warp 分工、K 范围 | **本 kernel 的选择**。64×64×32、TSM 双缓冲、1 个生产 warp 和 4 个消费 warp，每个消费 warp 负责 16 行。M/N 为 64 的倍数，K 为 32 的倍数 | 记录待仿真的 kernel 符号、编译参数、grid/block、静态/动态共享内存和分支路径 |
 | KER-02 | TSM → 寄存器复用与布局 | 每个 warp 每段 K=16 读 1 份 A 和 4 份 B。A 横跨 4 个输出片段复用，4 个 warp 各自读 B。按有效 swizzle 计，B 进入 MMA 所需的列布局，额外重排暂计 0 | 对照 TSM 加载、转置、shuffle、寄存器移动及实际地址，按 warp 对账。一个逻辑片段读可对应多条机器指令 |
 | KER-03 | `gemm_register_bytes_per_block` | 默认 16384 B/block，等于 64×64 个 FP32 累加器，仅作为本构图的驻留下界。A/B 片段、地址、生产 warp 和分配取整会提高实际用量 | 由编译器寄存器报告和 Asight 交叉确定分配量；检查 spill 后再填写此键 |
 | KER-04 | 槽位、同步与输出转换 | A/B 两个槽位各自等旧 TSM 读取完成才覆盖。MMA 等寄存器片段和同一输出片段的累加结果。每个 warp 收齐 4 个最终片段后执行逻辑 cast/store；显式 barrier、地址指令及 spill 待建模 | 在反汇编定位同步、转换、写出指令，按真实发布范围和指令顺序比对 DAG |
-| VEC-01 | `vector_width_elements_per_cycle`、`vector_tail_cycles` | 若 FP32 FADD 与 FMA 的结果吞吐相同，由 128 FP32 MAC/CU/周期得到 128 FADD 元素/CU/周期。模型暂将该值用于普通算术和转换，尾延迟 4 周期为假设。规格给出的 FP64/FP32/FP16 峰值分别为 3.2/12.9/25.9 TFLOP/s | 分开测 MAC、加法、比较和转换的依赖延迟与吞吐 |
-| SFU-01 | `sfu_width_elements_per_cycle`、`sfu_tail_cycles` | 规格给出 FP16 和 FP32 的 EXP 并行度均为 16，峰值均约 0.8 万亿次/s。FP32 `exp` 和 `exp2` 暂共用 16 元素/CU/周期的容量，尾延迟 4 周期为假设。`sigmoid` 按生成源码中的取负、`exp`、加法和除法分解。 | 反汇编核对 `expf`、`exp2f` 和 `sigmoid` 的指令序列，再分别测吞吐和结果延迟 |
-| VEC-02 | `fp32_div_width_elements_per_cycle`、`fp32_div_tail_cycles` | FP32 除法暂用 SIMD 的有效服务率 4 元素/周期和 4 周期尾延迟 | 按编译选项确认指令路径，测依赖链和独立吞吐 |
+| VEC-01 | `cost.OP.INPUT.OUTPUT.PACK` | FP16/FP32/FP64 add/sub/mul/FMA 分别为 256/128/32 元素/CU/周期；add/sub/mul 与 FMA 等结果吞吐是假设，FMA 报告 2 FLOPs/元素但只计一次元素服务。尾延迟 4 周期。`vector_width_elements_per_cycle` 仅是公共资源记账基准，具体操作使用 cost 表 | 分开测 MAC、加法、比较和转换的依赖延迟与吞吐 |
+| SFU-01 | `cost.exp.*`、`cost.exp2.*` | FP16、FP32 EXP 均为 16 元素/CU/周期；EXP2 等速是假设，尾延迟 4 周期。不将 EXP 次数乘 2。FP64 EXP 拒绝；`sigmoid` 仍按显式取负、EXP、加法和除法分解 | 反汇编核对 `expf`、`exp2f` 和 `sigmoid` 的指令序列，再分别测吞吐和结果延迟 |
+| VEC-02 | `cost.div.*` | 浮点除法使用 SIMD 的 4 元素/周期和 4 周期尾延迟，为具名回退假设。旧 `fp32_div_*` 键只在配置读取处转为 cost 表项 | 按编译选项确认指令路径，测依赖链和独立吞吐 |
 | VEC-03 | 量化、整数与选值 | 打包、比较、整数算术及低精度转换沿用普通 SIMD 的有效速率。纯等宽位重解释沿用来源数据依赖。 | 反汇编确认向量打包宽度、整数除模优化和特殊转换的吞吐 |
-| RED-01 | `shuffle_issue_interval_cycles`、`shuffle_result_latency_cycles`、`cta_barrier_result_latency_cycles` | shuffle 发射间隔和结果延迟设为 1、5 周期。CTA 到齐后，屏障释放成本设为 1 周期。归约的 TSM 读写沿用普通访存模型 | 分别测单 warp shuffle 链、独立 shuffle 吞吐和多 warp 屏障，核对到齐等待与释放开销 |
+| RED-01 | `cost.shuffle_xor.float32.*.0`、`cta_barrier_result_latency_cycles` | SHFL 每组 32 lane、32 元素/周期，尾延迟 4 周期，相当于 II=1、L=5；按 exchange 单位报告，独立于 SIMD。CTA 到齐后释放 1 周期。AllReduce 全链仍仅接受 FP32；FP16 输入需要 IR 中已有显式 FP32 转换 | 分别测单 warp shuffle 链、独立 shuffle 吞吐和多 warp 屏障，核对到齐等待与释放开销 |
+| VEC-04 | cost 表中的 logical/lowered grain | FP16 基础算术逻辑行粒度 256，来自 ISSUE 7 用户假设；post-layout TIR 的 warp 命令暂设 32，不能从吞吐率或逻辑行粒度推导。其他粒度在表中逐项标注，未知项使用具名回退。保留有效 lane mask、每 lane 元素数和执行组；padding 不扩大寄存器或搬运 | 用编译产物核对实际命令范围，必要时提供前布局的行/轴元数据 |
+| ISA-06 | `cube.INPUT.ACC` | 原生逻辑 tile 的 FP32/FP16/FP8/FP4 分型为 (m,n,k)=(16,16,8/16/32/64)，均设 II=1、L=16、读取释放=1。分型来自用户，延迟未测。BF16 等 FP16 为单独假设。现有 TileLang BF16/FP8 lowering 保留原指令描述 | 验证原生 FP4 MMA 是否存在、其输入打包和累加格式；不能据此宣称 TileLang FP4 直接 MMA 已接通 |
 
-配置中的 BF16 和 FP8 TC02 时序键分别按**单条 16×16×16 和 16×16×32 指令**计量。已有自定义 PPU profile 的聚合 `matrix_*` 时序需要按指令粒度填写。目标算子二进制所选指令和实机时序按 ISA-01 至 ISA-05 校验。
+配置中的 `cube.INPUT.ACC=M N K II L READ SOURCE` 是逻辑 tile、新 MMA 名称和 TileLang TC02 指令别名共同使用的参数来源。BF16 和 FP8 分别按**单条 16×16×16 和 16×16×32 指令**计量。旧 `tc02_mma_*` / `tc02_fp8_*` 只在加载旧 profile 时转换，不能与对应 Cube 条目重复定义；旧 FP8 缺省字段仅继承旧 BF16 配置。目标算子二进制所选指令和实机时序按 ISA-01 至 ISA-05 校验。
+
+`conversion.*`、`fp32_div_*`、`shuffle_*` 旧专用键同样只在加载时转换到 cost 表。规范化后相同精确条目的重复显式定义会报出两个冲突键，即使数值相同也不覆盖；不同精度、输出类型、pack 和通配回退仍可共存。完全没有 `cost.*` 的旧 profile 会将组件缺省值转换为带 `legacy_component_fallback` 来源的条目。请更新规范表中的单一条目，不要通过追加旧键覆盖新键。
 
 ## 3. AIU、TSM 与 load/store 指令
+
+**LLC/Fabric 共享资源（ISSUE 7 §13）**：默认 `fabric_arbitration=ce_equal`，读返回和写数据共享 `device_cache_bytes_per_cycle=2048` B/核心周期；全片写方向另受 `device_cache_write_bytes_per_cycle` 限制。每 CE 读方向使用已有 `local_cache_fabric_read_bytes_per_cycle=256` 上限，写方向额外上限 `fabric_ce_write_bytes_per_cycle=0` 表示不添加未确认的限制。`fabric_direction_policy=equal_ready` 在同一 CE 内等权分配就绪方向，方向内按最早就绪请求服务；后台 LLC 回写按每个脏字节的最后写入 CE 归属竞争。所有策略均为待校准假设。
+
+仲裁只推进剩余有效字节，等待 HBM 或目的缓存背压的数据不占份额。旧 LLC 入队字节收费与 CE 返回预约由这份预算替代；L2/KVD 自身带宽、缓存固定延迟、HBM 和 AIU/TSM 仍独立生效。`fabric_latency_cycles=0` 表示带宽服务结束后不再额外增加传播延迟，不把既有缓存延迟再算一次。可用 `--fabric-trace FILE.tsv` 导出每周期 CE 的需求、授予字节和阻塞标记；JSON 报告包含 `fabric`、`fabric_endpoints` 和 `fabric_drain_cycle`。内网校准时分别测饱和 CE 数、混合读写、背景回写和目的端阻塞，不能从单 CE 吞吐推断全片公平策略。
 
 | 编号 | 参数 | 当前取值与依据 | 如何校验 |
 | --- | --- | --- | --- |
@@ -51,11 +61,19 @@
 | AIU-02 | `copy_setup_cycles`、`copy_command_interval_cycles` | 启动 16 周期，独立命令间隔 1 周期，假设 | 测小 tile 单次延迟和多条独立命令的发射斜率 |
 | AIU-03 | `copy_bytes_per_cycle` | 64 B/周期的请求发出速率，假设；缓存、队列和 TSM 写入仍可限速 | 在缓存热状态下扫 tile 大小和同时在途命令数 |
 | AIU-04 | `copy_destination` | `shared_write_port`。模型收到完整源 tile 后占用 CU 的 TSM 写端口，写完后消费者可见。分段直通、专用端口和完成通知语义待核 | 比较纯 AIU、AIU 与普通 TSM store 并发，以及依赖消费者首次可读的周期 |
-| TSM-01 | `shared_latency_cycles`、`shared_bytes_per_cycle`、`shared_queue_depth` | 8 周期、128 B/周期、64 个队列项。模型分别维护 CU 的读写服务时间 | 分别测串行读延迟、并发读/写吞吐和增加在途请求后的饱和点 |
+| TSM-01 | `shared_port_mode`、`shared_latency_cycles`、`shared_bytes_per_cycle`、`shared_queue_depth` | PPU 默认 shared：CU 读写共享 128 B/周期，固定开销 30 周期，两方向各 64 队列项。30 周期从 TSM 入队起算，是 GPU 参考的端口级假设，并非 PPU 测量；读写对称也未测。前级 LD/ST tail 单独存在，不能把总时间再解释为 GPU 的约 29 周期测量。H100 保留 independent | 分别测串行读延迟、并发读/写吞吐和增加在途请求后的饱和点 |
 | TSM-02 | `tsm_read_bytes_per_lane`、bank/swizzle | TileLang V3 按 64/128 B 布局求物理地址，默认每个目标 lane 每次取 4 B，512 B 分 4 笔。假设 32 个 4 B 单端口 bank，同 word 合并。每笔的数据服务周期取两个下限的较大值，即请求字节数除以读带宽向上取整，以及最忙 bank 的不同 word 数。手写 GEMM 和历史 DAG 仍沿用 swizzle 零罚时近似 | 用连续、同 bank 不同 word、同 word 子字访问和转置微基准，分别核对硬件分拍、bank 数与端口、广播和罚时 |
 | LSU-01 | `load_store_batch_bytes`、`load_store_width_bytes`、`load_store_tail_cycles` | LD/ST 流水线默认每批 128 B、128 B/周期、尾延迟 4 周期。具体事务还受访问路径和合并规则约束 | 测不同宽度及对齐的 TSM 读、全局 store，区分指令发射和端口完成 |
 
 ## 4. CE L2、全片 LLC、显存与时钟
+
+在途限制采用 `cache_inflight_requests`、`local_cache_inflight_requests`、`kvd_inflight_requests`，分别作用于全卡 LLC、每 CE L2、每 KVD 实例。默认各 1,024 项，包含入口排队、等待回填或写回执、等待完成延迟的普通请求，收到本级完成事件后释放。入口队列深度另由既有 `*_queue_depth` 限制。
+
+对应的 `cache_writeback_bytes`、`local_cache_writeback_bytes`、`kvd_writeback_bytes` 默认各 262,144 B，表示各实例尚未得到下层完成回执的脏数据总量。LLC 的回执来自 HBM。这些容量均为未校准假设，可用 65,536、262,144、1,048,576 B 扫描敏感性。超过预算的单次脏数据按有效范围分段交付，源缓存保留该项直到分段完成。排队与在途回写共用此预算。
+
+`block_placement=dynamic` 默认从待分派 block 按 ID 顺序尝试，轮转搜索具备足够资源的 CU。显式 CU 亲和性优先，已启动 block 固定在其实际 CU。`fixed` 使用原有预分配模式。`block_schedule_latency_cycles` 继续决定资源释放后的再分派延迟，动态搜索会跳过暂时放不下的 block。此策略为通用模型假设。
+
+`shared_requests_per_cycle` 作用于每 CU 的 TSM 读、写端口，各端口独立计费。0 为纯字节带宽模式，正整数为每周期请求速率。默认 1 保留逐笔至少一周期的兼容假设，尚未校准。设置 0、1、2、8 可比较相同总字节数的不同拆分。AIU 目的端使用共享写端口时共用普通 store 的预算，配置独立写端口时使用该端口自身预算。前端 LD/ST 批宽、速率和尾延迟仍由 `load_store_*` 参数指定。
 
 表内带宽均为字节，缓存时序按模拟器核心周期。当前逐级统计 request/hit/downstream，跨级计数不能直接相加当作显存流量。
 

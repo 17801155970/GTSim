@@ -577,6 +577,11 @@ def verify(mode, sim, tmp):
     assert "Matrix instructions: 192, FLOP: 1572864" in result.stdout
     assert "Last output write transaction accepted by cache cycle:" in result.stdout
     report = json.loads((tmp / "report.json").read_text())
+    assert report["block_placement"] == "dynamic"
+    assert report["shared_requests_per_cycle"] == 1
+    for cache in report["cache_flow"].values():
+        for resource in ("inflight", "writeback_bytes"):
+            assert 0 <= cache[resource]["current"] <= cache[resource]["peak"] <= cache[resource]["limit"]
     load_op = "ppu15.aiu_load" if aiu else "ppu15.vector_load"
     assert report["global_source_request_bytes"] == {load_op: {"0": 24576, "1": 24576},
                                                       "ppu15.store": {"2": 16384}}

@@ -162,3 +162,52 @@ python3 run.py pack results-kvd-full results-kvd-full.zip
 ### 7.5 模拟回归
 
 远端 Release 构建的 CTest 24/24 通过，包括 H100 参考周期、DeepSeek V4.1 的 TIR 回放，以及 CE fabric 读回限速。两组 CE 共享一个 LLC，各自以配置的速率接收缓存行。测试覆盖同一行的合并请求、L2 热命中及小于一行的每周期带宽。Issue 4 的 sparse attention 在默认 profile 中每 block 扣减 204,800 B 寄存器，TSM 将并驻限制为 1。封顶逻辑另用固定 128 KiB 和更小的测试配置验证。
+
+## 8. d35106b 复核与待修项
+
+本地 Release 完整回归 24/24 通过。已确认 512 KiB 寄存器/CU、64 block/CU、144 GiB HBM 和 256 KiB TSM/CU 生效；256 B/周期的独立限速位于 LLC 向每个 CE 返回读数据的路径。同一行合并请求只消耗一次返回带宽，L2 热命中也通过回归。[驻留回归](../../tests/issue4_performance.py) · [CE 读回回归](../../tests/portability.cpp)
+
+- [ ] **P1，AIU 背压解除时超额投递。** 在 64 B/周期、128 B/事务、2,048 B 命令的微测试中，目标队列连续占满 32 周期后，首个可用周期接收了全部 2,048 B。引擎被拒收时仍逐周期累计额度，会使预取提前发完。公共搬运引擎应保留凑齐一笔事务所需的进度，并限制阻塞期间可积累的额度。验收应同时覆盖无背压、传输中途阻塞和持续拒收，逐笔核对字节、接收周期与消费者就绪事件。[发射循环](../../include/tma.h) · [Issue 2 的复现条件](002-ppu15-performance-model.md)
+- [ ] **P1，paired GEMM 输出写入的事务与时间尚未对齐。** 7.3 节同形状 BF16 用例用默认 profile 重放，AIU 开/关分别为 3,993/7,412 周期，均产生 53,248 B DRAM 读；内网摘要两者均为 36,864 B。差额 16,384 B 恰为输出 C 的大小。将两级冷写临时改为 forward，AIU 开启时读量降到 36,864 B，但下行写量为 131,072 B，耗时升至 8,813 周期。当前实现按冷写分配读取整行；上述对照定位了模拟读量差额，尚缺真机同次写事务以判定硬件策略。验收需逐层、分读写核对逻辑 payload、访问扇区、冷写读填充和脏行写回，区分 kernel 完成与最终回写的计数窗口，再比较开关两种模式的时间。不要仅凭读量吻合切换默认写策略。[冷写与事务粒度](../../include/memory.h) · [普通 store 入队](../../src/subpartition.cpp)
+
+### 8.1 TileLang PPU 官方示例重放
+
+在 `tilelang-for-sail@cd65f13d` 已构建的 PPU 环境中，从示例函数执行 `get_tir` 和 `lower_to_host_device_ir`，目标为 `ppu_15`。五组输入均成功导出 device TIR。将各自的 device JSON 交给 `d35106b` 的 `gtsim_tilelang.py` 和 Release `gtsim_ir`，使用默认 PPU profile 和 `--register-policy auto`。本节周期是模拟的整个 kernel 完成周期。[官方 GEMM](https://github.com/t-head/tilelang-for-sail/blob/cd65f13d/examples/ppu/gemm/ppu_example_gemm.py) · [官方 Flash Attention](https://github.com/t-head/tilelang-for-sail/blob/cd65f13d/examples/ppu/flash_attention/ppu_example_mha_fwd_bhsd.py)
+
+| 官方用例 | 编译参数 | 导入与流水结果 |
+| --- | --- | --- |
+| GEMM，BF16，AIU 开 / 关 | 按板测选择 M/N/K = 128/64/96，tile = 64/64/32，2 stages，128 线程，2 个 block | 810 / 954 个节点，3,993 / 7,412 周期。两种模式各自与对应仓内 paired fixture 的 DAG 和逐节点时间线逐字节相同 |
+| GEMM，默认 FP16 | 官方示例的 1024³，tile = 128/128/32，3 stages，128 线程 | 在首个 AIU load 的 FP16 目的指针处退出，诊断为 `expected bfloat16 intrinsic pointer` |
+| Flash Attention，非因果 / 因果 | B/H = 1/1，Q/KV 长度 = 128/256，head dim = 64，FP16；采用示例调优配置 128×128，2 stages，256 线程 | 两种均在 Q 的首个 AIU load 退出，诊断为 `expected AIU loads with explicit commit/wait`。均未生成流水 |
+
+- [ ] **P1，官方 FP16 搬运到矩阵计算的整条链路缺失。** Adaptor 给 AIU 及 swizzled fragment load 的指针解码默认传入 BF16，并对源类型另做 BF16 校验。官方 GEMM 的 TIR 明确给出 float16 指针和 FP16×FP16→FP32 的 `m16n16k16`。矩阵指令表也只登记 BF16 和 FP8 两项。应由 TIR 类型、访问宽度和目标指令表共同驱动 AIU、fragment、MMA 及结果转换。验收应覆盖本例的 FP16 路径，并保持已有 BF16/FP8 用例的地址、FLOP、输出类型与依赖正确。[Adaptor 类型表](../../scripts/gtsim_tilelang.py#L37) · [AIU 与 fragment 解码](../../scripts/gtsim_tilelang.py#L809) · [PPU 指令注册](../../src/device_profile.cpp#L147)
+- [ ] **P1，异步组解析依赖单个 load 注解，拒绝合法的官方 attention。** Q 的首个 load 没有 `no_implicit_async_commit_wait=1`，紧跟 `ptx_commit_group()`。同一 TIR 的 K/V load 带该注解，也有显式 commit。计算前可以看到 `ptx_wait_group(0)`、`ptx_wait_group(3)` 和 shared barrier。应按 lowering 后的组提交、等待深度和 CTA 同步构建依赖，对未闭合或无法解释的组给出诊断。验收覆盖前导单次 copy、循环内多组预取和多种 wait 深度，核对 QK、softmax、PV 各自读取的 tile 在发布时已经就绪。修复同步后还需通过同一 FP16 端到端用例。[Adaptor 注解校验](../../scripts/gtsim_tilelang.py#L1118) · [上游 AIU lowering](https://github.com/t-head/tilelang-for-sail/blob/cd65f13d/src/ppu/op/copy.cc#L1421)
+
+**一段可核对的 BF16 流水。** AIU 开启时，block 0 在第 30 周期发出首个搬运。首条 MMA（节点 78）的两条 fragment 数据前驱 62、70 分别于第 707、739 周期完成；同 warp 节点 74 于第 741 周期释放发射槽，MMA 在第 742 周期发射。此时 A 的下一段 K 搬运（节点 46，列偏移 32）仍在途，至第 749 周期完成。这一处计算与预取的重叠符合双缓冲依赖。AIU 开/关两份 DAG 共 5,640 条已声明边，逐条核对 A/I/R/D 对应事件与子节点发射周期，未发现提前发射。此检查不能检出构图阶段遗漏的边。
+
+### 8.2 与同实现板测的流量和周期对照
+
+为排除同名算子实现不同的影响，另从板测套件 `PPU-benchmark@e38d3fc` 的 `paired.workload("gemm_aiu_on"/"gemm_aiu_off")` 直接取 PrimFunc，以与板测相同的 pass 配置独立降低、导入、重放。两种模式各自与 8.1 节官方 BF16 示例的整份 `kernel.dag` 和 `timeline.tsv` 逐字节相同。由此确认两份源码在当前编译器下产生相同的模拟工作负载。板上实际运行的二进制、device TIR 哈希与 ACU 原始报告仍待归档。[板测源码及编译入口](https://github.com/wang-chonghao/PPU-benchmark/blob/e38d3fc/paired.py#L37-L83)
+
+| BF16 paired 的计量对象 | GTSim 默认配置 | 内网 ACU 摘要 | 能得出的结论 |
+| --- | ---: | ---: | --- |
+| 两个 block 的 A+B 输入请求字节 | 49,152 B；唯一地址 36,864 B | 两种模式 L2 `pipe_l1` 均为 768 × 64 B = 49,152 B | **逻辑输入请求量吻合**，B 被两个 block 各读一次 |
+| AIU 开启，源端事务 | 48 条 warp 级 AIU 节点共 576 笔，按 128 B 计 73,728 B | KVD 域 AIU 768 笔，按 64 B 计 49,152 B | 默认模型在这一段按更大的粒度占用带宽，折算字节多 50% |
+| LLC fabric 侧读，开 / 关 | 两者均有 53,248 B 从 CE 下送给 LLC 的读请求，含输出的冷写读填充 | 622 / 624 × 64 B，即 39,808 / 39,936 B | 模型应按输入读和写分配读分别报告，便于核对计数器口径 |
+| DRAM 读，开 / 关 | 53,248 / 53,248 B | 36,864 / 36,864 B | 两种均多 16,384 B，即 **44.4%** |
+| kernel 周期，开 / 关 | 3,993 / 7,412 | 此前摘要提及开为 3,264 周期；关缺同口径数 | 若 3,264 为同一次运行、同一时钟域的完整 kernel 周期，则开模式高估 **22.3%**。需原始报告确认计时窗口，真机开关加速比待核 |
+
+- [ ] **P1，源端事务与缓存行使用同一粒度，影响 AIU 的带宽占用。** 固定官方 BF16 的两份 DAG，只改隔离 profile 的 `cache_line_bytes` 为 64：AIU 开变成 768 笔、49,152 B，与 ACU 输入事务吻合；开/关周期变为 3,839/8,174，DRAM 仍各读 53,248 B。另保持 128 B、只把两级冷写改为 forward：开/关变为 8,813/12,232 周期，DRAM 各读 36,864 B，同时各写 131,072 B。**输入端事务、缓存行填充、输出写传输要分别建模与验收。** 建议用同一组对齐/跨扇区/部分写输入，检查每一级的请求次数、实际服务字节、合并数与完成周期。[事务字节与排队](../../include/memory.h#L684) · [搬运引擎扣减字节额度](../../include/tma.h#L84)
+
+### 8.3 DeepSeek V4.1 参考算子交叉检查
+
+以下使用仓内由同版本 TileLang 降低的 DeepSeek 参考 TIR，全部通过当前 CLI 重放。稀疏 attention 固定输入索引，128 项中有 109 个有效项、57 个不同的有效 KV 行，其余为 -1；运行时形状版 Sinkhorn 传入 `n=1`。[参考输入来源](../../tests/data/tilelang/deepseek_v41/README.md) · [地址、计算量与同步回归](../../tests/deepseek_v41.py)
+
+| 算子 | shape | 节点数 | 模拟周期 |
+| --- | --- | ---: | ---: |
+| FP8 激活量化 / FP4 量化反量化 | 32×128，分组 32 | 884 / 1,012 | 1,533 / 1,578 |
+| FP8 GEMM / FP4 权重 GEMM | M/N/K = 32/128/128 | 1,560 / 2,310 | 5,600 / 8,260 |
+| 稀疏 attention | 1 个 query，64 头，head dim 512，1,024 行 KV，top-k 128 | 26,938 | 140,780 |
+| mHC Sinkhorn，静态 / 运行时形状 | 1 token，4 streams，20 次迭代 | 各 692 | 各 4,134 |
+
+七份时间线合计 34,088 个节点、116,291 条已声明依赖边，均满足前驱指定事件先于后继发射。两个量化 GEMM 各有 64 条 FP8 MMA；稀疏 attention 有 2,048 条 BF16 MMA。它们覆盖了矩阵、向量、归约、shuffle、搬运与同步的组合。现有板测摘要未提供这七份输入对应二进制的端到端时间或逐指令时间线，因此这些周期用于回归，不能据此给出真机延迟误差。稀疏 attention 使用不同的 TIR，与 8.1 节导入失败的官方 dense Flash Attention 分开验收。

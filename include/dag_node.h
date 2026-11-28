@@ -171,12 +171,13 @@ enum class DataType {
     INT32,
     UINT32,
     INT64,
-    UINT64
+    UINT64,
+    FP64
 };
 
 inline DataType parse_element_type(std::string_view type) {
     constexpr std::pair<std::string_view, DataType> types[] = {
-        {"float16", DataType::FP16}, {"bfloat16", DataType::BF16}, {"float32", DataType::FP32},
+        {"float16", DataType::FP16}, {"bfloat16", DataType::BF16}, {"float32", DataType::FP32}, {"float64", DataType::FP64},
         {"float8_e4m3", DataType::FP8}, {"float8_e8m0fnu", DataType::FP8_E8M0},
         {"float4_e2m1fn", DataType::FP4_E2M1}, {"bool", DataType::BOOL},
         {"int8", DataType::INT8}, {"uint8", DataType::UINT8}, {"int16", DataType::INT16},
@@ -185,6 +186,13 @@ inline DataType parse_element_type(std::string_view type) {
     for (const auto& [name, dtype] : types)
         if (type == name) return dtype;
     throw std::invalid_argument("unsupported element type: " + std::string(type));
+}
+
+inline std::string element_type_name(DataType type) {
+    static const char* names[] = {"float16", "bfloat16", "float8_e4m3", "float32", "int8",
+        "float8_e8m0fnu", "float4_e2m1fn", "bool", "uint8", "int16", "uint16", "int32",
+        "uint32", "int64", "uint64", "float64"};
+    return names[static_cast<int>(type)];
 }
 
 inline int bytes_per_element(DataType type) {
@@ -198,6 +206,7 @@ inline int bytes_per_element(DataType type) {
         case DataType::INT32:
         case DataType::UINT32:
             return 4;
+        case DataType::FP64:
         case DataType::INT64:
         case DataType::UINT64:
             return 8;
@@ -223,12 +232,21 @@ struct MatrixWork {
     int m, n, k;
     DataType input, accumulator;
     int operand_a = -1, operand_b = -1;
+    bool logical_tile = false; // Otherwise this is one already-lowered instruction.
 };
 struct VectorWork {
     int elements;
     int reduction_axis = -1, reduction_length = 0;
     std::optional<DataType> result_type = std::nullopt;
     int conversion_pack = 0; // Elements per lane in the imported IR conversion. Zero means unspecified.
+    // Each range is an independent execution command (e.g. a logical row).
+    // Empty means a single range containing elements. Lowered warp commands
+    // have their own explicitly configured granularity, not a logical-row pad.
+    std::vector<int> execution_ranges{};
+    bool lowered = false;
+    // Optional command IDs for ranges that are representation pieces of the
+    // same execution. Their valid elements are summed before grain alignment.
+    std::vector<int> execution_groups{};
 };
 struct TransferWork {
     OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
@@ -261,6 +279,11 @@ public:
     int issue_interval = 0, result_latency = -1, read_latency = -1, batch_elements = 0;
     int service_elements_per_cycle = 0, service_tail_cycles = -1;
     double fu_service_cycles = 0;
+    int execution_elements = 0, execution_granularity = 1, matrix_quanta = 1;
+    int matrix_m = 0, matrix_n = 0, matrix_k = 0;
+    std::vector<int> matrix_accumulator_ready;
+    std::string cost_source, work_unit;
+    int flops_per_element = 0;
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
     bool bypass_kvd = false;

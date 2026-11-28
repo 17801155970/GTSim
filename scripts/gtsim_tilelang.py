@@ -20,7 +20,7 @@ import tempfile
 
 INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
-ELEMENT_BITS = {"bool": 8, "float16": 16, "bfloat16": 16, "float32": 32,
+ELEMENT_BITS = {"bool": 8, "float16": 16, "bfloat16": 16, "float32": 32, "float64": 64,
                 "float8_e4m3": 8, "float8_e8m0fnu": 8, "float4_e2m1fn": 4,
                 **{name: modulus.bit_length() - 1 for name, (modulus, _) in INTEGER_TYPES.items()}}
 ELEMENT_BYTES = {dtype: bits // 8 for dtype, bits in ELEMENT_BITS.items() if bits % 8 == 0}
@@ -30,7 +30,7 @@ COMPARE = {"tirx.LT", "tirx.LE", "tirx.GT", "tirx.GE", "tirx.EQ", "tirx.NE"}
 BIT_OPERATORS = {"tirx.bitwise_and": operator.and_, "tirx.bitwise_or": operator.or_,
                  "tirx.bitwise_xor": operator.xor, "tirx.shift_left": operator.lshift,
                  "tirx.shift_right": operator.rshift}
-FP32_CALLS = {"tirx.exp2": ("exp2", 1), "tirx.exp": ("exp", 1),
+FLOAT_CALLS = {"tirx.exp2": ("exp2", 1), "tirx.exp": ("exp", 1), "tirx.fma": ("fma", 3),
               "tl.abs2": ("abs", 1), "tl.max2": ("max", 2)}
 ALLREDUCE = re.compile(r"tl::AllReduce<tl::(Sum|Max|Min)Op,\s*(\d+),\s*(\d+),\s*(\d+)>::run")
 REDUCER_OP = {"Sum": "add", "Max": "max", "Min": "min"}
@@ -235,6 +235,10 @@ class Node:
     conversion_pack: int = 0
     matrix_shape: tuple = ()
     matrix_input: str = "bfloat16"
+    lowered_vector: bool = False
+    execution_ranges: tuple = ()
+    execution_groups: tuple = ()
+    logical_matrix: bool = False
 
 
 @dataclass
@@ -566,10 +570,17 @@ class Block:
                                                   ELEMENT_BYTES[node.dtype]), write)
         return n
 
+    def describe_vector(self, n, elements, active, result_dtype):
+        self.nodes[n].lowered_vector = True
+        self.nodes[n].result_dtype = result_dtype
+        self.nodes[n].detail.update(active_mask=hex(sum(1 << lane for lane in active)),
+                                   elements_per_lane=elements // len(active), execution_scope="warp_command")
+
     def compute_value(self, w, op, dtype, elements, operands, *, active, result_dtype=None, **detail):
         deps = {("D", p) for producers, _ in operands for p in producers}
         slots = [slot for _, reads in operands for slot in reads]
         n = self.add(w, op, tile=(0, 0, 1, elements, 0), dtype=dtype, deps=deps, detail=detail)
+        self.describe_vector(n, elements, active, result_dtype or dtype)
         self.registers(w, n, reads=slots)
         if (pressure := self.warps[w].pressure) is not None:
             pressure.use_temporaries(n, (producer for _, producer in deps))
@@ -611,9 +622,13 @@ class Block:
             return self.conditional_value(*args, dtype, width, w, env, short_circuit=True)
         if name in BIT_OPERATORS and len(args) == 2 and dtype in INTEGER_TYPES:
             return emit("shift" if name.startswith("tirx.shift_") else "bitwise", operands())
-        require(name in FP32_CALLS and len(args) == FP32_CALLS[name][1] and dtype == "float32",
+        require(name in FLOAT_CALLS and len(args) == FLOAT_CALLS[name][1] and
+                dtype in ({"float16", "float32"} if name in ("tirx.exp", "tirx.exp2") else
+                          {"float16", "bfloat16", "float32", "float64"}),
                 f"unsupported value call {name} ({dtype}) at IR#{ref}")
-        return emit(FP32_CALLS[name][0], operands())
+        require(all(dtype_shape(ir.data(arg)["dtype"])[0] == dtype for arg in args),
+                f"mixed-precision call {name} requires explicit casts")
+        return emit(FLOAT_CALLS[name][0], operands())
 
     def conditional_value(self, condition, then, otherwise, dtype, width, w, env, *, short_circuit):
         control = self.expression_operand(condition, w, env)
@@ -707,11 +722,16 @@ class Block:
             result_dtype = dtype
         elif kind in BINARY_VALUES:
             op, work_dtype = BINARY_VALUES[kind], dtype
-            require(op != "div" or dtype == "float32", f"unsupported {dtype} {op}")
+            require(op != "div" or dtype in {"float16", "bfloat16", "float32", "float64"}, f"unsupported {dtype} {op}")
             require(op not in ("idiv", "imod") or dtype in INTEGER_TYPES, f"unsupported {dtype} {op}")
             operands = [self.value(expr[key], dtype, width, w, env) for key in ("a", "b")]
         elif kind in COMPARE or kind in ("tirx.And", "tirx.Or", "tirx.Not"):
             op, work_dtype = ("compare" if kind in COMPARE else "bitwise"), "bool"
+            if kind in COMPARE:
+                work_dtype = dtype_shape(ir.data(expr["a"])["dtype"])[0]
+                require(dtype_shape(ir.data(expr["b"])["dtype"])[0] == work_dtype,
+                        "comparison operands require matching compute types")
+                result_dtype = "bool"
             keys = ("a",) if kind == "tirx.Not" else ("a", "b")
             operands = [self.expression_operand(expr[key], w, env) for key in keys]
         elif kind == "tirx.Shuffle":
@@ -730,7 +750,8 @@ class Block:
         if result_dtype:
             self.nodes[n].detail["to"] = result_dtype
             self.nodes[n].result_dtype = result_dtype
-            self.nodes[n].conversion_pack = width
+            if kind == "tirx.Cast":
+                self.nodes[n].conversion_pack = width
         return {n}, []
 
     def store(self, w, stmt, env):
@@ -758,6 +779,7 @@ class Block:
                 if self.ir.data(imm)["value"] == 0:
                     op = "clear"
             n = self.add(w, op, tile=(0, 0, 1, width * len(starts), 0), dtype=dtype)
+            self.describe_vector(n, width * len(starts), active, dtype)
             if not local:
                 producers = {n}
                 if pressure is not None:
@@ -1220,10 +1242,14 @@ def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0
                 row.extend((event, base + parent))
             if n.copy_destination_byte is not None:
                 row.extend(("copy", n.copy_destination_byte))
+            elif n.lowered_vector or n.execution_ranges or (n.result_dtype is not None and n.op not in ("cast", "cast_bf16")):
+                row.extend(("vector", n.result_dtype or n.dtype, n.conversion_pack,
+                            int(n.lowered_vector), len(n.execution_ranges), *n.execution_ranges,
+                            len(n.execution_groups), *n.execution_groups))
             elif n.result_dtype is not None:
                 row.extend(("convert", n.result_dtype, n.conversion_pack))
             elif n.matrix_shape:
-                row.extend(("matrix", *n.matrix_shape, n.matrix_input, n.dtype))
+                row.extend(("matrix_tile" if n.logical_matrix else "matrix", *n.matrix_shape, n.matrix_input, n.dtype))
             else:
                 row.append("-")
             row.append(",".join(f"{key}={value}" for key, value in sorted(n.detail.items())) or "-")
@@ -1412,6 +1438,7 @@ class TileLangArgumentParser(argparse.ArgumentParser):
 
 
 def record_simulation(manifest, output):
+    manifest["compute_costs"] = []
     estimate_fields = {"Register estimate logical bytes/thread": "logical_bytes_per_thread",
                        "Register estimate rounded bytes/block": "rounded_bytes_per_block",
                        "Register estimate effective bytes/block": "effective_bytes_per_block",
@@ -1420,6 +1447,41 @@ def record_simulation(manifest, output):
                        "Register estimate warp granularity bytes": "warp_granularity_bytes",
                        "Register estimate block granularity bytes": "block_granularity_bytes"}
     for line in output.splitlines():
+        if line.startswith("LLC/Fabric policy: "):
+            policy, *fields = line.removeprefix("LLC/Fabric policy: ").split()
+            manifest["fabric"] = dict(policy=policy, **dict(item.split("=",1) for item in fields))
+        if line.startswith("Fabric CE "):
+            endpoint, *fields = line.removeprefix("Fabric CE ").split()
+            manifest.setdefault("fabric_endpoints", {})[endpoint] = {
+                key: float(value) for key,value in (item.split("=",1) for item in fields)}
+        if line.startswith("Memory fabric drain cycle: "):
+            manifest["fabric_drain_cycle"] = int(line.partition(": ")[2])
+        if line.startswith("Compute cost "):
+            identity, *fields = line.removeprefix("Compute cost ").split()
+            cost = dict(zip(("resource", "operation", "dtype"), identity.split("/")))
+            for item in fields:
+                key, value = item.split("=", 1)
+                if key in {"valid", "executed", "grain", "rate", "tail", "II", "L", "read"}:
+                    value = int(value)
+                elif key == "service_cycles":
+                    value = float(value)
+                cost[key] = value
+            manifest["compute_costs"].append(cost)
+        if line.startswith("TSM port mode: "):
+            mode, bandwidth, latency = line.removeprefix("TSM port mode: ").split(", ")
+            manifest["shared_port"] = dict(mode=mode, bytes_per_cycle=int(bandwidth.split(": ")[1]),
+                                            fixed_latency=int(latency.split(": ")[1]))
+        if line.startswith("Cache flow "):
+            name, fields = line.removeprefix("Cache flow ").split(": ", 1)
+            inflight, writeback, blocked = [part.split("=", 1)[1] for part in fields.split(", ")]
+            manifest.setdefault("cache_flow", {})[name] = dict(
+                inflight=dict(zip(("limit", "peak", "current"), map(int, inflight.split("/")))),
+                writeback_bytes=dict(zip(("limit", "peak", "current"), map(int, writeback.split("/")))),
+                blocked_cycles=dict(zip(("inflight_full", "writeback", "ingress_full"), map(int, blocked.split("/")))))
+        if line.startswith("Device: ") and ", block placement: " in line:
+            manifest["block_placement"] = line.split(", block placement: ")[1].split(",")[0]
+        if line.startswith("TSM requests per cycle per read/write port: "):
+            manifest["shared_requests_per_cycle"] = int(line.split(": ")[1].split()[0])
         if line.startswith("Profile: "):
             path = Path(line.split(": ", 1)[1])
             manifest["profile"] = dict(path=str(path), text=path.read_text(), sha256=file_digest(path))
@@ -1489,11 +1551,12 @@ def main():
     parser.add_argument("--timeline", type=Path, help="save simulated node issue/read/completion cycles")
     parser.add_argument("--timeline-blocks", help="only write these comma-separated CTA IDs to the timeline")
     parser.add_argument("--residency", type=Path, help="save CU admission and retirement events")
+    parser.add_argument("--fabric-trace", type=Path, help="save per-cycle CE fabric demands and byte grants")
     parser.add_argument("--report", type=Path, help="save reproducible run inputs, profile, cache results, and status")
     parser.add_argument("--inputs", type=Path, help="JSON by parameter name with integer scalars and flat read-only tensors")
     args = parser.parse_args()
     other_paths = [p for p in (args.device_json, args.inputs, args.dag, args.timeline,
-                               args.backend_report, args.residency) if p]
+                               args.backend_report, args.residency, args.fabric_trace) if p]
     safe_report = safe_report_path(args.report, other_paths)
     opener = gzip.open if args.device_json.suffix == ".gz" else open
     manifest = dict(status="failed", returncode=1, jobs=args.jobs)
@@ -1554,7 +1617,7 @@ def main():
         binary = args.sim or shutil.which("gtsim_ir", path=str(Path(__file__).resolve().parent)) or "gtsim_ir"
         command = [binary]
         for option, argument in (("--timeline", args.timeline), ("--timeline-blocks", args.timeline_blocks),
-                                 ("--residency", args.residency)):
+                                 ("--residency", args.residency), ("--fabric-trace", args.fabric_trace)):
             if argument:
                 command.extend((option, str(argument)))
         with tempfile.TemporaryFile(mode="w+b") as stream:

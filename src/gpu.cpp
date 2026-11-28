@@ -46,6 +46,47 @@ static bool enqueue_forward_to_destination_sram(
     return true;
 }
 
+void GPU::dispatch_blocks(int cycle) {
+    for (auto it = pending_blocks.begin(); it != pending_blocks.end();) {
+        int block = it->first;
+        auto* original = sms[it->second];
+        auto& nodes = original->tb_to_nodes.at(block);
+        int hint = -1;
+        for (auto* node : nodes) if (node->placement_hint >= 0) hint = node->placement_hint;
+        SM* target = nullptr;
+        for (int offset = 0; offset < num_sms; ++offset) {
+            auto* candidate = sms[(next_dispatch_cu + offset) % num_sms];
+            if (hint >= 0 && candidate->sm_id != hint) continue;
+            if (!candidate->tb_dispatch_ready.empty() && candidate->tb_dispatch_ready.front() > cycle) continue;
+            candidate->requirements[block] = original->requirements.at(block);
+            if (candidate->fits(block)) { target = candidate; break; }
+        }
+        if (!target) { ++it; continue; }
+        if (target != original) {
+            target->tb_to_nodes[block] = nodes;
+            target->tb_remaining_count[block] = static_cast<int>(nodes.size());
+            for (auto* node : nodes) {
+                auto* old = node_id_to_sp->at(node->id)->sp_scheduler;
+                old->block_nodes.erase(block);
+                old->node_dict.erase(node->id);
+                auto* sp = target->sps[node->warp_id % target->sps.size()];
+                sp->sp_scheduler->node_dict[node->id] = node;
+                sp->sp_scheduler->block_nodes[block][node->warp_id].push_back(node);
+                node_id_to_sp->at(node->id) = sp;
+                node_id_to_sm->at(node->id) = node->sm_id = target->sm_id;
+                target->node_id_to_tb_id[node->id] = block;
+                original->node_id_to_tb_id.erase(node->id);
+            }
+            original->tb_to_nodes.erase(block);
+            original->tb_remaining_count.erase(block);
+        }
+        target->admit(block, cycle);
+        if (!target->tb_dispatch_ready.empty()) target->tb_dispatch_ready.pop_front();
+        next_dispatch_cu = (target->sm_id + 1) % num_sms;
+        it = pending_blocks.erase(it);
+    }
+}
+
 void GPU::step(int current_cycle) {
     // Step from memory toward the CU so lower-level completions return through
     // each cache before ordinary node completions reach the scheduler.
@@ -56,7 +97,11 @@ void GPU::step(int current_cycle) {
         completed.insert(completed.end(), local.begin(), local.end());
     };
     step_cache(*l2);
-    for (auto& cache : local_caches) step_cache(*cache);
+    // Rotate admission order when finite LLC ingress capacity is contested.
+    for (size_t i = 0; i < local_caches.size(); ++i) {
+        auto index = l2->fabric ? (i + current_cycle) % local_caches.size() : i;
+        step_cache(*local_caches[index]);
+    }
     for (auto& cache : kvd_caches) step_cache(*cache);
     for (int node_id : completed) {
         if (node_id_to_sp && node_id >= 0 &&
@@ -174,6 +219,7 @@ void GPU::step(int current_cycle) {
             sm_inst->step(current_cycle, cache_by_cu[sm_inst->sm_id]);
         }
     }
+    dispatch_blocks(current_cycle);
 }
 
 } // namespace GTSim

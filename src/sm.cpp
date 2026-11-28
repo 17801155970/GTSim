@@ -4,12 +4,18 @@
 
 namespace GTSim {
 
-bool SM::admit(int tb, int cycle) {
+bool SM::fits(int tb) const {
     const auto& need = requirements.at(tb);
     if (static_cast<int>(resident_tb_ids.size()) >= max_resident_tbs ||
         need.warps > capacity.warps - used.warps ||
         need.register_bytes > capacity.register_bytes - used.register_bytes ||
         need.shared_bytes > capacity.shared_bytes - used.shared_bytes) return false;
+    return true;
+}
+
+bool SM::admit(int tb, int cycle) {
+    if (!fits(tb)) return false;
+    const auto& need = requirements.at(tb);
     used.warps += need.warps;
     used.register_bytes += need.register_bytes;
     used.shared_bytes += need.shared_bytes;
@@ -35,7 +41,7 @@ void SM::initialize_tb_scheduler(const std::vector<DAGNode*>& all_nodes) {
 
     // Dispatch first R TBs as resident
     for (int tb : all_tb_ids) {
-        if (!admit(tb)) waiting_tb_queue.push(tb);
+        if (dynamic_blocks || !admit(tb)) waiting_tb_queue.push(tb);
     }
     tb_dispatch_ready.clear();
 }

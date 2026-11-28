@@ -39,11 +39,14 @@ target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(fabric_tests tests/fabric.cpp)
+  target_link_libraries(fabric_tests PRIVATE gtsim_core)
+  add_test(NAME dynamic_ce_fabric COMMAND fabric_tests)
   add_executable(portability_tests tests/portability.cpp $<TARGET_OBJECTS:gtsim_gemm_graph>)
   target_link_libraries(portability_tests PRIVATE gtsim_core)
   target_include_directories(portability_tests PRIVATE workloads/gemm)
   add_test(NAME architecture_portability COMMAND portability_tests)
-  foreach(scenario dynamic_collectives write_miss_policy local_cache_fabric global_payload_service global_payload_replay effective_cache_ranges partial_writeback copy_backpressure kvd_cache_hierarchy work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
+  foreach(scenario shared_duplex_budget repeated_writeback_batches bounded_cache_flow shared_request_rate dynamic_block_dispatch dynamic_collectives write_miss_policy local_cache_fabric global_payload_service global_payload_replay effective_cache_ranges partial_writeback copy_backpressure kvd_cache_hierarchy work_validation cooperative_timing slot_reuse destination_port ppu_gemm_dependencies
                    dram_service fu_arbitration output_write_timing issue_release_timing tsm_bank_words)
     add_test(NAME ${scenario} COMMAND portability_tests ${scenario})
   endforeach()
@@ -51,6 +54,12 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME tilelang_fabric_trace
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/fabric_cli.py $<TARGET_FILE:gtsim_ir>)
+    add_test(NAME ppu_parameter_sources
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue7_parameters.py $<TARGET_FILE:gtsim_ir>)
+    add_test(NAME ppu_compute_costs
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue7_compute.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_device_ir
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_ir.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_pointwise_ir

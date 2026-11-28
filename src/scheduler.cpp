@@ -271,7 +271,7 @@ static int ceil_div(int numerator, int denominator) {
 static int compute_total_subops(const DAGNode* node, const Pipeline* pipe,
                                 const L2Cache* l2) {
     if (std::holds_alternative<MatrixWork>(node->work)) {
-        return 1;
+        return node->matrix_quanta;
     }
     if (is_l2_dram_op(node)) {
         int count = l2->get_subop_count(*node);
@@ -372,13 +372,15 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     }
     if (node->issue_interval > 0) issue_span_override = node->issue_interval;
     int selected = pipe->work_rate
-        ? pipe->issue_work(node->id, current_cycle, std::get<VectorWork>(node->work).elements,
+        ? pipe->issue_work(node->id, current_cycle, node->execution_elements,
                            node->service_elements_per_cycle, node->service_tail_cycles, &node->fu_service_cycles)
         : pipe->issue_node(node->id, subop_index, current_cycle, issue_span_override,
                            node->result_latency, instance, &node->fu_service_cycles);
     if (subop_index == 0) node->first_fu_instance = selected;
     if (node->total_transactions > 1 && pipe->instances->multiple())
         node->batch_fu_instances.push_back(selected);
+    if (!node->matrix_accumulator_ready.empty())
+        node->matrix_accumulator_ready[subop_index % node->matrix_accumulator_ready.size()] = current_cycle + node->result_latency;
     if (schedule_policy != SchedulePolicy::Component && is_memory_op(node) && node->setup_latency > 0) {
         int idx = memory_op_index(node);
         if (idx >= 0) {
@@ -392,6 +394,9 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
             delay = node->setup_latency;
         }
         node->ready_cycle = current_cycle + delay;
+        if (!node->matrix_accumulator_ready.empty())
+            node->ready_cycle = std::max(node->ready_cycle,
+                node->matrix_accumulator_ready[node->next_transaction_index % node->matrix_accumulator_ready.size()]);
         enqueue_ready(node);
     } else {
         node->issue_done = true;

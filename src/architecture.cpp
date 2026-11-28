@@ -35,6 +35,23 @@ Architecture::Architecture() {
         instructions.emplace(op, InstructionModel{OpType::COMPUTE, "SFU"});
 }
 
+InstructionModel Architecture::instruction_model(const std::string& mnemonic) const {
+    auto model = instructions.at(mnemonic);
+    if (model.use_matrix_cost) {
+        auto found = matrix_costs.find({model.input, model.accumulator});
+        if (found == matrix_costs.end())
+            throw std::invalid_argument("missing matrix cost for " + mnemonic);
+        const auto& cost = found->second;
+        if (model.m != cost.m || model.n != cost.n || model.k != cost.k)
+            throw std::invalid_argument("cube shape does not match instruction encoding: " + mnemonic);
+        model.issue_interval = cost.ii;
+        model.result_latency = cost.latency;
+        model.read_latency = cost.read_latency;
+        model.cost_source = cost.source;
+    }
+    return model;
+}
+
 void Architecture::bind(DAGNode& node) const {
     auto reject = [&](const std::string& reason) {
         throw std::invalid_argument(name + ": node " + std::to_string(node.id) + " (" +
@@ -42,7 +59,9 @@ void Architecture::bind(DAGNode& node) const {
     };
     auto found = instructions.find(node.op);
     if (found == instructions.end()) reject("unsupported instruction or access path");
-    const auto& model = found->second;
+    const auto resolved = found->second.use_matrix_cost
+        ? std::optional<InstructionModel>(instruction_model(node.op)) : std::nullopt;
+    const auto& model = resolved ? *resolved : found->second;
     if (!model.types.count(node.data_type)) reject("unsupported element type");
     if (!node.pipeline_type.empty() && node.pipeline_type != model.pipeline)
         reject("pipeline does not match instruction model");
@@ -69,6 +88,11 @@ void Architecture::bind(DAGNode& node) const {
     node.batch_elements = model.batch_elements;
     node.service_elements_per_cycle = model.service_elements_per_cycle;
     node.service_tail_cycles = model.service_tail_cycles;
+    node.execution_elements = 0;
+    node.execution_granularity = 1;
+    node.matrix_quanta = 1;
+    node.matrix_accumulator_ready.clear();
+    node.cost_source.clear(); node.work_unit.clear(); node.flops_per_element = 0;
     const bool copy = model.operation == OpType::CP_DRAM2SRAM_TMA || model.operation == OpType::CP_SRAM2DRAM_TMA;
     if ((copy || model.operation == OpType::BARRIER) && model.participants != 1)
         reject("collective command needs an explicit barrier and a single issuing warp");
@@ -79,13 +103,41 @@ void Architecture::bind(DAGNode& node) const {
     if (matrix) {
         if (!std::holds_alternative<std::monostate>(node.work) &&
             !std::holds_alternative<MatrixWork>(node.work)) reject("matrix instruction requires MatrixWork");
-        if (model.m <= 0 || model.n <= 0 || model.k <= 0) reject("missing matrix m/n/k encoding");
-        MatrixWork expected{model.m, model.n, model.k, model.input, model.accumulator};
-        if (std::holds_alternative<std::monostate>(node.work)) node.work = expected;
-        auto* work = std::get_if<MatrixWork>(&node.work);
-        if (!work || work->m != expected.m || work->n != expected.n || work->k != expected.k ||
-            work->input != expected.input || work->accumulator != expected.accumulator)
-            reject("unsupported matrix shape or precision");
+        auto* logical = std::get_if<MatrixWork>(&node.work);
+        if (logical && logical->logical_tile) {
+            if (node.op != "ppu15.matrix_tile") reject("logical tile requires matrix_tile instruction");
+            auto cost = matrix_costs.find({logical->input,logical->accumulator});
+            if (cost == matrix_costs.end() || node.data_type != logical->accumulator)
+                reject("unsupported logical matrix precision");
+            const auto& c = cost->second;
+            if (c.m<=0 || c.n<=0 || c.k<=0 || c.ii<=0 || c.latency<=0 || c.read_latency<0 || c.read_latency>c.latency)
+                reject("invalid logical matrix cost");
+            if (logical->m < 0 || logical->n < 0 || logical->k < 0) reject("negative matrix extent");
+            auto ceil = [](int size,int grain) { return size ? 1LL+(size-1)/grain : 0LL; };
+            auto mn = ceil(logical->m,c.m)*ceil(logical->n,c.n);
+            auto depth = ceil(logical->k,c.k);
+            if (mn && depth > std::numeric_limits<int>::max()/mn) reject("matrix quantum count exceeds model range");
+            auto count = mn*depth;
+            node.matrix_quanta = static_cast<int>(count);
+            node.matrix_m=c.m; node.matrix_n=c.n; node.matrix_k=c.k;
+            node.issue_interval=c.ii; node.result_latency=c.latency; node.read_latency=c.read_latency;
+            node.cost_source=c.source; node.work_unit="flop";
+            // K steps share accumulators. Interleave independent MN fragments,
+            // but never reuse one before its preceding result is available.
+            if (count) node.matrix_accumulator_ready.assign(static_cast<size_t>(mn),0);
+            else { node.op_type=OpType::BARRIER; node.result_latency=1; }
+        } else {
+            if (model.m <= 0 || model.n <= 0 || model.k <= 0) reject("missing matrix m/n/k encoding");
+            MatrixWork expected{model.m, model.n, model.k, model.input, model.accumulator};
+            if (std::holds_alternative<std::monostate>(node.work)) node.work = expected;
+            auto* work = std::get_if<MatrixWork>(&node.work);
+            if (!work || work->m != expected.m || work->n != expected.n || work->k != expected.k ||
+                work->input != expected.input || work->accumulator != expected.accumulator)
+                reject("unsupported matrix shape or precision");
+            node.matrix_m=model.m; node.matrix_n=model.n; node.matrix_k=model.k;
+            node.cost_source=model.cost_source.empty() ? "lowered_instruction_profile" : model.cost_source;
+            node.work_unit="flop";
+        }
     } else if (model.operation == OpType::COMPUTE) {
         if (std::holds_alternative<std::monostate>(node.work))
             node.work = VectorWork{node.tile.element_count()};
@@ -99,7 +151,7 @@ void Architecture::bind(DAGNode& node) const {
         if (work->conversion_pack < 0 || (work->conversion_pack &&
             (!work->result_type || work->elements % work->conversion_pack != 0)))
             reject("invalid per-lane conversion pack");
-        if (work->result_type) {
+        if (work->result_type && (node.op == "ppu15.cast" || node.op == "ppu15.cast_bf16")) {
             auto timing = conversions.find({node.data_type, *work->result_type, work->conversion_pack});
             if (timing != conversions.end()) {
                 const auto& override = timing->second;
@@ -117,6 +169,49 @@ void Architecture::bind(DAGNode& node) const {
         if ((axis == -1 && work->reduction_length != 0) ||
             (axis >= 0 && (work->reduction_length <= 0 || work->reduction_length > node.tile.dim(axis) ||
                            work->reduction_length > work->elements))) reject("invalid reduction_length");
+        if (!compute_costs.empty() && work_rate) {
+            auto op = node.op.substr(node.op.find('.')+1);
+            if (op == "cast_bf16") op="cast";
+            auto input=element_type_name(node.data_type), output=element_type_name(work->result_type.value_or(node.data_type));
+            const ComputeCost* cost=nullptr;
+            for (const auto& src : {input,std::string("*")}) {
+                for (const auto& dst : {output,std::string("*")}) {
+                    for (int pack : {work->conversion_pack,0}) {
+                        auto entry=compute_costs.find({op,src,dst,pack});
+                        if (entry != compute_costs.end()) { cost=&entry->second; break; }
+                    }
+                    if (cost) break;
+                }
+                if (cost) break;
+            }
+            if (!cost) reject("missing compute cost for " + input + " -> " + output);
+            if (cost->rate<=0 || cost->granularity<=0 || cost->lowered_granularity<=0 || cost->tail<0 ||
+                !work_rate_pipelines.count(cost->pipeline)) reject("invalid compute cost");
+            if (!node.pipeline_type.empty() && node.pipeline_type != cost->pipeline) reject("cost pipeline mismatch");
+            node.execution_pipeline=cost->pipeline;
+            node.service_elements_per_cycle=cost->rate;
+            node.service_tail_cycles=cost->tail;
+            node.execution_granularity=work->lowered ? cost->lowered_granularity : cost->granularity;
+            node.cost_source=cost->source;
+            node.work_unit=cost->unit; node.flops_per_element=cost->flops;
+        }
+        std::int64_t valid=0, executed=0;
+        std::map<int,std::int64_t> groups;
+        if (!work->execution_groups.empty() && work->execution_groups.size()!=work->execution_ranges.size())
+            reject("execution group count does not match ranges");
+        auto add_range=[&](int group,int extent) {
+            if (extent <= 0) reject("nonpositive vector execution range");
+            if (group < 0) reject("negative vector execution group");
+            valid+=extent;
+            groups[group]+=extent;
+        };
+        if (work->execution_ranges.empty()) add_range(0,work->elements);
+        else for (size_t i=0;i<work->execution_ranges.size();++i)
+            add_range(work->execution_groups.empty() ? static_cast<int>(i) : work->execution_groups[i],work->execution_ranges[i]);
+        for (const auto& [group,extent] : groups)
+            executed+=(1+(extent-1)/node.execution_granularity)*node.execution_granularity;
+        if (valid != work->elements || executed > std::numeric_limits<int>::max()) reject("invalid vector execution ranges");
+        node.execution_elements=static_cast<int>(executed);
     } else if ((model.operation >= OpType::LD_SRAM2REG && model.operation <= OpType::CP_SRAM2TMEM) ||
                model.operation == OpType::TCGEN05_LD || model.operation == OpType::TCGEN05_ST) {
         if (std::holds_alternative<std::monostate>(node.work)) node.work = TransferWork{model.operation};

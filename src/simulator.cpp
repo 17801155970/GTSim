@@ -28,16 +28,29 @@ void Simulator::print_configuration(bool verbose) {
     for (const auto& block : dag->block_resources) launched_warps += block.second.warps;
     *output_stream << "Launched warps across all blocks: " << launched_warps << "\n";
     *output_stream << "Device: " << config.architecture.name;
+    *output_stream << ", block placement: " << (config.architecture.dynamic_blocks ? "dynamic" : "fixed");
     if (config.schedule_policy == SchedulePolicy::Component)
         *output_stream << ", execution: CU component queues\n";
     else
         *output_stream << ", schedulers/CU: " << config.architecture.schedulers_per_cu << "\n";
     for (const auto& [name, count] : config.architecture.fu_instances)
         *output_stream << name << " instances/CU: " << count << "\n";
-    for (const auto& [name, model] : config.architecture.instructions) {
-        if (model.issue_interval > 0 || model.result_latency >= 0)
+    if (const auto* port = simulated_gpu->l2->fabric.get())
+        *output_stream << "LLC/Fabric policy: ce_equal direction=equal_ready queue=oldest_ready"
+                       << " unit=bytes_per_core_cycle scope=device_shared total=" << port->total
+                       << " ce_read=" << port->read_cap << " ce_write=" << port->write_cap
+                       << " global_write=" << port->global_write_cap << " propagation=" << port->latency
+                       << " source=" << config.architecture.fabric_source << "\n";
+    for (const auto& entry : config.architecture.instructions) {
+        const auto& name = entry.first;
+        const auto model = config.architecture.instruction_model(name);
+        if (model.issue_interval > 0 || model.result_latency >= 0) {
             *output_stream << name << " on " << model.pipeline << ": II=" << model.issue_interval
-                           << " cycles/batch, L=" << model.result_latency << " cycles from issue\n";
+                           << " cycles/batch, L=" << model.result_latency << " cycles from issue";
+            if (!model.cost_source.empty())
+                *output_stream << ", operand-read=" << model.read_latency << ", source=" << model.cost_source;
+            *output_stream << "\n";
+        }
         if (model.service_elements_per_cycle > 0)
             *output_stream << name << " on " << model.pipeline << ": "
                            << model.service_elements_per_cycle << " elements/core cycle/CU\n";
@@ -59,6 +72,13 @@ void Simulator::print_configuration(bool verbose) {
                        << config.architecture.local_cache.fabric_read_bytes_per_cycle << " bytes/core cycle (0 = unlimited)\n"
                        << "SIMD width: " << config.simd_width << " elements/core cycle/CU\n"
                        << "SFU width: " << config.sfu_width << " elements/core cycle/CU\n";
+        *output_stream << "TSM requests per cycle per read/write port: "
+                       << config.architecture.shared_requests_per_cycle << " (0 = byte bandwidth only)\n";
+        *output_stream << "TSM port mode: " << (config.architecture.shared_duplex_budget ? "shared" : "independent")
+                       << ", bytes/cycle: " << config.sram_bandwidth_bytes_per_cycle
+                       << ", enqueue-to-service fixed latency: " << config.sram_latency_cycles << "\n"
+                       << "LD/ST frontend: batch=" << config.ls_throughput_bytes << " bytes, width=" << config.ls_width_bytes
+                       << " bytes/cycle, tail=" << config.ls_latency_cycles << " cycles (before TSM enqueue)\n";
         if (kvd.cus_per_cache > 0)
             *output_stream << "KVD: " << kvd.capacity_bytes << " bytes per instance, "
                            << kvd.cus_per_cache << " CU(s) per instance, "
@@ -169,15 +189,17 @@ bool Simulator::run(int max_cycles, bool verbose) {
         cycle = std::max(0, config.startup_delay_cycles - 1);
     }
 
-    while (cycle < max_cycles && completed_node_count < dag->nodes.size()) {
+    while (cycle < max_cycles && (completed_node_count < dag->nodes.size() || simulated_gpu->fabric_pending())) {
         step();
+        if (kernel_completion_cycle < 0 && completed_node_count == dag->nodes.size())
+            kernel_completion_cycle = cycle;
         if (verbose && cycle % 10000 == 0) {
             *output_stream << "Progress: cycle " << cycle << "\n";
         }
 
     }
 
-    if (completed_node_count == dag->nodes.size()) {
+    if (completed_node_count == dag->nodes.size() && !simulated_gpu->fabric_pending()) {
         print_statistics(verbose);
         print_results();
         return true;
@@ -1065,16 +1087,45 @@ void Simulator::print_results() {
     std::int64_t matrix_instructions = 0, flops = 0, vector_elements = 0, logical_bytes = 0, output_bytes = 0;
     std::size_t issued_nodes = 0;
     std::map<OpType, std::int64_t> transfer_bytes;
+    struct CostTotals { std::int64_t valid=0, executed=0; double service=0; };
+    std::map<std::string,CostTotals> costs;
     std::map<std::pair<std::string, int>, std::uint64_t> source_requests;
     for (const auto* node : dag->nodes) {
         issued_nodes += node->issue_cycle >= 0;
+        const int leader = node->issue_group_leader_warp >= 0 ? node->issue_group_leader_warp :
+                           node->warp_id - node->warp_id % node->participants;
+        const bool owns_work = node->warp_id == leader;
         if (node->global_request_bytes)
             source_requests[{node->op, node->matrix_id}] += node->global_request_bytes;
+        if (node->finished && owns_work && !node->cost_source.empty()) {
+            std::ostringstream key;
+            key << node->execution_pipeline << '/' << node->op << '/' << element_type_name(node->data_type);
+            std::int64_t valid=0, executed=0;
+            if (const auto* v=std::get_if<VectorWork>(&node->work)) {
+                key << "->" << element_type_name(v->result_type.value_or(node->data_type))
+                    << " unit=" << node->work_unit << " grain=" << node->execution_granularity
+                    << " scope=" << (v->lowered ? "warp_command" : "logical_range")
+                    << " rate=" << node->service_elements_per_cycle << " tail=" << node->service_tail_cycles;
+                int multiplier=std::max(1,node->flops_per_element);
+                valid=std::int64_t(v->elements)*multiplier; executed=std::int64_t(node->execution_elements)*multiplier;
+                if (node->work_unit == "exchange") {
+                    valid=(v->elements+node->execution_granularity-1)/node->execution_granularity;
+                    executed=node->execution_elements/node->execution_granularity;
+                }
+            } else if (const auto* m=std::get_if<MatrixWork>(&node->work)) {
+                key << " input=" << element_type_name(m->input) << " unit=flop shape="
+                    << node->matrix_m << 'x' << node->matrix_n << 'x' << node->matrix_k
+                    << " II=" << node->issue_interval << " L=" << node->result_latency
+                    << " read=" << node->read_latency;
+                valid=2LL*m->m*m->n*m->k;
+                executed=2LL*node->matrix_quanta*node->matrix_m*node->matrix_n*node->matrix_k;
+            }
+            key << " source=" << node->cost_source;
+            auto& total=costs[key.str()]; total.valid+=valid; total.executed+=executed; total.service+=node->fu_service_cycles;
+        }
         if (auto work = std::get_if<MatrixWork>(&node->work); node->finished && work) {
-            int leader = node->issue_group_leader_warp >= 0 ? node->issue_group_leader_warp :
-                         node->warp_id - node->warp_id % node->participants;
-            if (node->warp_id == leader) {
-                ++matrix_instructions;
+            if (owns_work) {
+                matrix_instructions += node->matrix_quanta;
                 flops += 2LL * work->m * work->n * work->k;
             }
         } else if (auto work = std::get_if<VectorWork>(&node->work); node->finished && work) {
@@ -1129,6 +1180,9 @@ void Simulator::print_results() {
     }
     *output_stream << "Matrix instructions: " << matrix_instructions << ", FLOP: " << flops
                    << ", vector elements: " << vector_elements << ", logical transfer bytes: " << logical_bytes << "\n";
+    for (const auto& [key,total] : costs)
+        *output_stream << "Compute cost " << key << " valid=" << total.valid << " executed=" << total.executed
+                       << " service_cycles=" << total.service << '\n';
     if (config.workload_type == WorkloadType::PPU_GEMM || config.workload_type == WorkloadType::PPU_DEVICE_IR) {
         *output_stream << "Logical bytes (AIU to TSM / TSM to registers / output store): "
                        << transfer_bytes[OpType::CP_DRAM2SRAM_TMA] << " / "
@@ -1157,24 +1211,50 @@ void Simulator::print_results() {
                        << ", read lookup/hit bytes: " << cache.read_lookup_bytes
                        << '/' << cache.read_hit_bytes << "\n";
     };
+    auto flow_stats = [&](const std::string& name, const L2Cache& cache) {
+        if (!config.architecture.charge_global_payload_bytes) return;
+        *output_stream << "Cache flow " << name << ": inflight limit/peak/current="
+                       << cache.inflight_limit << '/' << cache.peak_requests << '/' << cache.outstanding_requests
+                       << ", writeback byte limit/peak/current=" << cache.writeback_limit_bytes << '/'
+                       << cache.peak_writeback_bytes << '/' << cache.writeback_bytes
+                       << ", inflight-full/writeback-blocked/ingress-full cycles=" << cache.inflight_full_cycles << '/'
+                       << cache.writeback_blocked_cycles << '/' << cache.ingress_full_cycles << '\n';
+    };
     *output_stream << "Cache initial state: cold\n";
     for (size_t i = 0; i < simulated_gpu->kvd_caches.size(); ++i) {
         *output_stream << "KVD cache " << i;
         cache_stats(*simulated_gpu->kvd_caches[i]);
+        flow_stats("KVD " + std::to_string(i), *simulated_gpu->kvd_caches[i]);
     }
     for (size_t i = 0; i < simulated_gpu->local_caches.size(); ++i) {
         *output_stream << "Local cache " << i;
         cache_stats(*simulated_gpu->local_caches[i]);
+        flow_stats("CE " + std::to_string(i), *simulated_gpu->local_caches[i]);
     }
     *output_stream << "Device cache";
     cache_stats(*simulated_gpu->l2);
+    flow_stats("LLC", *simulated_gpu->l2);
+    if (const auto* port = simulated_gpu->l2->fabric.get()) {
+        const auto precision = output_stream->precision();
+        *output_stream << std::setprecision(12);
+        for (size_t ce = 0; ce < port->stats.size(); ++ce) {
+            const auto& s = port->stats[ce];
+            *output_stream << "Fabric CE " << ce << " read_bytes=" << s.read_bytes << " write_bytes=" << s.write_bytes
+                           << " active_cycles=" << s.active_cycles << " wait_cycles=" << s.wait_cycles
+                           << " blocked_cycles=" << s.blocked_cycles
+                           << " average_bytes_per_cycle=" << (cycle ? (s.read_bytes+s.write_bytes)/cycle : 0) << "\n";
+        }
+        *output_stream << "Memory fabric drain cycle: " << cycle << "\n";
+        output_stream->precision(precision);
+    }
     if (all_stores_started && last_store_start >= 0)
         *output_stream << "Last logical output store start cycle: " << last_store_start << "\n";
     if (all_store_transactions_issued && last_store_transactions >= 0)
         *output_stream << "Last output write transaction accepted by cache cycle: "
                        << last_store_transactions << "\n";
     if (finished == static_cast<int>(dag->nodes.size()))
-        *output_stream << "Kernel completion cycle (all nodes retired): " << cycle << "\n";
+        *output_stream << "Kernel completion cycle (all nodes retired): "
+                       << (kernel_completion_cycle >= 0 ? kernel_completion_cycle : cycle) << "\n";
     *output_stream << "Total cycles: " << total_cycles << "\n";
     *output_stream << "Finished: " << finished << "/" << dag->nodes.size() << "\n";
     *output_stream << "Nodes planned/issued/retired: " << dag->nodes.size() << '/' << issued_nodes << '/' << finished << "\n";

@@ -2,6 +2,7 @@
 #define MEMORY_H
 
 #include "dag_node.h"
+#include "shared_bandwidth.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -10,6 +11,7 @@
 #include <iostream>
 #include <array>
 #include <list>
+#include <memory>
 #include <limits>
 #include <optional>
 #include <tuple>
@@ -27,6 +29,8 @@ inline int transfer_cycles(int bytes, std::int64_t bytes_per_cycle) {
 // Memory subsystem (SRAM) with queues and bandwidth modeling
 class Memory {
 public:
+    int requests_per_cycle = 1;
+    bool shared_duplex_budget = false;
     int memory_latency;
     int memory_bandwidth;
     int memory_queue_depth;
@@ -105,6 +109,23 @@ public:
     }
 
 private:
+    double read_service_end = 0, write_service_end = 0, shared_service_end = 0;
+    double read_request_next = 0, write_request_next = 0;
+
+    int reserve_port(int bytes, int bandwidth, int cycle, int penalty, bool write) {
+        auto& service = write ? write_service_end : read_service_end;
+        auto& request = write ? write_request_next : read_request_next;
+        double start = std::max(double(cycle + memory_latency), service);
+        if (requests_per_cycle > 0) start = std::max(start, request);
+        if (shared_duplex_budget) start = std::max(start, shared_service_end);
+        // FIFO reservation across both directions: finite accepted requests
+        // cannot be overtaken by future traffic. Direction caps still apply.
+        const int rate = shared_duplex_budget ? std::min(bandwidth, memory_bandwidth) : bandwidth;
+        service = start + double(bytes) / rate + penalty;
+        if (shared_duplex_budget) shared_service_end = service;
+        if (requests_per_cycle > 0) request = start + 1.0 / requests_per_cycle;
+        return static_cast<int>(std::ceil(service - 1e-9));
+    }
     // Enqueue read request
     bool enqueue_read(const std::vector<int>& node_ids, int bytes_val,
                       int current_cycle, int bank_conflict_factor = 0) {
@@ -122,9 +143,10 @@ private:
         int T_bank_conflict = bank_conflict_factor;
 
         int T_sum = T_frontend + T_queuing + T_data + T_bank_conflict;
-        int complete_cycle = current_cycle + T_sum;
+        int complete_cycle = requests_per_cycle == 1 && !shared_duplex_budget ? current_cycle + T_sum :
+            reserve_port(bytes_val, memory_bandwidth, current_cycle, bank_conflict_factor, false);
 
-        memory_occupied_until = current_cycle + T_frontend + T_queuing + T_data + T_bank_conflict;
+        memory_occupied_until = complete_cycle;
         memory_queue.push_back({node_ids, bytes_val, complete_cycle});
 
         return true;
@@ -145,9 +167,10 @@ private:
         int T_data = static_cast<int>(std::ceil(static_cast<double>(bytes_val) / memory_write_bandwidth));
         int T_bank_conflict = bank_conflict_factor;
         int T_sum = T_frontend + T_queuing + T_data + T_bank_conflict;
-        int complete_cycle = current_cycle + T_sum;
+        int complete_cycle = requests_per_cycle == 1 && !shared_duplex_budget ? current_cycle + T_sum :
+            reserve_port(bytes_val, memory_write_bandwidth, current_cycle, bank_conflict_factor, true);
 
-        memory_write_occupied_until = current_cycle + T_frontend + T_queuing + T_data + T_bank_conflict;
+        memory_write_occupied_until = complete_cycle;
         memory_write_queue.push_back({node_ids, bytes_val, complete_cycle});
 
         return true;
@@ -630,6 +653,10 @@ inline int compute_dram_total_transactions(const DAGNode& node,
 
 // A returned read supplies bytes to a pending miss. Forwarded writes can
 // acknowledge their original transaction. Dirty evictions need no node ack.
+struct WritebackBatch {
+    int pending_bytes = 0;
+};
+
 struct LowerTransfer {
     CacheLineKey key;
     int bytes;
@@ -638,6 +665,10 @@ struct LowerTransfer {
     bool write_allocate_fill = false;
     CacheByteRanges ranges{};
     bool writeback = false;
+    // Owned by the originating cache. Each hop retains the original transfer
+    // in its completion token, including this batch identity.
+    std::shared_ptr<WritebackBatch> writeback_batch{};
+    int endpoint = -1;
 };
 
 class DRAMModel {
@@ -674,6 +705,7 @@ public:
         budget_bytes = 0.0;
         return completed;
     }
+    bool busy() const { return !requests.empty(); }
 
 private:
     int bandwidth_bytes_per_cycle;
@@ -694,6 +726,7 @@ public:
         bool write_allocate_fill;
         CacheByteRanges ranges;
         bool writeback;
+        int endpoint = -1;
     };
 
 
@@ -735,9 +768,18 @@ public:
                core_freq_mhz, dram_freq_mhz) {}
 
 
-    bool can_accept_transaction() const {
-        return l2_queue_read.size() + l2_queue_write.size() <
-               static_cast<size_t>(l2_queue_depth);
+    bool can_accept_transaction() {
+        bool inflight_full = effective_byte_fills && outstanding_requests >= inflight_limit;
+        bool ingress_full = l2_queue_read.size() + l2_queue_write.size() >= static_cast<size_t>(l2_queue_depth);
+        if (inflight_full && last_inflight_block != flow_cycle) {
+            last_inflight_block = flow_cycle;
+            ++inflight_full_cycles;
+        }
+        if (ingress_full && last_ingress_block != flow_cycle) {
+            last_ingress_block = flow_cycle;
+            ++ingress_full_cycles;
+        }
+        return !inflight_full && !ingress_full;
     }
 
     int get_line_size_bytes() const {
@@ -750,7 +792,7 @@ public:
 
     bool enqueue_source_request(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
         if (!enqueue_transaction_key(node.id, request.key, is_write, request.bytes, false,
-                                     request.ranges)) return false;
+                                     request.ranges, false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
         node.global_request_bytes += request.bytes;
         return true;
     }
@@ -760,6 +802,20 @@ public:
     }
 
     L2Cache* downstream = nullptr;
+    int endpoint = -1;
+    int source_cus_per_endpoint = 1;
+    std::unique_ptr<SharedBandwidth> fabric;
+    void configure_fabric(int endpoints, int read_cap, int write_cap, int latency) {
+        fabric = std::make_unique<SharedBandwidth>(endpoints, l2_bandwidth_bytes_per_cycle,
+            read_cap, write_cap, l2_write_bandwidth_bytes_per_cycle, latency);
+    }
+    bool busy() const {
+        return outstanding_requests || writeback_bytes || !unsent.empty() || !deferred_fills.empty() ||
+            !pending_read_fills.empty() || draining_victim || dram.busy() || (fabric && fabric->busy());
+    }
+    bool can_receive_data() const {
+        return deferred_fills.empty() && !draining_victim && writeback_bytes < writeback_limit_bytes;
+    }
     bool is_kvd = false;
     L2Cache* entry_for(const DAGNode& node) {
         auto* cache = this;
@@ -771,6 +827,11 @@ public:
         return cache;
     }
     WriteMissPolicy write_miss = WriteMissPolicy::Allocate;
+    int inflight_limit = 1024;
+    int writeback_limit_bytes = 262144;
+    int outstanding_requests = 0, peak_requests = 0;
+    int writeback_bytes = 0, peak_writeback_bytes = 0;
+    std::uint64_t inflight_full_cycles = 0, ingress_full_cycles = 0, writeback_blocked_cycles = 0;
     std::uint64_t downstream_read_bytes = 0, downstream_write_bytes = 0;
     std::uint64_t downstream_write_allocate_read_bytes = 0;
     std::uint64_t downstream_writeback_bytes = 0;
@@ -781,8 +842,10 @@ public:
     std::uint64_t read_lookup_bytes = 0, read_hit_bytes = 0;
     bool enqueue_transaction_key(int node_id, CacheLineKey key, bool is_write, int bytes = 0,
                                  bool write_allocate_fill = false, CacheByteRanges ranges = {},
-                                 bool writeback = false) {
+                                 bool writeback = false, int source_endpoint = -1) {
         if (!can_accept_transaction()) return false;
+        ++outstanding_requests;
+        peak_requests = std::max(peak_requests, outstanding_requests);
         int offset = key.line_addr % line_size_bytes;
         key.line_addr -= offset;
         int size = bytes > 0 ? bytes : line_size_bytes;
@@ -793,8 +856,15 @@ public:
                 range.end += offset;
             }
         }
-        (is_write ? l2_queue_write : l2_queue_read).push_back({node_id, key, is_write, size, write_allocate_fill,
-                                                            std::move(ranges), writeback});
+        Transaction tx{node_id, key, is_write, size, write_allocate_fill, std::move(ranges), writeback, source_endpoint};
+        if (fabric) {
+            if (source_endpoint < 0 || source_endpoint >= int(fabric->stats.size()))
+                throw std::invalid_argument("LLC/Fabric request lacks a valid CE endpoint");
+            int token = next_fill_token--;
+            fabric_transactions.emplace(token, tx);
+            tx.node_id = token;
+        }
+        (is_write ? l2_queue_write : l2_queue_read).push_back(std::move(tx));
         request_bytes += size;
         return true;
     }
@@ -818,19 +888,64 @@ public:
 
     std::vector<int> step(int current_cycle) {
         std::vector<int> completed;
+        writeback_blocked = false;
+        flow_cycle = current_cycle;
+        progress_eviction(current_cycle);
+        while (!deferred_fills.empty()) {
+            auto transfer = deferred_fills.front();
+            if (!ensure_space(transfer.key, current_cycle)) break;
+            deferred_fills.pop_front();
+            finish_transfer(transfer, current_cycle);
+        }
         service_read_fills(current_cycle);
 
         // Drain completion queue
         std::vector<std::pair<int, int>> remaining_completions;
         for (const auto& [node_id, complete_cycle] : completion_queue) {
             if (current_cycle >= complete_cycle) {
-                completed.push_back(node_id);
+                if (fabric) {
+                    auto tx = fabric_transactions.at(node_id);
+                    if (tx.is_write) retire_fabric_transaction(node_id);
+                    else fabric->enqueue(tx.endpoint, false, tx.bytes,
+                        [this, original=tx.node_id](int) {
+                            auto target = fills.find(original);
+                            return target == fills.end() || target->second.cache->can_receive_data();
+                        }, [this,node_id](int) { retire_fabric_transaction(node_id); });
+                } else {
+                    completed.push_back(node_id);
+                    --outstanding_requests;
+                }
             } else {
                 remaining_completions.push_back({node_id, complete_cycle});
             }
         }
         completion_queue = std::move(remaining_completions);
 
+        if (fabric) {
+            // Lookup/miss handling is not a second LLC/Fabric byte charge.
+            while (!l2_queue_read.empty()) {
+                auto tx = std::move(l2_queue_read.front()); l2_queue_read.pop_front();
+                service(tx, current_cycle, !bypass_cache && max_lines > 0);
+            }
+            while (!l2_queue_write.empty()) {
+                auto tx = std::move(l2_queue_write.front()); l2_queue_write.pop_front();
+                fabric->enqueue(tx.endpoint, true, tx.bytes,
+                    [this](int) { return can_receive_data() && fabric_ready_writes.empty(); },
+                    [this,tx](int cycle) {
+                        if (can_service_write(tx,cycle)) service(tx,cycle,!bypass_cache && max_lines > 0);
+                        else fabric_ready_writes.push_back(tx);
+                    });
+            }
+            while (!fabric_ready_writes.empty()) {
+                const auto& tx = fabric_ready_writes.front();
+                if (!can_service_write(tx,current_cycle)) break;
+                service(tx,current_cycle,!bypass_cache && max_lines > 0);
+                fabric_ready_writes.pop_front();
+            }
+            fabric->step(current_cycle);
+            completed.insert(completed.end(), fabric_retired.begin(), fabric_retired.end());
+            fabric_retired.clear();
+        } else {
         // Carry only the remainder of a partially funded next transaction.
         // Reads may use unused aggregate bandwidth. An empty queue banks no credit.
         std::int64_t total_budget = l2_bandwidth_bytes_per_cycle + total_credit;
@@ -838,7 +953,12 @@ public:
         auto write_budget = std::min(total_budget, write_port_budget);
         const bool cache_enabled = (!bypass_cache && max_lines > 0);
         std::int64_t writes_processed = 0;
+        bool write_stalled = false;
         while (!l2_queue_write.empty() && writes_processed + l2_queue_write.front().bytes <= write_budget) {
+            if (!can_service_write(l2_queue_write.front(), current_cycle)) {
+                write_stalled = true;
+                break;
+            }
             auto tx = std::move(l2_queue_write.front());
             l2_queue_write.pop_front();
             writes_processed += tx.bytes;
@@ -882,6 +1002,12 @@ public:
         } else {
             write_credit = carry(l2_queue_write, write_unused);
         }
+        if (write_stalled) {
+            int bytes = l2_queue_write.front().bytes;
+            total_credit = std::min(total_credit, std::int64_t(std::max(0, bytes - l2_bandwidth_bytes_per_cycle)));
+            write_credit = std::min(write_credit, std::int64_t(std::max(0, bytes - l2_write_bandwidth_bytes_per_cycle)));
+        }
+        }
         if (downstream) {
             while (!unsent.empty() && downstream->can_accept_transaction()) {
                 auto request = unsent.front();
@@ -889,11 +1015,13 @@ public:
                 int token = downstream->next_fill_token--;
                 downstream->fills.emplace(token, Fill{this, request});
                 downstream->enqueue_transaction_key(token, request.key, request.write, request.bytes,
-                                                    request.write_allocate_fill, request.ranges, request.writeback);
+                                                    request.write_allocate_fill, request.ranges, request.writeback,
+                                                    request.endpoint < 0 ? endpoint : request.endpoint);
             }
         } else {
             for (const auto& transfer : dram.step(current_cycle)) finish_transfer(transfer, current_cycle);
         }
+        if (writeback_blocked) ++writeback_blocked_cycles;
         return completed;
     }
 
@@ -902,7 +1030,7 @@ public:
             if (token >= 0) return false;
             auto fill = fills.at(token);
             fills.erase(token);
-            if (!fill.transfer.write && fill.cache->fabric_read_bytes_per_cycle > 0)
+            if (!fabric && !fill.transfer.write && fill.cache->fabric_read_bytes_per_cycle > 0)
                 fill.cache->pending_read_fills.push_back(fill.transfer);
             else
                 fill.cache->finish_transfer(fill.transfer, cycle);
@@ -913,9 +1041,118 @@ public:
 private:
     struct Fill { L2Cache* cache; LowerTransfer transfer; };
     std::unordered_map<int, Fill> fills;
+    std::unordered_map<int, Transaction> fabric_transactions;
+    std::deque<Transaction> fabric_ready_writes;
+    std::vector<int> fabric_retired;
+    std::unordered_map<CacheLineKey, std::map<int,CacheByteRanges>, CacheLineKeyHash> dirty_owners;
+    void retire_fabric_transaction(int token) {
+        fabric_retired.push_back(fabric_transactions.at(token).node_id);
+        fabric_transactions.erase(token);
+        --outstanding_requests;
+    }
     std::deque<LowerTransfer> unsent;
     int next_fill_token = -1;
     std::int64_t total_credit = 0, write_credit = 0;
+    std::deque<LowerTransfer> deferred_fills;
+    std::optional<CacheLineKey> draining_victim;
+    CacheByteRanges eviction_remaining;
+    std::shared_ptr<WritebackBatch> draining_batch;
+    bool writeback_blocked = false;
+    int flow_cycle = 0, last_inflight_block = -1, last_ingress_block = -1;
+
+    CacheByteRanges dirty_bytes(const CacheLineState& line) const {
+        auto ranges = line.dirty_ranges;
+        if (ranges.empty()) ranges.push_back({0,line_size_bytes});
+        return ranges;
+    }
+
+    void issue_writeback(const CacheLineKey& key, CacheByteRanges ranges, int cycle,
+                         const std::shared_ptr<WritebackBatch>& batch) {
+        int bytes = cache_range_bytes(ranges);
+        batch->pending_bytes += bytes;
+        writeback_bytes += bytes;
+        peak_writeback_bytes = std::max(peak_writeback_bytes, writeback_bytes);
+        if (!fabric) {
+            send_downstream({key,bytes,true,std::nullopt,false,std::move(ranges),true,batch},cycle);
+            return;
+        }
+        int attributed = 0;
+        for (const auto& [owner,owned] : dirty_owners.at(key)) {
+            auto part = subtract_cache_ranges(ranges, subtract_cache_ranges(ranges,owned));
+            int size = cache_range_bytes(part);
+            if (!size) continue;
+            attributed += size;
+            send_downstream({key,size,true,std::nullopt,false,std::move(part),true,batch,owner},cycle);
+        }
+        if (attributed != bytes) throw std::logic_error("dirty writeback has unowned bytes");
+    }
+
+    void progress_eviction(int cycle) {
+        if (!draining_victim) return;
+        int available = writeback_limit_bytes - writeback_bytes;
+        CacheByteRanges part;
+        for (auto range : eviction_remaining) {
+            int bytes = std::min(available,range.end-range.begin);
+            if (!bytes) break;
+            part.push_back({range.begin,range.begin+bytes});
+            available -= bytes;
+        }
+        if (!part.empty()) {
+            eviction_remaining = subtract_cache_ranges(eviction_remaining,part);
+            issue_writeback(*draining_victim,std::move(part),cycle,draining_batch);
+        }
+        if (eviction_remaining.empty() && !draining_batch->pending_bytes) {
+            auto it = cache.find(*draining_victim);
+            lru_list.erase(it->second.lru_it);
+            cache.erase(it);
+            dirty_owners.erase(*draining_victim);
+            draining_victim.reset();
+            draining_batch.reset();
+        }
+    }
+
+    bool ensure_space(const CacheLineKey& key, int cycle) {
+        if (!effective_byte_fills || bypass_cache || !max_lines) return true;
+        if (draining_victim && *draining_victim == key) {
+            writeback_blocked = true;
+            return false;
+        }
+        if (cache.count(key) || cache.size() < max_lines) return true;
+        if (draining_victim) { writeback_blocked = true; return false; }
+        auto victim = lru_list.back();
+        auto it = cache.find(victim);
+        if (it->second.dirty) {
+            auto ranges = dirty_bytes(it->second);
+            int bytes = cache_range_bytes(ranges);
+            if (bytes > writeback_limit_bytes) {
+                draining_victim = victim;
+                draining_batch = std::make_shared<WritebackBatch>();
+                eviction_remaining = std::move(ranges);
+                progress_eviction(cycle);
+                writeback_blocked = true;
+                return false;
+            }
+            if (bytes > writeback_limit_bytes - writeback_bytes) {
+                writeback_blocked = true;
+                return false;
+            }
+            issue_writeback(victim,std::move(ranges),cycle,std::make_shared<WritebackBatch>());
+        }
+        lru_list.pop_back();
+        cache.erase(it);
+        dirty_owners.erase(victim);
+        return true;
+    }
+
+    bool can_service_write(const Transaction& tx, int cycle) {
+        if (!effective_byte_fills) return true;
+        if (draining_victim && *draining_victim == tx.key) {
+            writeback_blocked = true;
+            return false;
+        }
+        if (write_miss == WriteMissPolicy::WriteThrough || write_miss == WriteMissPolicy::Forward) return true;
+        return ensure_space(tx.key,cycle);
+    }
 
     void service_read_fills(int cycle) {
         if (pending_read_fills.empty()) return;
@@ -948,6 +1185,7 @@ private:
         }
         if (tx.is_write && enabled && (write_miss == WriteMissPolicy::AllocateWrittenBytes ||
             (effective_byte_fills && (resident || write_miss == WriteMissPolicy::Allocate)))) {
+            record_dirty_owner(tx);
             if (resident) hit_bytes += resident_write_bytes(hit->second, tx);
             insert_line(tx.key, true, cycle, request_ranges(tx));
             completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
@@ -961,6 +1199,7 @@ private:
             }
             touch_lru(tx.key);
             hit->second.dirty |= tx.is_write;
+            if (tx.is_write) record_dirty_owner(tx);
             completion_queue.emplace_back(tx.node_id, cycle + hit_latency_cycles);
             return;
         }
@@ -1005,6 +1244,15 @@ private:
     static CacheByteRanges request_ranges(const Transaction& tx) {
         return tx.ranges.empty() ? CacheByteRanges{{0, tx.bytes}} : tx.ranges;
     }
+    void record_dirty_owner(const Transaction& tx) {
+        if (!fabric) return;
+        auto ranges = request_ranges(tx);
+        auto& owners = dirty_owners[tx.key];
+        for (auto& [owner,owned] : owners) owned = subtract_cache_ranges(owned,ranges);
+        auto& owned = owners[tx.endpoint];
+        owned.insert(owned.end(),ranges.begin(),ranges.end());
+        merge_cache_ranges(owned);
+    }
 
     int resident_write_bytes(const CacheLineState& line, const Transaction& write) const {
         if (!effective_byte_fills || line.partial.empty()) return write.bytes;
@@ -1028,11 +1276,23 @@ private:
         if (transfer.write_allocate_fill) downstream_write_allocate_read_bytes += transfer.bytes;
         if (transfer.writeback) downstream_writeback_bytes += transfer.bytes;
         if (downstream) unsent.push_back(std::move(transfer));
-        else dram.enqueue(std::move(transfer), cycle);
+        else if (fabric && transfer.writeback) {
+            // A dirty LLC eviction is a separate outbound data transfer. Attribute
+            // it to the CE that last wrote each byte, sharing the same write budget.
+            fabric->enqueue(transfer.endpoint,true,transfer.bytes,{},
+                [this,transfer](int ready) { dram.enqueue(transfer,ready); });
+        } else dram.enqueue(std::move(transfer), cycle);
     }
 
     void finish_transfer(const LowerTransfer& transfer, int cycle) {
         if (transfer.write) {
+            if (effective_byte_fills && transfer.writeback && !transfer.acknowledge) {
+                if (!transfer.writeback_batch || transfer.writeback_batch->pending_bytes < transfer.bytes ||
+                    writeback_bytes < transfer.bytes)
+                    throw std::logic_error("invalid writeback acknowledgement");
+                writeback_bytes -= transfer.bytes;
+                transfer.writeback_batch->pending_bytes -= transfer.bytes;
+            }
             completed_downstream_write_bytes += transfer.bytes;
             last_downstream_write_cycle = cycle;
             if (transfer.writeback) {
@@ -1046,6 +1306,10 @@ private:
         auto it = mshr.find(key);
         if (it == mshr.end()) return;
         auto& fill = it->second;
+        if (!ensure_space(key,cycle)) {
+            deferred_fills.push_back(transfer);
+            return;
+        }
         if (!bypass_cache && max_lines)
             insert_line(key, fill.any_write, cycle, transfer.ranges);
         auto& waiting = fill.waiting;

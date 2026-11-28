@@ -2,6 +2,7 @@
 #include "gemm_ppu15.h"
 #include "ppu15_isa.h"
 #include "simulator.h"
+#include "device_profile.h"
 #include <sstream>
 #include <stdexcept>
 
@@ -765,15 +766,17 @@ static void slot_reuse() {
               << " retired=" << sim.completed_node_count << '\n';
 }
 
-static int destination_run(CopyDestination mode, int bandwidth, bool compete) {
+static int destination_run(CopyDestination mode, int bandwidth, bool compete, bool shared = false) {
     auto cfg = profile();
     cfg.sram_bandwidth_bytes_per_cycle = bandwidth;
     cfg.architecture.async_load_destination = mode;
     cfg.architecture.dedicated_write_bytes_per_cycle = bandwidth;
+    cfg.architecture.shared_duplex_budget = shared;
     DAG dag;
     auto* copy = add(dag,"cp.dram2sram_tma",TransferWork{OpType::CP_DRAM2SRAM_TMA},0,Tile(0,0,1,2048));
     if (compete) {
-        auto* store = add(dag,"st.reg2sram",TransferWork{OpType::ST_REG2SRAM},1,Tile(0,0,1,2048));
+        auto* store = add(dag,shared ? "ld.sram2reg" : "st.reg2sram",
+            TransferWork{shared ? OpType::LD_SRAM2REG : OpType::ST_REG2SRAM},1,Tile(0,0,1,2048));
         dag.add_event_dependency(copy->id,NodeEvent::TransactionsIssued,store->id);
     }
     auto* consume = add(dag,"vec",VectorWork{8},0);
@@ -796,6 +799,12 @@ static void destination_port() {
     check(dedicated == slow && destination_run(CopyDestination::DedicatedWritePort,1,true) == dedicated,
           "dedicated port interference");
     check(destination_run(CopyDestination::EndToEnd,1,false) < fast, "destination counted twice");
+    int shared = destination_run(CopyDestination::SharedWritePort,1,false,true);
+    check(destination_run(CopyDestination::SharedWritePort,1,true,true) > shared,
+          "AIU destination write escaped ordinary TSM read budget");
+    int separate = destination_run(CopyDestination::DedicatedWritePort,1,false,true);
+    check(destination_run(CopyDestination::DedicatedWritePort,1,true,true) == separate,
+          "dedicated AIU port incorrectly shares ordinary TSM reads");
 }
 
 // Check the graph itself: total FLOPs cannot detect a stale slot or a wrong accumulator.
@@ -1072,9 +1081,246 @@ static void tsm_bank_words() {
     }
 }
 
+static void bounded_cache_flow() {
+    {
+        L2Cache cache(128,128,1,128,128,32,false,8,30,1000,1000,0,true);
+        cache.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+        cache.writeback_limit_bytes = 128;
+        for (int id=0;id<20;++id) cache.enqueue_transaction_key(id,{0,128ULL*id},true,id%2 ? 16 : 128);
+        int last_completion = -1, count = 0;
+        for (int cycle=0;cycle<2000;++cycle) {
+            auto done = cache.step(cycle);
+            int bytes = 0;
+            for (int id : done) bytes += id%2 ? 16 : 128;
+            if (!done.empty()) {
+                if (cycle-last_completion > 5) check(bytes <= 128,"writeback stall banked a bandwidth burst");
+                last_completion = cycle;
+                count += done.size();
+            }
+        }
+        check(count == 20,"writeback recovery did not complete all stores");
+    }
+    {
+        L2Cache llc(128,128,1,64,64,1,false,4,20,1000,1000,0,true);
+        L2Cache ce(128,128,1,64,64,1,false,4,20,1000,1000,8,true);
+        ce.downstream = &llc;
+        ce.write_miss = WriteMissPolicy::WriteThrough;
+        llc.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+        ce.inflight_limit = 2;
+        llc.inflight_limit = 1;
+        llc.writeback_limit_bytes = 7;
+        int accepted = 0;
+        std::set<int> done;
+        for (int cycle=0;cycle<10000;++cycle) {
+            if (accepted < 20 && ce.enqueue_transaction_key(accepted,{0,128ULL*(accepted/2)},accepted%2==0,32))
+                ++accepted;
+            auto lower = llc.step(cycle);
+            llc.deliver_fills(lower,cycle);
+            for (int id : ce.step(cycle)) check(done.insert(id).second,"duplicate hierarchical completion");
+            check(ce.outstanding_requests <= 2 && llc.outstanding_requests <= 1 && llc.writeback_bytes <= 7,
+                  "hierarchical backpressure exceeded limits");
+        }
+        check(done.size() == 20 && llc.writeback_bytes == 0 && ce.completed_downstream_write_bytes == 320,
+              "mixed hierarchical traffic failed to drain");
+    }
+    for (bool writes : {false,true}) {
+        L2Cache cache(128,128,1,128,128,1,false,1,500,1000,1000,0,true);
+        cache.inflight_limit = 2;
+        cache.writeback_limit_bytes = 16;
+        cache.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+        int accepted = 0;
+        std::set<int> done;
+        for (int cycle = 0; cycle < 40000 && done.size() < 6; ++cycle) {
+            if (accepted < 6 && cache.enqueue_transaction_key(accepted,{0,128ULL*accepted},writes,writes ? 128 : 16))
+                ++accepted;
+            for (int id : cache.step(cycle)) check(done.insert(id).second,"duplicate bounded completion");
+            check(cache.outstanding_requests <= 2 && cache.writeback_bytes <= 16,"flow budget exceeded");
+            if (cycle == 99) check(accepted <= (writes ? 3 : 2),"slow memory failed to backpressure ingress");
+        }
+        check(done.size() == 6 && cache.outstanding_requests == 0,"bounded traffic deadlocked");
+        if (writes)
+            check(cache.downstream_writeback_bytes == 640 && cache.completed_downstream_writeback_bytes == 640 &&
+                  cache.writeback_blocked_cycles > 0,"segmented eviction lost dirty bytes");
+        else check(cache.downstream_read_bytes == 96 && cache.inflight_full_cycles > 0,"bounded read accounting");
+    }
+    // Read fills also need eviction space, and writebacks share the DRAM budget.
+    for (int limit : {1,16,128}) {
+        L2Cache cache(128,128,1,128,128,2,false,8,8,1000,1000,0,true);
+        cache.inflight_limit = 2;
+        cache.writeback_limit_bytes = limit;
+        cache.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+        cache.enqueue_transaction_key(0,{0,0},true,32);
+        int cycle = 0;
+        std::set<int> done;
+        for (; cycle < 5; ++cycle) for (int id : cache.step(cycle)) done.insert(id);
+        cache.enqueue_transaction_key(1,{0,128},false,16);
+        cache.enqueue_transaction_key(2,{0,256},false,16);
+        for (; cycle < 2000; ++cycle) for (int id : cache.step(cycle))
+            check(done.insert(id).second,"read-fill completion duplicated");
+        check(done.size() == 3 && cache.writeback_bytes == 0 && cache.downstream_read_bytes == 32 &&
+              cache.completed_downstream_writeback_bytes == 32,"read fill eviction stalled or lost data");
+    }
+}
+
+static void repeated_writeback_batches() {
+    for (int limit : {1,7,17,32,48,60,64,96,127,128,256}) {
+        for (int hierarchy : {0,1,2}) {
+            for (bool read_fill : {false,true}) {
+                L2Cache cache(128,128,1,128,128,16,false,128,50,1000,1000,0,true);
+                L2Cache middle(128,128,1,128,128,1,false,128,50,1000,1000,0,true);
+                L2Cache lower(128,128,1,128,128,1,false,128,50,1000,1000,0,true);
+                cache.write_miss = WriteMissPolicy::AllocateWrittenBytes;
+                cache.writeback_limit_bytes = limit;
+                middle.write_miss = WriteMissPolicy::WriteThrough;
+                lower.write_miss = hierarchy == 2 ? WriteMissPolicy::AllocateWrittenBytes : WriteMissPolicy::WriteThrough;
+                lower.writeback_limit_bytes = limit;
+                middle.inflight_limit = lower.inflight_limit = 2;
+                if (hierarchy) {
+                    cache.downstream = &middle;
+                    middle.downstream = &lower;
+                }
+                std::set<int> done;
+                bool trigger_sent = false;
+                for (int cycle=0;cycle<15000;++cycle) {
+                    if (cycle == 0) check(cache.enqueue_transaction_key(0,{0,0},true,16),"first A store rejected");
+                    if (cycle == 2) check(cache.enqueue_transaction_key(1,{0,128},true,16),"B store rejected");
+                    if (cycle == 4) check(cache.enqueue_transaction_key(2,{0,0},true,128),"second A store rejected");
+                    // The read must follow the completed rewrite of A. Reads
+                    // and writes have separate queues and can otherwise pass.
+                    if (!trigger_sent && cycle >= 6 && (!read_fill || done.count(2))) {
+                        trigger_sent = cache.enqueue_transaction_key(3,{0,256},!read_fill,16);
+                    }
+                    if (hierarchy) {
+                        auto bottom = lower.step(cycle);
+                        lower.deliver_fills(bottom,cycle);
+                        auto forwarded = middle.step(cycle);
+                        middle.deliver_fills(forwarded,cycle);
+                    }
+                    for (int id : cache.step(cycle)) check(done.insert(id).second,"duplicate eviction completion");
+                    for (auto* owner : {&cache,&lower}) {
+                        check(owner->writeback_bytes >= 0 && owner->writeback_bytes <= limit,"invalid writeback occupancy");
+                        if (owner->write_miss == WriteMissPolicy::AllocateWrittenBytes)
+                            check(owner->downstream_writeback_bytes - owner->completed_downstream_writeback_bytes ==
+                                  static_cast<std::uint64_t>(owner->writeback_bytes),"writeback conservation failed");
+                    }
+                }
+                check(done.size() == 4 && cache.outstanding_requests == 0 && cache.writeback_bytes == 0 &&
+                      cache.downstream_writeback_bytes == 160 && cache.completed_downstream_writeback_bytes == 160,
+                      "repeated address eviction failed to drain: limit=" + std::to_string(limit) +
+                      " hierarchy=" + std::to_string(hierarchy) + " read=" + std::to_string(read_fill) +
+                      " done=" + std::to_string(done.size()) + " sent=" + std::to_string(cache.downstream_writeback_bytes));
+                check(lower.outstanding_requests == 0 && middle.outstanding_requests == 0 && lower.writeback_bytes == 0,
+                      "lower cache retained outstanding work");
+            }
+        }
+    }
+}
+
+static void shared_duplex_budget() {
+    for (int latency : {8,30}) for (bool shared : {false,true}) {
+        Memory port(latency,128,2);
+        port.requests_per_cycle=0; port.shared_duplex_budget=shared;
+        check(port.enqueue(0,4096,0) && port.enqueue(1,4096,0,0,true),"duplex enqueue");
+        std::map<int,int> done;
+        for (int cycle=0;cycle<=latency+64;++cycle)
+            for (int id : port.step(cycle)) done[id]=cycle;
+        check(done[0] == latency+32 && done[1] == latency+(shared?64:32),"duplicated TSM byte budget");
+    }
+    // Queue saturation must not reserve rejected work. Recovery accepts both
+    // directions and every accepted byte consumes the single CU budget.
+    for (int rate : {0,1,2}) {
+        Memory port(30,128,1); port.shared_duplex_budget=true; port.requests_per_cycle=rate;
+        int submitted=0; std::set<int> done;
+        for (int cycle=0;cycle<1000;++cycle) {
+            for (int id : port.step(cycle)) check(done.insert(id).second,"duplicate shared completion");
+            while (submitted<16 && port.enqueue(submitted,128,cycle,0,submitted%2)) ++submitted;
+        }
+        check(submitted==16 && done.size()==16,"shared queue failed to recover");
+    }
+    auto cfg=load_device_profile(DeviceArch::PPU15);
+    cfg.num_sms=1; cfg.silence_mode=true;
+    DAG dag;
+    for (int block=0;block<2;++block) {
+        auto op=block ? OpType::ST_REG2SRAM : OpType::LD_SRAM2REG;
+        auto* n=add(dag,block ? "ppu15.shared_store" : "ppu15.shared_load",TransferWork{op},0,Tile(0,0,1,32),block);
+        n->data_type=DataType::FP32;
+        dag.block_resources[block]={1,0,128};
+    }
+    Simulator sim(&dag,cfg,true); run(sim);
+    check(dag.nodes[0]->start==dag.nodes[1]->start && std::abs(dag.nodes[0]->end-dag.nodes[1]->end)==1,
+          "blocks did not share the CU TSM port");
+}
+
+static void shared_request_rate() {
+    for (bool write : {false,true}) {
+        for (int rate : {0,1,2,8}) {
+            Memory port(8,128,64);
+            port.requests_per_cycle = rate;
+            for (int id=0;id<8;++id) check(port.enqueue(id,16,0,0,write),"TSM enqueue");
+            int last = -1, count = 0;
+            for (int cycle=0;cycle<20;++cycle) {
+                auto done = port.step(cycle);
+                if (!done.empty()) last = cycle;
+                count += done.size();
+            }
+            int expected = rate == 1 ? 16 : rate == 2 ? 12 : 9;
+            check(count == 8 && last == expected,"incorrect TSM request/byte service");
+        }
+    }
+}
+
+static void dynamic_block_dispatch() {
+    for (auto [dynamic,pinned] : {std::pair{false,false}, std::pair{true,false},
+                                 std::pair{false,true}, std::pair{true,true}}) {
+        auto cfg = load_device_profile(DeviceArch::PPU15);
+        cfg.num_sms = 2;
+        cfg.architecture.dynamic_blocks = dynamic;
+        cfg.silence_mode = true;
+        DAG dag;
+        for (int block=0;block<4;++block) {
+            int work = block % 2 ? 128 : 128000;
+            auto* node = add(dag,"ppu15.add",VectorWork{work},0,Tile(0,0,1,work),block);
+            node->data_type = DataType::FP32;
+            if (pinned) node->sm_id = block % 2;
+            dag.block_resources[block] = {1,1024,262144};
+        }
+        for (int block=0;block<4;++block) {
+            auto* load = add(dag,"ppu15.vector_load",TransferWork{OpType::LD_DRAM2REG},0,Tile(0,0,1,8),block);
+            load->depends_on = {block};
+        }
+        Simulator sim(&dag,cfg,true);
+        run(sim);
+        check(dynamic && !pinned ? sim.cycle < 1700 : sim.cycle > 1900,"imbalanced blocks not dynamically dispatched");
+        check(dag.nodes[2]->sm_id == (dynamic && !pinned ? 1 : 0),"wrong final block owner");
+        for (auto* node : dag.nodes)
+            check(sim.node_id_to_sm[node->id] == node->sm_id &&
+                  sim.node_id_to_sp[node->id]->sp_scheduler->node_dict.at(node->id) == node,"stale event route");
+        for (int block=0;block<4;++block) {
+            auto* load = dag.nodes[4+block];
+            check(load->sm_id == dag.nodes[block]->sm_id && load->start > dag.nodes[block]->end &&
+                  load->global_request_bytes == 16,"moved block lost dependencies or memory traffic");
+        }
+    }
+    auto cfg = profile();
+    cfg.architecture.dynamic_blocks = true;
+    cfg.architecture.capacity.shared_bytes = 128;
+    DAG dag;
+    for (int block=0;block<3;++block) {
+        add(dag,"vec",VectorWork{8},0,Tile(0,0,1,8),block);
+        dag.block_resources[block] = {1,0,block == 1 ? 128 : 64};
+    }
+    Simulator sim(&dag,cfg,true);
+    check(sim.simulated_gpu->sms[0]->resident_tb_ids == std::set<int>({0,2}),"large waiting block blocked a fitting block");
+    run(sim);
+}
+
 int main(int argc, char** argv) {
     if (argc == 2) {
         const std::map<std::string,void(*)()> cases{
+            {"shared_duplex_budget",shared_duplex_budget},
+            {"repeated_writeback_batches",repeated_writeback_batches},
+            {"bounded_cache_flow",bounded_cache_flow}, {"shared_request_rate",shared_request_rate},
+            {"dynamic_block_dispatch",dynamic_block_dispatch},
             {"issue_release_timing",issue_release_timing}, {"tsm_bank_words",tsm_bank_words},
             {"dynamic_collectives",dynamic_collectives}, {"write_miss_policy", [] { write_miss_policy(); cache_byte_budget(); }},
             {"local_cache_fabric",[] { local_cache_fabric(128); local_cache_fabric(16); }},
