@@ -7,8 +7,8 @@ import shutil
 import tempfile
 
 SCHEMA = 1
-DSL_VERSIONS = (5, 6)
-BUILD_MODULES = ("gtsim_tilelang.py", "gtsim_ranges.py", "gtsim_scalar.py", "gtsim_cache.py", "gtsim_perf.py")
+DSL_VERSIONS = (5, 6, 7, 8)
+BUILD_MODULES = ("gtsim_tilelang.py", "gtsim_ranges.py", "gtsim_scalar.py", "gtsim_cache.py", "gtsim_perf.py", "gtsim_templates.py")
 
 
 def digest_file(path):

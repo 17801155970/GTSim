@@ -1,5 +1,6 @@
 #include "device_profile.h"
 #include "ppu15_isa.h"
+#include "cta_template.h"
 #include <algorithm>
 #include <charconv>
 #include <chrono>
@@ -37,7 +38,7 @@ DataType element_type(std::istream& in) {
     return parse_element_type(dtype);
 }
 
-void write_subops(std::ostream& out, const std::vector<int>& values) {
+void write_subops(std::ostream& out, const SharedArray<int>& values) {
     for (size_t i = 0; i < values.size(); ++i) {
         if (i) out << ',';
         out << values[i];
@@ -146,8 +147,9 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
     std::string tag;
     in >> tag;
     const bool legacy = tag == "GTSIM_PPU15_DAG_V1";
-    const bool v6 = tag == "GTSIM_PPU15_DAG_V6";
-    const bool v5 = v6 || tag == "GTSIM_PPU15_DAG_V5";
+    const bool compact = tag == "GTSIM_PPU15_DAG_V7" || tag == "GTSIM_PPU15_DAG_V8";
+    const bool v6 = tag == "GTSIM_PPU15_DAG_V6" || tag == "GTSIM_PPU15_DAG_V8";
+    const bool v5 = compact || v6 || tag == "GTSIM_PPU15_DAG_V5";
     const bool typed = v5 || tag == "GTSIM_PPU15_DAG_V4";
     const bool decoded = typed || tag == "GTSIM_PPU15_DAG_V3";
     if (!legacy && !decoded && tag != "GTSIM_PPU15_DAG_V2")
@@ -170,6 +172,7 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
     }
     std::uint64_t spill_store_bytes = 0, spill_reload_bytes = 0;
     bool matrix_kernel = false;
+    ArrayPool<int> fragment_arrays;
     while (in >> tag && tag == "node") {
         int id = number(in), block = number(in), warp = number(in);
         std::string op;
@@ -218,7 +221,10 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
             if (lanes || rows * cols != elements || dtype != expected_type)
                 throw std::invalid_argument("invalid x4 fragment payload or precision");
             node->tsm_elements_per_lane = elements / 32;
-            for (int i = 0; i < elements; ++i) node->fragment_offsets.push_back(number(in));
+            std::vector<int> offsets;
+            offsets.reserve(elements);
+            for (int i = 0; i < elements; ++i) offsets.push_back(number(in));
+            node->fragment_offsets = fragment_arrays.get(std::move(offsets));
         }
         for (int count = number(in); count > 0; --count) {
             char event;
@@ -243,6 +249,11 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
         }
         details.push_back(std::move(detail));
         dag.add_node(node.release());
+    }
+    if (compact) {
+        if (tag != "instances" || spills == "trace") throw std::invalid_argument("invalid CTA template body");
+        expand_cta_template(in, dag, blocks, details);
+        in >> tag;
     }
     if (tag != "end" || number(in, decoded ? 0 : 1) != static_cast<int>(dag.nodes.size()))
         throw std::invalid_argument("incomplete DAG");

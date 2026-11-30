@@ -1,5 +1,7 @@
 # Adaptor 构建与原生执行性能
 
+2026-12-01 的后续结构复用见 [CTA 模板与静态数组共享](cta-template-performance.md)。
+
 PERF-01/02/03 的后续实现、完整 MHA 对比和缓存命中测量见
 [ISSUE 10 第 7 节](issue/010-adaptor-and-simulator-performance.md#7-第一批实现与验收记录)，
 命令与统计口径见 [DAG 复用与宿主机性能统计](dag-cache-and-profiling.md)。下文保留此前优化的测量记录。

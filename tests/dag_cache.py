@@ -49,7 +49,8 @@ def main(sim):
         for field in ("total_cycles", "nodes", "register_estimate", "cache", "fabric_endpoints"):
             assert first[field] == direct[field], field
         stats = direct["performance"]
-        assert len(stats["adaptor"]["ctas"]) == 2 and stats["adaptor"]["edges"] > 0
+        assert len(stats["adaptor"]["ctas"]) == 1 and stats["adaptor"]["edges"] > 0
+        assert stats["adaptor"]["template_blocks_built"] == 1 and stats["adaptor"]["cta_count"] == 2
         assert sum(stats["native"]["wall_seconds"].values()) <= direct["wall_seconds"]["native_process"] + .01
         assert stats["adaptor"]["dsl_bytes"] == dag.stat().st_size
         plain, _ = run("--timeline", timeline, "--residency", resident, "--fabric-trace", fabric,

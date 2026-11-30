@@ -39,6 +39,9 @@ target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(shared_array_tests tests/shared_array.cpp)
+  target_link_libraries(shared_array_tests PRIVATE gtsim_core)
+  add_test(NAME shared_array_ownership COMMAND shared_array_tests)
   add_executable(memory_retry_tests tests/memory_retry.cpp)
   target_link_libraries(memory_retry_tests PRIVATE gtsim_core)
   add_test(NAME memory_retry_order COMMAND memory_retry_tests)
@@ -60,6 +63,8 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME tilelang_cta_templates
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cta_templates.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME memory_retry_fidelity
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/memory_retry.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_geometry_cache
@@ -108,4 +113,4 @@ install(DIRECTORY configs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gtsim/configs
   FILES_MATCHING PATTERN "device.cfg")
 install(DIRECTORY include/ DESTINATION include/gtsim)
 install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py scripts/gtsim_replay.py DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py scripts/gtsim_cache.py scripts/gtsim_perf.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py scripts/gtsim_cache.py scripts/gtsim_perf.py scripts/gtsim_templates.py DESTINATION ${CMAKE_INSTALL_BINDIR})

@@ -670,7 +670,8 @@ def verify_pointwise(sim, tmp):
         assert f"vector elements: {size if inputs == 2 else 0}, logical transfer bytes: {byte_count}" in result.stdout
         assert "Modeled register bytes/block: 512" in result.stdout
         assert f"Finished: {len(nodes)}/{len(nodes)}" in result.stdout
-        assert dag.read_text().startswith("GTSIM_PPU15_DAG_V5 ")
+        expected_version = 5 if name == "tail_add_fp32" else 7
+        assert dag.read_text().startswith(f"GTSIM_PPU15_DAG_V{expected_version} ")
     fused_path = ROOT / "tests/data/tilelang/fused_cast.json.gz"
     _, nodes = build(json.loads(fixture("fused_cast")))
     counts = Counter(n.op for n in nodes)

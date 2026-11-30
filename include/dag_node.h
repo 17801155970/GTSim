@@ -1,5 +1,6 @@
 #ifndef DAG_NODE_H
 #define DAG_NODE_H
+#include "shared_array.h"
 
 #include <array>
 #include <cstdint>
@@ -310,12 +311,12 @@ public:
     // For vectorized warp accesses, element offset of each lane's contiguous vector.
     std::vector<std::int64_t> lane_offsets;
     // Decoded physical TSM elements in destination lane / local slot order.
-    std::vector<int> fragment_offsets;
+    SharedArray<int> fragment_offsets;
     // Indexed TSM read payload. access_bytes is the path's service width per lane.
     int tsm_elements_per_lane = 0;
     bool count_distinct_bank_words = false;
     // Bound once per run. Execution and the timeline use the same subrequests.
-    std::vector<int> sram_subop_bytes, sram_bank_penalties;
+    SharedArray<int> sram_subop_bytes, sram_bank_penalties;
     std::vector<int> depends_on;     // Dependencies (node IDs)
     std::vector<DAGNode*> children;  // Downstream dependent nodes
     std::vector<int> issue_depends_on;     // Issue-order dependencies (node IDs)

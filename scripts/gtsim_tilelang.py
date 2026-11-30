@@ -24,6 +24,7 @@ from gtsim_scalar import ScalarEvaluator
 from gtsim_cache import (cache_lookup, describe_artifact, distinct_paths, export_artifact, identity_key,
                         module_versions, publish_cache, sidecar)
 from gtsim_perf import collect_build, host_info, measured_build, peak_rss, run_native
+from gtsim_templates import coordinates, translation_plan
 
 INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
@@ -1391,16 +1392,7 @@ def launch_geometry(ir):
 
 
 def build_block(ir, grid, warps, block_id, estimate_registers=False):
-    nx, ny, _ = grid
-    z, linear = divmod(block_id, nx * ny)
-    y, x = divmod(linear, nx)
-    if ir.swizzle:
-        panel, offset = divmod(linear, nx * ir.swizzle)
-        height = min(ir.swizzle, ny - panel * ir.swizzle)
-        x, y = divmod(offset, height)
-        if panel % 2:
-            x = nx - 1 - x
-        y += panel * ir.swizzle
+    x, y, z = coordinates(block_id, grid, ir.swizzle or 0)
     nodes = []
     block = Block(ir, block_id, {"blockIdx.x": x, "blockIdx.y": y, "blockIdx.z": z}, warps, nodes,
                   estimate_registers=estimate_registers)
@@ -1475,6 +1467,21 @@ def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0
 
 def serialize(launch, nodes, register_bytes=None):
     return "".join(dag_lines(launch, [nodes], register_bytes))
+
+
+def template_lines(launch, nodes, grid, swizzle, shifts, **resources):
+    """V7/V8 preserve the V5/V6 node grammar but encode one translated CTA."""
+    lines = iter(dag_lines(launch, [nodes], **resources))
+    header = next(lines)
+    yield header.replace('DAG_V5 ', 'DAG_V7 ').replace('DAG_V6 ', 'DAG_V8 ')
+    for line in lines:
+        if line.startswith('end '):
+            yield 'instances ' + ' '.join(map(str, (*grid, swizzle or 0, len(shifts)))) + '\n'
+            for tensor, shift in sorted(shifts.items()):
+                yield 'translate ' + ' '.join(map(str, (tensor, *shift))) + '\n'
+            yield f'end {len(nodes) * launch[0]}\n'
+        else:
+            yield line
 
 
 def backend_resources(report, ir, grid, threads, tir_digest, input_digest, override):
@@ -1785,6 +1792,8 @@ def main():
                         help="estimate unknown budgets from TIR, or use the legacy profile fallback")
     parser.add_argument("--backend-report", type=Path, help="matching backend allocation and optional spill trace JSON")
     parser.add_argument("--jobs", default="1", help="parallel CTA builders (default 1)")
+    parser.add_argument("--dag-format", choices=("auto", "expanded", "template"), default="auto",
+                        help="auto uses a proven translated CTA template; expanded is the reference path")
     parser.add_argument("--timeline", type=Path, help="save simulated node issue/read/completion cycles")
     parser.add_argument("--timeline-blocks", help="only write these comma-separated CTA IDs to the timeline")
     parser.add_argument("--residency", type=Path, help="save CU admission and retirement events")
@@ -1860,8 +1869,15 @@ def main():
         }
         compile_metadata = json.loads(args.compile_metadata.read_bytes()) if args.compile_metadata else None
         manifest["compile_metadata"] = compile_metadata
+        shifts, template_reason = (None, "expanded format requested")
+        if args.dag_format != "expanded":
+            shifts, template_reason = (None, "backend spill traces require per-CTA construction") if spills else translation_plan(ir, grid, ELEMENT_BITS)
+        require(args.dag_format != "template" or shifts is not None,
+                "CTA translation not proven: " + str(template_reason))
+        manifest["cta_template"] = dict(enabled=shifts is not None, fallback_reason=template_reason,
+                                        byte_shifts=shifts, logical_blocks=launch[0])
         identity = dict(tir_sha256=digest, inputs_sha256=input_digest, inputs=inputs, kernel=ir.kernel,
-                        target="ppu_15", dsl_version=6 if estimate_registers else 5,
+                        target="ppu_15", dsl_version=(6 if estimate_registers else 5) + (2 if shifts is not None else 0),
                         modules=manifest["adaptor_modules"], register_policy=args.register_policy,
                         register_override=args.register_bytes_per_block, backend_report=report,
                         compile_metadata=compile_metadata)
@@ -1908,8 +1924,21 @@ def main():
                 retained_dag = dag
                 build_started = perf_counter()
                 with dag.open("wb") as stream:
-                    for line in dag_lines(launch, counted_groups(), **resources,
-                                          register_peak=(lambda: register_peak) if estimate_registers else None):
+                    if shifts is not None:
+                        nodes, register_peak, sample = measured_build(build_block, ir,
+                            (grid, warps, 0, estimate_registers), statistics is not None)
+                        collect_build(statistics, sample)
+                        counts.update({op: count * launch[0] for op, count in Counter(n.op for n in nodes).items()})
+                        if statistics is not None:
+                            statistics.update(template_nodes=len(nodes), template_blocks_built=1,
+                                              edges=sum(len(n.deps) for n in nodes)*launch[0],
+                                              group_delivery_seconds=perf_counter()-build_started)
+                        lines = template_lines(launch, nodes, grid, ir.swizzle, shifts, **resources,
+                            register_peak=(lambda: register_peak) if estimate_registers else None)
+                    else:
+                        lines = dag_lines(launch, counted_groups(), **resources,
+                            register_peak=(lambda: register_peak) if estimate_registers else None)
+                    for line in lines:
                         stream.write(line.encode())
                 elapsed = perf_counter() - build_started
                 manifest["wall_seconds"]["dag_build_and_serialize"] = elapsed
