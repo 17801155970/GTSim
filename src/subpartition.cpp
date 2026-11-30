@@ -118,119 +118,74 @@ void Subpartition::handle_tma_issue_complete(int node_id, int current_cycle) {
     emit(node, NodeEvent::TransactionsIssued, current_cycle);
 }
 
-bool Subpartition::try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
-                                       int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
-                                       Memory* sram, Memory* tmem_mem, L2Cache* l2) {
-    if (source_request) l2 = l2->entry_for(*node);
-    bool accepted = enqueue_transaction(node, bytes_val, current_cycle, bank_conflict_factor,
-                                        source_request, sram, tmem_mem, l2);
-    if (accepted && ++node->accepted_transactions == node->expected_requests)
-        emit(node, NodeEvent::TransactionsIssued, current_cycle);
-    return accepted;
+MemoryRequest Subpartition::prepare_memory(DAGNode* node, int bytes, int bank_conflict, int ready_cycle,
+                                           std::optional<GlobalMemoryRequest> source,
+                                           Memory* sram, Memory* tmem, L2Cache* cache) {
+    MemoryRequest request;
+    request.node = node;
+    request.bytes = bytes;
+    request.bank_conflict = bank_conflict;
+    request.ready_cycle = ready_cycle;
+    request.source = std::move(source);
+    if (request.source) {
+        request.cache = cache->entry_for(*node);
+        request.write = node->op_type == OpType::ST_REG2DRAM || node->op_type == OpType::CP_SRAM2DRAM;
+        return request;
+    }
+    const auto op = node->op_type;
+    request.write = op == OpType::ST_REG2SRAM || op == OpType::ST_REG2SRAM_DSM ||
+                    op == OpType::TCGEN05_ST || op == OpType::CP_SRAM2TMEM;
+    if (op == OpType::LD_SRAM2REG_DSM || op == OpType::ST_REG2SRAM_DSM) {
+        request.noc = noc;
+        request.destination = node->target_sm_id >= 0 ? node->target_sm_id : owning_sm_id;
+    } else if (op == OpType::LD_SRAM2REG || op == OpType::ST_REG2SRAM) {
+        if (noc && node->target_sm_id >= 0 && node->target_sm_id != owning_sm_id) {
+            if (noc->same_cluster(owning_sm_id, node->target_sm_id)) {
+                request.noc = noc;
+                request.destination = node->target_sm_id;
+                return request;
+            }
+            static bool warned[2] = {false, false};
+            if (!warned[request.write]) {
+                std::fprintf(stderr, "[NoC] Warning: cross-cluster remote SRAM access rejected "
+                    "(SM %d -> SM %d). Falling back to local SRAM.\n", owning_sm_id, node->target_sm_id);
+                warned[request.write] = true;
+            }
+        }
+        request.port = sram;
+    } else if (op == OpType::TCGEN05_LD || op == OpType::TCGEN05_ST || op == OpType::CP_SRAM2TMEM) {
+        request.port = tmem;
+    }
+    request.service_penalty = request.port == tmem && request.write ? tmem_write_extra_latency_cycles : bank_conflict;
+    return request;
 }
 
-bool Subpartition::enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
-                                       int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
-                                       Memory* sram, Memory* tmem_mem, L2Cache* l2) {
-    // Dispatch based on operation type
-    if (node->op_type == OpType::LD_SRAM2REG) {
-        // Check for remote SRAM access via NoC
-        if (noc && node->target_sm_id >= 0 && node->target_sm_id != owning_sm_id) {
-            // Cross-cluster remote access is not supported (DSMEM only within GPC)
-            if (!noc->same_cluster(owning_sm_id, node->target_sm_id)) {
-                static bool warned_cross_cluster = false;
-                if (!warned_cross_cluster) {
-                    std::fprintf(stderr, "[NoC] Warning: cross-cluster remote SRAM access "
-                                 "rejected (SM %d -> SM %d, clusters %d vs %d). "
-                                 "Falling back to local SRAM.\n",
-                                 owning_sm_id, node->target_sm_id,
-                                 noc->cluster_of(owning_sm_id),
-                                 noc->cluster_of(node->target_sm_id));
-                    warned_cross_cluster = true;
-                }
-                // Fall through to local SRAM path
-            } else {
-                return noc->enqueue(node->id, owning_sm_id, node->target_sm_id,
-                                    bytes_val, false, bank_conflict_factor, current_cycle);
-            }
-        }
-        // ld.sram2reg uses read queue with bank conflicts
-        if (!sram->is_full(false)) {
-            return sram->enqueue(node->id, bytes_val, current_cycle,
-                               bank_conflict_factor, false);
-        }
-    } else if (node->op_type == OpType::CP_SRAM2TMEM) {
-        // cp.sram2tmem models one-way shared-memory read into Tensor Memory.
-        int write_extra = tmem_write_extra_latency_cycles;
-        if (!tmem_mem->is_full(true)) {
-            return tmem_mem->enqueue(node->id, bytes_val, current_cycle,
-                                     write_extra, true);
-        }
-    } else if (node->op_type == OpType::TCGEN05_LD) {
-        if (!tmem_mem->is_full(false)) {
-            return tmem_mem->enqueue(node->id, bytes_val, current_cycle,
-                                     bank_conflict_factor, false);
-        }
-    } else if (node->op_type == OpType::TCGEN05_ST) {
-        int write_extra = tmem_write_extra_latency_cycles;
-        if (!tmem_mem->is_full(true)) {
-            return tmem_mem->enqueue(node->id, bytes_val, current_cycle,
-                                     write_extra, true);
-        }
-    } else if (node->op_type == OpType::LD_SRAM2REG_DSM) {
-        if (noc != nullptr) {
-            int dst_sm_id = (node->target_sm_id >= 0) ? node->target_sm_id : owning_sm_id;
-            return noc->enqueue(node->id, owning_sm_id, dst_sm_id,
-                                bytes_val, false, bank_conflict_factor, current_cycle);
-        }
-    } else if (node->op_type == OpType::ST_REG2SRAM) {
-        // Check for remote SRAM access via NoC
-        if (noc && node->target_sm_id >= 0 && node->target_sm_id != owning_sm_id) {
-            // Cross-cluster remote access is not supported (DSMEM only within GPC)
-            if (!noc->same_cluster(owning_sm_id, node->target_sm_id)) {
-                static bool warned_cross_cluster_st = false;
-                if (!warned_cross_cluster_st) {
-                    std::fprintf(stderr, "[NoC] Warning: cross-cluster remote SRAM store "
-                                 "rejected (SM %d -> SM %d, clusters %d vs %d). "
-                                 "Falling back to local SRAM.\n",
-                                 owning_sm_id, node->target_sm_id,
-                                 noc->cluster_of(owning_sm_id),
-                                 noc->cluster_of(node->target_sm_id));
-                    warned_cross_cluster_st = true;
-                }
-                // Fall through to local SRAM path
-            } else {
-                return noc->enqueue(node->id, owning_sm_id, node->target_sm_id,
-                                    bytes_val, true, bank_conflict_factor, current_cycle);
-            }
-        }
-        // st.reg2sram uses write queue
-        if (!sram->is_full(true)) {
-            return sram->enqueue(node->id, bytes_val, current_cycle,
-                                 bank_conflict_factor, true);
-        }
-    } else if (node->op_type == OpType::ST_REG2SRAM_DSM) {
-        if (noc != nullptr) {
-            int dst_sm_id = (node->target_sm_id >= 0) ? node->target_sm_id : owning_sm_id;
-            return noc->enqueue(node->id, owning_sm_id, dst_sm_id,
-                                bytes_val, true, bank_conflict_factor, current_cycle);
-        }
-    } else if (is_l2_dram_op(node)) {
+Admission Subpartition::try_enqueue_memory(const MemoryRequest& request, int current_cycle) {
+    if (current_cycle < request.ready_cycle) return Admission::NotReady;
+    auto* node = request.node;
+    Admission result = Admission::Unavailable;
+    if (request.cache) {
         if (l2_issue_cycle != current_cycle) {
             l2_issue_cycle = current_cycle;
             l2_issue_count = 0;
         }
-        if (l2_max_transactions_per_cycle > 0 &&
-            l2_issue_count >= l2_max_transactions_per_cycle) {
-            return false;
-        }
-        bool is_write = (node->op_type == OpType::ST_REG2DRAM || node->op_type == OpType::CP_SRAM2DRAM);
-        if (l2->enqueue_source_request(*node, is_write, source_request.value())) {
-            l2_issue_count++;
-            return true;
-        }
+        if (l2_max_transactions_per_cycle > 0 && l2_issue_count >= l2_max_transactions_per_cycle)
+            return Admission::IssueLimit;
+        result = request.cache->enqueue_source_request_result(*node, request.write, *request.source);
+        if (result == Admission::Accepted) ++l2_issue_count;
+    } else if (request.port) {
+        if (request.port->is_full(request.write)) return Admission::IngressFull;
+        if (request.port->enqueue(node->id, request.bytes, current_cycle, request.service_penalty, request.write))
+            result = Admission::Accepted;
+    } else if (request.noc) {
+        if (request.noc->is_full()) return Admission::IngressFull;
+        if (request.noc->enqueue(node->id, owning_sm_id, request.destination, request.bytes,
+                                 request.write, request.bank_conflict, current_cycle))
+            result = Admission::Accepted;
     }
-    return false;
+    if (result == Admission::Accepted && ++node->accepted_transactions == node->expected_requests)
+        emit(node, NodeEvent::TransactionsIssued, current_cycle);
+    return result;
 }
 
 std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tmem_mem,
@@ -276,72 +231,19 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
         }
         barrier_queue.erase(barrier_queue.begin());
     }
-    // Step 1: Retry any pending memory enqueues that failed due to full queue
-    // Use remove_if to eliminate successful retries in-place (avoids temporary vector allocation)
-    retry_queue_sram.erase(
-        std::remove_if(retry_queue_sram.begin(), retry_queue_sram.end(),
-            [&](const auto& retry) {
-                const auto& [node_id, bytes_val, bank_conflict_factor, ready_cycle, source_request] = retry;
-
-                if (current_cycle < ready_cycle) {
-                    return false;  // Not ready to retry yet
-                }
-
-                auto it = sp_scheduler->node_dict.find(node_id);
-                if (it == sp_scheduler->node_dict.end()) {
-                    return true;  // Remove invalid node
-                }
-
-                DAGNode* node = it->second;
-
-                // Try to enqueue using helper function
-                bool success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                                 bank_conflict_factor, source_request, sram, tmem_mem, l2);
-
-                if (success) {
-                    pending_memory_ops[node->id] = node->op;
-                    if (node->op_type == OpType::LD_SRAM2REG ||
-                        node->op_type == OpType::LD_SRAM2REG_DSM) {
-                        sp_scheduler->throttle_sram_issue(current_cycle + bank_conflict_factor);
-                    }
-                    return true;  // Remove from retry queue
-                }
-                return false;  // Keep in retry queue
-            }),
-        retry_queue_sram.end()
-    );
-
-    retry_queue_l2.erase(
-        std::remove_if(retry_queue_l2.begin(), retry_queue_l2.end(),
-            [&](const auto& retry) {
-                const auto& [node_id, bytes_val, bank_conflict_factor, ready_cycle, source_request] = retry;
-
-                if (current_cycle < ready_cycle) {
-                    return false;
-                }
-
-                auto it = sp_scheduler->node_dict.find(node_id);
-                if (it == sp_scheduler->node_dict.end()) {
-                    return true;
-                }
-
-                DAGNode* node = it->second;
-
-                bool success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                                 bank_conflict_factor, source_request, sram, tmem_mem, l2);
-
-                if (success) {
-                    pending_memory_ops[node->id] = node->op;
-                    if (node->op_type == OpType::LD_SRAM2REG ||
-                        node->op_type == OpType::LD_SRAM2REG_DSM) {
-                        sp_scheduler->throttle_sram_issue(current_cycle + bank_conflict_factor);
-                    }
-                    return true;
-                }
-                return false;
-            }),
-        retry_queue_l2.end()
-    );
+    // Keep the original SRAM-before-cache phase and global insertion order
+    // within each phase. A full resource is inspected once, not once per waiter.
+    auto retry = [&](const MemoryRequest& request) {
+        auto result = try_enqueue_memory(request, current_cycle);
+        if (result == Admission::Accepted) {
+            pending_memory_ops[request.node->id] = request.node->op;
+            if (request.node->op_type == OpType::LD_SRAM2REG || request.node->op_type == OpType::LD_SRAM2REG_DSM)
+                sp_scheduler->throttle_sram_issue(current_cycle + request.bank_conflict);
+        }
+        return result;
+    };
+    retry_queue_sram.drain(current_cycle, group_memory_retries, retry);
+    retry_queue_l2.drain(current_cycle, group_memory_retries, retry);
 
     // Step 2: Step pipelines
     std::vector<std::pair<int, int>> all_completed;
@@ -383,41 +285,27 @@ std::vector<int> Subpartition::step(int current_cycle, Memory* sram, Memory* tme
                 auto requests = entry->get_dram_requests(*node, subop_index);
                 if (requests.empty())
                     requests.push_back({{node->matrix_id, 0}, entry->transaction_segment_bytes(*node)});
-                for (const auto& request : requests) {
-                    if (setup_latency == 0 &&
-                        try_enqueue_memory(node, request.bytes, current_cycle, bank_conflict_factor,
-                                           request, sram, tmem_mem, l2)) {
+                for (auto& source : requests) {
+                    auto request = prepare_memory(node, source.bytes, bank_conflict_factor,
+                        current_cycle + setup_latency, std::move(source), sram, tmem_mem, l2);
+                    if (setup_latency == 0 && try_enqueue_memory(request, current_cycle) == Admission::Accepted)
                         pending_memory_ops[node->id] = node->op;
-                    } else {
-                        retry_queue_l2.push_back({node_id, request.bytes, bank_conflict_factor,
-                                                  current_cycle + setup_latency, request});
-                    }
+                    else
+                        retry_queue_l2.push(std::move(request));
                 }
                 continue;
             }
 
-            // Try to enqueue using helper function (SRAM paths)
-            bool success = false;
-            if (setup_latency > 0) {
-                retry_queue_sram.push_back({node_id, bytes_val, bank_conflict_factor,
-                                            current_cycle + setup_latency, std::nullopt});
-            } else {
-                success = try_enqueue_memory(node, bytes_val, current_cycle,
-                                             bank_conflict_factor, std::nullopt, sram, tmem_mem, l2);
-            }
-
+            auto request = prepare_memory(node, bytes_val, bank_conflict_factor, current_cycle + setup_latency,
+                                          std::nullopt, sram, tmem_mem, l2);
+            bool success = setup_latency == 0 && try_enqueue_memory(request, current_cycle) == Admission::Accepted;
             if (success) {
                 pending_memory_ops[node->id] = node->op;
-                if (node->op_type == OpType::LD_SRAM2REG ||
-                    node->op_type == OpType::LD_SRAM2REG_DSM ||
-                    node->op_type == OpType::CP_SRAM2TMEM) {
+                if (node->op_type == OpType::LD_SRAM2REG || node->op_type == OpType::LD_SRAM2REG_DSM ||
+                    node->op_type == OpType::CP_SRAM2TMEM)
                     sp_scheduler->throttle_sram_issue(current_cycle + bank_conflict_factor);
-                }
             } else {
-                if (setup_latency == 0) {
-                    retry_queue_sram.push_back({node_id, bytes_val, bank_conflict_factor,
-                                                current_cycle, std::nullopt});
-                }
+                retry_queue_sram.push(std::move(request));
             }
         } else {
             if (node->pending_transactions > 0) {

@@ -39,6 +39,9 @@ target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(memory_retry_tests tests/memory_retry.cpp)
+  target_link_libraries(memory_retry_tests PRIVATE gtsim_core)
+  add_test(NAME memory_retry_order COMMAND memory_retry_tests)
   add_executable(atomic_tests tests/atomic.cpp)
   target_link_libraries(atomic_tests PRIVATE gtsim_core)
   add_test(NAME atomic_rmw COMMAND atomic_tests)
@@ -57,6 +60,8 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME memory_retry_fidelity
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/memory_retry.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_geometry_cache
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/adaptor_geometry.py)
     add_test(NAME tilelang_dag_cache

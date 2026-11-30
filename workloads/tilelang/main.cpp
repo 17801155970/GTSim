@@ -320,12 +320,14 @@ int main(int argc, char** argv) {
         std::map<std::string_view, std::string_view> options;
         for (int i = 1; i < argc; i += 2) {
             std::string_view name(argv[i]);
-            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency" && name != "--fabric-trace" && name != "--perf-report") ||
+            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency" && name != "--fabric-trace" && name != "--perf-report" && name != "--retry-mode") ||
                 !options.emplace(name, argv[i + 1]).second)
-                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] [--fabric-trace file.tsv] [--perf-report file.json] < kernel.dag");
+                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] [--fabric-trace file.tsv] [--perf-report file.json] [--retry-mode grouped|scan] < kernel.dag");
         }
         if (options.count("--timeline-blocks") && !options.count("--timeline"))
             throw std::invalid_argument("--timeline-blocks requires --timeline");
+        if (options.count("--retry-mode") && options.at("--retry-mode") != "grouped" && options.at("--retry-mode") != "scan")
+            throw std::invalid_argument("--retry-mode must be grouped or scan");
         std::ios::sync_with_stdio(false);
         using Clock = std::chrono::steady_clock;
         const bool measure = options.count("--perf-report") != 0;
@@ -340,6 +342,9 @@ int main(int argc, char** argv) {
         const auto parsed = now();
         auto filter = options.count("--timeline-blocks") ? block_filter(options.at("--timeline-blocks"), blocks) : std::set<int>{};
         Simulator simulator(&dag, config, options.count("--residency") != 0);
+        for (auto* cu : simulator.simulated_gpu->sms)
+            for (auto* sp : cu->sps)
+                sp->group_memory_retries = !options.count("--retry-mode") || options.at("--retry-mode") == "grouped";
         if (options.count("--fabric-trace")) {
             if (!simulator.simulated_gpu->l2->fabric) throw std::invalid_argument("--fabric-trace requires ce_equal fabric");
             simulator.simulated_gpu->l2->fabric->trace_enabled = true;
@@ -415,7 +420,22 @@ int main(int argc, char** argv) {
 #else
             out << "null";
 #endif
-            out << "}\n";
+            RetryStatistics retries;
+            for (auto* cu : simulator.simulated_gpu->sms) for (auto* sp : cu->sps)
+                for (const auto* queue : {&sp->retry_queue_sram, &sp->retry_queue_l2}) {
+                    const auto& sample = queue->statistics;
+                    retries.eligible += sample.eligible;
+                    retries.attempted += sample.attempted;
+                    retries.accepted += sample.accepted;
+                    retries.capacity_skipped += sample.capacity_skipped;
+                    retries.issue_limit_skipped += sample.issue_limit_skipped;
+                    retries.peak_pending = std::max(retries.peak_pending, sample.peak_pending);
+                }
+            out << ",\"memory_retries\":{\"eligible\":" << retries.eligible
+                << ",\"attempted\":" << retries.attempted << ",\"accepted\":" << retries.accepted
+                << ",\"capacity_skipped\":" << retries.capacity_skipped
+                << ",\"issue_limit_skipped\":" << retries.issue_limit_skipped
+                << ",\"max_queue_peak_pending\":" << retries.peak_pending << "}}\n";
             out.close();
         }
     } catch (const std::exception& e) {

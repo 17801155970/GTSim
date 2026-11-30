@@ -3,6 +3,7 @@
 
 #include "dag_node.h"
 #include "shared_bandwidth.h"
+#include "admission.h"
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -769,7 +770,7 @@ public:
                core_freq_mhz, dram_freq_mhz) {}
 
 
-    bool can_accept_transaction() {
+    Admission transaction_admission() {
         bool inflight_full = effective_byte_fills && outstanding_requests >= inflight_limit;
         bool ingress_full = l2_queue_read.size() + l2_queue_write.size() >= static_cast<size_t>(l2_queue_depth);
         if (inflight_full && last_inflight_block != flow_cycle) {
@@ -780,7 +781,12 @@ public:
             last_ingress_block = flow_cycle;
             ++ingress_full_cycles;
         }
-        return !inflight_full && !ingress_full;
+        if (inflight_full) return Admission::InflightFull;
+        return ingress_full ? Admission::IngressFull : Admission::Accepted;
+    }
+
+    bool can_accept_transaction() {
+        return transaction_admission() == Admission::Accepted;
     }
 
     int get_line_size_bytes() const {
@@ -792,11 +798,18 @@ public:
     }
 
     bool enqueue_source_request(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
+        return enqueue_source_request_result(node, is_write, request) == Admission::Accepted;
+    }
+
+    Admission enqueue_source_request_result(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
         if (node.atomic_add) return enqueue_atomic(node, request);
+        auto admission = transaction_admission();
+        if (admission != Admission::Accepted) return admission;
         if (!enqueue_transaction_key(node.id, request.key, is_write, request.bytes, false,
-                                     request.ranges, false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
+                                     request.ranges, false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint))
+            throw std::logic_error("cache admission changed without intervening service");
         node.global_request_bytes += request.bytes;
-        return true;
+        return Admission::Accepted;
     }
 
     int transaction_segment_bytes(const DAGNode& node) const {
@@ -1053,9 +1066,11 @@ private:
     std::map<int, AtomicRequest> atomics;
     double atomic_service_ready = 0;
 
-    bool enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
+    Admission enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
         if (downstream) throw std::invalid_argument("atomic RMW must be arbitrated at the shared LLC");
-        if (atomics.size() >= static_cast<size_t>(inflight_limit) || !can_accept_transaction()) return false;
+        if (atomics.size() >= static_cast<size_t>(inflight_limit)) return Admission::AtomicSlotsFull;
+        auto admission = transaction_admission();
+        if (admission != Admission::Accepted) return admission;
         auto spans = [](const GlobalMemoryRequest& r) {
             auto ranges = r.ranges.empty() ? CacheByteRanges{{0,r.bytes}} : r.ranges;
             return ranges;
@@ -1065,15 +1080,16 @@ private:
             for (auto a : spans(active.request)) for (auto b : spans(request)) {
                 auto a0 = active.request.key.line_addr + a.begin, a1 = active.request.key.line_addr + a.end;
                 auto b0 = request.key.line_addr + b.begin, b1 = request.key.line_addr + b.end;
-                if (a0 < b1 && b0 < a1) return false;
+                if (a0 < b1 && b0 < a1) return Admission::AddressConflict;
             }
         }
         int token = next_fill_token--;
         if (!enqueue_transaction_key(token, request.key, false, request.bytes, false, request.ranges,
-                                     false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
+                                     false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint))
+            throw std::logic_error("atomic admission changed without intervening service");
         atomics.emplace(token, AtomicRequest{&node, request});
         node.global_request_bytes += request.bytes;
-        return true;
+        return Admission::Accepted;
     }
 
     void progress_atomics(std::vector<int>& completed, int cycle) {

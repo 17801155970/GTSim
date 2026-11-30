@@ -331,3 +331,10 @@ Linux 临时文件回放，避免不必要地转向较慢的持久路径。`--te
 完整产物与前后源码在 `E:\ppu\issue10-validation`：`before/`、`after/`、`geometry-benchmark.json`、
 `mha-before.json`、`mha-final.json`、`mha-final-cached.json`、`full-final-wall.json`、对应 DAG/trace 和回归日志。
 PERF-04/05/06 尚未实施；全量节点展开、传输、原生解析和运行状态的规模开销仍然存在。
+
+### 7.3 原生重试热点（后续独立优化）
+
+按后续采样建议，先处理请求入队失败后的重复扫描和节点查找，再推进 CTA 模板及紧凑存储。
+已将固定请求信息移到首次发起时准备，并按实际入口容量分组重试。
+只有容量阻塞能跳过同组后续请求；地址冲突、时间门槛和发射额度分别处理，保持原有顺序与周期统计。
+实现、对照模式及计数口径见 [原生访存重试优化](../memory-retry-performance.md)。

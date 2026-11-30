@@ -4,6 +4,7 @@
 #include "scheduler.h"
 #include "pipeline.h"
 #include "memory.h"
+#include "memory_retry.h"
 #include <deque>
 #include <vector>
 #include <unordered_map>
@@ -29,17 +30,10 @@ public:
     std::multimap<int, int> barrier_queue; // completion cycle -> node ID
     Scheduler* sp_scheduler;
     Register* sp_register;
-    struct RetryEntry {
-        int node_id;
-        int bytes;
-        int bank_conflict;
-        int ready_cycle;
-        std::optional<GlobalMemoryRequest> source_request;
-    };
-
     std::unordered_map<int, std::string> pending_memory_ops;  // node_id -> op type
-    std::vector<RetryEntry> retry_queue_sram;
-    std::vector<RetryEntry> retry_queue_l2;
+    MemoryRetryQueue retry_queue_sram;
+    MemoryRetryQueue retry_queue_l2;
+    bool group_memory_retries = true;
     std::vector<int> deferred_tmem_pair_completions;
     std::vector<Subpartition*>* node_id_to_sp;
     std::size_t* completed_node_count;
@@ -113,13 +107,10 @@ public:
     }
 
 private:
-    // Helper: Try to enqueue memory operation based on node's OpType
-    bool enqueue_transaction(DAGNode* node, int bytes_val, int current_cycle,
-                           int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
-                           Memory* sram, Memory* tmem_mem, L2Cache* l2);
-    bool try_enqueue_memory(DAGNode* node, int bytes_val, int current_cycle,
-                           int bank_conflict_factor, const std::optional<GlobalMemoryRequest>& source_request,
-                           Memory* sram, Memory* tmem_mem, L2Cache* l2);
+    MemoryRequest prepare_memory(DAGNode* node, int bytes, int bank_conflict, int ready_cycle,
+                                 std::optional<GlobalMemoryRequest> source,
+                                 Memory* sram, Memory* tmem, L2Cache* cache);
+    Admission try_enqueue_memory(const MemoryRequest& request, int current_cycle);
 
     void resolve_issue_dependencies(DAGNode* node, int current_cycle);
 };
