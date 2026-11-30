@@ -57,10 +57,16 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME tilelang_geometry_cache
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/adaptor_geometry.py)
+    add_test(NAME tilelang_dag_cache
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/dag_cache.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_adaptor_optimization
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/adaptor_optimization.py)
     add_test(NAME tilelang_official_coverage
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue9_coverage.py $<TARGET_FILE:gtsim_ir>)
+    add_test(NAME tilelang_bind_values
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/tilelang_bind.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME ppu_dependency_latency
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue8_latency.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_fabric_trace
@@ -96,5 +102,5 @@ install(TARGETS gtsim_core gtsim_gemm gtsim_fa3 gtsim_ir
 install(DIRECTORY configs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gtsim/configs
   FILES_MATCHING PATTERN "device.cfg")
 install(DIRECTORY include/ DESTINATION include/gtsim)
-install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py scripts/gtsim_replay.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py scripts/gtsim_cache.py scripts/gtsim_perf.py DESTINATION ${CMAKE_INSTALL_BINDIR})

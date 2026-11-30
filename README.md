@@ -104,6 +104,8 @@ the format, FP16/TF32 matrix paths, cp.async groups, FP32 atomic add, and
 the parameters currently borrowed from other operations.
 For construction/runtime timing and exact dependency optimizations, see
 [adaptor performance and reproducible benchmarks](docs/adaptor-performance.md).
+For build-only exports, validated DAG caching, independent profile sweeps and
+optional host timing/memory reports, see [DAG reuse and profiling](docs/dag-cache-and-profiling.md).
 
 The DeepSeek-V4.1 regression covers FP8 activation quantization, FP4
 quantization/dequantization, FP8 and mixed FP8/FP4 GEMM, sparse attention, and

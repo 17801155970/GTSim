@@ -290,6 +290,11 @@ inline void apply_blackwell_b200_defaults(SimulatorConfig& cfg,
 using Placement = std::vector<std::vector<std::vector<DAGNode*>>>;
 Placement prepare_device(DAG& dag, const SimulatorConfig& config);
 
+struct RunWallTimes {
+    double simulation_loop = 0;
+    double console_output = 0;
+};
+
 class Simulator {
 public:
     SimulatorConfig config;
@@ -487,7 +492,7 @@ public:
     }
 
     // Run simulation until completion or timeout
-    bool run(int max_cycles = 500000, bool verbose = true);
+    bool run(int max_cycles = 500000, bool verbose = true, RunWallTimes* wall_times = nullptr);
 
     // Print execution results
     void print_results();

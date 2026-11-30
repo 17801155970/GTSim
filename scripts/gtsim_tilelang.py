@@ -21,6 +21,9 @@ import sys
 import tempfile
 from gtsim_ranges import Dependencies, RegisterDependencies, Span, memory_footprint
 from gtsim_scalar import ScalarEvaluator
+from gtsim_cache import (cache_lookup, describe_artifact, distinct_paths, export_artifact, identity_key,
+                        module_versions, publish_cache, sidecar)
+from gtsim_perf import collect_build, host_info, measured_build, peak_rss, run_native
 
 INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
@@ -294,13 +297,20 @@ class SharedView:
         return lower, allocation_end
 
 
-@lru_cache(maxsize=512)
 def fragment_offsets(view, offset, bounds, mode, transpose, context, *, trans_block=False):
+    try:
+        return fragment_geometry(view, offset, bounds, mode, transpose, trans_block)
+    except ValueError as error:
+        raise ValueError(f"{context}: {error}") from error
+
+
+@lru_cache(maxsize=512)
+def fragment_geometry(view, offset, bounds, mode, transpose, trans_block=False):
     """BF16 x4 within one TileLang half/full-bank column panel."""
     pitch = 64 if mode == 0 else 32  # BF16 elements
     base = view + 2 * offset
     lower, limit = bounds
-    where = (f"{context}: view_base={view}B offset={offset} BF16 base={base}B "
+    where = (f"view_base={view}B offset={offset} BF16 base={base}B "
              f"bounds=[{lower},{limit})")
     require(lower <= base < limit, f"{where}: first byte outside view")
     # The bulk instruction receives the final address in 16-byte units and the mode.
@@ -394,6 +404,11 @@ class Block:
         self.barrier_traffic = set()
         self.thread_vars = {}
         self.thread_coordinates = {}
+        self.binding_sequence = 0
+        # IR descriptors are immutable during one Block build. Values obtained
+        # from its changing environment are never retained here.
+        self.buffer_layouts = {}
+        self.local_geometry = {}
         self.thread_shape = tuple(ir.launch.get(f"threadIdx.{axis}", 1) for axis in "xyz")
 
     def thread_values(self, linear):
@@ -441,9 +456,16 @@ class Block:
         require(0 <= min(starts) and (max(starts) + count) * ELEMENT_BITS[dtype] <= limit * 8,
                 f"local operand outside allocation: element offsets {min(starts)}..{max(starts) + count - 1} "
                 f"of {dtype}, per-lane extent {limit}B")
-        offsets, sizes = packed_bytes(starts, count, dtype)
-        return [Span(("local", ptr, lane), start, start + size)
-                for lane, start, size in zip(lanes, offsets, sizes)]
+        key = (ptr, tuple(starts), count, dtype, tuple(lanes), limit)
+        spans = self.local_geometry.get(key)
+        if spans is None:
+            offsets, sizes = packed_bytes(starts, count, dtype)
+            spans = tuple(Span(("local", ptr, lane), start, start + size)
+                          for lane, start, size in zip(lanes, offsets, sizes))
+            if len(self.local_geometry) >= 4096:
+                self.local_geometry.clear()
+            self.local_geometry[key] = spans
+        return spans
 
     def fragment_local(self, ptr, start, count, dtype):
         return self.local(ptr, (start,) * 32, count, dtype, range(32))
@@ -458,17 +480,32 @@ class Block:
         require(min(starts) >= 0 and (limit is None or end_bits <= limit * 8),
                 "access outside global allocation")
 
+    def buffer_layout(self, ref):
+        if ref not in self.buffer_layouts:
+            buf = self.ir.data(ref, "tirx.Buffer")
+            shape = tuple(self.ir.data(buf["shape"]))
+            strides = tuple(self.ir.data(buf["strides"]))
+            def constants(refs):
+                if all(self.ir.kind(r) == "ir.IntImm" for r in refs):
+                    return tuple(self.ir.scalar(r, {}) for r in refs)
+                return None
+            static_shape = constants(shape)
+            static_strides = constants(strides) if strides else (
+                tuple(prod(static_shape[i+1:]) for i in range(len(shape))) if static_shape is not None else None)
+            self.buffer_layouts[ref] = (buf, shape, strides, static_shape, static_strides,
+                                       constants((buf["elem_offset"],)), dtype_shape(buf["dtype"]))
+        return self.buffer_layouts[ref]
+
     def vector(self, access, env):
         ir = self.ir
-        buf = ir.data(access["buffer"], "tirx.Buffer")
+        buf, shape_refs, stride_refs, static_shape, static_strides, static_offset, dtype_pack = self.buffer_layout(access["buffer"])
         require(not access["predicate"], "unsupported inline BufferLoad/Store predicate")
         indices = ir.data(access["indices"])
-        shape = tuple(ir.scalar(dim, env) for dim in ir.data(buf["shape"]))
+        shape = static_shape if static_shape is not None else tuple(ir.scalar(dim, env) for dim in shape_refs)
         require(len(indices) == len(shape) and shape, "buffer index rank mismatch")
-        explicit = ir.data(buf["strides"])
-        strides = (tuple(ir.scalar(s, env) for s in explicit) if explicit
+        strides = static_strides if static_strides is not None else (tuple(ir.scalar(s, env) for s in stride_refs) if stride_refs
                    else tuple(prod(shape[i+1:]) for i in range(len(shape))))
-        element_offset = ir.scalar(buf["elem_offset"], env)
+        element_offset = static_offset[0] if static_offset is not None else ir.scalar(buf["elem_offset"], env)
         require(len(strides) == len(shape) and min(strides) > 0 and element_offset >= 0,
                 "unsupported buffer strides or offset")
         bases = []
@@ -489,7 +526,7 @@ class Block:
             require(count > 0 and min(axis) >= 0 and max(axis) + count <= extent, "vector outside buffer")
             bases.append(axis)
         starts = tuple(element_offset + sum(i*s for i,s in zip(coords,strides)) for coords in zip(*bases))
-        pointer, (dtype, pack) = buf["data"], dtype_shape(buf["dtype"])
+        pointer, (dtype, pack) = buf["data"], dtype_pack
         require(dtype in ELEMENT_BITS, f"unsupported buffer dtype {dtype}")
         starts, width = tuple(start * pack for start in starts), width * pack
         if pointer in ir.tensors:
@@ -611,6 +648,13 @@ class Block:
     def expression_operand(self, ref, w, env):
         dtype, width = dtype_shape(self.ir.data(ref)["dtype"])
         return self.value(ref, dtype, width, w, env)
+
+    def materialize_value(self, w, operand, dtype, width, active):
+        """Reuse an expression result; copy when capturing mutable local slots."""
+        producers, slots = operand
+        if len(producers) == 1 and not slots:
+            return next(iter(producers))
+        return self.compute_value(w, "move", dtype, width * len(active), [operand], active=active)
 
     def call_value(self, ref, dtype, width, w, env):
         ir = self.ir
@@ -798,7 +842,7 @@ class Block:
         pressure = self.warps[w].pressure
         if local and producers:
             # Attach the local destination to the instruction that produced the value.
-            n, = producers
+            n = self.materialize_value(w, (producers, ()), dtype, width, active)
             if pressure is not None:
                 pressure.bind_local(n)
         elif local or not (producers or slots):
@@ -1229,13 +1273,28 @@ class Block:
                 binding = ScalarBinding(stmt["value"], lexical)
                 if any(key in env for key in self.thread_vars.values()) and self.has_memory_read(stmt["value"], include_local=True, env=env):
                     dtype, width = dtype_shape(ir.data(var)["dtype"])
+                    identity = self.binding_sequence
+                    self.binding_sequence += 1
                     for w, lanes in self.active_warps(env, guards):
                         operand = self.expression_operand(stmt["value"], w, lanes)
-                        n = self.compute_value(w, "move", dtype, width * len(lanes["active"]), [operand], active=lanes["active"])
+                        producers, reads = operand
+                        # Renaming an immutable captured value shares its storage.
+                        # Local buffer slots are mutable and require a snapshot.
+                        aliases = not producers and reads and all(slot.space[0] == "binding" for slot in reads)
+                        if not aliases:
+                            n = self.materialize_value(w, operand, dtype, width, lanes["active"])
+                            self.nodes[n].deps.update(lanes["control_deps"])
+                            result = self.nodes[n]
+                            # A broadcast/reinterpret can name an existing value
+                            # without increasing its actual register footprint.
+                            elements = result.detail.get("elements_per_lane",
+                                result.tile[3] // len(result.lanes or lanes["active"]))
+                            storage_bytes = (ELEMENT_BITS[result.result_dtype or result.dtype] * elements + 7) // 8
                         for lane in lanes["active"]:
-                            # Lexical scalar slots are disjoint from buffer storage and
-                            # persist until a new binding of this Var overwrites them.
-                            slots = [Span(("binding", var, lane), 0, (ELEMENT_BITS[dtype] * width + 7)//8)]
+                            # Each dynamic binding owns an immutable value version.
+                            # An earlier lexical alias survives rebinding the same Var.
+                            slots = ([slot for slot in reads if slot.space[2] == lane] if aliases else
+                                     [Span(("binding", identity, lane), 0, storage_bytes)])
                             thread = lanes["warp_start"] + lane
                             binding.slots[thread] = slots
                             values = []
@@ -1246,8 +1305,9 @@ class Block:
                                 except UnknownScalar as error:
                                     values.append(error)
                             binding.values[thread] = tuple(values)
-                            self.registers(w, n, writes=slots)
-                        if self.warps[w].pressure is not None:
+                            if not aliases:
+                                self.registers(w, n, writes=slots)
+                        if not aliases and self.warps[w].pressure is not None:
                             self.warps[w].pressure.bind_local(n)
                 env[var] = binding
                 return
@@ -1507,25 +1567,31 @@ def init_worker(document, inputs):
 
 
 def worker_block(spec):
-    return build_block(worker_ir, *spec)
+    return measured_build(build_block, worker_ir, spec[:-1], spec[-1])
 
 
-def block_groups(document, inputs, ir, grid, warps, jobs, estimate_registers):
+def block_groups(document, inputs, ir, grid, warps, jobs, estimate_registers, stats=None):
     specs = ((grid, warps, i, estimate_registers) for i in range(prod(grid)))
     if jobs == 1:
         for spec in specs:
-            yield build_block(ir, *spec)
+            nodes, peak, sample = measured_build(build_block, ir, spec, stats is not None)
+            collect_build(stats, sample)
+            yield nodes, peak
         return
     with ProcessPoolExecutor(max_workers=jobs, initializer=init_worker, initargs=(document, inputs)) as pool:
         # Keep a bounded window busy while the caller serializes the previous
         # result. FIFO consumption preserves CTA/ID order without batch barriers.
-        pending = deque(pool.submit(worker_block, spec) for spec in islice(specs, jobs))
+        pending = deque(pool.submit(worker_block, (*spec, stats is not None)) for spec in islice(specs, jobs))
         while pending:
-            result = pending.popleft().result()
+            started = perf_counter()
+            nodes, peak, sample = pending.popleft().result()
+            if stats is not None:
+                stats["result_wait_seconds"] = stats.get("result_wait_seconds", 0) + perf_counter() - started
+            collect_build(stats, sample)
             spec = next(specs, None)
             if spec is not None:
-                pending.append(pool.submit(worker_block, spec))
-            yield result
+                pending.append(pool.submit(worker_block, (*spec, stats is not None)))
+            yield nodes, peak
 
 
 def file_digest(path):
@@ -1702,11 +1768,18 @@ def record_simulation(manifest, output):
 
 
 def main():
+    total_started = perf_counter()
     parser = TileLangArgumentParser(description=__doc__)
     parser.add_argument("device_json", type=Path)
     parser.add_argument("--kernel", help="device PrimFunc name (required for a multi-function module)")
     parser.add_argument("--sim", help="gtsim_ir executable (default: installed sibling or PATH)")
     parser.add_argument("--dag", type=Path, help="also save the replayable native DAG")
+    parser.add_argument("--build-only", action="store_true", help="build without simulating; requires --dag or --cache-dir")
+    parser.add_argument("--cache-dir", type=Path, help="reuse complete DAG artifacts by content identity; requires --report")
+    parser.add_argument("--compile-metadata", type=Path, help="optional compiler/source/flags provenance JSON")
+    parser.add_argument("--config-dir", type=Path, help="runtime profile root (does not change the DAG identity)")
+    parser.add_argument("--stats", action="store_true", help="record detailed host timings and process memory")
+    parser.add_argument("--temp-dir", type=Path, help="directory for temporary DAG and native statistics")
     parser.add_argument("--register-bytes-per-block", help="explicit occupancy override in allocated bytes")
     parser.add_argument("--register-policy", default="auto", metavar="{auto,legacy}",
                         help="estimate unknown budgets from TIR, or use the legacy profile fallback")
@@ -1719,16 +1792,24 @@ def main():
     parser.add_argument("--report", type=Path, help="save reproducible run inputs, profile, cache results, and status")
     parser.add_argument("--inputs", type=Path, help="JSON by parameter name with integer scalars and flat read-only tensors")
     args = parser.parse_args()
-    other_paths = [p for p in (args.device_json, args.inputs, args.dag, args.timeline,
-                               args.backend_report, args.residency, args.fabric_trace) if p]
+    other_paths = [p for p in (args.device_json, args.inputs, args.dag, sidecar(args.dag) if args.dag else None,
+                               args.timeline, args.backend_report, args.compile_metadata,
+                               args.residency, args.fabric_trace) if p]
     safe_report = safe_report_path(args.report, other_paths)
+    if args.cache_dir and safe_report and safe_report.resolve().is_relative_to(args.cache_dir.resolve()):
+        safe_report = None
     opener = gzip.open if args.device_json.suffix == ".gz" else open
     manifest = dict(status="failed", returncode=1, jobs=args.jobs, adaptor_sha256=file_digest(Path(__file__)))
-    manifest["adaptor_modules"] = {name: file_digest(Path(__file__).with_name(name))
-                                   for name in ("gtsim_ranges.py", "gtsim_scalar.py")}
+    manifest["adaptor_modules"] = module_versions(Path(__file__).parent)
     try:
+        require(not args.build_only or args.dag or args.cache_dir, "--build-only requires --dag or --cache-dir")
+        require(not args.cache_dir or args.report, "--cache-dir requires --report")
+        if args.cache_dir:
+            for path in (args.dag, args.report, args.timeline, args.residency, args.fabric_trace):
+                require(path is None or not path.resolve().is_relative_to(args.cache_dir.resolve()),
+                        "outputs must be outside the immutable cache directory")
         require((args.report is None or safe_report is not None)
-                and len({p.resolve() for p in other_paths}) == len(other_paths),
+                and distinct_paths(other_paths),
                 "input and output paths must be distinct")
         require(re.fullmatch("[0-9]+", args.jobs) and int(args.jobs) > 0, "--jobs must be a positive integer")
         args.jobs = int(args.jobs)
@@ -1740,12 +1821,15 @@ def main():
             args.register_bytes_per_block = int(args.register_bytes_per_block)
             require(args.register_bytes_per_block < 2**31, "--register-bytes-per-block exceeds the supported range")
         require(not args.timeline_blocks or args.timeline, "--timeline-blocks requires --timeline")
+        read_started = perf_counter()
         input_raw = args.inputs.read_bytes() if args.inputs else None
         inputs = json.loads(input_raw) if input_raw is not None else None
         require(inputs is None or isinstance(inputs, dict), "expected a JSON object for kernel inputs")
         with opener(args.device_json, "rb") as source:
             raw = source.read()
         document = json.loads(raw)
+        manifest["wall_seconds"] = dict(ir_and_inputs_read=perf_counter() - read_started)
+        prepare_started = perf_counter()
         if args.kernel:
             root = document["nodes"][document["root_index"]]["data"]
             functions = document["nodes"][root["functions"]]["data"]
@@ -1774,60 +1858,98 @@ def main():
                        negative_counts=dict(Counter(v for v in values if v < 0)))
             for name, values in (inputs or {}).items() if isinstance(values, list)
         }
+        compile_metadata = json.loads(args.compile_metadata.read_bytes()) if args.compile_metadata else None
+        manifest["compile_metadata"] = compile_metadata
+        identity = dict(tir_sha256=digest, inputs_sha256=input_digest, inputs=inputs, kernel=ir.kernel,
+                        target="ppu_15", dsl_version=6 if estimate_registers else 5,
+                        modules=manifest["adaptor_modules"], register_policy=args.register_policy,
+                        register_override=args.register_bytes_per_block, backend_report=report,
+                        compile_metadata=compile_metadata)
+        manifest["wall_seconds"]["ir_prepare"] = perf_counter() - prepare_started
+        statistics = {} if args.stats else None
+        if args.stats:
+            manifest["performance"] = dict(host=host_info(args.jobs, args.temp_dir or tempfile.gettempdir()),
+                                           adaptor=statistics)
+        lookup_started = perf_counter()
+        cached = cache_lookup(args.cache_dir, identity) if args.cache_dir else None
+        manifest["wall_seconds"]["cache_lookup_validate"] = perf_counter() - lookup_started
+        manifest["dag_cache"] = dict(key=identity_key(identity), hit=cached is not None, enabled=bool(args.cache_dir))
 
         def counted_groups():
             nonlocal register_peak
-            for block_id, (nodes, peak) in enumerate(block_groups(document, inputs, ir, grid, warps, args.jobs,
-                                                                  estimate_registers)):
+            groups = iter(block_groups(document, inputs, ir, grid, warps, args.jobs, estimate_registers, statistics))
+            for block_id in range(launch[0]):
+                delivery_started = perf_counter()
+                nodes, peak = next(groups)
                 if peak is not None:
                     register_peak = max(register_peak, peak)
                 if block_id in spills:
                     nodes = insert_spills(nodes, spills[block_id], len(ir.params) + len(ir.nodes) + block_id)
                 counts.update(n.op for n in nodes)
+                if statistics is not None:
+                    statistics["edges"] = statistics.get("edges", 0) + sum(len(n.deps) for n in nodes)
                 if (block_id + 1) % max(1, launch[0] // 20) == 0 or block_id + 1 == launch[0]:
                     print(f"Built {block_id + 1}/{launch[0]} CTAs, {sum(counts.values())} nodes", flush=True)
+                if statistics is not None:
+                    statistics["group_delivery_seconds"] = statistics.get("group_delivery_seconds", 0) + perf_counter() - delivery_started
                 yield nodes
+            # Exhaust the generator so its process pool is closed before native replay.
+            require(next(groups, None) is None, "unexpected extra CTA")
 
         counts = Counter()
-        binary = args.sim or shutil.which("gtsim_ir", path=str(Path(__file__).resolve().parent)) or "gtsim_ir"
-        command = [binary]
-        for option, argument in (("--timeline", args.timeline), ("--timeline-blocks", args.timeline_blocks),
-                                 ("--residency", args.residency), ("--fabric-trace", args.fabric_trace)):
-            if argument:
-                command.extend((option, str(argument)))
-        with tempfile.TemporaryFile(mode="w+b") as stream:
-            build_started = perf_counter()
-            for line in dag_lines(launch, counted_groups(), **resources,
-                                  register_peak=(lambda: register_peak) if estimate_registers else None):
-                stream.write(line.encode())
-            manifest.setdefault("wall_seconds", {})["dag_build_and_serialize"] = perf_counter() - build_started
-            stream.seek(0)
+        with tempfile.TemporaryDirectory(prefix="gtsim-build-", dir=args.temp_dir) as folder:
+            if cached:
+                dag, artifact = cached
+                retained_dag = dag
+                manifest["nodes"] = artifact["build"]["nodes"]
+                manifest["wall_seconds"]["dag_build_and_serialize"] = 0.0
+            else:
+                dag = Path(folder) / "workload.dag"
+                retained_dag = dag
+                build_started = perf_counter()
+                with dag.open("wb") as stream:
+                    for line in dag_lines(launch, counted_groups(), **resources,
+                                          register_peak=(lambda: register_peak) if estimate_registers else None):
+                        stream.write(line.encode())
+                elapsed = perf_counter() - build_started
+                manifest["wall_seconds"]["dag_build_and_serialize"] = elapsed
+                manifest["nodes"] = dict(counts)
+                if statistics is not None:
+                    statistics["serialization_write_and_pool_close_seconds"] = max(0, elapsed - statistics.get("group_delivery_seconds", 0))
+                hashing_started = perf_counter()
+                require(module_versions(Path(__file__).parent) == identity["modules"],
+                        "adaptor source changed during construction; refusing to publish a mixed-version DAG")
+                artifact = describe_artifact(dag, identity, dict(nodes=dict(counts), grid=grid,
+                    threads_per_block=threads, register_peak_bytes_per_thread=register_peak if estimate_registers else None,
+                    parameter_dtypes={ir.data(ir.data(ptr)["name"]): dtype for ptr, dtype in ir.types.items()},
+                    tir_path=str(args.device_json.resolve()), compile_metadata=compile_metadata))
+                manifest["wall_seconds"]["artifact_hash_and_metadata"] = perf_counter() - hashing_started
+                publish_started = perf_counter()
+                if args.cache_dir:
+                    retained_dag = publish_cache(args.cache_dir, dag, artifact)
+                    # The first replay can use the temporary file already built
+                    # locally, even when the persistent cache is on a slower mount.
+                manifest["wall_seconds"]["cache_publish"] = perf_counter() - publish_started
+            export_started = perf_counter()
             if args.dag:
-                with args.dag.open("wb") as output:
-                    shutil.copyfileobj(stream, output)
-                stream.seek(0)
+                export_artifact(dag, args.dag, artifact)
+            manifest["wall_seconds"]["dag_export"] = perf_counter() - export_started
+            manifest["dag"] = dict(**artifact["dag"], dsl_version=identity["dsl_version"],
+                                   path=str((args.dag or retained_dag).resolve()), retained=bool(args.dag or args.cache_dir))
             print(f"Imported {launch[0]} blocks, {launch[1]} warps/block, {launch[2]} shared bytes/block",
-                  dict(sorted(counts.items())), flush=True)
-            manifest["nodes"] = dict(counts)
-            if args.report:
-                resolved = Path(shutil.which(binary) or binary).resolve()
-                manifest["simulator"] = dict(executable=str(resolved), sha256=file_digest(resolved))
-                manifest["timeline_blocks"] = args.timeline_blocks
-            simulation_started = perf_counter()
-            result = subprocess.run(command, stdin=stream, text=True, capture_output=bool(args.report))
-            manifest["wall_seconds"]["native_process"] = perf_counter() - simulation_started
-        if args.report:
-            sys.stdout.write(result.stdout)
-            sys.stderr.write(result.stderr)
-            record_simulation(manifest, result.stdout)
-            if result.stderr:
-                manifest["diagnostic"] = result.stderr
-        manifest.update(status="passed" if result.returncode == 0 else "failed", returncode=result.returncode)
-        return result.returncode
+                  dict(sorted(manifest["nodes"].items())), flush=True)
+            if args.stats:
+                statistics.update(parent_peak_rss_bytes=peak_rss(), dsl_bytes=artifact["dag"]["bytes"],
+                                  nodes=sum(manifest["nodes"].values()), cta_count=launch[0])
+            if args.build_only:
+                manifest.update(status="built", returncode=0)
+                return 0
+            return run_native(dag, args, manifest, record_simulation)
     except Exception as error:
         manifest["diagnostic"] = str(error)
         raise
     finally:
+        manifest.setdefault("wall_seconds", {})["total_before_report_write"] = perf_counter() - total_started
         if safe_report:
             write_manifest(safe_report, manifest)
 

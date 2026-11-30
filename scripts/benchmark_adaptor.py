@@ -49,7 +49,8 @@ def main():
                   tir_sha256=hashlib.sha256(raw).hexdigest(), runs=[])
     report["inputs_sha256"] = hashlib.sha256(args.inputs.read_bytes()).hexdigest() if args.inputs else None
     report["helper_sha256"] = {name: hashlib.sha256(path.with_name(name).read_bytes()).hexdigest()
-                              for name in ("gtsim_ranges.py","gtsim_scalar.py") if path.with_name(name).exists()}
+                              for name in ("gtsim_ranges.py", "gtsim_scalar.py", "gtsim_cache.py", "gtsim_perf.py")
+                              if path.with_name(name).exists()}
     for repeat in range(args.repeats):
         for block in blocks:
             started = perf_counter()

@@ -268,6 +268,107 @@ placement hint。现在缓存这一不变属性，并在一次 dispatch 内复�
 尤其是 cp.async 资源复用、TF32/SFU 借参和 atomic 服务速率均显式标为未校准；当前 atomic
 采用两段访存往返的保守近似，并非还原实际原子单元和缓存一致性协议。
 
+## 2026-11-30 复核补充：Bind 无条件增加 VALU move（P2，已修复）
+
+### 问题与原因
+
+位置：`scripts/gtsim_tilelang.py` 的 `tirx.Bind` 分支，复核时约第 1234–1245 行。
+对包含内存或局部值读取的绑定表达式，当前代码先通过 `expression_operand` 获取结果，
+随后无条件调用 `compute_value(..., "move", ...)`，再将绑定槽关联到这个新节点。
+即使原加载/计算节点已经产生所需结果，也会额外产生一次占用 VALU、具有结果延迟的 move。
+
+例如以下两种表达在本例中只有中间结果是否命名的区别：
+
+```text
+直接表达：B[i] = A[i]          → load A → store B
+引入绑定：x = A[i]; B[i] = x   → load A → move → store B（当前实现）
+```
+
+`Bind` 的命名/值绑定语义本身不证明硬件需要执行额外复制。这里应让 `x` 关联到已有结果，
+并保留 store 对 load 的依赖。问题属于 adaptor 对 IR 语义的计费方式，不是 move 的吞吐或延迟参数不准确。
+现有 `store_value` 路径已经有复用已有 producer 的处理，Bind 应遵循一致的结果与依赖建模规则。
+
+### 独立复现结果
+
+以仓内 `tests/data/tilelang/copy_fp16.json.gz` 为输入，复制一份 IR，仅将原 BufferStore 的
+读取表达式改写成 `Bind(tmp, 原读取表达式)` 后再存储 `tmp`；地址、搬运字节、dtype、grid 均不变。
+两组均使用同一份本轮 Release 构建的 `gtsim_ir`：
+
+| 表达方式 | vector_load 节点 | store 节点 | move 节点 | 总时间 | 估算寄存器峰值/线程 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原直接复制 | 4 | 4 | 0 | 597 cycles | 4 B |
+| 增加 Bind 中间名称 | 4 | 4 | 4 | 603 cycles | 4 B |
+
+多出的 move 占用计算资源并延后后继节点，使语义等价的 IR 得到不同时间。
+该例没有观察到寄存器峰值变化，不能据此宣称寄存器估算也出现错误。
+本地复现材料位于 `E:\ppu\issue9-review`：`probe_bind.py`、`bind-probe.json`、
+`direct.dag` / `bind.dag`、对应 `.log` / `.tsv`；这些文件不假定随本 Issue 进入 Git 仓。
+
+### 通用修复方向与验收
+
+1. 将值绑定、依赖跟踪与实际运算计费分开；已有结果可复用时，绑定到原 producer，
+   或通过不收费的别名记录表达，不能因出现 Bind 就增加计算工作量。
+2. 保留绑定时的值快照、词法作用域、逐 lane/向量分量、局部槽及寄存器生命周期语义。
+   后续源变量或存储被覆盖时，不得重新读取变化后的值；地址索引依赖与数据依赖仍须准确。
+3. 确实需要数据复制的情况仍按统一规则生成 move，不能简单删除所有 move，
+   也不能按 benchmark 名称或专门匹配本例来绕过问题。
+4. 增加“直接使用结果”和“Bind 命名同一结果”的等价性回归，覆盖加载结果与运算结果；
+   检查实际运算计数和模拟时间一致，并检查索引使用、覆盖后使用及向量绑定的依赖正确。
+   测试不能仅以“存在 move 节点”为正确性标准。
+5. 修复后重跑现有回归及官方用例，分别记录语义正确性与性能变化。
+
+本轮独立构建的 42/42 CTest 已通过，但未发现上述等价性问题。
+完整 MHA BHSD 也已独立重放通过：64 CTA、536,960 节点全部完成，31,858 cycles，
+即 24.506154 µs，相对官方 Old 10.892615 µs 为 +124.98%。
+这个完整结果与修复记录一致；Bind 小例只证明额外计时存在，**尚不能将 MHA 的全部偏差归因于此**。
+
+### 修复与复测
+
+以上独立复核描述的是修复前行为。现已将 Bind 的命名与指令计费分开：
+
+- 加载或计算已经返回唯一 producer 时，绑定槽直接由它定义，不新增 VALU 指令。
+- 不可变绑定的别名共享槽与存活期，不因增加名称重复计算寄存器占用；广播和位重解释
+  使用实际 producer 的结果字节数，避免把逻辑向量宽度当成新增存储。
+- 从可变 local buffer 捕获值仍生成快照 move，保留源槽被覆盖前的读后写依赖。
+  每次动态绑定具有独立的值版本，旧别名在重绑定和内层作用域结束后仍指向原结果。
+- 逐线程、逐向量分量保存运行时整数值；索引读依赖实际加载节点，不再依赖多余 move。
+
+新增 `tests/tilelang_bind.py`，比较直接表达、单次命名和连续别名的逐 warp 运算、依赖、
+模拟周期及寄存器峰值；覆盖加载、算术、类型转换和广播。另检查重绑定、局部覆盖后的旧值、
+部分 lane 的内层作用域和向量分量。原动态索引测试加强为检查同 warp 的真实索引加载依赖。
+
+| 最小用例 | 直接表达 | Bind 命名 | 连续别名 | 寄存器峰值/线程 |
+|---|---:|---:|---:|---:|
+| FP16 向量复制 | 597 cycles | 597 cycles | 597 cycles | 4 B |
+| FP16 加法后存储 | 603 cycles | 603 cycles | 603 cycles | 4 B |
+| FP16 → FP32 → FP16 转换后存储 | 609 cycles | 609 cycles | 609 cycles | 8 B |
+| 标量加载后广播存储 | 597 cycles | 597 cycles | 597 cycles | 2 B |
+
+仓库重新构建后 **44/44 CTest 通过**，工作负载参数边界检查通过；H100 的 8 个 GEMM 和
+6 个 FA3 验证点完成，MAPE 分别为 2.74% 和 7.13%。
+原始官方 9 个模块、11 个子核逐个进行了完整 CTA 0 的修复前后构建和原生回放对比：
+8 个子核成功，MoE 的两个子核仍缺少实际整数路由输入，MHA combine 仍报告原有未初始化读取。
+没有补造路由值或忽略错误。
+
+成功子核中，mHC pre fuse 的 CTA 从 **1,262 → 1,198 节点**，恰好去掉 64 次多余 move，
+其他运算计数不变；周期 **36,466 → 36,274**，寄存器峰值保持 **164 B/thread**。
+其余成功子核的 CTA 运算计数、周期和寄存器峰值均不变。此处 CTA 周期不是整核预测。
+
+完整 grid 另外重跑 MHA BHSD 和 BSHD，均为原始 64 CTA：分别完成 **536,960 / 669,184 节点**，
+仍为 **31,858 / 67,575 cycles**。本次修复未改变这两个 MHA 的预测，不能解释其既有性能偏差。
+
+受影响的 mHC pre fuse 也完成了原始 **2,048 CTA** 的完整回放，全部 **2,453,504 节点**退休，
+比旧结果少 **131,072 个 move**；其余运算计数不变。总周期（含 fabric drain）为
+**248,279 cycles / 190.983846 µs**，相对历史完整结果 247,446 cycles 增加 **833 cycles / 0.337%**。
+已核对 TIR、输入哈希、完整 profile 文本及寄存器估算均相同。记录中 CE 流量分布和缓存统计
+发生变化；单 CTA 的周期减少不能直接外推到有动态放置、缓存和带宽竞争的整核。
+本次验证证明额外 move 被消除且完整回放通过，不宣称整核一定加速，也未逐事件归因这 833 cycles。
+
+本轮材料在 `E:\ppu\issue9-bind-fix`：`ctest-final.log`、`official-cta-comparison.json`、
+两个 `mha_fwd_*.json`、`mhc_pre_fuse.json` 完整回放报告、`full-fuse-comparison.json`、
+专项复现与差分脚本。原独立复核材料仍在
+`E:\ppu\issue9-review`。本次没有改算力、带宽或指令时序参数。
+
 [allowlist]: https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/maint/scripts/ppu_perf_890p_allowlist.yaml
 [ci-runner]: https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/maint/scripts/ppu_run_regression.py
 [mhc-post]: https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/deepseek_mhc/example_mhc_post.py

@@ -153,8 +153,10 @@ def main(sim):
         parameter = ir.data(ir.data(pointer)["name"])
         launch, nodes = build(indexed, {parameter:list(range(256))})
         indexed_loads = [n for n in nodes if n.op == "vector_load" and n.tile[3] > 32]
-        assert indexed_loads and all(any(event == "D" and nodes[parent].op == "move" for event,parent in n.deps)
-                                     for n in indexed_loads)
+        assert indexed_loads and all(any(event == "D" and nodes[parent].op == "vector_load"
+                                         and nodes[parent].tile[3] == 32 and nodes[parent].warp == n.warp
+                                         for event, parent in n.deps) for n in indexed_loads)
+        assert not any(n.op == "move" for n in nodes)
         run(launch, nodes)
 
         # A bound integer vector snapshots every element, not just element zero.

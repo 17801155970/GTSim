@@ -1,5 +1,9 @@
 # Adaptor 构建与原生执行性能
 
+PERF-01/02/03 的后续实现、完整 MHA 对比和缓存命中测量见
+[ISSUE 10 第 7 节](issue/010-adaptor-and-simulator-performance.md#7-第一批实现与验收记录)，
+命令与统计口径见 [DAG 复用与宿主机性能统计](dag-cache-and-profiling.md)。下文保留此前优化的测量记录。
+
 2026-11-30。这轮优化针对 ISSUE 9 修复后的完整 TIR 展开成本，不调整硬件参数、
 工作量、节点服务时间或访存流量。
 

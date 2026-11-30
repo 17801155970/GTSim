@@ -2,6 +2,7 @@
 #include "ppu15_isa.h"
 #include <algorithm>
 #include <charconv>
+#include <chrono>
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
@@ -11,6 +12,9 @@
 #include <sstream>
 #include <set>
 #include <string_view>
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/resource.h>
+#endif
 
 using namespace GTSim;
 
@@ -316,26 +320,34 @@ int main(int argc, char** argv) {
         std::map<std::string_view, std::string_view> options;
         for (int i = 1; i < argc; i += 2) {
             std::string_view name(argv[i]);
-            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency" && name != "--fabric-trace") ||
+            if (i + 1 == argc || (name != "--timeline" && name != "--timeline-blocks" && name != "--residency" && name != "--fabric-trace" && name != "--perf-report") ||
                 !options.emplace(name, argv[i + 1]).second)
-                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] [--fabric-trace file.tsv] < kernel.dag");
+                throw std::invalid_argument("usage: gtsim_ir [--timeline file.tsv [--timeline-blocks IDS]] [--residency file.tsv] [--fabric-trace file.tsv] [--perf-report file.json] < kernel.dag");
         }
         if (options.count("--timeline-blocks") && !options.count("--timeline"))
             throw std::invalid_argument("--timeline-blocks requires --timeline");
         std::ios::sync_with_stdio(false);
+        using Clock = std::chrono::steady_clock;
+        const bool measure = options.count("--perf-report") != 0;
+        auto now = [&]() { return measure ? Clock::now() : Clock::time_point{}; };
+        const auto begin = now();
         DAG dag;
         auto config = load_device_profile(DeviceArch::PPU15);
         config.workload_type = WorkloadType::PPU_DEVICE_IR;
         config.silence_mode = true;
         std::vector<std::string> details;
         const auto blocks = load(std::cin, dag, config, details);
+        const auto parsed = now();
         auto filter = options.count("--timeline-blocks") ? block_filter(options.at("--timeline-blocks"), blocks) : std::set<int>{};
         Simulator simulator(&dag, config, options.count("--residency") != 0);
         if (options.count("--fabric-trace")) {
             if (!simulator.simulated_gpu->l2->fabric) throw std::invalid_argument("--fabric-trace requires ce_equal fabric");
             simulator.simulated_gpu->l2->fabric->trace_enabled = true;
         }
-        if (!simulator.run(100000000, true)) return 1;
+        const auto initialized = now();
+        RunWallTimes run_wall;
+        if (!simulator.run(100000000, true, measure ? &run_wall : nullptr)) return 1;
+        const auto simulated = now();
         if (options.count("--fabric-trace")) {
             std::ofstream out{std::string(options.at("--fabric-trace"))};
             out.exceptions(std::ios::failbit | std::ios::badbit);
@@ -378,6 +390,32 @@ int main(int argc, char** argv) {
                     << '\t' << n->matrix_quanta << '\t' << n->cost_source << '\t' << n->work_unit
                     << '\t' << n->issue_interval << '\t' << n->result_latency << '\t' << n->read_latency << '\n';
             }
+            out.close();
+        }
+        if (measure) {
+            const auto written = now();
+            auto seconds = [](auto duration) { return std::chrono::duration<double>(duration).count(); };
+            std::ofstream out{std::string(options.at("--perf-report"))};
+            out.exceptions(std::ios::failbit | std::ios::badbit);
+            out << std::setprecision(12) << "{\"schema\":1,\"wall_seconds\":{\"profile_and_dsl_parse\":"
+                << seconds(parsed - begin) << ",\"initialization\":" << seconds(initialized - parsed)
+                << ",\"simulation_loop\":" << run_wall.simulation_loop
+                << ",\"console_output\":" << run_wall.console_output
+                << ",\"trace_output\":" << seconds(written - simulated)
+                << "},\"peak_rss_bytes\":";
+#if defined(__unix__) || defined(__APPLE__)
+            rusage usage{};
+            if (getrusage(RUSAGE_SELF, &usage) == 0) {
+#if defined(__APPLE__)
+                out << usage.ru_maxrss;
+#else
+                out << static_cast<long long>(usage.ru_maxrss) * 1024;
+#endif
+            } else out << "null";
+#else
+            out << "null";
+#endif
+            out << "}\n";
             out.close();
         }
     } catch (const std::exception& e) {

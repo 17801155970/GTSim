@@ -1,6 +1,7 @@
 #include "simulator.h"
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <iomanip>
 #include <limits>
 
@@ -182,8 +183,11 @@ void Simulator::print_statistics(bool verbose) {
     *output_stream << "\n";
 }
 
-bool Simulator::run(int max_cycles, bool verbose) {
+bool Simulator::run(int max_cycles, bool verbose, RunWallTimes* wall_times) {
+    using Clock = std::chrono::steady_clock;
+    const auto begin = wall_times ? Clock::now() : Clock::time_point{};
     print_configuration(verbose);
+    const auto loop_begin = wall_times ? Clock::now() : Clock::time_point{};
 
     if (cycle == 0 && !dag->nodes.empty() && config.startup_delay_cycles > 0) {
         cycle = std::max(0, config.startup_delay_cycles - 1);
@@ -199,9 +203,17 @@ bool Simulator::run(int max_cycles, bool verbose) {
 
     }
 
+    const auto loop_end = wall_times ? Clock::now() : Clock::time_point{};
+    auto record_wall = [&]() {
+        if (wall_times) {
+            wall_times->simulation_loop = std::chrono::duration<double>(loop_end - loop_begin).count();
+            wall_times->console_output = std::chrono::duration<double>(loop_begin - begin + Clock::now() - loop_end).count();
+        }
+    };
     if (completed_node_count == dag->nodes.size() && !simulated_gpu->fabric_pending()) {
         print_statistics(verbose);
         print_results();
+        record_wall();
         return true;
     }
 
@@ -209,6 +221,7 @@ bool Simulator::run(int max_cycles, bool verbose) {
         *output_stream << "⚠️ Timeout at cycle " << cycle << "\n\n";
         print_results();
     }
+    record_wall();
     return false;
 }
 

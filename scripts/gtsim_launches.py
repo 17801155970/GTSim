@@ -14,7 +14,7 @@ import sys
 from gtsim_tilelang import file_digest, require, write_manifest
 
 
-def replay(manifest_path, output, simulator, jobs=1):
+def replay(manifest_path, output, simulator, jobs=1, *, cache_dir=None, stats=False, config_dir=None, temp_dir=None):
     spec = json.loads(manifest_path.read_bytes())
     require(isinstance(spec, dict) and spec.get("version") == 1 and isinstance(spec.get("launches"), list) and spec["launches"],
             "expected version=1 and a nonempty launches array in host order")
@@ -41,6 +41,11 @@ def replay(manifest_path, output, simulator, jobs=1):
                 command += ["--kernel", entry["kernel"]]
             if "inputs" in paths:
                 command += ["--inputs", str(paths["inputs"])]
+            for option, value in (("--cache-dir", cache_dir), ("--config-dir", config_dir), ("--temp-dir", temp_dir)):
+                if value is not None:
+                    command += [option, str(value)]
+            if stats:
+                command.append("--stats")
             with (output / f"{i:03d}.log").open("w") as log:
                 process = subprocess.run(command, stdout=log, stderr=subprocess.STDOUT)
             result = json.loads(result_path.read_bytes()) if result_path.exists() else dict(status="failed")
@@ -63,9 +68,14 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path, help="new output directory")
     parser.add_argument("--sim", required=True)
     parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument("--cache-dir", type=Path)
+    parser.add_argument("--config-dir", type=Path)
+    parser.add_argument("--temp-dir", type=Path)
+    parser.add_argument("--stats", action="store_true")
     args = parser.parse_args()
     require(args.jobs > 0, "jobs must be positive")
-    result = replay(args.manifest.resolve(), args.output_dir.resolve(), args.sim, args.jobs)
+    result = replay(args.manifest.resolve(), args.output_dir.resolve(), args.sim, args.jobs,
+                    cache_dir=args.cache_dir, config_dir=args.config_dir, temp_dir=args.temp_dir, stats=args.stats)
     print(json.dumps(result, indent=2))
 
 
