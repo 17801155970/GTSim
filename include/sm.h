@@ -41,6 +41,7 @@ public:
     std::vector<ResidencyEvent> residency;
     bool admit(int tb, int cycle = 0);
     bool fits(int tb) const;
+    bool fits(const BlockResources& need) const;
     bool dynamic_blocks = false;
     int max_concurrent_blocks;  // Maximum concurrent thread blocks per SM
 

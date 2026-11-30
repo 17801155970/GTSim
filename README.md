@@ -96,6 +96,15 @@ and flat, read-only integer tensors used for control or addresses. Indirect
 indices can be staged in local registers. Unresolved memory predicates and
 unsupported intrinsics report an import error. Kernels must be race-free.
 
+Use `--kernel` to select a PrimFunc from a multi-function device module. For
+multiple host launches, `scripts/gtsim_launches.py` takes an explicit ordered
+manifest and sums complete kernel times with cold caches per launch. See
+[host launches and modeling assumptions](docs/tilelang-host-launches.md) for
+the format, FP16/TF32 matrix paths, cp.async groups, FP32 atomic add, and
+the parameters currently borrowed from other operations.
+For construction/runtime timing and exact dependency optimizations, see
+[adaptor performance and reproducible benchmarks](docs/adaptor-performance.md).
+
 The DeepSeek-V4.1 regression covers FP8 activation quantization, FP4
 quantization/dequantization, FP8 and mixed FP8/FP4 GEMM, sparse attention, and
 mHC Sinkhorn. For the bundled sparse-attention TIR, set `topk_idxs` in the
@@ -110,8 +119,9 @@ for cross-warp rounds. The device TIR samples contain one row with 32 or 128
 elements and one active thread per element. Supported reductions use full
 participating warps and static power-of-two spans and lane strides. Cross-warp
 rounds use a validated workspace and a uniform one-dimensional CTA.
-`run_batch`, named barriers and other reduction types require distinct lowering.
-The PPU profile models `exp` and `exp2` on the SFU and uses a separate effective rate
+`run_batch` and other reduction types require distinct lowering. Named shared
+barriers require an explicit participating thread count and complete warps.
+The PPU profile models `exp`, `exp2`, `rsqrt` and `log2` on the SFU and uses a separate effective rate
 for FP32 division on the shared SIMD resource. SFU, division, shuffle and
 barrier settings are calibration inputs.
 

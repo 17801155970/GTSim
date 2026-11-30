@@ -220,8 +220,12 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     matrix.k = ppu15::Fp8Mma::k;
     matrix.input = DataType::FP8;
     a.instructions.emplace(ppu15::Fp8Mma::mnemonic, matrix);
+    matrix.k = 16; matrix.input = DataType::FP16;
+    a.instructions.emplace("ppu15.mma_fp16", matrix);
+    matrix.k = 8; matrix.input = DataType::TF32;
+    a.instructions.emplace("ppu15.mma_tf32", matrix);
     a.instructions["ppu15.tsm_fragment_load"] = {OpType::LD_SRAM2REG, "LD"};
-    a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16};
+    a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16, DataType::FP16, DataType::TF32};
     a.instructions["ppu15.tsm_fragment_load_fp8"] = {OpType::LD_SRAM2REG, "LD"};
     a.instructions.at("ppu15.tsm_fragment_load_fp8").types = {DataType::FP8};
     a.paths[OpType::LD_SRAM2REG].access_bytes = s.count("tsm_read_bytes_per_lane");
@@ -245,8 +249,16 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
         cfg.register_estimate_block_granularity_bytes = s.count("register_estimate_block_granularity_bytes", 0);
     // Reuse the bulk transfer resource and its typed completion events for AIU loads.
     a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
+    a.instructions["ppu15.cp_async"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
     a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
     a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
+    a.instructions["ppu15.atomic_add"] = {OpType::ST_REG2DRAM,"ST"};
+    a.instructions.at("ppu15.atomic_add").types = {DataType::FP32};
+    if (s.contains("atomic_elements_per_cycle")) {
+        a.atomic_elements_per_cycle = s.count("atomic_elements_per_cycle");
+        a.atomic_tail_cycles = s.count("atomic_tail_cycles", 0);
+        a.atomic_source = s.take("atomic_source");
+    }
     a.instructions["ppu15.vector_load"] = {OpType::LD_DRAM2REG, "LD"};
     a.instructions["ppu15.spill_reload"] = {OpType::LD_DRAM2REG, "LD"};
     a.instructions["ppu15.spill_store"] = {OpType::ST_REG2DRAM, "ST"};
@@ -256,7 +268,7 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
     a.instructions["ppu15.shared_load"] = {OpType::LD_SRAM2REG, "LD"};
     for (const char* op : {"add", "sub", "mul", "fma", "cast", "move", "fill"})
         a.instructions[std::string("ppu15.") + op] = {OpType::COMPUTE, "SIMD"};
-    const std::set<DataType> byte_types{DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64,
+    const std::set<DataType> byte_types{DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64, DataType::TF32,
         DataType::FP8, DataType::FP8_E8M0, DataType::BOOL, DataType::INT8, DataType::UINT8,
         DataType::INT16, DataType::UINT16, DataType::INT32, DataType::UINT32, DataType::INT64, DataType::UINT64};
     auto scalar_types = byte_types;
@@ -279,19 +291,22 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
         a.instructions[op] = {OpType::COMPUTE, "SIMD"};
     a.instructions["ppu15.exp2"] = {OpType::COMPUTE, "SFU"};
     a.instructions["ppu15.exp"] = {OpType::COMPUTE, "SFU"};
+    a.instructions["ppu15.rsqrt"] = {OpType::COMPUTE, "SFU"};
+    a.instructions["ppu15.log2"] = {OpType::COMPUTE, "SFU"};
     a.instructions["ppu15.shuffle_xor"] = {OpType::COMPUTE, "SHFL"};
     for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div", "ppu15.exp2", "ppu15.exp", "ppu15.shuffle_xor"})
         a.instructions.at(op).types = {DataType::FP32};
     for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div"})
         a.instructions.at(op).types = {DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64};
-    for (const char* op : {"ppu15.exp", "ppu15.exp2"})
+    for (const char* op : {"ppu15.exp", "ppu15.exp2", "ppu15.rsqrt", "ppu15.log2"})
         a.instructions.at(op).types = {DataType::FP16, DataType::FP32};
     if (s.contains("sfu_batch_elements")) s.count("sfu_batch_elements");
     if (s.contains("sfu_width_elements_per_cycle")) cfg.sfu_width = s.count("sfu_width_elements_per_cycle");
     if (s.contains("sfu_tail_cycles")) cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
     if (s.contains("cta_barrier_result_latency_cycles"))
         a.instructions.at("ppu15.sync").result_latency = s.count("cta_barrier_result_latency_cycles");
-    a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
+    a.instructions.at("ppu15.aiu_load").types = {DataType::BF16, DataType::FP16};
+    a.instructions.at("ppu15.cp_async").types = byte_types;
     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
     a.instructions.at("ppu15.cast_bf16").result_type = DataType::BF16;
     std::map<ComputeKey, std::string> compute_origins;
@@ -427,6 +442,12 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
         fragment.m=c.m; fragment.n=c.n; fragment.k=c.k; fragment.input=input; fragment.accumulator=acc;
         fragment.types={acc}; fragment.use_matrix_cost=true;
         a.instructions.emplace("ppu15.mma."+element_type_name(input)+"."+element_type_name(acc),fragment);
+    }
+    // Older profiles do not declare these precisions. Do not invent their
+    // rates or make unrelated BF16 workloads fail profile loading.
+    for (const auto& name : {"ppu15.mma_fp16", "ppu15.mma_tf32"}) {
+        const auto& model = a.instructions.at(name);
+        if (!a.matrix_costs.count({model.input, model.accumulator})) a.instructions.erase(name);
     }
     // Validate encoded aliases even when no workload happens to exercise them.
     for (const auto& [name, model] : a.instructions)

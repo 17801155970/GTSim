@@ -175,7 +175,8 @@ enum class DataType {
     UINT32,
     INT64,
     UINT64,
-    FP64
+    FP64,
+    TF32
 };
 
 inline DataType parse_element_type(std::string_view type) {
@@ -185,7 +186,7 @@ inline DataType parse_element_type(std::string_view type) {
         {"float4_e2m1fn", DataType::FP4_E2M1}, {"bool", DataType::BOOL},
         {"int8", DataType::INT8}, {"uint8", DataType::UINT8}, {"int16", DataType::INT16},
         {"uint16", DataType::UINT16}, {"int32", DataType::INT32}, {"uint32", DataType::UINT32},
-        {"int64", DataType::INT64}, {"uint64", DataType::UINT64}};
+        {"int64", DataType::INT64}, {"uint64", DataType::UINT64}, {"custom[tfloat32]", DataType::TF32}};
     for (const auto& [name, dtype] : types)
         if (type == name) return dtype;
     throw std::invalid_argument("unsupported element type: " + std::string(type));
@@ -194,7 +195,7 @@ inline DataType parse_element_type(std::string_view type) {
 inline std::string element_type_name(DataType type) {
     static const char* names[] = {"float16", "bfloat16", "float8_e4m3", "float32", "int8",
         "float8_e8m0fnu", "float4_e2m1fn", "bool", "uint8", "int16", "uint16", "int32",
-        "uint32", "int64", "uint64", "float64"};
+        "uint32", "int64", "uint64", "float64", "custom[tfloat32]"};
     return names[static_cast<int>(type)];
 }
 
@@ -206,6 +207,7 @@ inline int bytes_per_element(DataType type) {
         case DataType::UINT16:
             return 2;
         case DataType::FP32:
+        case DataType::TF32:
         case DataType::INT32:
         case DataType::UINT32:
             return 4;
@@ -254,6 +256,7 @@ struct VectorWork {
 struct TransferWork {
     OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
     std::optional<std::uint64_t> shared_destination_byte = std::nullopt;
+    std::vector<std::uint64_t> shared_destination_lanes = {};
 };
 using OperationWork = std::variant<std::monostate, MatrixWork, VectorWork, TransferWork>;
 
@@ -290,6 +293,8 @@ public:
     int lanes = 32, banks = 32, bank_bytes = 4;
     bool direct_to_last_level = false;
     bool bypass_kvd = false;
+    bool atomic_add = false;
+    int atomic_elements_per_cycle = 0, atomic_tail_cycles = 0;
     bool coalesce_copy_command = false;
     bool charge_global_payload_bytes = false;
     std::uint64_t global_request_bytes = 0;

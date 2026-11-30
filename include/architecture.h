@@ -108,6 +108,8 @@ struct Architecture {
     bool fair_fabric = false;
     int fabric_latency_cycles = 0, fabric_ce_write_bytes_per_cycle = 0;
     std::string fabric_source;
+    int atomic_elements_per_cycle = 0, atomic_tail_cycles = 0;
+    std::string atomic_source;
 
 
     Architecture();

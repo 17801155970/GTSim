@@ -7,6 +7,7 @@
 #include <vector>
 #include <deque>
 #include <unordered_map>
+#include <array>
 
 namespace GTSim {
 
@@ -55,6 +56,10 @@ public:
     int num_sms;
     int next_dispatch_cu = 0;
     std::map<int, int> pending_blocks; // block -> provisional owner, until admission
+    std::map<int, int> pending_placement_hints;
+    std::vector<std::array<int,5>> admission_state;
+    size_t last_pending_count = 0;
+    size_t dispatch_searches = 0;
     void dispatch_blocks(int cycle);
 
     GPU(int num_streaming_multiprocessors, int warp_count, int tensor_throughput,

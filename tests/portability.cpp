@@ -1311,7 +1311,28 @@ static void dynamic_block_dispatch() {
     }
     Simulator sim(&dag,cfg,true);
     check(sim.simulated_gpu->sms[0]->resident_tb_ids == std::set<int>({0,2}),"large waiting block blocked a fitting block");
+    auto searches = sim.simulated_gpu->dispatch_searches;
+    sim.simulated_gpu->dispatch_blocks(0);
+    check(sim.simulated_gpu->dispatch_searches == searches,"unchanged capacity repeated the pending grid search");
     run(sim);
+
+    // A dispatch deadline must wake the search even when resources did not
+    // change in that cycle. All three blocks fit individually on this CU.
+    cfg.max_concurrent_blocks_per_sm = 1;
+    cfg.block_schedule_latency_cycles = 7;
+    DAG delayed;
+    for (int block=0;block<3;++block) {
+        add(delayed,"vec",VectorWork{8},0,Tile(0,0,1,8),block);
+        delayed.block_resources[block] = {1,0,64};
+    }
+    Simulator delayed_sim(&delayed,cfg,true);
+    run(delayed_sim);
+    int retired = -1;
+    for (const auto& event : delayed_sim.simulated_gpu->sms[0]->residency) {
+        if (!event.admitted) retired = event.cycle;
+        else if (event.block > 0)
+            check(event.cycle == retired + 7,"cached admission missed a dispatch deadline");
+    }
 }
 
 int main(int argc, char** argv) {

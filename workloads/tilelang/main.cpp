@@ -59,6 +59,11 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
     if (typed) {
         if (tag == "copy" && copy) {
             transfer->shared_destination_byte = offset(in);
+        } else if (tag == "copy_lanes" && copy) {
+            int count = number(in, 1);
+            if (count != static_cast<int>(node.lane_offsets.size()))
+                throw std::invalid_argument("async copy destination/source lane count mismatch");
+            for (int i=0; i<count; ++i) transfer->shared_destination_lanes.push_back(offset(in));
         } else if (tag == "convert" && cast) {
             vector->result_type = element_type(in);
             if (v5) vector->conversion_pack = number(in);
@@ -107,6 +112,11 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
         if (auto dst = transfer->shared_destination_byte) {
             int size = node.element_size_bytes();
             outside = *dst > capacity || *dst % size || std::uint64_t(node.tile.element_count()) * size > capacity - *dst;
+        }
+        if (!transfer->shared_destination_lanes.empty()) {
+            auto width = std::uint64_t(node.tile.element_count()) * node.element_size_bytes() / transfer->shared_destination_lanes.size();
+            for (auto dst : transfer->shared_destination_lanes)
+                outside |= dst > capacity || width > capacity-dst || dst % node.element_size_bytes();
         }
         if (outside) throw std::invalid_argument("access outside block TSM at node " + std::to_string(node.id));
     }
@@ -199,7 +209,7 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
         if (decoded && op == "shared_load" && lanes)
             node->tsm_elements_per_lane = rows * cols / lanes;
         if (decoded && (op == "tsm_fragment_load" || op == "tsm_fragment_load_fp8")) {
-            auto expected_type = op == "tsm_fragment_load" ? DataType::BF16 : DataType::FP8;
+            auto expected_type = op == "tsm_fragment_load" ? dtype : DataType::FP8;
             int elements = 512 / bytes_per_element(expected_type);
             if (lanes || rows * cols != elements || dtype != expected_type)
                 throw std::invalid_argument("invalid x4 fragment payload or precision");

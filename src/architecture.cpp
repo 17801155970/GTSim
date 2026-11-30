@@ -275,11 +275,25 @@ void Architecture::bind(DAGNode& node) const {
     if (!node.fragment_offsets.empty() &&
         (node.lanes != 32 || node.fragment_offsets.size() != static_cast<size_t>(node.tile.element_count()) ||
          node.tile.element_count() != 512 / node.element_size_bytes() || node.op_type != OpType::LD_SRAM2REG ||
-         (node.data_type != DataType::BF16 && node.data_type != DataType::FP8) || !node.lane_offsets.empty() ||
+         (node.data_type != DataType::BF16 && node.data_type != DataType::FP16 && node.data_type != DataType::TF32 && node.data_type != DataType::FP8) || !node.lane_offsets.empty() ||
          node.tsm_elements_per_lane != 16 / node.element_size_bytes()))
         reject("invalid x4 fragment access geometry");
     if (node.tsm_elements_per_lane && node.tile.element_count() > std::numeric_limits<int>::max() / node.element_size_bytes())
         reject("TSM read payload exceeds supported byte count");
     if (std::holds_alternative<TransferWork>(node.work)) transfer_end_byte(node);
+    if (node.op == "ppu15.cp_async") {
+        // .ca retains KVD; .cg bypasses it. Both traverse CE L2 and LLC.
+        node.bypass_kvd = node.access_bytes == 16;
+        node.coalesce_copy_command = true;
+        node.cost_source = "cp_async_copy_command_resource_assumption";
+    }
+    if (node.op == "ppu15.atomic_add") {
+        if (atomic_elements_per_cycle <= 0 || atomic_source.empty()) reject("missing atomic service assumption");
+        node.atomic_add = true;
+        node.direct_to_last_level = true;
+        node.atomic_elements_per_cycle = atomic_elements_per_cycle;
+        node.atomic_tail_cycles = atomic_tail_cycles;
+        node.cost_source = atomic_source;
+    }
 }
 } // namespace GTSim

@@ -11,6 +11,7 @@
 #include <iostream>
 #include <array>
 #include <list>
+#include <map>
 #include <memory>
 #include <limits>
 #include <optional>
@@ -791,6 +792,7 @@ public:
     }
 
     bool enqueue_source_request(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
+        if (node.atomic_add) return enqueue_atomic(node, request);
         if (!enqueue_transaction_key(node.id, request.key, is_write, request.bytes, false,
                                      request.ranges, false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
         node.global_request_bytes += request.bytes;
@@ -1022,6 +1024,7 @@ public:
             for (const auto& transfer : dram.step(current_cycle)) finish_transfer(transfer, current_cycle);
         }
         if (writeback_blocked) ++writeback_blocked_cycles;
+        progress_atomics(completed, current_cycle);
         return completed;
     }
 
@@ -1039,6 +1042,69 @@ public:
     }
 
 private:
+    // Atomic requests hold only overlapping byte ranges from the read admission
+    // through the write acknowledgement. Other addresses may progress in parallel.
+    // Both phases use the normal LLC/fabric/DRAM queues and effective byte ranges.
+    struct AtomicRequest {
+        DAGNode* node;
+        GlobalMemoryRequest request;
+        int phase = 0, ready = 0;
+    };
+    std::map<int, AtomicRequest> atomics;
+    double atomic_service_ready = 0;
+
+    bool enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
+        if (downstream) throw std::invalid_argument("atomic RMW must be arbitrated at the shared LLC");
+        if (atomics.size() >= static_cast<size_t>(inflight_limit) || !can_accept_transaction()) return false;
+        auto spans = [](const GlobalMemoryRequest& r) {
+            auto ranges = r.ranges.empty() ? CacheByteRanges{{0,r.bytes}} : r.ranges;
+            return ranges;
+        };
+        for (const auto& [token, active] : atomics) {
+            if (active.request.key.matrix_id != request.key.matrix_id) continue;
+            for (auto a : spans(active.request)) for (auto b : spans(request)) {
+                auto a0 = active.request.key.line_addr + a.begin, a1 = active.request.key.line_addr + a.end;
+                auto b0 = request.key.line_addr + b.begin, b1 = request.key.line_addr + b.end;
+                if (a0 < b1 && b0 < a1) return false;
+            }
+        }
+        int token = next_fill_token--;
+        if (!enqueue_transaction_key(token, request.key, false, request.bytes, false, request.ranges,
+                                     false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
+        atomics.emplace(token, AtomicRequest{&node, request});
+        node.global_request_bytes += request.bytes;
+        return true;
+    }
+
+    void progress_atomics(std::vector<int>& completed, int cycle) {
+        std::vector<int> result;
+        for (int token : completed) {
+            auto found = atomics.find(token);
+            if (found == atomics.end()) { result.push_back(token); continue; }
+            auto& state = found->second;
+            if (state.phase == 0) {
+                int elements = state.request.bytes / state.node->element_size_bytes();
+                int rate = state.node->atomic_elements_per_cycle;
+                atomic_service_ready = std::max(double(cycle), atomic_service_ready) + double(elements) / rate;
+                state.ready = static_cast<int>(std::ceil(atomic_service_ready)) + state.node->atomic_tail_cycles;
+                state.phase = 1;
+            } else if (state.phase == 2) {
+                result.push_back(state.node->id);
+                atomics.erase(found);
+            } else throw std::logic_error("unexpected atomic completion phase");
+        }
+        completed.swap(result);
+        for (auto& [token, state] : atomics) {
+            const auto& r = state.request;
+            if (state.phase == 1 && cycle >= state.ready &&
+                enqueue_transaction_key(token, r.key, true, r.bytes, false, r.ranges, false,
+                                        fabric ? state.node->sm_id / source_cus_per_endpoint : endpoint)) {
+                state.phase = 2;
+                state.node->global_request_bytes += r.bytes;
+            }
+        }
+    }
+
     struct Fill { L2Cache* cache; LowerTransfer transfer; };
     std::unordered_map<int, Fill> fills;
     std::unordered_map<int, Transaction> fabric_transactions;

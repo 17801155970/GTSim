@@ -5,7 +5,10 @@
 namespace GTSim {
 
 bool SM::fits(int tb) const {
-    const auto& need = requirements.at(tb);
+    return fits(requirements.at(tb));
+}
+
+bool SM::fits(const BlockResources& need) const {
     if (static_cast<int>(resident_tb_ids.size()) >= max_resident_tbs ||
         need.warps > capacity.warps - used.warps ||
         need.register_bytes > capacity.register_bytes - used.register_bytes ||

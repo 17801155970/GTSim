@@ -1,4 +1,6 @@
 #include "gpu.h"
+#include <set>
+#include <tuple>
 
 namespace GTSim {
 
@@ -47,21 +49,44 @@ static bool enqueue_forward_to_destination_sram(
 }
 
 void GPU::dispatch_blocks(int cycle) {
+    if (pending_blocks.empty()) return;
+    auto available = [cycle](const SM* sm) {
+        return std::array<int,5>{sm->max_resident_tbs - static_cast<int>(sm->resident_tb_ids.size()),
+            sm->capacity.warps - sm->used.warps, sm->capacity.register_bytes - sm->used.register_bytes,
+            sm->capacity.shared_bytes - sm->used.shared_bytes,
+            sm->tb_dispatch_ready.empty() || sm->tb_dispatch_ready.front() <= cycle};
+    };
+    bool changed = last_pending_count != pending_blocks.size() || admission_state.size() != sms.size();
+    for (size_t i = 0; !changed && i < sms.size(); ++i)
+        changed = admission_state[i] != available(sms[i]);
+    // All remaining blocks failed the last search. Their fixed requirements
+    // cannot fit until a CU's free capacity or dispatch eligibility changes.
+    if (!changed) return;
+    ++dispatch_searches;
+    // Admission can only consume resources within this call. Once a placement
+    // class cannot fit on any CU, later blocks of that class cannot fit either.
+    // Recheck next cycle, when a retirement or dispatch deadline may free a CU.
+    std::set<std::tuple<int,int,int,int>> blocked;
     for (auto it = pending_blocks.begin(); it != pending_blocks.end();) {
         int block = it->first;
         auto* original = sms[it->second];
         auto& nodes = original->tb_to_nodes.at(block);
-        int hint = -1;
-        for (auto* node : nodes) if (node->placement_hint >= 0) hint = node->placement_hint;
+        auto [cached, inserted] = pending_placement_hints.try_emplace(block, -1);
+        if (inserted)
+            for (auto* node : nodes) if (node->placement_hint >= 0) cached->second = node->placement_hint;
+        int hint = cached->second;
+        const auto& need = original->requirements.at(block);
+        auto key = std::make_tuple(hint, need.warps, need.register_bytes, need.shared_bytes);
+        if (blocked.count(key)) { ++it; continue; }
         SM* target = nullptr;
         for (int offset = 0; offset < num_sms; ++offset) {
             auto* candidate = sms[(next_dispatch_cu + offset) % num_sms];
             if (hint >= 0 && candidate->sm_id != hint) continue;
             if (!candidate->tb_dispatch_ready.empty() && candidate->tb_dispatch_ready.front() > cycle) continue;
-            candidate->requirements[block] = original->requirements.at(block);
-            if (candidate->fits(block)) { target = candidate; break; }
+            if (candidate->fits(need)) { target = candidate; break; }
         }
-        if (!target) { ++it; continue; }
+        if (!target) { blocked.insert(key); ++it; continue; }
+        target->requirements[block] = need;
         if (target != original) {
             target->tb_to_nodes[block] = nodes;
             target->tb_remaining_count[block] = static_cast<int>(nodes.size());
@@ -83,8 +108,12 @@ void GPU::dispatch_blocks(int cycle) {
         target->admit(block, cycle);
         if (!target->tb_dispatch_ready.empty()) target->tb_dispatch_ready.pop_front();
         next_dispatch_cu = (target->sm_id + 1) % num_sms;
+        pending_placement_hints.erase(block);
         it = pending_blocks.erase(it);
     }
+    admission_state.clear();
+    for (const auto* sm : sms) admission_state.push_back(available(sm));
+    last_pending_count = pending_blocks.size();
 }
 
 void GPU::step(int current_cycle) {
