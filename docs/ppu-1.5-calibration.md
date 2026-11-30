@@ -30,7 +30,7 @@
 | --- | --- | --- | --- |
 | ISA-01 | TC02 BF16 MMA | 源码可核。选用 `m16n16k16.row.col.f32.bf16.bf16.f32`，一个 warp 计算 8192 FLOP。每 lane 的 A/B 各 4 个 32 位输入，C/D 各 8 个 FP32。C 与 D 是指令接口，物理分配可复用 | 核对目标 kernel 的反汇编与动态 MMA 数。不同形状的 TC02 指令需分别绑定 [ACTLIZE 架构 150 分支](https://github.com/t-head/actlize/blob/v1.0.0/include/cute/arch/mma_ppu0010.hpp#L113-L146) |
 | ISA-02 | `cube.bfloat16.float32` 的 II 字段 | 1 周期/条/聚合 CU 实例。若 BF16 和 FP16 同峰值，则 8,192 FLOP/周期/CU 在 39 CU、1.3 GHz 下约为 415.3 TFLOP/s | 单 CU 运行足够多的独立 BF16 累加链，增加链数直到吞吐饱和 |
-| ISA-03 | `cube.bfloat16.float32` 的 L 字段 | 发射至结果可用 16 周期，假设 | 对同一 FP32 累加片段执行不同长度的依赖链，取周期斜率并扣除循环开销 |
+| ISA-03 | `cube.bfloat16.float32` 的 L 字段 | L=9，加依赖唤醒 1 周期得到递推间隔 10，按 ISSUE 8 用户展开摘要条件采用；分型/PASM 归档待确认。不是单独实测的 MMA→VALU 延迟 | 对同一 FP32 累加片段执行不同长度的依赖链，取周期斜率并扣除循环开销 |
 | ISA-04 | `cube.bfloat16.float32` 的 READ 字段 | 发射后 1 周期释放输入寄存器片段，假设。影响下一次片段覆盖 | 固定 MMA 数，比较交替使用两套寄存器和复用一套时的发射间距 |
 | ISA-05 | `cube.float8_e4m3.float32` 的 II、L、READ 字段 | TileLang 的 FP8 GEMM 使用 `m16n16k32.row.col.f32.e4m3.e4m3.f32`，每条 16,384 FLOP。默认 1、16、1 周期均为假设。DeepSeek V4.1 参考实现的混合 GEMM 先读打包 FP4 权重并转为 FP8，再执行同一 MMA。 | 分别测 FP8 独立链吞吐、串联依赖延迟和片段复用，核对最终编译所选指令 |
 | KER-01 | tile、warp 分工、K 范围 | **本 kernel 的选择**。64×64×32、TSM 双缓冲、1 个生产 warp 和 4 个消费 warp，每个消费 warp 负责 16 行。M/N 为 64 的倍数，K 为 32 的倍数 | 记录待仿真的 kernel 符号、编译参数、grid/block、静态/动态共享内存和分支路径 |
@@ -50,6 +50,8 @@
 `conversion.*`、`fp32_div_*`、`shuffle_*` 旧专用键同样只在加载时转换到 cost 表。规范化后相同精确条目的重复显式定义会报出两个冲突键，即使数值相同也不覆盖；不同精度、输出类型、pack 和通配回退仍可共存。完全没有 `cost.*` 的旧 profile 会将组件缺省值转换为带 `legacy_component_fallback` 来源的条目。请更新规范表中的单一条目，不要通过追加旧键覆盖新键。
 
 ## 3. AIU、TSM 与 load/store 指令
+
+**ISSUE 8 依赖校准覆盖范围（2026-11-30）**：上表 VEC-01 的默认 tail=4 对 FP32 FMA 现有例外：`cost.fma.float32.*.0` 使用 tail=2，32 元素 warp 的最终间隔为 `ceil(32/128+2)+1=4`。BF16 Cube L=9，其他 dtype 的 L=16 不变；ISA-06 的统一初值须按此例外理解。RED-01 的 SHFL 数值不变，最终间隔 6 周期已有 1300 MHz BFly 链/PASM 支持。FMA/MMA 仅按用户摘要条件采用，不能继承 SHFL 的完整硬件核查状态。受控 TSM/KVD 热读链实得 37/15 周期，尚未对齐 31/91 的实机路径摘要；TSM=30、KVD=8 和 barrier=1 保留，barrier≈16 仍为待核查候选。详细口径与未确认项见 [ISSUE 8](issue/008-ppu15-dependency-latency-calibration.md)。
 
 **LLC/Fabric 共享资源（ISSUE 7 §13）**：默认 `fabric_arbitration=ce_equal`，读返回和写数据共享 `device_cache_bytes_per_cycle=2048` B/核心周期；全片写方向另受 `device_cache_write_bytes_per_cycle` 限制。每 CE 读方向使用已有 `local_cache_fabric_read_bytes_per_cycle=256` 上限，写方向额外上限 `fabric_ce_write_bytes_per_cycle=0` 表示不添加未确认的限制。`fabric_direction_policy=equal_ready` 在同一 CE 内等权分配就绪方向，方向内按最早就绪请求服务；后台 LLC 回写按每个脏字节的最后写入 CE 归属竞争。所有策略均为待校准假设。
 

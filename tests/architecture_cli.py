@@ -46,7 +46,7 @@ def main():
             "L2 fabric read per CE: 256 bytes/core cycle",
             "KVD: 65536 bytes per instance, 1 CU(s) per instance",
             "SFU width: 16 elements/core cycle/CU",
-            "on PPU-matrix: II=1 cycles/batch, L=16 cycles from issue",
+            "on PPU-matrix: II=1 cycles/batch, L=9 cycles from issue",
         ):
             assert line in out
         # Two blocks, three K stages, 32 warp MMA instructions and 20 KiB of TSM reads per stage.
@@ -62,7 +62,7 @@ def main():
         file.write_text(baseline.replace("matrix_instances_per_cu=1", "matrix_instances_per_cu=2"))
         two_units = run(gemm, ["--arch=ppu15", "64", "64", "32"])
         assert "PPU-matrix instances/CU: 2" in two_units and "Finished: 82/82" in two_units
-        file.write_text(baseline.replace("cube.bfloat16.float32=16 16 16 1 16 1",
+        file.write_text(baseline.replace("cube.bfloat16.float32=16 16 16 1 9 1",
                                          "cube.bfloat16.float32=16 16 16 1 2048 1"))
         assert cycles(run(gemm, ppu)) > cycles(out)
         file.write_text(baseline.replace("gemm_register_bytes_per_block=16384", "gemm_register_bytes_per_block=16383"))

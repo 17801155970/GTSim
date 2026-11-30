@@ -43,7 +43,7 @@ static int get_pipeline_throughput(const Subpartition* sp, const std::string& na
 
 void Subpartition::wake(DAGNode* child, int cycle) {
     if (--child->remaining_deps == 0) {
-        child->ready_cycle = cycle + 1;
+        child->ready_cycle = cycle + dependency_wakeup_cycles;
         (*node_id_to_sp)[child->id]->sp_scheduler->enqueue_ready(child);
     }
 }

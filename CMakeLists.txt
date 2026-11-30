@@ -54,6 +54,8 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME ppu_dependency_latency
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue8_latency.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME tilelang_fabric_trace
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/fabric_cli.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME ppu_parameter_sources

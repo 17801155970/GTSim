@@ -380,7 +380,8 @@ void Scheduler::issue_node(DAGNode* node, Pipeline* pipe, int current_cycle,
     if (node->total_transactions > 1 && pipe->instances->multiple())
         node->batch_fu_instances.push_back(selected);
     if (!node->matrix_accumulator_ready.empty())
-        node->matrix_accumulator_ready[subop_index % node->matrix_accumulator_ready.size()] = current_cycle + node->result_latency;
+        node->matrix_accumulator_ready[subop_index % node->matrix_accumulator_ready.size()] =
+            current_cycle + node->result_latency + dependency_wakeup_cycles;
     if (schedule_policy != SchedulePolicy::Component && is_memory_op(node) && node->setup_latency > 0) {
         int idx = memory_op_index(node);
         if (idx >= 0) {

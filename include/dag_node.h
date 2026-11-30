@@ -16,6 +16,9 @@
 
 namespace GTSim {
 
+// A result published in cycle t can wake a dependent operation in t+1.
+inline constexpr int dependency_wakeup_cycles = 1;
+
 // Operation type enum for fast dispatch (avoids string operations in hot path)
 enum class OpType {
     LD_SRAM2REG,    // Load from SRAM to register

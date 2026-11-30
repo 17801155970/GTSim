@@ -97,7 +97,7 @@ def main(sim):
                 assert int(rows[0]["matrix_quanta"]) == quanta
                 assert float(rows[0]["fu_service_cycles"]) == quanta
                 if shape == (16,16,grain_k+1):
-                    assert int(rows[0]["end"]) - int(rows[0]["issue"]) == 32
+                    assert int(rows[0]["end"]) - int(rows[0]["issue"]) == 33  # two L=16 results plus dependency wake
                 if shape == (17,16,grain_k):
                     assert int(rows[0]["end"]) - int(rows[0]["issue"]) == 17
             fragment = Node(f"mma.{dtype}.float32",0,0,dtype="float32",matrix_input=dtype,
