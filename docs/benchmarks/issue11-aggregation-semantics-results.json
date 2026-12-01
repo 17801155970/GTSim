@@ -65,7 +65,7 @@
       "ctest_entries_passed": 2
     }
   },
-  "semantic_test_count": 7,
+  "semantic_test_count": 6,
   "memory_test_count": 23,
   "memory_conformance": {
     "paths": [
@@ -112,6 +112,7 @@
     "waiting_cursors": 1
   },
   "notes": [
+    "2026-12-01 section 19 review: corrected semantic_test_count from 7 to 6; prior source/log hashes retained.",
     "Hardware profile unchanged; corrected dependency/concurrency semantics change predictions.",
     "Full 56-entry CTest passed; additional final semantic/cache tests passed after expanding assertions.",
     "No new 19-kernel full-grid archive audit, 4096-cubed simulation, or hardware accuracy validation.",

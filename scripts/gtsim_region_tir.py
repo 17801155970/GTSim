@@ -553,6 +553,8 @@ class Extractor:
         self.active_controls = {r for env in environments for r in env.get("__controls", ())}
 
     def record_async(self, region, contexts):
+        if self.capture is not None:
+            return  # An analysis sample must not commit asynchronous group state.
         owners = {ctx["tid"] // 32 for ctx in contexts}
         self.async_owners[region] = owners
         for warp in owners:
@@ -560,7 +562,7 @@ class Extractor:
         self.async_regions.add(region)
         self.unwaited_async.add(region)
 
-    def prove_chunks(self, name, ref, environments, emitter):
+    def prove_chunks(self, name, ref, environments, emitter, initial_values=None):
         """Re-evaluate bounded address geometry, never create per-warp DAG nodes.
 
         Warp groups here only define an independent data partition; they do not
@@ -587,8 +589,10 @@ class Extractor:
 
         for strategy in strategies:
             chunks = []
+            previous_values = self.integer_values
             try:
                 for warp, domain in strategy:
+                    self.integer_values = dict(previous_values if initial_values is None else initial_values)
                     self.capture, self.capture_warp = [], warp
                     emitter(ref, domain)
                     if len(self.capture) != 1:
@@ -596,6 +600,7 @@ class Extractor:
                     chunks.append(self.capture[0])
             finally:
                 self.capture = self.capture_warp = None
+                self.integer_values = previous_values
             if all(
                 operation_shape(c["operations"]) == operation_shape(chunks[0]["operations"])
                 for c in chunks[1:]
@@ -1199,6 +1204,20 @@ class Extractor:
 
     def emit_store(self, ref, environments):
         d = self.ir.data(ref)
+        dtype = dtype_shape(self.ir.data(d["buffer"])["dtype"])[0]
+        integer = dtype in INTEGER_TYPES or dtype == "bool"
+        initial_values = dict(self.integer_values) if integer else None
+        samples = final_values = None
+        if integer and len(environments) > 1:
+            # First derive each iteration using its actual incoming state.
+            # Compare with the initial-state interpretation before allowing the
+            # existing aggregate expression/address builder to be used at all.
+            samples, final_values = self.capture_iterations(ref, environments, self.emit_store)
+            stationary, _ = self.capture_iterations(ref, environments, self.emit_store, advance=False)
+            if samples != stationary:
+                for env in environments:
+                    self.emit_store(ref, [env])
+                return
         self.address_reads = set()
         self.select_controls(environments)
         contexts = self.contexts(environments)
@@ -1232,7 +1251,6 @@ class Extractor:
         )
         # Unique destinations rule out WAW, but not cross-element RAW/WAR.
         # Prove per-iteration footprints before folding a statement domain.
-        samples = None
         recurrence = False
         if len(environments) > 1:
             written = {dest} | self.expression_writes
@@ -1244,8 +1262,9 @@ class Extractor:
                 or any(self.views[v]["allocation"] in read_allocations for v in written)
             )
             if possible_alias:
-                samples = self.capture_stores(ref, environments)
-                recurrence = not self.independent_stores(samples)
+                if samples is None:
+                    samples, _ = self.capture_iterations(ref, environments, self.emit_store)
+                recurrence = not self.independent_iterations(samples)
         if recurrence and (
             self.capture is not None
             or any(op["kind"] != "vector" for op in operations)
@@ -1264,22 +1283,13 @@ class Extractor:
             {dest} | self.expression_writes,
             barrier=self.expression_barrier,
         )
+        if integer:
+            if final_values is not None:
+                self.integer_values = final_values
+            else:
+                self.update_integer_values(d, environments, width)
         if self.capture is not None:
             return
-        if dtype in INTEGER_TYPES or dtype == "bool":
-            for context in contexts:
-                for index in range(width):
-                    local_env = {**context, "vector_index": index}
-                    ptr, slot = self.integer_location(d, local_env)
-                    if self.scope(ptr) != "local":
-                        continue
-                    try:
-                        value = self.scalar(d["value"], local_env)
-                    except SpecializationRequired as error:
-                        value = error
-                    except (ValueError, KeyError):
-                        value = None
-                    self.integer_values[ptr, context["tid"], slot] = value
         if recurrence:
             template = self.templates[-1]
             template.update(
@@ -1299,28 +1309,60 @@ class Extractor:
         if destination_storage == "register" and temporaries:
             temporaries.pop()
         self.temporary_bytes[emitted] = (sum(temporaries) + len(environments) - 1) // len(environments)
-        self.prove_chunks(emitted, ref, environments, self.emit_store)
+        self.prove_chunks(emitted, ref, environments, self.emit_store, initial_values)
 
-    def capture_stores(self, ref, environments):
-        """Inspect statement domains without modifying dependency/value state."""
+    def update_integer_values(self, store, environments, width):
+        """Advance known values in order; one vector store reads its pre-state."""
+        for env in environments:
+            updates = {}
+            # Fresh scalar caches are essential after an earlier iteration
+            # changed a value used by a predicate, source index or destination.
+            for context in self.contexts([env]):
+                for index in range(width):
+                    local_env = {**context, "vector_index": index}
+                    ptr, slot = self.integer_location(store, local_env)
+                    if self.scope(ptr) != "local":
+                        continue
+                    try:
+                        value = self.scalar(store["value"], local_env)
+                    except SpecializationRequired as error:
+                        value = error
+                    except (ValueError, KeyError):
+                        value = None
+                    updates[ptr, context["tid"], slot] = value
+            self.integer_values.update(updates)
+
+    def capture_iterations(self, ref, environments, emitter, advance=True):
+        """Interpret a domain in isolated value state, without emitting DAG nodes.
+
+        Geometry metadata can be interned, but values, async groups and the
+        dependency frontier are not committed by analysis. `advance=False`
+        checks whether using the initial state would alter any operation/effect.
+        """
         previous_capture = self.capture
         previous_controls = self.active_controls
         previous_reads = self.address_reads
-        previous_writes, previous_barrier = self.expression_writes, self.expression_barrier
+        previous_values = self.integer_values
+        previous_writes = getattr(self, "expression_writes", set())
+        previous_barrier = getattr(self, "expression_barrier", False)
         samples = []
+        self.integer_values = dict(previous_values)
         try:
             for env in environments:
+                if not advance:
+                    self.integer_values = dict(previous_values)
                 self.capture = []
-                self.emit_store(ref, [env])
+                emitter(ref, [env])
                 samples.append(self.capture)
-            return samples
+            return samples, self.integer_values
         finally:
             self.capture = previous_capture
             self.active_controls = previous_controls
             self.address_reads = previous_reads
+            self.integer_values = previous_values
             self.expression_writes, self.expression_barrier = previous_writes, previous_barrier
 
-    def independent_stores(self, samples):
+    def independent_iterations(self, samples):
         frontier = Dependencies()
         translations = defaultdict(set)
         written = {self.views[v]["allocation"] for group in samples for r in group for v in r["writes"]}
@@ -1381,6 +1423,7 @@ class Extractor:
         operations = []
         reads = set()
         writes = set()
+        self.expression_writes, self.expression_barrier = set(), False
         if name in ("tl.ptx_cp_async", "tirx.ptx_cp_async"):
             require(len(args) in (3, 4), "invalid cp_async argument count")
             if self.in_parameter_loop:
@@ -1435,8 +1478,7 @@ class Extractor:
                 dest = self.geometry(dstptr, zeros, size)
                 self.memory_operation(operations, dest, True, executed_bytes=len(zeros) * size)
                 writes.add(dest)
-            emitted = self.emit(ref, operations, reads | self.address_reads, writes, asynchronous=True)
-            self.record_async(emitted, contexts)
+            self.emit_intrinsic(ref, environments, operations, reads, writes, contexts, asynchronous=True)
             return
         if name == "tl.ppu_aiu_load":
             if self.in_parameter_loop:
@@ -1507,8 +1549,7 @@ class Extractor:
             )
             reads.add(source)
             writes.add(dest)
-            emitted = self.emit(ref, operations, reads | self.address_reads, writes, asynchronous=True)
-            self.record_async(emitted, contexts)
+            self.emit_intrinsic(ref, environments, operations, reads, writes, contexts, asynchronous=True)
             return
         elif name == "tirx.ptx_mma":
             require(
@@ -1717,8 +1758,27 @@ class Extractor:
             return
         else:
             self.fail(ref, "unsupported intrinsic " + name)
-        emitted = self.emit(ref, operations, reads | self.address_reads, writes)
-        self.prove_chunks(emitted, ref, environments, self.intrinsic)
+        self.emit_intrinsic(ref, environments, operations, reads, writes, contexts)
+
+    def emit_intrinsic(self, ref, environments, operations, reads, writes, contexts, asynchronous=False):
+        if len(environments) > 1:
+            samples, _ = self.capture_iterations(ref, environments, self.intrinsic)
+            if not self.independent_iterations(samples):
+                for env in environments:
+                    self.intrinsic(ref, [env])
+                return
+        emitted = self.emit(
+            ref,
+            operations,
+            reads | self.address_reads,
+            writes | self.expression_writes,
+            barrier=self.expression_barrier,
+            asynchronous=asynchronous,
+        )
+        if asynchronous:
+            self.record_async(emitted, contexts)
+        else:
+            self.prove_chunks(emitted, ref, environments, self.intrinsic)
 
     def emit(self, ref, operations, reads, writes, barrier=False, asynchronous=False, extra=()):
         if self.capture is not None:

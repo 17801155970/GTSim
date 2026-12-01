@@ -20,6 +20,11 @@ TSM 字节与 MMA 数量。详见 [本轮覆盖记录](benchmarks/issue11-tile-c
 后续聚合语义修复与 **56/56** 回归结果见 [ISSUE 11 §18](issue/011-tile-region-roofline-model.md#18-聚合语义修复与等价表达验证2026-12-01)；
 该轮没有重新执行上述 19 个大内核审计。
 
+最新状态与副作用修复见 [ISSUE 11 §20](issue/011-tile-region-roofline-model.md#20-已知状态与跨迭代副作用修复2026-12-01)：
+整数循环在隔离状态中逐轮采样；分支或地址随状态改变时保留明确边界。
+普通 store 和 intrinsic 共用跨迭代 RAW/WAR/WAW 证明，独立访问仍可聚合。
+这会修正错误聚合的工作量与预测周期；新增 10 项回归不代表重新完成官方大内核全 grid 验收。
+
 此前复审修复和完整运行记录见 [ISSUE 11 §14](issue/011-tile-region-roofline-model.md#14-复审修复记录2026-12-01)
 与 [机器可读验证](benchmarks/issue11-review-results.json)：完整 4096³ split-K 预测约 1090.994 μs，
 宿主仿真约 593.994 s、RSS 97,497,088 B。预测变化来自模型边界和默认并发场景修复，尚未完成实卡精度校验。
