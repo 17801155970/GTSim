@@ -31,6 +31,22 @@ static int completion_span(int rate) {
 }
 
 int main() {
+    {
+        // Different segment keys can describe the same physical bytes. Keep
+        // disjoint subranges separate; holes do not become locked by indexing.
+        L2Cache ranges(4096,128,3,64,64,32,false,32,20,1300,1300,0,true);
+        DAGNode a(0,"ranges","ppu15.atomic_add",TransferWork{OpType::ST_REG2DRAM},0,Tile(0,0,1,2),DataType::FP32);
+        DAGNode b(1,"probe","ppu15.atomic_add",TransferWork{OpType::ST_REG2DRAM},0,Tile(0,0,1,1),DataType::FP32);
+        for (auto* n : {&a,&b}) { n->atomic_add=true; n->atomic_elements_per_cycle=1; }
+        check(ranges.enqueue_source_request(a,true,{{0,0},8,{{64,68},{80,84}}}),"multirange lock rejected");
+        check(ranges.enqueue_source_request_result(b,true,{{0,64},4,{{0,4}}}) == Admission::AddressConflict,
+              "alias across segment keys was not locked");
+        check(ranges.enqueue_source_request(b,true,{{0,64},4,{{4,8}}}),"hole in atomic footprint was locked");
+        int retired=0;
+        for (int cycle=0;cycle<1000 && retired<2;++cycle) retired+=ranges.step(cycle).size();
+        check(retired==2,"multirange writes did not retire");
+        check(ranges.enqueue_source_request(b,true,{{0,64},4,{{0,4}}}),"multirange lock was not released");
+    }
     // Different byte ranges in one line must not conflict. A repeated address
     // remains locked until BOTH cache phases complete, even after read return.
     L2Cache cache(4096, 128, 3, 64, 64, 16, false, 32, 20, 1300, 1300, 0, true);

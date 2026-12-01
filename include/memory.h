@@ -4,6 +4,8 @@
 #include "dag_node.h"
 #include "shared_bandwidth.h"
 #include "admission.h"
+#include "range_locks.h"
+#include <set>
 #include <algorithm>
 #include <cassert>
 #include <cmath>
@@ -38,11 +40,11 @@ public:
     int memory_queue_depth;
 
     // Read queue (for ld.sram2reg and cp.dram2sram)
-    std::vector<std::tuple<std::vector<int>, int, int>> memory_queue;  // (node_ids, bytes, complete_cycle)
+    std::deque<std::tuple<std::vector<int>, int, int>> memory_queue;  // (node_ids, bytes, complete_cycle)
     int memory_occupied_until;
 
     // Write queue (for st.reg2sram - separate port)
-    std::vector<std::tuple<std::vector<int>, int, int>> memory_write_queue;
+    std::deque<std::tuple<std::vector<int>, int, int>> memory_write_queue;
     int memory_write_queue_depth;
     int memory_write_bandwidth;
     int memory_write_occupied_until;
@@ -85,27 +87,18 @@ public:
     std::vector<int> step(int current_cycle) {
         std::vector<int> completed;
 
-        // Process read queue
-        std::vector<std::tuple<std::vector<int>, int, int>> remaining_reads;
-        for (const auto& [node_ids, bytes_val, complete_cycle] : memory_queue) {
-            if (current_cycle >= complete_cycle) {
-                completed.insert(completed.end(), node_ids.begin(), node_ids.end());
-            } else {
-                remaining_reads.push_back({node_ids, bytes_val, complete_cycle});
+        // Each port reserves service after its previous request, including bank
+        // penalties. Completion times are monotone; future requests need no
+        // scan or copy. Preserve the original read-before-write completion phase.
+        auto drain = [&](auto& queue) {
+            while (!queue.empty() && std::get<2>(queue.front()) <= current_cycle) {
+                const auto& ids = std::get<0>(queue.front());
+                completed.insert(completed.end(), ids.begin(), ids.end());
+                queue.pop_front();
             }
-        }
-        memory_queue = std::move(remaining_reads);
-
-        // Process write queue
-        std::vector<std::tuple<std::vector<int>, int, int>> remaining_writes;
-        for (const auto& [node_ids, bytes_val, complete_cycle] : memory_write_queue) {
-            if (current_cycle >= complete_cycle) {
-                completed.insert(completed.end(), node_ids.begin(), node_ids.end());
-            } else {
-                remaining_writes.push_back({node_ids, bytes_val, complete_cycle});
-            }
-        }
-        memory_write_queue = std::move(remaining_writes);
+        };
+        drain(memory_queue);
+        drain(memory_write_queue);
 
         return completed;
     }
@@ -915,26 +908,24 @@ public:
         service_read_fills(current_cycle);
 
         // Drain completion queue
-        std::vector<std::pair<int, int>> remaining_completions;
-        for (const auto& [node_id, complete_cycle] : completion_queue) {
-            if (current_cycle >= complete_cycle) {
-                if (fabric) {
-                    auto tx = fabric_transactions.at(node_id);
-                    if (tx.is_write) retire_fabric_transaction(node_id);
-                    else fabric->enqueue(tx.endpoint, false, tx.bytes,
-                        [this, original=tx.node_id](int) {
-                            auto target = fills.find(original);
-                            return target == fills.end() || target->second.cache->can_receive_data();
-                        }, [this,node_id](int) { retire_fabric_transaction(node_id); });
-                } else {
-                    completed.push_back(node_id);
-                    --outstanding_requests;
-                }
+        // Every producer appends current cycle + this cache's fixed hit latency.
+        // Equal-cycle completions keep insertion order, including merged fills.
+        while (!completion_queue.empty() && completion_queue.front().second <= current_cycle) {
+            const int node_id = completion_queue.front().first;
+            completion_queue.pop_front();
+            if (fabric) {
+                auto tx = fabric_transactions.at(node_id);
+                if (tx.is_write) retire_fabric_transaction(node_id);
+                else fabric->enqueue(tx.endpoint, false, tx.bytes,
+                    [this, original=tx.node_id](int) {
+                        auto target = fills.find(original);
+                        return target == fills.end() || target->second.cache->can_receive_data();
+                    }, [this,node_id](int) { retire_fabric_transaction(node_id); });
             } else {
-                remaining_completions.push_back({node_id, complete_cycle});
+                completed.push_back(node_id);
+                --outstanding_requests;
             }
         }
-        completion_queue = std::move(remaining_completions);
 
         if (fabric) {
             // Lookup/miss handling is not a second LLC/Fabric byte charge.
@@ -1064,35 +1055,43 @@ private:
         int phase = 0, ready = 0;
     };
     std::map<int, AtomicRequest> atomics;
+    RangeLocks atomic_locks;
+    std::multimap<int, int> atomic_wakeups; // allowed cycle -> token
+    std::set<int> atomic_write_ready; // same token order as the original atomics map
     double atomic_service_ready = 0;
+
+    static CacheByteRanges atomic_ranges(const GlobalMemoryRequest& request) {
+        auto ranges = request.ranges.empty() ? CacheByteRanges{{0, request.bytes}} : request.ranges;
+        merge_cache_ranges(ranges);
+        return ranges;
+    }
 
     Admission enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
         if (downstream) throw std::invalid_argument("atomic RMW must be arbitrated at the shared LLC");
         if (atomics.size() >= static_cast<size_t>(inflight_limit)) return Admission::AtomicSlotsFull;
         auto admission = transaction_admission();
         if (admission != Admission::Accepted) return admission;
-        auto spans = [](const GlobalMemoryRequest& r) {
-            auto ranges = r.ranges.empty() ? CacheByteRanges{{0,r.bytes}} : r.ranges;
-            return ranges;
+        auto locked = [&](CacheByteRange range) {
+            return atomic_locks.overlaps(request.key.matrix_id, request.key.line_addr + range.begin,
+                                         request.key.line_addr + range.end);
         };
-        for (const auto& [token, active] : atomics) {
-            if (active.request.key.matrix_id != request.key.matrix_id) continue;
-            for (auto a : spans(active.request)) for (auto b : spans(request)) {
-                auto a0 = active.request.key.line_addr + a.begin, a1 = active.request.key.line_addr + a.end;
-                auto b0 = request.key.line_addr + b.begin, b1 = request.key.line_addr + b.end;
-                if (a0 < b1 && b0 < a1) return Admission::AddressConflict;
-            }
-        }
+        if (request.ranges.empty() ? locked({0, request.bytes}) :
+            std::any_of(request.ranges.begin(), request.ranges.end(), locked))
+            return Admission::AddressConflict;
         int token = next_fill_token--;
         if (!enqueue_transaction_key(token, request.key, false, request.bytes, false, request.ranges,
                                      false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint))
             throw std::logic_error("atomic admission changed without intervening service");
         atomics.emplace(token, AtomicRequest{&node, request});
+        for (auto range : atomic_ranges(request))
+            atomic_locks.acquire(request.key.matrix_id, request.key.line_addr + range.begin,
+                                 request.key.line_addr + range.end);
         node.global_request_bytes += request.bytes;
         return Admission::Accepted;
     }
 
     void progress_atomics(std::vector<int>& completed, int cycle) {
+        if (atomics.empty()) return;
         std::vector<int> result;
         for (int token : completed) {
             auto found = atomics.find(token);
@@ -1104,19 +1103,33 @@ private:
                 atomic_service_ready = std::max(double(cycle), atomic_service_ready) + double(elements) / rate;
                 state.ready = static_cast<int>(std::ceil(atomic_service_ready)) + state.node->atomic_tail_cycles;
                 state.phase = 1;
+                atomic_wakeups.emplace(state.ready, token);
             } else if (state.phase == 2) {
                 result.push_back(state.node->id);
+                for (auto range : atomic_ranges(state.request))
+                    atomic_locks.release(state.request.key.matrix_id, state.request.key.line_addr + range.begin);
                 atomics.erase(found);
             } else throw std::logic_error("unexpected atomic completion phase");
         }
         completed.swap(result);
-        for (auto& [token, state] : atomics) {
+        while (!atomic_wakeups.empty() && atomic_wakeups.begin()->first <= cycle) {
+            atomic_write_ready.insert(atomic_wakeups.begin()->second);
+            atomic_wakeups.erase(atomic_wakeups.begin());
+        }
+        for (auto it = atomic_write_ready.begin(); it != atomic_write_ready.end();) {
+            int token = *it;
+            auto& state = atomics.at(token);
             const auto& r = state.request;
-            if (state.phase == 1 && cycle >= state.ready &&
-                enqueue_transaction_key(token, r.key, true, r.bytes, false, r.ranges, false,
+            if (enqueue_transaction_key(token, r.key, true, r.bytes, false, r.ranges, false,
                                         fabric ? state.node->sm_id / source_cus_per_endpoint : endpoint)) {
                 state.phase = 2;
                 state.node->global_request_bytes += r.bytes;
+                it = atomic_write_ready.erase(it);
+            } else {
+                // Capacity admission is independent of address/size. A failed
+                // write cannot free capacity for later tokens in this phase;
+                // admission counters already count at most once per cycle.
+                break;
             }
         }
     }
@@ -1424,7 +1437,7 @@ private:
     std::unordered_map<CacheLineKey, MSHREntry, CacheLineKeyHash> mshr;
     std::deque<Transaction> l2_queue_read;
     std::deque<Transaction> l2_queue_write;
-    std::vector<std::pair<int, int>> completion_queue;
+    std::deque<std::pair<int, int>> completion_queue;
     DRAMModel dram;
     std::vector<CacheLineKey> build_transaction_lines(const DAGNode& node) const {
         std::vector<CacheLineKey> lines;
