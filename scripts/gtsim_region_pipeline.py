@@ -1,0 +1,239 @@
+"""Geometry-proved streaming and bounded loop lookahead, before runtime expansion.
+
+Candidates are sampled by the TIR address interpreter on disjoint participation
+domains. The pass knows no operator names or kernel shapes. A data partition is
+legal only if no writer in one chunk aliases an access in another chunk.
+"""
+
+from copy import deepcopy
+from math import isclose
+from math import prod
+
+from gtsim_region_memory import overlaps
+from gtsim_region_model import operation, BITS
+
+
+def ranges(view, iteration=0):
+    step = view.get("shift", [0] * 5)[3] * iteration
+    raw = view.get(
+        "ranges", [(view["offset"], view["offset"] + prod(view["shape"]) * BITS[view["dtype"]] // 8)]
+    )
+    return [(lo + step, hi + step) for lo, hi in raw]
+
+
+def conflicts(document, left, right, distance=0, iterations=1):
+    """Check every actually translated pair in the bounded periodic domain."""
+    views = document["views"]
+    for a in left["reads"] + left["writes"]:
+        for b in right["reads"] + right["writes"]:
+            av, bv = views[a], views[b]
+            if av["allocation"] != bv["allocation"]:
+                continue
+            if a not in left["writes"] and b not in right["writes"]:
+                continue
+            if av.get("shift", [0] * 5)[:3] != bv.get("shift", [0] * 5)[:3]:
+                return True  # Different grid translations are not a partition proof.
+            steps = 1 if av.get("shift", [0] * 5)[3] == bv.get("shift", [0] * 5)[3] else iterations - distance
+            for i in range(steps):
+                if overlaps(ranges(av, i), ranges(bv, i + distance)):
+                    return True
+    return False
+
+
+def infer_pipeline(document, candidates, controls, profile):
+    templates = {t["id"]: t for t in document["templates"]}
+    proofs, conservative = [], []
+    accepted = {}
+    for name, chunks in candidates.items():
+        whole = templates[name]
+        # Equal operation structure is necessary for a repeated service summary.
+        if any(c["operations"] != chunks[0]["operations"] for c in chunks[1:]):
+            conservative.append(f"{name}: nonuniform chunk operation costs")
+            continue
+        total = [operation(op, profile) for op in whole["operations"]]
+        first = [operation(op, profile) for op in chunks[0]["operations"]]
+        if len(total) != len(first) or any(
+            a.work.keys() != b.work.keys()
+            or any(not isclose(a.work[k], len(chunks) * b.work[k]) for k in a.work)
+            or any(
+                not isclose(value, len(chunks) * b.service.get(k, 0))
+                for k, value in a.service.items()
+                if not k.startswith("private:")
+            )
+            for a, b in zip(total, first)
+        ):
+            conservative.append(f"{name}: partition changes rounded work/service")
+            continue
+        accepted[name] = chunks
+
+    replacements = {}
+    new_templates = []
+    for phase in document["phases"]:
+        output, group = [], []
+
+        def flush():
+            if not group:
+                return
+            names = {r["id"] for r in group}
+            first_name = group[0]["id"]
+            count = len(accepted[first_name])
+            operations, terminals = [], {}
+            for region in group:
+                name = region["id"]
+                sample = deepcopy(accepted[name][0]["operations"])
+                roots = [d for d in region["depends"] if d["region"] in names]
+                for op in sample:
+                    dependencies = [name + ":" + d for d in op.get("depends", [])]
+                    if not dependencies:
+                        dependencies.extend(t for d in roots for t in terminals[d["region"]])
+                    op["depends"] = list(dict.fromkeys(dependencies))
+                    op["id"] = name + ":" + op["id"]
+                used = {d for op in sample for d in op["depends"]}
+                terminals[name] = [op["id"] for op in sample if op["id"] not in used]
+                operations.extend(sample)
+                replacements[name] = first_name
+            fused = dict(
+                id=first_name,
+                template=first_name,
+                reads=sorted({v for r in group for v in r["reads"]}),
+                writes=sorted({v for r in group for v in r["writes"]}),
+                depends=[d for r in group for d in r["depends"] if d["region"] not in names],
+            )
+            proof = dict(
+                region=first_name,
+                members=[r["id"] for r in group],
+                chunks=count,
+                basis="equal operation domains; disjoint cross-chunk writes/reads; preserved first-chunk DAG",
+            )
+            proofs.append(proof)
+            new_templates.append(
+                dict(
+                    id=first_name,
+                    view=templates[first_name]["view"],
+                    chunks=count,
+                    execution="stream",
+                    operations=operations,
+                    evidence=str(proof),
+                )
+            )
+            output.append(fused)
+            group.clear()
+
+        for region in phase["regions"]:
+            name = region["id"]
+            if name not in accepted or name in controls:
+                flush()
+                output.append(region)
+                new_templates.append(templates[region["template"]])
+                conservative.append(
+                    f"{name}: complete boundary (memory, synchronization, reduction or unproved partition)"
+                )
+                continue
+            chunks = accepted[name]
+            # Check internal independence as well as every previously fused access.
+            independent = not any(
+                conflicts(document, a, b, iterations=phase["iterations"])
+                for i, a in enumerate(chunks)
+                for j, b in enumerate(chunks)
+                if i != j
+            )
+            compatible = independent and all(
+                len(accepted[r["id"]]) == len(chunks)
+                and not any(
+                    conflicts(document, a, b, iterations=phase["iterations"])
+                    for i, a in enumerate(accepted[r["id"]])
+                    for j, b in enumerate(chunks)
+                    if i != j
+                )
+                for r in group
+            )
+            if not compatible:
+                flush()
+            if independent:
+                group.append(region)
+            else:
+                output.append(region)
+                new_templates.append(templates[region["template"]])
+                conservative.append(f"{name}: cross-chunk data dependence")
+        flush()
+        phase["regions"] = output
+        for r in output:
+            unique = {}
+            for d in r["depends"]:
+                d = dict(d, region=replacements.get(d["region"], d["region"]))
+                key = (d["region"], d["distance"], d["lanes"], d["view"], d["event"])
+                if d["region"] != r["id"]:
+                    unique[key] = d
+            r["depends"] = list(unique.values())
+        infer_window(document, phase, controls, conservative)
+    document["templates"] = new_templates
+    document["analysis"].update(
+        streaming_regions=proofs,
+        conservative_boundaries=conservative,
+        pipeline_status="proved partitions with explicitly reported conservative boundaries",
+        region_templates=len(new_templates),
+    )
+
+
+def infer_window(document, phase, controls, conservative):
+    count, regions = phase["iterations"], phase["regions"]
+    if count == 1:
+        return
+    # Bounded proof, independent of the grid. Larger/complex domains keep their
+    # documented sequential boundary instead of guessing a double buffer.
+    geometry = sum(len(document["views"][v]["ranges"]) for r in regions for v in r["reads"] + r["writes"])
+    if count > 64 or len(regions) > 128 or geometry > 65536:
+        conservative.append(f"{phase['id']}: loop carry proof exceeds analysis bound; window=1")
+        return
+
+    def edge(before, after, distance, reason):
+        view = (after["writes"] + after["reads"] or before["writes"] + before["reads"])[0]
+        after["depends"].append(
+            dict(
+                region=before["id"],
+                distance=distance,
+                lanes="same",
+                event="complete",
+                view=view,
+                reason=reason,
+                initial="ready",
+            )
+        )
+
+    for a in regions:
+        for b in regions:
+            for distance in range(1, count):
+                if conflicts(document, a, b, distance, count):
+                    edge(a, b, distance, "translated loop RAW/WAR/WAW; release before physical buffer reuse")
+                    # Fixed views repeat at every iteration; distance one gives
+                    # their transitive order and avoids a quadratic edge list.
+                    if all(
+                        not document["views"][v].get("shift", [0] * 5)[3]
+                        for r in (a, b)
+                        for v in r["reads"] + r["writes"]
+                    ):
+                        break
+    fences = [i for i, r in enumerate(regions) if r["id"] in controls]
+    if fences:
+        last = regions[fences[-1]]
+        for r in regions[: fences[0] + 1]:
+            # A barrier with no accesses uses its template's metadata view.
+            view = next(t["view"] for t in document["templates"] if t["id"] == r["template"])
+            r["depends"].append(
+                dict(
+                    region=last["id"],
+                    distance=1,
+                    lanes="all",
+                    event="complete",
+                    view=view,
+                    reason="preceding iteration's explicit synchronization",
+                    initial="ready",
+                )
+            )
+    # This is host lookahead, not a hardware issue capacity. True dependencies
+    # above constrain reuse and recurrence; at most one template-sized frontier
+    # per logical stage is materialized, independent of the loop trip count.
+    phase["window"] = min(count, max(1, len(regions)))
+    phase["boundary_reason"] = (
+        "bounded stage frontier with explicit translated reuse/recurrence and synchronization edges"
+    )

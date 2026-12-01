@@ -567,6 +567,21 @@ SimulatorConfig load_device_profile(DeviceArch arch) {
             cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
             cfg.shfl_latency_cycles = s.count("shuffle_tail_cycles",0);
         } else configure_ppu15(cfg,s);
+        // Metadata shared with the continuous-time region model. The fine
+        // scheduler retains its calibrated discrete rounding and wakeup rules.
+        if (s.contains("memory_concurrency_policy")) {
+            const auto policy = s.take("memory_concurrency_policy");
+            if (policy != "relaxed" && policy != "finite")
+                throw std::invalid_argument("unknown memory concurrency policy: " + policy);
+        }
+        for (const auto& key : s.keys_with_prefix("dependency.")) {
+            std::istringstream input(s.take(key));
+            double units = 0, interval = 0;
+            std::string source, extra;
+            if (!(input >> units >> interval >> source) || (input >> extra) ||
+                !std::isfinite(units) || units <= 0 || !std::isfinite(interval) || interval < 0)
+                throw std::invalid_argument("invalid effective dependency calibration: " + key);
+        }
         s.finish();
         return cfg;
     } catch (const std::exception& e) {
