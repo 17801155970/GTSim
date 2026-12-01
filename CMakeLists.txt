@@ -80,6 +80,8 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_semantics.py)
     add_test(NAME tile_region_state_effects
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_state_effects.py)
+    add_test(NAME tile_region_loop_state
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_loop_state.py)
     add_test(NAME tilelang_cta_templates
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cta_templates.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME memory_retry_fidelity

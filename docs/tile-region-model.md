@@ -25,6 +25,11 @@ TSM 字节与 MMA 数量。详见 [本轮覆盖记录](benchmarks/issue11-tile-c
 普通 store 和 intrinsic 共用跨迭代 RAW/WAR/WAW 证明，独立访问仍可聚合。
 这会修正错误聚合的工作量与预测周期；新增 10 项回归不代表重新完成官方大内核全 grid 验收。
 
+参数化循环后续修复见 [ISSUE 11 §22](issue/011-tile-region-roofline-model.md#22-参数化循环的状态与初始化修复2026-12-02)：
+重复 phase 必须证明已知整数状态在完整 period 后不变，否则使用有界顺序提取；余数继续推进状态。
+初始化按迭代的实际生产/消费顺序独立检查，全域地址并集仅用于别名分析。
+合法前缀递推可保留参数化表示；任意整数递推的符号求解仍未实现。
+
 此前复审修复和完整运行记录见 [ISSUE 11 §14](issue/011-tile-region-roofline-model.md#14-复审修复记录2026-12-01)
 与 [机器可读验证](benchmarks/issue11-review-results.json)：完整 4096³ split-K 预测约 1090.994 μs，
 宿主仿真约 593.994 s、RSS 97,497,088 B。预测变化来自模型边界和默认并发场景修复，尚未完成实卡精度校验。

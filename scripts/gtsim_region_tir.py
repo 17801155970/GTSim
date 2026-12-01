@@ -6,6 +6,7 @@ loops and the grid remain parameterized. Unsupported proofs fail the whole case.
 """
 
 from collections import Counter, defaultdict
+from copy import copy, deepcopy
 from dataclasses import dataclass
 from itertools import product
 from math import prod, lcm, gcd
@@ -20,6 +21,10 @@ from gtsim_tilelang import COMPARE, FLOAT_CALLS, BIT_OPERATORS, INTEGER_TYPES, t
 
 class Unsupported(ValueError):
     pass
+
+
+class SequentialLoopRequired(Unsupported):
+    """A repeated phase lacks a proof for its carried known state."""
 
 
 class SpecializationRequired(Unsupported):
@@ -1823,7 +1828,13 @@ class Extractor:
                     )
                 spans = [Span((data["allocation"],), a, b) for a, b in ranges]
                 edges = self.dependencies.access(
-                    spans, len(self.templates) - 1, write=write, release="D", local=local
+                    spans,
+                    len(self.templates) - 1,
+                    write=write,
+                    release="D",
+                    # A translated union is alias geometry, not an execution
+                    # order. Repeated phases validate initialization separately.
+                    local=local and not self.in_parameter_loop,
                 )
                 deps.update((event, "r" + str(parent)) for event, parent in edges)
         if self.fence:
@@ -1996,6 +2007,92 @@ class Extractor:
                     return 1
         return min(period, count)
 
+    def validate_phase_initialization(self, phase, entry):
+        """Prove each register read after entry/same/prior-iteration writes.
+
+        Only the byte-range frontier is replayed, never operations or warp
+        nodes. Aliasing still uses the whole-domain geometry in emit().
+        """
+        accesses = []
+        for index, region in enumerate(phase["regions"]):
+            for write, names in ((False, region["reads"]), (True, region["writes"])):
+                for name in names:
+                    view = self.views[name]
+                    if self.allocations[view["allocation"]]["storage"] == "register":
+                        accesses.append((index, write, view))
+        # Fixed footprints reach a fixed initialization frontier after one pass.
+        count = phase["iterations"] if any(v.get("shift", ZERO)[3] for _, _, v in accesses) else 1
+        require(
+            count * sum(len(v["ranges"]) for _, _, v in accesses) <= 1048576,
+            "ordered loop initialization proof exceeds analysis limit",
+        )
+        for iteration in range(count):
+            for region, write, view in accesses:
+                offset = iteration * view.get("shift", ZERO)[3]
+                spans = [Span((view["allocation"],), a + offset, b + offset) for a, b in view["ranges"]]
+                entry.access(spans, region, write=write, release="D", local=True)
+
+    def parameterized_loop(self, ref, env, count, lo):
+        """Commit a repeated phase only after its state/initialization proofs.
+
+        Trial metadata is isolated so an unsuccessful proof cannot leak values,
+        producers, asynchronous groups or templates into the sequential path.
+        The immutable source TIR is shared, rather than copied with each trial.
+        """
+        trial = copy(self)
+        trial.__dict__ = deepcopy(
+            self.__dict__, {id(self.ir): self.ir, id(self.integer_constants): self.integer_constants}
+        )
+        try:
+            trial.emit_parameterized_loop(ref, env, count, lo)
+        except SequentialLoopRequired as error:
+            require(count <= 65536, "stateful loop expansion exceeds analysis limit")
+            self.proofs.append(f"IR#{ref}: bounded sequential state interpretation: {error}")
+            data = self.ir.data(ref)
+            for i in range(lo, lo + count):
+                self.walk(data["body"], {**env, data["loop_var"]: Address(i)}, True)
+        else:
+            self.__dict__ = trial.__dict__
+
+    def emit_parameterized_loop(self, ref, env, count, lo):
+        data = self.ir.data(ref)
+        period = self.period(data["loop_var"], env, count)
+        blocks, remainder = divmod(count, period)
+        if blocks:
+            entry_values = dict(self.integer_values)
+            entry_dependencies = deepcopy(self.dependencies)
+            self.new_phase(blocks)
+            self.extents[3] = blocks
+            self.in_parameter_loop = blocks > 1
+            for residue in range(period):
+                self.walk(
+                    data["body"],
+                    {
+                        **env,
+                        data["loop_var"]: Address(lo + residue, (0, 0, 0, period, 0) if blocks > 1 else ZERO),
+                    },
+                    True,
+                )
+            if blocks > 1:
+                if self.integer_values != entry_values:
+                    raise SequentialLoopRequired(
+                        "integer exit state is not invariant over the repeated phase"
+                    )
+                self.validate_phase_initialization(self.current, entry_dependencies)
+        if remainder:
+            self.new_phase(1)
+            self.extents[3] = 1
+            self.in_parameter_loop = False
+            for i in range(lo + blocks * period, lo + count):
+                self.walk(data["body"], {**env, data["loop_var"]: Address(i)}, True)
+        if period > 1:
+            self.proofs.append(
+                f"IR#{ref}: residue period {period}, {blocks} parameterized groups and {remainder} tail iterations"
+            )
+        self.in_parameter_loop = False
+        self.extents[3] = 1
+        self.current = None
+
     def walk(self, ref, env, in_loop=False):
         ir = self.ir
         kind, d = ir.kind(ref), ir.data(ref)
@@ -2107,36 +2204,7 @@ class Extractor:
                     for i in range(lo, lo + count):
                         self.walk(d["body"], {**env, d["loop_var"]: Address(i)}, True)
                     return
-                period = self.period(d["loop_var"], env, count)
-                blocks, remainder = divmod(count, period)
-                if blocks:
-                    self.new_phase(blocks)
-                    self.extents[3] = blocks
-                    self.in_parameter_loop = blocks > 1
-                    for residue in range(period):
-                        self.walk(
-                            d["body"],
-                            {
-                                **env,
-                                d["loop_var"]: Address(
-                                    lo + residue, (0, 0, 0, period, 0) if blocks > 1 else ZERO
-                                ),
-                            },
-                            True,
-                        )
-                if remainder:
-                    self.new_phase(1)
-                    self.extents[3] = 1
-                    self.in_parameter_loop = False
-                    for i in range(lo + blocks * period, lo + count):
-                        self.walk(d["body"], {**env, d["loop_var"]: Address(i)}, True)
-                if period > 1:
-                    self.proofs.append(
-                        f"IR#{ref}: residue period {period}, {blocks} parameterized groups and {remainder} tail iterations"
-                    )
-                self.in_parameter_loop = False
-                self.extents[3] = 1
-                self.current = None
+                self.parameterized_loop(ref, env, count, lo)
             else:
                 count = self.constant(d["extent"], env)
                 lo = self.constant(d["min"], env)
