@@ -156,6 +156,9 @@ path can be identified uniquely and does not alias another file argument.
 Sparse comparisons should reuse
 identical indices across architectures.
 
+For a measured-throughput scenario for approximate PPU FP32 division and a
+small full-grid attention replay, see [the profile comparison](docs/ppu15-fp32-div.md).
+
 To calibrate a particular conversion, add
 `conversion.SRC.DST.PACK=COMPONENT ELEMENTS_PER_CYCLE TAIL_CYCLES` to the PPU
 profile. `PACK` is the number of elements per lane in TIR. The configured rate
