@@ -43,6 +43,26 @@ def memory_program(size=1024, access="read", repeat=2, ctas=1):
 
 
 class MemoryTests(unittest.TestCase):
+    def test_repeated_byte_access_preserves_cache_work_and_atomic_updates(self):
+        for size in (4, 132, 256):
+            for access in ("read", "write", "atomic_add"):
+                with self.subTest(size=size, access=access):
+                    reference = simulate(memory_program(size, access=access, repeat=4))
+                    document = memory_program(size, access=access, repeat=1)
+                    document["templates"][0]["operations"][0]["repeat"] = 4
+                    repeated = simulate(document)
+                    self.assertEqual(repeated["accounting"]["work"], reference["accounting"]["work"])
+                    self.assertEqual(repeated["cycles"], reference["cycles"])
+                    for key, value in reference["memory_stats"].items():
+                        if key.startswith(("bytes:", "hit_bytes:", "miss_bytes:", "atomic_updates")):
+                            self.assertEqual(repeated["memory_stats"].get(key), value)
+                    self.assertEqual(repeated["memory_stats"]["submitted_bytes"], 4 * size)
+                    self.assertEqual(repeated["memory_stats"]["completed_bytes"], 4 * size)
+                    self.assertEqual(
+                        repeated["memory_stats"]["source_requests"],
+                        reference["memory_stats"]["source_requests"],
+                    )
+
     def test_hit_paths_do_not_reserve_unvisited_cache_credits(self):
         from gtsim_region_model import Program
         from gtsim_region_runtime import Simulator

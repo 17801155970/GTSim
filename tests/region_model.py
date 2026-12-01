@@ -30,6 +30,85 @@ def simulate(doc, hw=None, events=None):
 
 
 class RegionTests(unittest.TestCase):
+    def test_range_frontier_matches_pairwise_alias_oracle(self):
+        rng = random.Random(83)
+        outcomes = set()
+        for trial in range(40):
+            doc = example()
+            intervals = {f"v{i}": (i * 4, i * 4 + 8) for i in range(8)}
+            doc["views"].update(
+                {
+                    name: dict(allocation="r", offset=lo, shape=[hi - lo], dtype="uint8")
+                    for name, (lo, hi) in intervals.items()
+                }
+            )
+            regions, reach = [], []
+            for i in range(20):
+                parents = [j for j in range(i) if rng.random() < 0.12]
+                if trial % 2 == 0 and i:
+                    parents = sorted(set(parents + [i - 1]))
+                reach.append(set(parents).union(*(reach[p] for p in parents)))
+                reads = rng.sample(list(intervals), rng.randrange(3))
+                writes = rng.sample(list(intervals), rng.randrange(2))
+                deps = [
+                    dict(
+                        region=f"r{p}",
+                        distance=0,
+                        lanes="same",
+                        view="y",
+                        event="complete",
+                        reason="test precedence",
+                    )
+                    for p in parents
+                ]
+                regions.append(
+                    dict(id=f"r{i}", template="pipeline", reads=reads, writes=writes, depends=deps)
+                )
+            valid = True
+            for i, a in enumerate(regions):
+                for j, b in enumerate(regions[i + 1 :], i + 1):
+                    for av in set(a["reads"] + a["writes"]):
+                        for bv in set(b["reads"] + b["writes"]):
+                            lo, hi = intervals[av]
+                            start, end = intervals[bv]
+                            if lo < end and start < hi and (av in a["writes"] or bv in b["writes"]):
+                                valid &= i in reach[j]
+            rng.shuffle(regions)
+            doc["phases"][0]["regions"] = regions
+            outcomes.add(valid)
+            if valid:
+                Program(doc, profile())
+            else:
+                with self.assertRaisesRegex(ValueError, "unordered alias"):
+                    Program(doc, profile())
+        self.assertEqual(outcomes, {True, False})
+
+    def test_large_control_chain_checks_transitive_alias_order(self):
+        doc = example()
+        base = doc["phases"][0]["regions"][0]
+        regions = []
+        for index in range(128):
+            deps = (
+                []
+                if index == 0
+                else [
+                    dict(
+                        region=f"r{index-1}",
+                        distance=0,
+                        lanes="same",
+                        view="y",
+                        event="complete",
+                        reason="ordered overwrite",
+                    )
+                ]
+            )
+            regions.append(dict(base, id=f"r{index}", depends=deps))
+        doc["phases"][0]["regions"] = list(reversed(regions))
+        self.assertEqual(Program(doc, profile()).summary()["regions"], 128)
+        regions[64]["depends"] = []
+        with self.assertRaisesRegex(ValueError, "unordered alias"):
+            Program(doc, profile())
+
     def test_effective_dependency_calibration_and_independent_throughput(self):
         for raw, interval, service in (
             (dict(kind="vector", op="shuffle_xor", dtype="float32", elements=32), 6, 1),

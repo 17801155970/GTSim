@@ -7,6 +7,7 @@ Unsupported semantics are errors, not optimistic estimates or silent fallbacks.
 from dataclasses import dataclass
 from math import isfinite, prod
 from pathlib import Path
+from gtsim_tilelang import ELEMENT_BITS
 import hashlib
 import os
 
@@ -24,6 +25,7 @@ BITS = {
     "int8": 8,
     "uint8": 8,
 }
+BITS.update(ELEMENT_BITS)
 
 
 def require(condition, message):
@@ -57,17 +59,27 @@ def label(value):
 
 def ordered_graph(items, dependencies):
     """Topological order with stable input order; reject duplicate/unknown edges."""
-    remaining = list(items)
-    done = []
+    positions = {name: i for i, name in enumerate(items)}
+    indegree, children = {}, {name: [] for name in items}
     for name in items:
         deps = dependencies[name]
         require(len(deps) == len(set(deps)), f"duplicate dependency on {name}")
-        require(set(deps) <= set(items), f"unknown predecessor of {name}")
-    while remaining:
-        ready = [name for name in remaining if set(dependencies[name]) <= set(done)]
-        require(ready, "dependency cycle")
+        require(all(dep in positions for dep in deps), f"unknown predecessor of {name}")
+        indegree[name] = len(deps)
+        for parent in deps:
+            children[parent].append(name)
+    ready = [name for name in items if not indegree[name]]
+    done = []
+    while ready:
         done.extend(ready)
-        remaining = [name for name in remaining if name not in ready]
+        following = []
+        for parent in ready:
+            for child in children[parent]:
+                indegree[child] -= 1
+                if not indegree[child]:
+                    following.append(child)
+        ready = sorted(following, key=positions.__getitem__)
+    require(len(done) == len(items), "dependency cycle")
     return done
 
 
@@ -138,11 +150,15 @@ class Profile:
             for level, prefix in prefixes.items()
         }
 
-    def vector(self, op, dtype, output):
+    def vector(self, op, dtype, output, pack=0):
+        if op == "cast_bf16":
+            op = "cast"
         for src in (dtype, "*"):
             for dst in (output, "*"):
-                key = f"cost.{op}.{src}.{dst}.0"
-                if key in self.values:
+                for packing in dict.fromkeys((pack, 0)):
+                    key = f"cost.{op}.{src}.{dst}.{packing}"
+                    if key not in self.values:
+                        continue
                     fu, rate, grain, lowered, tail, unit, flops, source = self.values[key].split()
                     require(fu in ("SIMD", "SFU", "SHFL"), f"unsupported FU {fu}")
                     return (
@@ -252,6 +268,9 @@ def operation(raw, profile):
             "accumulators",
             "commands",
             "request_bytes",
+            "repeat",
+            "logical_bytes",
+            "conversion_pack",
         ),
         ("id", "kind"),
     )
@@ -279,7 +298,8 @@ def operation(raw, profile):
     if kind == "memory":
         fields(
             raw,
-            common | {"access", "allocation", "ranges", "shift", "path", "request_bytes"},
+            common
+            | {"access", "allocation", "ranges", "shift", "path", "request_bytes", "repeat", "logical_bytes"},
             ("access", "allocation", "ranges", "path"),
         )
         require(
@@ -306,27 +326,36 @@ def operation(raw, profile):
             len(shift) == 5 and all(type(x) is int for x in shift),
             "memory shift must contain x/y/z/iteration/lane byte coefficients",
         )
-        size = sum(hi - lo for lo, hi in raw["ranges"])
+        size = sum(hi - lo for lo, hi in raw["ranges"]) * integer(
+            raw.get("repeat", 1), "access multiplicity", 1
+        )
         return Operation(
             name,
             deps,
             {},
             0,
-            {"requested_bytes:" + raw["access"]: size},
+            {
+                "requested_bytes:" + raw["access"]: size,
+                "logical_bytes:"
+                + raw["access"]: integer(raw.get("logical_bytes", size), "logical lane bytes"),
+            },
             "effective-byte cache hierarchy",
             raw,
         )
     if kind == "vector":
         fields(
             raw,
-            common | {"op", "dtype", "output_dtype", "elements", "grain_mode"},
+            common | {"op", "dtype", "output_dtype", "elements", "grain_mode", "conversion_pack"},
             ("op", "dtype", "elements"),
         )
         dtype = raw["dtype"]
         output = raw.get("output_dtype", dtype)
         require(dtype in BITS and output in BITS, "unsupported vector dtype")
         elements = integer(raw["elements"], "elements per chunk", 1)
-        fu, rate, grain, tail, unit, flops, key, source, lowered = profile.vector(raw["op"], dtype, output)
+        pack = integer(raw.get("conversion_pack", 0), "conversion packing")
+        fu, rate, grain, tail, unit, flops, key, source, lowered = profile.vector(
+            raw["op"], dtype, output, pack
+        )
         require(raw.get("grain_mode", "logical") in ("logical", "lowered"), "invalid vector granularity mode")
         if raw.get("grain_mode") == "lowered":
             grain = lowered
@@ -410,6 +439,7 @@ class Template:
     drain: float
     work: dict
     evidence: str
+    repetitions: int = 1
 
 
 def template(raw, profile, views):
@@ -434,24 +464,30 @@ def template(raw, profile, views):
     require(raw["view"] in views, f"unknown template view {raw['view']}")
     chunks = integer(raw["chunks"], "chunks", 1)
     require(
-        raw["execution"] == "stream" or (raw["execution"] == "dag" and chunks == 1),
+        raw["execution"] in ("stream", "chunk_stream") or (raw["execution"] == "dag" and chunks == 1),
         "multiple chunks require an explicit stream assertion; use loop regions for sequential work",
     )
     operations = tuple(operation(op, profile) for op in raw["operations"])
     require(
-        chunks == 1 or not any(op.memory for op in operations),
+        chunks == 1 or raw["execution"] == "chunk_stream" or not any(op.memory for op in operations),
         "cached memory must be explicit region events, not pooled steady work",
     )
     names = [op.name for op in operations]
     require(names and len(set(names)) == len(names), "empty/duplicate operation IDs")
     order = ordered_graph(names, {op.name: op.depends for op in operations})
     bulk, work = {}, {}
+    repetitions = 1 if raw["execution"] == "chunk_stream" else chunks
+    require(
+        raw["execution"] != "chunk_stream"
+        or not any(k in raw for k in ("recurrence", "recurrence_cycles", "drain_cycles")),
+        "explicit chunk DAGs carry their own recurrence and drain dependencies",
+    )
     for op in operations:
         for resource, value in op.service.items():
             if not resource.startswith("private:"):
-                bulk[resource] = bulk.get(resource, 0) + (chunks - 1) * value
+                bulk[resource] = bulk.get(resource, 0) + (repetitions - 1) * value
         for unit, value in op.work.items():
-            work[unit] = work.get(unit, 0) + chunks * value
+            work[unit] = work.get(unit, 0) + repetitions * value
     recurrence = number(raw.get("recurrence_cycles", 0), "recurrence_cycles")
     if recurrence:
         label(raw.get("recurrence_source"))
@@ -484,10 +520,26 @@ def template(raw, profile, views):
         drain,
         work,
         label(raw["evidence"]),
+        repetitions,
     )
 
 
 class Program:
+    def __new__(cls, document, profile):
+        if document.get("schema") == "gtsim.region.family.v1":
+            from gtsim_region_family import ProgramFamily
+
+            return ProgramFamily(document, profile)
+        return super().__new__(cls)
+
+    def program_for(self, number):
+        return self
+
+    def address_coordinates(self, number, program):
+        from gtsim_templates import coordinates
+
+        return coordinates(number, self.document["grid"], self.document.get("swizzle", 0))
+
     def __init__(self, document, profile):
         fields(
             document,
@@ -498,6 +550,7 @@ class Program:
                 "provenance",
                 "assumptions",
                 "grid",
+                "launch_origin",
                 "lanes",
                 "cta",
                 "allocations",
@@ -542,6 +595,10 @@ class Program:
         for assumption in document["assumptions"]:
             label(assumption)
         grid = document["grid"]
+        origin = document.get("launch_origin", [0, 0, 0])
+        require(isinstance(origin, list) and len(origin) == 3, "launch origin must have three coordinates")
+        for coordinate in origin:
+            integer(coordinate, "launch origin")
         require(isinstance(grid, list) and len(grid) == 3, "grid must have three extents")
         for n in grid:
             integer(n, "grid", 1)
@@ -839,7 +896,9 @@ class Program:
             for v in r["writes"]:
                 alloc = self.allocations[self.views[v]["allocation"]]
                 require(
-                    self.lanes == 1 or alloc["lane_stride"] >= alloc["bytes"],
+                    self.document["schema"] == "gtsim.region.v2"
+                    or self.lanes == 1
+                    or alloc["lane_stride"] >= alloc["bytes"],
                     "cross-lane writes may alias; separate/disjoint views required in v1",
                 )
                 require(
@@ -874,7 +933,7 @@ class Program:
                 require(key not in seen, "duplicate dependency event")
                 seen.add(key)
         # Different views can legitimately carry separate edges from the same source.
-        ordered_graph(
+        order = ordered_graph(
             names,
             {
                 r["id"]: list(dict.fromkeys(d["region"] for d in r["depends"] if not d["distance"]))
@@ -882,11 +941,59 @@ class Program:
             },
         )
         predecessors = {r["id"]: r["depends"] for r in regions}
+        if self.document["schema"] == "gtsim.region.v2" and self.lanes > 1:
+            # Private row allocations are disjoint by construction. Shared
+            # allocations (notably global outputs) instead need a proof using
+            # their actual lane translations, not a fabricated lane_stride.
+            accesses = {}
+            for region in regions:
+                for write, views in ((False, region["reads"]), (True, region["writes"])):
+                    for view in views:
+                        allocation = self.views[view]["allocation"]
+                        spec = self.allocations[allocation]
+                        if allocation in written and spec["lane_stride"] < spec["bytes"]:
+                            accesses[view] = accesses.get(view, False) or write
+            for a, aw in accesses.items():
+                av = self.views[a]
+                for b, bw in accesses.items():
+                    bv = self.views[b]
+                    if av["allocation"] != bv["allocation"] or not (aw or bw):
+                        continue
+                    for left in range(self.lanes):
+                        aa = left * av.get("shift", [0] * 5)[4]
+                        for right in range(self.lanes):
+                            if left == right:
+                                continue
+                            bb = right * bv.get("shift", [0] * 5)[4]
+                            require(
+                                not overlaps(
+                                    [(lo + aa, hi + aa) for lo, hi in domains[a]],
+                                    [(lo + bb, hi + bb) for lo, hi in domains[b]],
+                                ),
+                                "cross-lane shared accesses may alias; independent rows unproved",
+                            )
+        positions = {name: i for i, name in enumerate(names)}
+        ancestors = {}
+        for name in order:
+            mask = 0
+            for dep in predecessors[name]:
+                if not dep["distance"]:
+                    parent = dep["region"]
+                    mask |= ancestors[parent] | (1 << positions[parent])
+            ancestors[name] = mask
 
         from functools import lru_cache
 
-        @lru_cache(maxsize=None)
         def precedes(source, target, distance):
+            # Same-iteration order is a DAG transitive closure. Bitsets avoid
+            # repeating a graph walk (and caching a pair) for every alias pair
+            # in a large directly extracted control domain.
+            if distance == 0:
+                return bool(ancestors[target] & (1 << positions[source]))
+            return carried_precedes(source, target, distance)
+
+        @lru_cache(maxsize=None)
+        def carried_precedes(source, target, distance):
             pending, visited = [(target, distance)], set()
             while pending:
                 node, left = pending.pop()
@@ -902,6 +1009,32 @@ class Program:
                     pending.append((d["region"], remain))
             return False
 
+        # Prove same-iteration hazards through the byte-range access frontier.
+        # Once each required predecessor is ordered, earlier hazards follow by
+        # transitivity. This is equivalent to checking every alias pair, without
+        # comparing thousands of sparse views against all earlier statements.
+        from gtsim_ranges import Dependencies, Span
+
+        frontier = Dependencies()
+        region_by_id = {region["id"]: region for region in regions}
+        for name in order:
+            region = region_by_id[name]
+            node = positions[name]
+            for write, views in ((False, region["reads"]), (True, region["writes"])):
+                for view in dict.fromkeys(views):
+                    allocation = self.views[view]["allocation"]
+                    if allocation not in written:
+                        continue
+                    spans = [Span((allocation,), lo, hi) for lo, hi in domains[view]]
+                    for _, parent in frontier.access(spans, node, write=write, release="D", normalized=True):
+                        if parent != node:
+                            require(
+                                precedes(names[parent], name, 0),
+                                f"unordered alias access: {names[parent]} / {name} ({view})",
+                            )
+        if phase["window"] == 1:
+            return
+
         # Require explicit RAW/WAR/WAW order, including overwrite after the last
         # consumer in the previous physical buffer slot. Registers are storage too.
         for a in regions:
@@ -914,11 +1047,6 @@ class Program:
                             or (av not in a["writes"] and bv not in b["writes"])
                         ):
                             continue
-                        if a is not b:
-                            require(
-                                precedes(a["id"], b["id"], 0) or precedes(b["id"], a["id"], 0),
-                                f"unordered alias access: {a['id']} / {b['id']} ({av}, {bv})",
-                            )
                         # A translated view can name a different physical slot
                         # in each iteration. Validate real overlap, not the
                         # allocation's nominal slot count or domain-union alias.
@@ -960,7 +1088,7 @@ class Program:
                 for op in t.operations:
                     for resource, amount in op.service.items():
                         if not resource.startswith("private:"):
-                            service[resource] = service.get(resource, 0) + factor * t.chunks * amount
+                            service[resource] = service.get(resource, 0) + factor * t.repetitions * amount
         return {
             "ctas": self.ctas,
             "regions": regions,

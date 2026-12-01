@@ -17,10 +17,23 @@ import shutil
 from gtsim_region_model import default_profile
 
 
+def run_bounded(command, timeout):
+    try:
+        return subprocess.run(command, text=True, capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(command, 124, "", "whole-launch audit exceeded wall time limit")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="*", type=Path)
     parser.add_argument("--case-root", type=Path, help="directory containing archived case.json manifests")
+    parser.add_argument(
+        "--passed-only", action="store_true", help="audit kernels with archived successful fine runs"
+    )
+    parser.add_argument(
+        "--timeout", type=float, default=None, help="per-kernel validation/run wall time limit in seconds"
+    )
     parser.add_argument("--profile", type=Path, default=default_profile())
     parser.add_argument("--cache-library", type=Path, help="native interval-cache library for region runs")
     parser.add_argument("--output", type=Path, required=True)
@@ -36,11 +49,15 @@ def main():
     args = parser.parse_args()
     if args.max_ctas < 0 or (args.fine_sim and not args.max_ctas):
         parser.error("native comparisons require a positive --max-ctas")
+    if args.timeout is not None and args.timeout <= 0:
+        parser.error("--timeout must be positive")
     entries = [dict(id=p.stem, tir=p, kernel=None, inputs=None) for p in args.inputs]
     if args.case_root:
         for manifest in sorted(args.case_root.rglob("case.json")):
             case = json.loads(manifest.read_text(encoding="utf-8"))
             for index, kernel in enumerate(case.get("kernels", [])):
+                if args.passed_only and kernel.get("status") != "passed":
+                    continue
                 if kernel.get("tir"):
                     entries.append(
                         dict(
@@ -88,7 +105,19 @@ def main():
             for flag, value in (("--inputs", entry["inputs"]), ("--kernel", entry["kernel"])):
                 if value is not None:
                     command.extend([flag, str(value)])
-            completed = subprocess.run(command + ["--validate-only"], text=True, capture_output=True)
+            completed = run_bounded(command + ["--validate-only"], args.timeout)
+            if completed.returncode == 124:
+                results.append(
+                    dict(
+                        id=entry["id"],
+                        returncode=124,
+                        region=dict(
+                            status="timeout", diagnostic="whole-launch validation exceeded audit time limit"
+                        ),
+                    )
+                )
+                print(entry["id"], "timeout", flush=True)
+                continue
             record = dict(id=entry["id"], tir=str(entry["tir"].resolve()), returncode=completed.returncode)
             summary = (
                 json.loads(report.read_text())
@@ -96,11 +125,14 @@ def main():
                 else dict(status="failed", diagnostic=completed.stderr)
             )
             if summary.get("status") == "validated" and 0 < summary["accounting"]["ctas"] <= args.max_ctas:
-                completed = subprocess.run(command, text=True, capture_output=True)
+                completed = run_bounded(command, args.timeout)
                 summary = (
                     json.loads(report.read_text())
                     if completed.returncode == 0
-                    else dict(status="failed", diagnostic=completed.stderr)
+                    else dict(
+                        status="timeout" if completed.returncode == 124 else "failed",
+                        diagnostic=completed.stderr,
+                    )
                 )
                 record["returncode"] = completed.returncode
                 if summary.get("status") == "simulated" and args.fine_sim:
@@ -125,7 +157,7 @@ def main():
                     for flag, value in (("--inputs", entry["inputs"]), ("--kernel", entry["kernel"])):
                         if value is not None:
                             native.extend([flag, str(value)])
-                    run = subprocess.run(native, text=True, capture_output=True)
+                    run = run_bounded(native, args.timeout)
                     fine = (
                         json.loads(native_report.read_text())
                         if native_report.exists()
@@ -145,6 +177,7 @@ def main():
     output = dict(
         schema="gtsim.region.audit.v1",
         total=len(results),
+        passed_only=args.passed_only,
         supported=supported,
         unsupported=sum(r["region"].get("status") == "unsupported" for r in results),
         supported_fraction=supported / len(results),

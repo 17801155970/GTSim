@@ -1,7 +1,7 @@
 # 区域级模型（ISSUE 11）
 
 2026-12-01，分支 `feature/tile-region-model`。成本算法 `region-fluid-first-chunk-v1`，
-输入支持 `gtsim.region.v1/v2`，报告 schema `gtsim.region.report.v2`。
+输入支持 `gtsim.region.v1/v2` 和 `gtsim.region.family.v1`，报告 schema `gtsim.region.report.v2`。
 
 新增自动结构化 TIR 提取、有效字节缓存后端和有界事件运行。它使用独立入口，
 没有修改现有 TileLang adaptor、V1–V8 DAG 的执行逻辑。复审后默认 profile 统一放宽了
@@ -9,10 +9,16 @@
 不需要 PPU SDK，也不展开 warp、MMA 分型或 SHFL 指令实例。
 
 缓存/NoC 是使用同一 profile 的 Python 事件后端，没有直接复用原生 C++ 每周期状态机。
-不声称与旧模型逐周期等价；复杂控制流整例回退，实卡精度尚未校准。
-当前不能全面替代已有 DeepSeek 内核的细粒度预测。
+不声称与旧模型逐周期等价，实卡精度尚未校准。非均匀控制域由实际整数输入和区间分区
+生成 tile 模板；缺少必要输入或无法证明的语义仍明确报错。
 
-最新复审修复和完整运行记录见 [ISSUE 11 §14](issue/011-tile-region-roofline-model.md#14-复审修复记录2026-12-01)
+本轮覆盖验收：官方归档中已有细粒度成功记录的 **19/19 个内核**通过完整 grid 的直接 tile
+构建/依赖校验；另有 **9 个扩展用例**完整运行 tile 仿真，并对照 fine adaptor 的逻辑搬运量、
+TSM 字节与 MMA 数量。详见 [本轮覆盖记录](benchmarks/issue11-tile-coverage-results.json)
+及 [ISSUE 11 §16](issue/011-tile-region-roofline-model.md#16-覆盖扩展与本轮修复2026-12-01)。
+前者不是 19 个内核的完整仿真；复杂异步控制域构建仍可能耗费数分钟，需要继续优化。
+
+此前复审修复和完整运行记录见 [ISSUE 11 §14](issue/011-tile-region-roofline-model.md#14-复审修复记录2026-12-01)
 与 [机器可读验证](benchmarks/issue11-review-results.json)：完整 4096³ split-K 预测约 1090.994 μs，
 宿主仿真约 593.994 s、RSS 97,497,088 B。预测变化来自模型边界和默认并发场景修复，尚未完成实卡精度校验。
 
@@ -89,11 +95,14 @@ v1 的保守边界包括：不支持非连续 view、掩码地址集合、条件
 v2 新增稀疏 `ranges` 和五维 `shift=[blockX,blockY,blockZ,iteration,lane]` 字节位移。
 实际 memory 操作必须由同区域的 read/write view 声明；全域检查越界和别名，不能只验证第 0 次迭代。
 普通跨 CTA 写必须证明不重叠；atomic 保留在 LLC 的读改写和写入确认。
+多行的全局输出使用实际 `shift[4]` 证明行间读写不冲突；不因全局 allocation 没有私有
+`lane_stride` 就拒绝正常写回，也不允许地址重叠的行被错误当成独立任务。
 
 ## 成本与流水近似
 
-操作图在一个区域模板中只存一份。运行时只执行首块的小图和一次剩余工作量服务，
-不会为每个块/warp 再建内部事件。
+纯计算的 `execution: stream` 在区域模板中保留首块小图和一次剩余工作量服务。
+下面的首块/稳态公式适用于这种流体摘要。含缓存访问的 `chunk_stream` 使用另一种执行方式，
+保留有界 chunk 小图及每个 chunk 的真实缓存完成事件，见本节末尾。
 
 1. **首块**：按操作图依赖推进。每个操作先竞争物理资源，服务完成后经过结果 tail；
    消费者等待所需前驱。独立分支可同时推进。
@@ -109,6 +118,12 @@ add→exp→mul 时稳态 VALU 是 add 和 mul 的服务之和。
 首块期间其他块的服务没有独立表示，复杂回入/多输出流水需拆区或另行扩展模型。
 `execution: stream` 与 `evidence` 是输入作者提供的实际流水假设，运行器没有证明编译器采用了该安排。
 非流水小图使用 `execution: dag, chunks: 1`；顺序重复应使用迭代与反馈边。
+
+`execution: chunk_stream` 中的操作列表包含全部有界 chunk，工作量只计一次。
+每块访问实际的 KVD/L2/LLC/HBM，经过容量、命中、替换、地址锁、背压和共享带宽仲裁；
+消费者只在该块前驱完成后就绪。因此部分命中可以与其他块的 miss 重叠，不能对整个搬运区域
+无条件套用 `max(计算, 搬运)`。模板内输出通过 `operation_ready/operation_complete` 可追踪，
+跨区域仍保留最终 `complete` 边界。尚未证明分区的访问继续使用保守聚合。
 
 `recurrence: first_result` 从配置推导首块结果路径的无竞争延迟，作为后续块的最小间隔。
 因此增加递推块数不会凭空达到 FU 峰值。`recurrence_cycles` 可表达另有依据的间隔，
@@ -215,30 +230,44 @@ CTA 0 trace 的 SHA256 两次均为
 
 RAW/WAR/WAW 按实际区间建立；未初始化寄存器、写只读参数、越界/溢出、非单位循环步长和未知标志拒绝。
 AIU 生产者在显式 wait 后才能被消费/覆盖，CTA barrier 不替代搬运完成；退出时残留异步请求拒绝。
-重复的全局访问若不能证明执行次数则回退，不能用地址并集减少流量；TSM 重复读取保留实际端口字节。
+重复的全局访问用区间和访问重数 `repeat` 表示；TSM 重复读取保留实际端口字节。
+`logical_bytes:*` 记录每线程逻辑载荷，`requested_bytes:*` 记录同一 warp 子操作内地址合并后的
+有效请求字节。不同 warp/指令对相同地址的访问不会被整体去重。运行器为每一轮重复请求
+重新查询缓存，保留重读命中与重复 atomic 更新；不靠重复创建 DAG 节点记录重数。
 临时寄存器采用静态分配加保守同时存活上界，不虚构 spill。
 `gtsim_region_pipeline.py` 重新求值有界参与域的地址几何，验证各子块的成本一致、
 工作量/端口服务量守恒，且不同子块之间不存在 RAW/WAR/WAW。通过证明的相邻区域保留
 首块操作依赖并合并稳态服务量；同一 FU 的服务相加，不同 FU 在统一资源预算下重叠。
 这包括逐元素分支汇合，以及实际 GEMM 的 TSM fragment load→MMA。
 参与线程的分组只是数据分区依据，不创建 warp 节点或 warp scheduler。
-全局缓存请求、barrier、最终横向规约、async wait 和非均匀分区保留完成边界；
-动态缓存请求与计算尚未融合成跨缓存路径的流式摘要，该限制不会被记成已恢复的流水。
+通过证明的缓存 load→逐元素或 Cube 链使用 `chunk_stream` 的逐块就绪。
+barrier、最终横向规约、async wait 及无法证明的分区仍保留完成边界。
 报告的 `analysis.streaming_regions` 给出成员与依据，`conservative_boundaries` 给出剩余边界。
 
 参数化循环按实际平移地址检查跨迭代 RAW/WAR/WAW，添加复用前释放和累加反馈边，
-并把末尾同步延续到下一迭代。通过证明后，`window` 是有界阶段前沿，不是硬件 outstanding。
-超出地址证明范围或尚未支持的参数化 async group 仍保守处理/回退，不直接猜测双缓冲。
+并把上一轮最后一个 CTA barrier 后的同步尾部连接到下一轮首个 CTA barrier。
+普通 barrier 不隐式等待 AIU；通过证明后，`window` 是有界阶段前沿，不是硬件 outstanding。
+不规则循环或无法参数化的 async group 使用有界的 tile 语句展开，不直接猜测双缓冲。
 自动单/双缓冲循环回归验证：同样工作量，双缓冲恢复合法重叠，加入 CTA barrier 后重新受同步约束。
 
 `cta.register_budget_kind=tir_estimate` 使用 `min(原始估值, CU容量)` 做驻留扣减，
 逻辑 allocation 检查仍使用原始预算；报告原始值、生效值、容量和封顶状态，不生成 spill。
 `explicit/backend` 预算不封顶，TSM、warp、block 限制仍独立检查。
 
-运行时整数路由、掩码分区、未知 intrinsic、任意布局和跨参数化循环的异步组暂未证明，整例回退。
-基础 7 个 TIR 用例全部通过；当前官方归档有 TIR 的 kernel 输入共 31 个，
-2 个 split-K 支持，29 个明确回退。分母是 kernel 输入，不是 CI 测量记录数或旧 adaptor 覆盖数。
-未支持原因包括动态路由、未知表达式、向量化局部声明和 `tl.assume`；旧 adaptor 的支持不算区域模式覆盖。
+直接入口现在支持整数/布尔控制、尾块掩码、Select/短路条件、向量局部绑定、packed dtype、
+共享成本表中的特殊函数、generic/swizzled ldmatrix、已知 MMA 编码、规约和按 warp 归属的
+异步 commit/wait。未知 intrinsic、缺失实际路由/长度/掩码、未初始化值仍不生成预测。
+
+`gtsim.region.family.v1` 保留紧凑的源 TIR、实际输入与选定 kernel；遇到非仿射的 grid 轴时，
+只对该轴递归划分区间，其余轴和规则循环保持参数化。每个叶子都是直接 tile 提取，
+最多缓存 16 份已编译模板；完整 grid 的每个域必须通过校验才报告 `validated`。
+运行时各 CTA 按所属域使用独立寄存器/TSM/warp 驻留预算，全设备缓存和 NoC 继续共享。
+不采用“先展开 warp DAG 再合并”，也不把 `--fallback fine` 的成功计为 tile 覆盖。
+
+命名的部分 barrier 目前保守汇合 CTA 同步前沿；部分 warp 的 wait 保守等待整个搬运区域，
+但仍逐 warp 检查是否有遗漏的异步完成。报告保留这些近似，不声称恢复精确的 warp 排程。
+某些大控制域的分析仍可能较慢，有限循环展开并不保证模板数与所有循环长度无关。
+覆盖审计和最新修复证据见 [ISSUE 11 §16](issue/011-tile-region-roofline-model.md#16-覆盖扩展与本轮修复2026-12-01)；此前的 2/31 是旧版本快照。
 
 | 阶段 | 本分支状态 | 后续工作 |
 |---|---|---|
@@ -349,6 +378,9 @@ CMake 构建 `gtsim_region_cache.so/.dll`；仓库运行可加
 ```sh
 python3 scripts/gtsim_region_audit.py --case-root tests/cases/alibaba_tilelang \
   --output build/region-coverage.json
+# 单独核对已有细粒度成功记录的覆盖度；不是过滤后声称整个语料都成功
+python3 scripts/gtsim_region_audit.py --case-root tests/cases/alibaba_tilelang \
+  --passed-only --timeout 900 --output build/region-fine-passed-coverage.json
 python3 scripts/gtsim_region_audit.py tests/data/tilelang/aiu_on.json.gz \
   tests/data/tilelang/aiu_off.json.gz --max-ctas 128 --fine-sim build/gtsim_ir \
   --output build/region-comparison.json

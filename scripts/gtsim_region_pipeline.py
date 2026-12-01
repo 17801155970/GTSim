@@ -13,11 +13,25 @@ from gtsim_region_memory import overlaps
 from gtsim_region_model import operation, BITS
 
 
+def operation_shape(operations):
+    """Compare chunk work while allowing each memory chunk its own addresses."""
+    result = []
+    for raw in operations:
+        item = dict(raw)
+        if item["kind"] == "memory":
+            item["range_bytes"] = sum(b - a for a, b in item.pop("ranges"))
+            item.pop("shift", None)
+        result.append(item)
+    return result
+
+
 def ranges(view, iteration=0):
     step = view.get("shift", [0] * 5)[3] * iteration
     raw = view.get(
         "ranges", [(view["offset"], view["offset"] + prod(view["shape"]) * BITS[view["dtype"]] // 8)]
     )
+    if not step:
+        return raw
     return [(lo + step, hi + step) for lo, hi in raw]
 
 
@@ -40,14 +54,16 @@ def conflicts(document, left, right, distance=0, iterations=1):
     return False
 
 
-def infer_pipeline(document, candidates, controls, profile):
+def infer_pipeline(document, candidates, controls, profile, cta_barriers=(), asynchronous=()):
     templates = {t["id"]: t for t in document["templates"]}
     proofs, conservative = [], []
     accepted = {}
     for name, chunks in candidates.items():
         whole = templates[name]
         # Equal operation structure is necessary for a repeated service summary.
-        if any(c["operations"] != chunks[0]["operations"] for c in chunks[1:]):
+        if any(
+            operation_shape(c["operations"]) != operation_shape(chunks[0]["operations"]) for c in chunks[1:]
+        ):
             conservative.append(f"{name}: nonuniform chunk operation costs")
             continue
         total = [operation(op, profile) for op in whole["operations"]]
@@ -77,21 +93,27 @@ def infer_pipeline(document, candidates, controls, profile):
             names = {r["id"] for r in group}
             first_name = group[0]["id"]
             count = len(accepted[first_name])
+            cached = any(op["kind"] == "memory" for r in group for op in accepted[r["id"]][0]["operations"])
             operations, terminals = [], {}
-            for region in group:
-                name = region["id"]
-                sample = deepcopy(accepted[name][0]["operations"])
-                roots = [d for d in region["depends"] if d["region"] in names]
-                for op in sample:
-                    dependencies = [name + ":" + d for d in op.get("depends", [])]
-                    if not dependencies:
-                        dependencies.extend(t for d in roots for t in terminals[d["region"]])
-                    op["depends"] = list(dict.fromkeys(dependencies))
-                    op["id"] = name + ":" + op["id"]
-                used = {d for op in sample for d in op["depends"]}
-                terminals[name] = [op["id"] for op in sample if op["id"] not in used]
-                operations.extend(sample)
-                replacements[name] = first_name
+            # Cache outcomes are dynamic. Keep bounded chunk DAGs and actual
+            # cache events, instead of multiplying a sampled cache latency or
+            # pooling memory into a blind steady-state bandwidth budget.
+            for chunk in range(count if cached else 1):
+                prefix = f"chunk{chunk}:" if cached else ""
+                for region in group:
+                    name = region["id"]
+                    sample = deepcopy(accepted[name][chunk]["operations"])
+                    roots = [d for d in region["depends"] if d["region"] in names]
+                    for op in sample:
+                        dependencies = [prefix + name + ":" + d for d in op.get("depends", [])]
+                        if not dependencies:
+                            dependencies.extend(t for d in roots for t in terminals[prefix + d["region"]])
+                        op["depends"] = list(dict.fromkeys(dependencies))
+                        op["id"] = prefix + name + ":" + op["id"]
+                    used = {d for op in sample for d in op["depends"]}
+                    terminals[prefix + name] = [op["id"] for op in sample if op["id"] not in used]
+                    operations.extend(sample)
+                    replacements[name] = first_name
             fused = dict(
                 id=first_name,
                 template=first_name,
@@ -103,6 +125,7 @@ def infer_pipeline(document, candidates, controls, profile):
                 region=first_name,
                 members=[r["id"] for r in group],
                 chunks=count,
+                cached_stream=cached,
                 basis="equal operation domains; disjoint cross-chunk writes/reads; preserved first-chunk DAG",
             )
             proofs.append(proof)
@@ -111,7 +134,7 @@ def infer_pipeline(document, candidates, controls, profile):
                     id=first_name,
                     view=templates[first_name]["view"],
                     chunks=count,
-                    execution="stream",
+                    execution="chunk_stream" if cached else "stream",
                     operations=operations,
                     evidence=str(proof),
                 )
@@ -165,7 +188,7 @@ def infer_pipeline(document, candidates, controls, profile):
                 if d["region"] != r["id"]:
                     unique[key] = d
             r["depends"] = list(unique.values())
-        infer_window(document, phase, controls, conservative)
+        infer_window(document, phase, controls, conservative, cta_barriers, asynchronous)
     document["templates"] = new_templates
     document["analysis"].update(
         streaming_regions=proofs,
@@ -175,7 +198,7 @@ def infer_pipeline(document, candidates, controls, profile):
     )
 
 
-def infer_window(document, phase, controls, conservative):
+def infer_window(document, phase, controls, conservative, cta_barriers=(), asynchronous=()):
     count, regions = phase["iterations"], phase["regions"]
     if count == 1:
         return
@@ -230,10 +253,32 @@ def infer_window(document, phase, controls, conservative):
                     initial="ready",
                 )
             )
+    barriers = [i for i, r in enumerate(regions) if r["id"] in cta_barriers]
+    if barriers:
+        # The loop backedge traverses the statements after the last barrier.
+        # The first barrier of the next iteration must join that synchronous
+        # tail, even when its accesses use entirely disjoint addresses. A wait
+        # is not a CTA barrier and asynchronous producers are excluded below.
+        first = regions[barriers[0]]
+        template_by_id = {t["id"]: t for t in document["templates"]}
+        for tail in regions[barriers[-1] + 1 :]:
+            if tail["id"] in asynchronous:
+                continue
+            first["depends"].append(
+                dict(
+                    region=tail["id"],
+                    distance=1,
+                    lanes="all",
+                    event="complete",
+                    view=template_by_id[first["template"]]["view"],
+                    reason="synchronous loop tail arrives at next iteration barrier",
+                    initial="ready",
+                )
+            )
     # This is host lookahead, not a hardware issue capacity. True dependencies
     # above constrain reuse and recurrence; at most one template-sized frontier
     # per logical stage is materialized, independent of the loop trip count.
-    phase["window"] = min(count, max(1, len(regions)))
+    phase["window"] = min(count, max(2, len(regions)))
     phase["boundary_reason"] = (
         "bounded stage frontier with explicit translated reuse/recurrence and synchronization edges"
     )

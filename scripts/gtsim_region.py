@@ -17,7 +17,7 @@ from gtsim_region_model import Program, Profile, default_profile
 from gtsim_region_runtime import Simulator
 
 LIMITATIONS = [
-    "First-chunk DAG followed by pooled steady service is a fluid approximation, not warp timing.",
+    "Pure-compute streams pool steady service after the first chunk; cache streams retain bounded chunk DAGs.",
     "FU sharing uses max-min isolated-speed fairness; cached traffic uses equal CE/direction NoC service.",
     "Admission charges effective-byte credits at visited cache levels only, not decoded hardware request counts.",
     "No cache-line rounding or MSHR merging; concurrent misses may fetch the same bytes independently.",
@@ -107,6 +107,7 @@ def main():
                 inputs = json.loads(inputs_raw) if inputs_raw is not None else None
                 document = compile_tir(document, profile, inputs, args.kernel)
             program = Program(document, profile)
+            program.summary()
         except (ValueError, KeyError, TypeError) as error:
             if not automatic:
                 raise
@@ -193,6 +194,7 @@ def main():
                 "gtsim_region_memory.py",
                 "gtsim_region_tir.py",
                 "gtsim_region_pipeline.py",
+                "gtsim_region_family.py",
                 "gtsim_region_events.py",
                 "gtsim_region_native.py",
                 "gtsim_region_admission.py",

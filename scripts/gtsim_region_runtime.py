@@ -174,6 +174,7 @@ class Simulator:
         self.admission_strategy = admission_strategy
         self.service_events = ServiceEvents(self) if event_strategy == "components" else None
         self.program, self.trace = program, trace
+        program.summary()  # Validate every specialized domain before executing.
         self.trace_ctas = None if trace_ctas is None else set(trace_ctas)
         self.progress = progress
         self.completed_ctas = 0
@@ -183,6 +184,7 @@ class Simulator:
         self.next_cu = 0
         self.ctas = {}
         self.cu_counts = [0] * program.profile.count("cu_count")
+        self.cu_budgets = [defaultdict(int) for _ in self.cu_counts]
         self.jobs = {}
         self.timers = []
         self.service = defaultdict(float)
@@ -200,7 +202,7 @@ class Simulator:
             self.memory = Hierarchy(self, program.document["request_quantum_bytes"])
 
     def identity(self, cta, state):
-        template = self.program.templates[state.spec["template"]]
+        template = cta.program.templates[state.spec["template"]]
         return dict(
             cta=cta.number,
             cu=cta.cu,
@@ -272,7 +274,7 @@ class Simulator:
     def progress_region(self, cta, state):
         if state.done:
             return False
-        template = self.program.templates[state.spec["template"]]
+        template = cta.program.templates[state.spec["template"]]
         changed = False
         if not state.started:
             if not cta.ready(state):
@@ -283,9 +285,11 @@ class Simulator:
         for op in template.operations:
             if op.name not in state.started_ops and set(op.depends) <= state.done_ops:
                 state.started_ops.add(op.name)
+                self.emit("operation_ready", self.identity(cta, state), operation=op.name)
 
                 def callback(name=op.name, state=state, cta=cta):
                     state.done_ops.add(name)
+                    self.emit("operation_complete", self.identity(cta, state), operation=name)
                     self.dirty_ctas.add(cta.number)
 
                 if op.memory:
@@ -310,11 +314,33 @@ class Simulator:
         changed = False
         count = len(self.cu_counts)
         while self.next_cta < self.program.ctas:
+            program = self.program.program_for(self.next_cta)
+            charge = dict(
+                warps=program.cta["warps"],
+                registers=program.register_budget["charged_bytes"],
+                tsm=program.cta["tsm_bytes"],
+            )
+            capacity = dict(
+                warps=self.program.profile.count("warp_slots_per_cu"),
+                registers=self.program.profile.count("register_bytes_per_cu"),
+                tsm=self.program.profile.count("shared_bytes_per_cu"),
+            )
             candidates = ((self.next_cu + offset) % count for offset in range(count))
-            chosen = next((cu for cu in candidates if self.cu_counts[cu] < self.program.residency), None)
+            chosen = next(
+                (
+                    cu
+                    for cu in candidates
+                    if self.cu_counts[cu] < self.program.profile.count("max_blocks_per_cu")
+                    and all(self.cu_budgets[cu][k] + n <= capacity[k] for k, n in charge.items())
+                ),
+                None,
+            )
             if chosen is None:
                 break
-            cta = CTA(self.next_cta, chosen, self.program)
+            cta = CTA(self.next_cta, chosen, program)
+            cta.charge = charge
+            for key, amount in charge.items():
+                self.cu_budgets[chosen][key] += amount
             self.ctas[cta.number] = cta
             self.dirty_ctas.add(cta.number)
             self.cu_counts[chosen] += 1
@@ -344,6 +370,8 @@ class Simulator:
                     self.emit("cta_complete", dict(cta=number, cu=cta.cu))
                     del self.ctas[number]
                     self.cu_counts[cta.cu] -= 1
+                    for key, amount in cta.charge.items():
+                        self.cu_budgets[cta.cu][key] -= amount
                     self.completed_ctas += 1
                     if self.progress:
                         self.progress(self.completed_ctas, self.time, self.events)

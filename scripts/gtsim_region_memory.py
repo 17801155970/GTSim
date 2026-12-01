@@ -39,6 +39,10 @@ def byte_count(ranges):
 
 
 def overlaps(first, second):
+    # Inputs are sorted interval sequences. Disjoint envelopes are common in
+    # chunk proofs and need no interval-by-interval scan.
+    if not first or not second or first[-1][1] <= second[0][0] or second[-1][1] <= first[0][0]:
+        return False
     i = j = 0
     while i < len(first) and j < len(second):
         a, b = first[i]
@@ -256,6 +260,7 @@ class Request:
     started: float = 0
     quantum: int = 0
     keys: tuple = ()
+    repetitions: int = 1
 
 
 class Hierarchy:
@@ -314,11 +319,7 @@ class Hierarchy:
         return ("KVD", "L2", "LLC") if request.operation["path"] == "kvd" else ("L2", "LLC")
 
     def submit(self, cta, state, operation, callback):
-        from gtsim_templates import coordinates
-
-        x, y, z = coordinates(
-            cta.number, self.sim.program.document["grid"], self.sim.program.document.get("swizzle", 0)
-        )
+        x, y, z = self.sim.program.address_coordinates(cta.number, cta.program)
         axes = (x, y, z, state.iteration, state.lane)
         shift = sum(a * b for a, b in zip(axes, operation.get("shift", [0] * 5)))
         ranges = ByteRanges((lo + shift, hi + shift) for lo, hi in operation["ranges"])
@@ -331,14 +332,20 @@ class Hierarchy:
             callback,
             started=self.sim.time,
             quantum=operation.get("request_bytes", self.quantum),
+            repetitions=operation.get("repeat", 1),
         )
         # Address serialization is separate from cache-entry admission. No
         # downstream cache is reserved until a miss actually reaches it.
         request.chunk = ranges
         self.pending.append(request)
-        self.stats["submitted_bytes"] += byte_count(ranges)
+        self.stats["submitted_bytes"] += byte_count(ranges) * request.repetitions
+        self.stats["logical_submitted_bytes"] += operation.get(
+            "logical_bytes", byte_count(ranges) * request.repetitions
+        )
         self.stats["requests"] += 1
-        self.stats["source_requests"] += (byte_count(ranges) + request.quantum - 1) // request.quantum
+        self.stats["source_requests"] += request.repetitions * (
+            (byte_count(ranges) + request.quantum - 1) // request.quantum
+        )
         self.pump()
 
     def blocker(self, request):
@@ -624,6 +631,11 @@ class Hierarchy:
             self.read(request, ("LLC",), request.chunk, arithmetic)
 
     def finish_request(self, request):
+        self.stats["completed_bytes"] += byte_count(request.ranges)
+        request.repetitions -= 1
+        if request.repetitions:
+            self.execute(request)
+            return
         self.locks.remove(request)
         for index in (self.allocation_locks, self.write_locks):
             owners = index.get(request.allocation)
@@ -633,7 +645,6 @@ class Hierarchy:
                     del index[request.allocation]
         if hasattr(self.pending, "unlocked"):
             self.pending.unlocked(request)
-        self.stats["completed_bytes"] += byte_count(request.ranges)
         self.stats["request_lifetime_cycles"] += self.sim.time - request.started
         request.callback()
         self.pump()
