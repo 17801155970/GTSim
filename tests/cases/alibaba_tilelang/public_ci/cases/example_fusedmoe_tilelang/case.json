@@ -1,0 +1,44 @@
+{
+  "id": "example_fusedmoe_tilelang",
+  "source_category": "alibaba_official_ci",
+  "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+  "status": "缺少完整结果",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/fusedmoe/regression_example_fusedmoe.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 175.63316285311902,
+  "simulated_us": null,
+  "note": "缺少实测路由数组 group_sizes、group_offset、group_padded_offsets、group_idx_for_bx，无法复现相同访存和任务划分。未用人工路由替代。",
+  "kernels": [
+    {
+      "name": "moe_part0",
+      "status": "failed",
+      "report": "alibaba_tilelang/public_ci/results/moe_part0.json",
+      "kernel": "moe_forward_tilelang_routed_kernel",
+      "inputs": {},
+      "tir": "alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.json.gz",
+      "simulated_us": null,
+      "diagnostic": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "grid": [
+        40,
+        2,
+        1
+      ]
+    },
+    {
+      "name": "moe_part1",
+      "status": "failed",
+      "report": "alibaba_tilelang/public_ci/results/moe_part1.json",
+      "kernel": "moe_forward_tilelang_routed_kernel_1",
+      "inputs": {},
+      "tir": "alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.json.gz",
+      "simulated_us": null,
+      "diagnostic": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "grid": [
+        40,
+        8,
+        1
+      ]
+    }
+  ]
+}

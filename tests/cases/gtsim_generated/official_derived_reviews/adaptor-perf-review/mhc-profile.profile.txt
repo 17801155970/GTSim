@@ -1,0 +1,81 @@
+         2638064 function calls (2613238 primitive calls) in 1.904 seconds
+
+   Ordered by: cumulative time
+   List reduced from 149 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    2.273    2.273 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:1351(build_block)
+    942/1    0.021    0.000    2.232    2.232 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:1166(walk)
+     2060    0.022    0.000    2.149    0.001 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:795(store)
+8000/2060    0.087    0.000    1.523    0.001 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:711(value)
+     7000    0.265    0.000    1.033    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:462(vector)
+     6640    0.156    0.000    0.513    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:439(local)
+     3060    0.030    0.000    0.315    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:601(compute_value)
+     2060    0.012    0.000    0.269    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:803(store_value)
+   227087    0.166    0.000    0.254    0.000 {built-in method builtins.sum}
+     5420    0.020    0.000    0.252    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:430(registers)
+    10840    0.100    0.000    0.229    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_ranges.py:131(access)
+    35218    0.041    0.000    0.188    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:91(__call__)
+     6640    0.100    0.000    0.184    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:58(packed_bytes)
+    11220    0.012    0.000    0.102    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:489(<genexpr>)
+   448000    0.069    0.000    0.069    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:492(<genexpr>)
+    82027    0.055    0.000    0.068    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:166(data)
+   237192    0.062    0.000    0.062    0.000 {built-in method __new__ of type object at 0x00007FFEA62C08B0}
+    13984    0.019    0.000    0.059    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:452(scope)
+46516/34516    0.021    0.000    0.058    0.000 {built-in method builtins.max}
+     3060    0.008    0.000    0.057    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:595(describe_vector)
+     7100    0.020    0.000    0.057    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:103(lane_invariant)
+      343    0.000    0.000    0.043    0.000 C:\Users\Lenovo\python\Lib\ast.py:219(fix_missing_locations)
+ 5623/343    0.015    0.000    0.042    0.000 C:\Users\Lenovo\python\Lib\ast.py:227(_fix)
+        5    0.000    0.000    0.042    0.008 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:1373(<genexpr>)
+        4    0.024    0.006    0.042    0.010 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:360(peak_bytes)
+     6744    0.021    0.000    0.041    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_ranges.py:17(footprint)
+     7120    0.035    0.000    0.038    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:343(lane_interval)
+      360    0.001    0.000    0.036    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:548(memory)
+   125617    0.035    0.000    0.035    0.000 {method 'get' of 'dict' objects}
+   219120    0.035    0.000    0.035    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:60(<genexpr>)
+      120    0.008    0.000    0.035    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_ranges.py:106(register_footprint)
+    42109    0.024    0.000    0.033    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:85(variable)
+   231000    0.032    0.000    0.032    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:495(<genexpr>)
+     3547    0.017    0.000    0.031    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:422(add)
+      260    0.004    0.000    0.027    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:580(shared_memory)
+
+
+         2638064 function calls (2613238 primitive calls) in 1.904 seconds
+
+   Ordered by: internal time
+   List reduced from 149 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     7000    0.265    0.000    1.033    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:462(vector)
+   227087    0.166    0.000    0.254    0.000 {built-in method builtins.sum}
+     6640    0.156    0.000    0.513    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:439(local)
+     6640    0.100    0.000    0.184    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:58(packed_bytes)
+    10840    0.100    0.000    0.229    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_ranges.py:131(access)
+8000/2060    0.087    0.000    1.523    0.001 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:711(value)
+   448000    0.069    0.000    0.069    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:492(<genexpr>)
+   237192    0.062    0.000    0.062    0.000 {built-in method __new__ of type object at 0x00007FFEA62C08B0}
+    82027    0.055    0.000    0.068    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:166(data)
+    35218    0.041    0.000    0.188    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:91(__call__)
+   125617    0.035    0.000    0.035    0.000 {method 'get' of 'dict' objects}
+   219120    0.035    0.000    0.035    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:60(<genexpr>)
+     7120    0.035    0.000    0.038    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:343(lane_interval)
+   231000    0.032    0.000    0.032    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:495(<genexpr>)
+     3060    0.030    0.000    0.315    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:601(compute_value)
+        4    0.024    0.006    0.042    0.010 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:360(peak_bytes)
+    42109    0.024    0.000    0.033    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:85(variable)
+     2060    0.022    0.000    2.149    0.001 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:795(store)
+    942/1    0.021    0.000    2.232    2.232 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:1166(walk)
+     6744    0.021    0.000    0.041    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_ranges.py:17(footprint)
+46516/34516    0.021    0.000    0.058    0.000 {built-in method builtins.max}
+     7100    0.020    0.000    0.057    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_scalar.py:103(lane_invariant)
+     5420    0.020    0.000    0.252    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:430(registers)
+    13984    0.019    0.000    0.059    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:452(scope)
+   100980    0.019    0.000    0.019    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:598(<genexpr>)
+    30491    0.018    0.000    0.018    0.000 {built-in method builtins.min}
+    85552    0.017    0.000    0.017    0.000 {built-in method builtins.len}
+     3547    0.017    0.000    0.031    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:422(add)
+    92297    0.016    0.000    0.016    0.000 E:\ppu\adaptor-perf-review\snapshot\gtsim_tilelang.py:48(require)
+ 5623/343    0.015    0.000    0.042    0.000 C:\Users\Lenovo\python\Lib\ast.py:227(_fix)
+
+

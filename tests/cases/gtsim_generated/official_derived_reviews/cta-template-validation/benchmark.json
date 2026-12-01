@@ -1,0 +1,69 @@
+{
+  "expanded_build": {
+    "seconds": 133.9073864449747,
+    "peak_rss_bytes": 84312064,
+    "bytes": 280785646,
+    "nodes": 569344,
+    "register_peak": 640,
+    "original_grid": [
+      32,
+      32,
+      4
+    ],
+    "selected_ctas": 64
+  },
+  "template_build": {
+    "seconds": 2.1553473689127713,
+    "peak_rss_bytes": 61988864,
+    "bytes": 4274486,
+    "nodes": 569344,
+    "register_peak": 640,
+    "original_grid": [
+      32,
+      32,
+      4
+    ],
+    "selected_ctas": 64
+  },
+  "before_native": {
+    "process_wall_seconds": null,
+    "schema": 1,
+    "wall_seconds": {
+      "profile_and_dsl_parse": 10.414975825,
+      "initialization": 2.805789338,
+      "simulation_loop": 53.326335531,
+      "console_output": 0.36137648,
+      "trace_output": 1.192e-06
+    },
+    "peak_rss_bytes": 1195847680,
+    "memory_retries": {
+      "eligible": 16882600104,
+      "attempted": 3222649,
+      "accepted": 261120,
+      "capacity_skipped": 16879377455,
+      "issue_limit_skipped": 0,
+      "max_queue_peak_pending": 8192
+    }
+  },
+  "after_native": {
+    "process_wall_seconds": 58.68915441795252,
+    "schema": 1,
+    "wall_seconds": {
+      "profile_and_dsl_parse": 1.466847549,
+      "initialization": 3.163535089,
+      "simulation_loop": 53.15444201,
+      "console_output": 0.37731748,
+      "trace_output": 5.5e-07
+    },
+    "peak_rss_bytes": 1042309120,
+    "memory_retries": {
+      "eligible": 16882600104,
+      "attempted": 3222649,
+      "accepted": 261120,
+      "capacity_skipped": 16879377455,
+      "issue_limit_skipped": 0,
+      "max_queue_peak_pending": 8192
+    }
+  },
+  "fidelity": "64 CTA stdout identical; 4 CTA full stdout, timeline, residency and fabric traces SHA256 identical"
+}

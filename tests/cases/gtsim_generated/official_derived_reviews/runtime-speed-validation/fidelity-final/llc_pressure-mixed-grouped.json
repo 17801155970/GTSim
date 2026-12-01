@@ -1,0 +1,1 @@
+{"schema":1,"wall_seconds":{"profile_and_dsl_parse":0.00449631,"initialization":0.00119412,"simulation_loop":0.04535748,"console_output":0.00015507,"trace_output":0.01173024},"peak_rss_bytes":41410560,"memory_retries":{"eligible":13211444,"attempted":491793,"accepted":849,"capacity_skipped":12719651,"issue_limit_skipped":0,"max_queue_peak_pending":106}}

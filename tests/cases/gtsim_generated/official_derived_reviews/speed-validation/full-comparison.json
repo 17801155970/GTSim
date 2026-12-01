@@ -1,0 +1,58 @@
+{
+  "mhc_post": {
+    "equal_all_common_model_fields": true,
+    "before_seconds": 3398.1128743439913,
+    "after": {
+      "name": "mhc_post",
+      "returncode": 0,
+      "seconds": 1098.3220104830107,
+      "command": [
+        "/usr/bin/python3",
+        "/home/wch/work/ppu/speed-validation-20261130/repo/scripts/gtsim_tilelang.py",
+        "/home/wch/work/ppu/public-perf-review-20261130/tir/mhc_post.json.gz",
+        "--inputs",
+        "/home/wch/work/ppu/public-perf-review-20261130/tir/mhc_post.inputs.json",
+        "--sim",
+        "/home/wch/work/ppu/speed-validation-20261130/build/gtsim_ir",
+        "--jobs",
+        "16",
+        "--report",
+        "/home/wch/work/ppu/speed-validation-20261130/results/mhc_post.json"
+      ]
+    },
+    "phases": {
+      "dag_build_and_serialize": 767.7690492250258,
+      "native_process": 329.9568434309913
+    },
+    "cycles": 404899,
+    "nodes": 14528512
+  },
+  "native_fuse": {
+    "before": {
+      "wall": {
+        "name": "native_fuse_before",
+        "returncode": 0,
+        "seconds": 161.15177060995484,
+        "command": [
+          "/home/wch/work/ppu/issue9-validation-20261130/build/gtsim_ir"
+        ]
+      },
+      "stdout_sha256": "6914af4b6e07e006093cc40615fd5b857c2d55ab682afde7793e65b1aa1a6829",
+      "profile": "/home/wch/work/ppu/issue9-validation-20261130/repo/configs/ppu15/device.cfg"
+    },
+    "after": {
+      "wall": {
+        "name": "native_fuse_after",
+        "returncode": 0,
+        "seconds": 117.6024789949879,
+        "command": [
+          "/home/wch/work/ppu/speed-validation-20261130/build/gtsim_ir"
+        ]
+      },
+      "stdout_sha256": "76f79afcd9a76d7c9f56f34bb6bd27b1714808332d1ba2dc56f88340991eca00",
+      "profile": "/home/wch/work/ppu/speed-validation-20261130/repo/configs/ppu15/device.cfg"
+    },
+    "equal_output_except_profile_path": true,
+    "config_sha256": "02a4a28aecfa11161fe14cd4953bf0d59fb96c9512bff6b3f1f76bb548193b17"
+  }
+}

@@ -1,0 +1,4 @@
+cold_read_16: KVD_request=16 KVD_to_L2=128 L2_to_LLC=128 HBM_read=128
+read_unrequested_16_at_64: KVD_hits=1 cumulative_HBM_read=128
+cold_store_16: HBM_read=0
+read_back_same_16: LLC_hits=0 HBM_read=128

@@ -1,0 +1,29 @@
+# from tvm.script import tirx as T
+
+@T.prim_func
+def matmul(A: T.handle, B: T.handle, C: T.handle):
+    A_1 = T.match_buffer(A, (4096, 4096), "float16", strides=(4096, 1))
+    B_1 = T.match_buffer(B, (4096, 4096), "float16", strides=(4096, 1))
+    C_1 = T.match_buffer(C, (4096, 4096), strides=(4096, 1))
+    # with T.sblock("root"):
+    for bx in T.thread_binding(32, thread="blockIdx.x"):
+        for by in T.thread_binding(32, thread="blockIdx.y"):
+            for bz in T.thread_binding(4, thread="blockIdx.z"):
+                tx: T.int32 = T.launch_thread_idx(0)
+                ty: T.int32 = T.launch_thread_idx(1)
+                tz: T.int32 = T.launch_thread_idx(2)
+                with T.sblock("tilelang_root"):
+                    T.reads()
+                    T.writes()
+                    T.sblock_attr({"tl.launch_threads": [128, 1, 1]})
+                    A_shared = T.sblock_alloc_buffer((128, 32), "float16", scope="shared.dyn")
+                    B_shared = T.sblock_alloc_buffer((32, 128), "float16", scope="shared.dyn")
+                    C_local = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                    T.fill(T.region(C_local[0, 0], 2, 128, 128), 0)
+                    for ko in range(32):
+                        T.copy(T.region(A_1[by * 128, bz * 1024 + ko * 32], 1, 128, 32), T.region(A_shared[0, 0], 2, 128, 32))
+                        T.copy(T.region(B_1[bz * 1024 + ko * 32, bx * 128], 1, 32, 128), T.region(B_shared[0, 0], 2, 32, 128))
+                        T.gemm(T.region(A_shared[0, 0], 1, 128, 32), T.region(B_shared[0, 0], 1, 32, 128), T.region(C_local[0, 0], 3, 128, 128), T.bool(False), T.bool(False), 128, 128, 32, 0, T.bool(False), 0, 0, 0)
+                    for i in T.parallel(128):
+                        for j in T.parallel(128):
+                            T.atomic_add_elem_op(T.access_ptr(C_1[by * 128 + i, bx * 128 + j], 1, 3), C_local[i, j])

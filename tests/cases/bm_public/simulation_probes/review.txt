@@ -1,0 +1,92 @@
+BM 与 GTSim 对照记录
+日期 2026-11-27
+基线为 GTSim-ppu 当前工作区，HEAD d35106b，包含 Issue 6 未提交修复。
+comparison.json 保存模拟器、profile 与 tracked diff 的 SHA256，以及原始数值。
+本目录的 .dag 可通过 build/gtsim_ir 标准输入重放，.log 为当前模拟输出。
+
+1. 已核对的计算测试
+BM 来源为 SIMT_BM-main/results/benchmarks_20260924_153743。
+源代码使用 1 block、256 线程、每线程 8 条独立寄存器链。
+每次外循环执行 1024 个源操作，板测外循环 10000 次。
+本次重建运算主体 DAG，运行 1、4 次外循环，核对稳定吞吐。
+循环控制、计时、初始化和末尾输出未加入该主体 DAG。
+本次比较以每 CU 每周期元素数为口径，适用于主体稳态吞吐。
+
+操作              BM 实测         当前抽象 DAG
+FP32 add          126.1277        127.9219
+FP32 mul          126.2698        127.9219
+ex2.approx.f32      5.3277         15.9988
+div.approx.f32     42.4723          3.9999
+div.rn.f32          1.8862          3.9999
+
+add 和 mul 的 PASM 保留了每次外循环的 1024 条相应计算指令。
+这两个基础运算的稳定吞吐与默认模型接近。
+
+exp2 的 PASM 每次外循环包含
+1024 条 compare、2048 条 select、2048 条 mul 和 1024 条 exp2。
+当前 adaptor 对 tirx.exp2 只生成一个 exp2 节点。
+按 BM PASM 的实际向量指令顺序、寄存器 RAW/WAW/WAR 依赖重建主体：
+1 次外循环为 49152 个节点、31789 周期。
+2 次外循环为 98304 个节点、63559 周期。
+折算源 exp2 吞吐约 8.25 元素/CU/周期，仍高于 BM 的 5.33，约 55%。
+该试验使用当前指令时序参数，省略少量标量循环控制和初始化。
+结果支持同时补齐 lowering 工作量与校准指令/发射时序。
+无法仅据此将 SFU 物理峰值定成 5.33。
+
+div.approx 的除数在循环内不变，PASM 将 reciprocal 提到循环外，
+主体累计 2048 条 mul 和 1024 条 select。
+div.rn 具有更复杂的指令和控制流。
+两者体现同名高层运算的 lowering 差异，42.47 和 1.89 都不能直接代入统一的“除法单元峰值”。
+当前单一 div 的 4 元素/周期模型对不同 lowering 的表达不足，绝对误差待同级指令重放。
+
+BM max.f32 源码统计每轮 1024 次，PASM 主体只剩 8 条 max。
+其名义 5694.6725 元素/周期受统计操作数失真影响，应排除出峰值校准样本。
+
+2. 缓存扫描
+BM 来源为 BW/test_l2/V2_capacity_private_ws{64,128,192}KB。
+原测试固定 4 block、256 线程/block、160 KiB TSM/block、100 次循环，
+每线程按 64 B stride 读取 uint32，private 模式下各 block 有独立工作集。
+本次重放了相同的输入地址及重复次数，模拟驻留表确认 4 block 落在 CU 0–3，
+对应同一个 CE L2。省略了累加、原子输出、计时和初始化，故不对比端到端时间。
+同一 warp 的访存顺序由完成依赖串联，细粒度并发顺序仍可能影响缓存统计。
+
+每 block 工作集     BM KVD 命中     BM L2 命中      BM LLC 命中    GTSim L2 字节命中
+64 KiB               99.0000%        5.0546%         1.4630%        99%
+128 KiB               0.7031%       98.9419%         5.0964%        99%
+192 KiB               0.0000%        0.3265%        98.9914%        99%
+
+BM 报告命中率以请求计，GTSim 这里按字节计，当前输入访问粒度固定。
+64 KiB 点显示 KVD 能过滤绝大多数重复读，当前普通 load 直接进入 CE L2，缺少独立 KVD 命中层。
+192 KiB 点的四块合计跨度只有 768 KiB，默认 1.5 MiB、全相联 L2 能保留，
+但 BM 此点主要命中 LLC。默认 L2 的有效容量/映射行为与该测试有明显差异。
+物理容量、相联度、地址映射和真机 block 放置仍需进一步区分，
+该点不足以单独确定真实容量数值。
+这些误差会改变重复读的服务层级、访问延迟及 fabric 流量。
+
+3. 带宽参数交叉核对
+BW/test_peak/results/dram_card4_final_20260929/dram_read_card4_full_raw.csv
+读吞吐 2118.19 GB/s，峰值利用率 65.534989%，反推约 3232.15 GB/s。
+当前 HBM 参数 3200 GB/s，与该 ACU 峰值分母相差约 1%。
+
+BW/test_peak/results/llc_card4_optimized_20260930/llc_read_card4_full_raw.csv
+LLC fabric 读吞吐 2116.19 GB/s，事务峰值利用率 79.484142%，反推 2662.40 GB/s。
+报告 core clock 为 1.3 GHz，模型 2048 B/周期同样为 2662.4 GB/s。
+该结果验证参数换算与计数器峰值分母一致，饱和条件和整 kernel 时间另行验证。
+
+4. 矩阵与端到端支持范围
+BM tensorcore_peak 的 BF16 测试使用 PTX m16n8k16。
+当前模型登记的 BF16 指令为 m16n16k16，直接提交对应 m16n8k16 工作描述会被拒绝。
+还需要确认 PTX 到原生 PPU 指令的映射后，才能对齐计算量和发射次数。
+
+BM MMA_BW 调用 torch 的 GEMM，报告有 shape 和 kernel 名，
+现有材料与当前 TileLang GEMM 的完整编译产物、tile 调度尚未逐项对齐。
+不能用相同矩阵尺寸直接认定端到端时间差来自模拟器。
+另重跑已有官方 TileLang FP16 GEMM 和 dense attention 输入，仍分别因
+expected bfloat16 intrinsic pointer 与 expected AIU loads with explicit commit/wait 退出。
+两项为已知 adaptor 支持缺口。
+
+5. 优先事项
+优先补齐普通全局读的 KVD 层，并校验 CE L2 的有效缓存行为。
+为 exp2/div 等运算保留 lowering 语义，按真实工作量及依赖建模，校准执行时序。
+矩阵端到端比较以同一编译实现为前提，先完成分型/精度支持与输入对齐。
+本轮只审查和运行对照用例，代码修复范围由后续任务确定。

@@ -1,0 +1,14 @@
+run_name=sweep_fp16_m64_n64_k16384_card5_20260930_095535
+run_dir=/bmcp_lvm_fs/xxy/BM/MMA_BW/results/sweep_fp16_m64_n64_k16384_card5_20260930_095535
+device=5
+dtype=fp16
+shape=64x64x16384
+batches=1024
+layouts=rr,rc,cr,cc
+warmup_sec=2.0
+start_time=2026-09-30 09:55:35 +0800
+d91ed7789f4601e03d8d8b7bc7fa6e766f239c9daeffb96038d797e973ebafd3  /bmcp_lvm_fs/xxy/BM/MMA_BW/mma_bandwidth.py
+80f7925370bb069fad60c4485548d8ffd7d2b9bcd0404aa1ade5aff2fe0bfd64  /bmcp_lvm_fs/xxy/BM/MMA_BW/mma_batch_sweep.py
+68754d7b0d10e06404ec6ada2d00074a15975cb9ee3e72a300bbcb7e5b69be84  /bmcp_lvm_fs/xxy/BM/MMA_BW/run_batch_sweep.sh
+end_time=2026-09-30 09:57:24 +0800
+json=/bmcp_lvm_fs/xxy/BM/MMA_BW/results/sweep_fp16_m64_n64_k16384_card5_20260930_095535/sweep_results.json

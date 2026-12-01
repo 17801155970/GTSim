@@ -1,0 +1,280 @@
+[
+  {
+    "name": "gemm_splitk",
+    "returncode": 1,
+    "wall_s": 0.5668537421151996,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/gemm_splitk.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/gemm_splitk.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk.inputs.json"
+    ]
+  },
+  {
+    "name": "gemm_splitk_vec",
+    "returncode": 1,
+    "wall_s": 0.586988139199093,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk_vec.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/gemm_splitk_vec.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/gemm_splitk_vec.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk_vec.inputs.json"
+    ]
+  },
+  {
+    "name": "mha_fwd_bhsd",
+    "returncode": 1,
+    "wall_s": 0.9903372661210597,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_fwd_bhsd.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_fwd_bhsd.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.inputs.json"
+    ]
+  },
+  {
+    "name": "mha_fwd_bshd",
+    "returncode": 1,
+    "wall_s": 1.2253385700751096,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bshd.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_fwd_bshd.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_fwd_bshd.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bshd.inputs.json"
+    ]
+  },
+  {
+    "name": "mha_inference_ppu",
+    "returncode": 1,
+    "wall_s": 0.22692134696990252,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_inference_ppu.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_inference_ppu.inputs.json"
+    ]
+  },
+  {
+    "name": "mha_inference_ppu__part0",
+    "returncode": 1,
+    "wall_s": 1.03624695003964,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_inference_ppu__part0.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu__part0.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu__part0.tsv",
+      "--timeline-blocks",
+      "0,1"
+    ]
+  },
+  {
+    "name": "mha_inference_ppu__part1",
+    "returncode": 1,
+    "wall_s": 0.3720412061084062,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_inference_ppu__part1.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu__part1.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mha_inference_ppu__part1.tsv",
+      "--timeline-blocks",
+      "0,1"
+    ]
+  },
+  {
+    "name": "mhc_post",
+    "returncode": 1,
+    "wall_s": 0.31204941612668335,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_post.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_post.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_post.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_post.inputs.json"
+    ]
+  },
+  {
+    "name": "mhc_pre_fuse",
+    "returncode": 1,
+    "wall_s": 0.24386216909624636,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_pre_fuse.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_pre_fuse.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_pre_fuse.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_pre_fuse.inputs.json"
+    ]
+  },
+  {
+    "name": "mhc_pre_gemm",
+    "returncode": 1,
+    "wall_s": 0.18214677087962627,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_pre_gemm.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_pre_gemm.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/mhc_pre_gemm.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_pre_gemm.inputs.json"
+    ]
+  },
+  {
+    "name": "moe_routed",
+    "returncode": 1,
+    "wall_s": 0.18473855406045914,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/moe_routed.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed.tsv",
+      "--timeline-blocks",
+      "0,1",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/moe_routed.inputs.json"
+    ]
+  },
+  {
+    "name": "moe_routed__part0",
+    "returncode": 1,
+    "wall_s": 0.5080371180083603,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/moe_routed__part0.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed__part0.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed__part0.tsv",
+      "--timeline-blocks",
+      "0,1"
+    ]
+  },
+  {
+    "name": "moe_routed__part1",
+    "returncode": 1,
+    "wall_s": 0.4195624829735607,
+    "command": [
+      "python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/moe_routed__part1.json.gz",
+      "--sim",
+      "/mnt/e/ppu/public-perf-review-20261130/build/gtsim_ir",
+      "--jobs",
+      "2",
+      "--report",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed__part1.json",
+      "--timeline",
+      "/mnt/e/ppu/public-perf-review-20261130/replay/moe_routed__part1.tsv",
+      "--timeline-blocks",
+      "0,1"
+    ]
+  }
+]

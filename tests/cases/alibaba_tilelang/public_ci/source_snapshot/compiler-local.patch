@@ -1,0 +1,24 @@
+diff --git a/3rdparty/tvm b/3rdparty/tvm
+--- a/3rdparty/tvm
++++ b/3rdparty/tvm
+@@ -1 +1 @@
+-Subproject commit 4211874e9e4b8770fd20ad0d98ab80afd1df5028
++Subproject commit 4211874e9e4b8770fd20ad0d98ab80afd1df5028-dirty
+diff --git a/src/ppu/CMakeLists.txt b/src/ppu/CMakeLists.txt
+index 61e97a7..23167bd 100644
+--- a/src/ppu/CMakeLists.txt
++++ b/src/ppu/CMakeLists.txt
+@@ -11,6 +11,13 @@ file(GLOB TILE_LANG_PPU_ALWAYS_SRCS
+ )
+ list(APPEND TILE_LANG_SRCS ${TILE_LANG_PPU_ALWAYS_SRCS})
+ 
++# Offline experiment: retain the official PPU IR transformations without SDK runtime/codegen.
++if(PPU_IR_ONLY)
++  file(GLOB PPU_IR_SRCS src/ppu/layout/*.cc src/ppu/op/*.cc src/ppu/transform/*.cc)
++  list(APPEND TILE_LANG_SRCS ${PPU_IR_SRCS} src/ppu/codegen/codegen_ppu.cc src/ppu/codegen/tix.cc "${CMAKE_CURRENT_SOURCE_DIR}/../emit-source.cc")
++  return()
++endif()
++
+ if(NOT USE_PPU)
+   return()
+ endif()

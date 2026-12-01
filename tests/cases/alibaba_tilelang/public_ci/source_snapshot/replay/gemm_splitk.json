@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "kernel": "matmul_kernel",
+  "target": "ppu_15",
+  "grid": [
+    32,
+    32,
+    4
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk.json.gz",
+  "tir_sha256": "7b0c6c43a56088a448536c743514d3b559d2e41e9a53bf0e2af35b49e02614b7",
+  "inputs": {},
+  "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "expected bfloat16 intrinsic pointer"
+}

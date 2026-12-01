@@ -1,0 +1,9 @@
+cold16 PASS nodes= 1 HBM_read= 16
+store_read16 PASS nodes= 2 HBM_read= 0
+partial16_32 PASS nodes= 2 HBM_read= 32
+neighbor16 PASS nodes= 2 HBM_read= 32
+cross_boundary PASS nodes= 3 HBM_read= 32
+mixed_0 PASS nodes= 120 HBM_read= 1286
+mixed_1 PASS nodes= 120 HBM_read= 1297
+mixed_2 PASS nodes= 120 HBM_read= 1205
+mixed_3 PASS nodes= 120 HBM_read= 1302

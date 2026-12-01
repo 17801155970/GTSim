@@ -1,0 +1,13 @@
+{
+  "base_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "modified_files": [
+    "include/memory.h"
+  ],
+  "before_sha256": "5f2c17262c51bb0c8799fdf2c89309e657dd83e5b5529f88691a4abe230ae34e",
+  "after_sha256": "0441cf62ef655fbcfe14aef935fdc308c2757201984a1bc260354c46053c6c56",
+  "changes": [
+    "Index disjoint active atomic byte ranges by matrix and start address.",
+    "Track due atomic writes by deadline and retain ascending token admission order."
+  ],
+  "hardware_parameters_changed": false
+}

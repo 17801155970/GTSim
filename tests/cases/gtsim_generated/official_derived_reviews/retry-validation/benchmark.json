@@ -1,0 +1,115 @@
+{
+  "mha": {
+    "runs": [
+      {
+        "mode": "before",
+        "repeat": 0,
+        "wall": 19.455253588035703,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 9.734090625,
+          "initialization": 2.375938809,
+          "simulation_loop": 3.012061475,
+          "console_output": 0.345590032,
+          "trace_output": 3.217555834
+        },
+        "peak_rss_bytes": 970940416
+      },
+      {
+        "mode": "grouped",
+        "repeat": 0,
+        "wall": 16.88472279999405,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 7.359377309,
+          "initialization": 2.352001977,
+          "simulation_loop": 2.777029541,
+          "console_output": 0.321186617,
+          "trace_output": 3.369215536
+        },
+        "peak_rss_bytes": 971177984,
+        "memory_retries": {
+          "eligible": 0,
+          "attempted": 0,
+          "accepted": 0,
+          "capacity_skipped": 0,
+          "issue_limit_skipped": 0,
+          "max_queue_peak_pending": 0
+        }
+      },
+      {
+        "mode": "before",
+        "repeat": 1,
+        "wall": 13.65078062703833,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 7.72146808,
+          "initialization": 2.221521589,
+          "simulation_loop": 2.716929557,
+          "console_output": 0.290257175,
+          "trace_output": 6.41e-07
+        },
+        "peak_rss_bytes": 969375744
+      },
+      {
+        "mode": "grouped",
+        "repeat": 1,
+        "wall": 13.487407205160707,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 7.661652995,
+          "initialization": 2.165505723,
+          "simulation_loop": 2.70971328,
+          "console_output": 0.308527997,
+          "trace_output": 5.5e-07
+        },
+        "peak_rss_bytes": 969412608,
+        "memory_retries": {
+          "eligible": 0,
+          "attempted": 0,
+          "accepted": 0,
+          "capacity_skipped": 0,
+          "issue_limit_skipped": 0,
+          "max_queue_peak_pending": 0
+        }
+      },
+      {
+        "mode": "before",
+        "repeat": 2,
+        "wall": 13.886967561906204,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 7.679422859,
+          "initialization": 2.225365632,
+          "simulation_loop": 2.700965619,
+          "console_output": 0.290772983,
+          "trace_output": 9.16e-07
+        },
+        "peak_rss_bytes": 968880128
+      },
+      {
+        "mode": "grouped",
+        "repeat": 2,
+        "wall": 14.131412473972887,
+        "schema": 1,
+        "wall_seconds": {
+          "profile_and_dsl_parse": 7.7065694,
+          "initialization": 2.332874621,
+          "simulation_loop": 2.927423509,
+          "console_output": 0.367763839,
+          "trace_output": 4.59e-07
+        },
+        "peak_rss_bytes": 969306112,
+        "memory_retries": {
+          "eligible": 0,
+          "attempted": 0,
+          "accepted": 0,
+          "capacity_skipped": 0,
+          "issue_limit_skipped": 0,
+          "max_queue_peak_pending": 0
+        }
+      }
+    ],
+    "total_cycles": 31858
+  }
+}

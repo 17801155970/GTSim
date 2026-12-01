@@ -1,0 +1,61 @@
+{
+  "reason": "Stock implementation scans active atomic requests; sustained progress below one simulated cycle per second. Replaced only after differential validation.",
+  "status_before_stop": {
+    "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+    "shape": [
+      4096,
+      4096,
+      4096
+    ],
+    "grid": [
+      32,
+      32,
+      4
+    ],
+    "node_count": 36438016,
+    "dag": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/55d69205d8fbb0cbb3be97e11f5ee90f431f328655c42f56e25e996b9c4aeda6/workload.dag",
+    "dag_bytes": 18670272414,
+    "phase": "native_running",
+    "started_utc_epoch": 1796053436.4594178,
+    "experiment": {
+      "baseline": "/home/wch/work/ppu/gemm-speed-e2b6a3a/report.json",
+      "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+      "change": {
+        "cache_inflight_requests": {
+          "before": 1024,
+          "after": 1000000
+        }
+      },
+      "scope_note": "This key also sets the LLC atomic operation slot limit. All other queue, bandwidth and latency parameters remain unchanged.",
+      "progress_offsets": [
+        1024,
+        1008,
+        1104
+      ]
+    },
+    "dag_sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+    "binary_sha256": "e3f8d750439b4fe78d9d66df9eaf631007c408550cf3bdb3482023f7e32a6df5",
+    "config_sha256": "7f39e88b08674c6295a5a4f36fb8186281d2c3dabd1700c3d4d0aa39574733ea",
+    "pid": 1662260,
+    "command": [
+      "/home/wch/work/ppu/gemm-speed-e2b6a3a/build/gtsim_ir",
+      "--timeline",
+      "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/gemm_splitk.tsv",
+      "--timeline-blocks",
+      "0",
+      "--perf-report",
+      "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/native-perf.json"
+    ],
+    "native_started_utc_epoch": 1796053475.1975656
+  },
+  "progress": {
+    "elapsed_s": 1440,
+    "input_read_pct": 100.0,
+    "rss_gib": 66.68,
+    "cycle": 160505,
+    "retired": 1948558,
+    "node_progress_pct": 5.35,
+    "recent_eta_minutes": 239521.3
+  },
+  "stopped_utc_epoch": 1796054926.2652562
+}

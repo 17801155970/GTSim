@@ -1,0 +1,34 @@
+{
+  "file": "DeepSeek-V4.1-PPU15-traces.html",
+  "title": "DeepSeek V4.1 · PPU 1.5 流水报告 · 2026-11-28",
+  "cases": 15,
+  "svgs": 31,
+  "width": 1440,
+  "scroll": 1425,
+  "assets": 79,
+  "viewer": {
+    "loaded": {
+      "name": "aiu_on",
+      "block": 0
+    },
+    "count": 405,
+    "status": "aiu_on / CTA 0 · 已读 405 节点（全 trace 810）",
+    "hits": 405
+  },
+  "large_trace": {
+    "loaded": {
+      "name": "gemm_fp4_expert",
+      "block": 17
+    },
+    "count": 83742,
+    "scanned": 1507356,
+    "status": "gemm_fp4_expert / CTA 17 · 已读 83,742 节点（全 trace 1,507,356）"
+  },
+  "mobile": {
+    "width": 390,
+    "scroll": 390
+  },
+  "exceptions": [],
+  "external_requests": [],
+  "download_matches": true
+}

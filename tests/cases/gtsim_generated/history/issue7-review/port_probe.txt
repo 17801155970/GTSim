@@ -1,0 +1,5 @@
+TSM latency=8 read4096=40 write4096=40
+TSM latency=30 read4096=62 write4096=62
+SIMD rate256 node_elements=1 admitted_elements_cycle0=128 charged_service=1
+SIMD rate256 node_elements=2 admitted_elements_cycle0=256 charged_service=1
+SIMD rate256 node_elements=32 admitted_elements_cycle0=256 charged_service=1

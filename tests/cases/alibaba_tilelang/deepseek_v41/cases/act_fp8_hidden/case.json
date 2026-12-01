@@ -1,0 +1,20 @@
+{
+  "id": "act_fp8_hidden",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "X [32,5120]  /  group 32",
+  "measured_us": null,
+  "simulated_us": 3.2715384615384617,
+  "note": "历史小 shape 仿真样例；不等于公开 CI 的实测 shape。来源与改动见 snapshot.json 的 source_files / fixture_provenance。",
+  "kernels": [
+    {
+      "name": "act_fp8_hidden",
+      "kernel": "act_quant_kernel__kernel",
+      "status": "passed",
+      "tir": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.tir.json.gz",
+      "inputs": {},
+      "report": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.run.json",
+      "profile_root": "alibaba_tilelang/deepseek_v41/cases/act_fp8_hidden/profiles"
+    }
+  ]
+}

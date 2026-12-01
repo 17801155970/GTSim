@@ -1,0 +1,20 @@
+{
+  "id": "aiu_off",
+  "source_category": "generated_paired_tilelang",
+  "status": "passed",
+  "shape": "(M,N,K) = (128,64,96)",
+  "measured_us": null,
+  "simulated_us": 6.647692307692307,
+  "note": "历史小 shape 仿真样例；不等于公开 CI 的实测 shape。来源与改动见 snapshot.json 的 source_files / fixture_provenance。",
+  "kernels": [
+    {
+      "name": "aiu_off",
+      "kernel": "matmul_kernel",
+      "status": "passed",
+      "tir": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.tir.json.gz",
+      "inputs": {},
+      "report": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.run.json",
+      "profile_root": "ppu_benchmark/paired/cases/aiu_off/profiles"
+    }
+  ]
+}

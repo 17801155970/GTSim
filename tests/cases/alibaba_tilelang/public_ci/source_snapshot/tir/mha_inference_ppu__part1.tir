@@ -1,0 +1,65 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def flashattn_mha_inference_kernel_1(Output: T.handle("float16", "global"), Output_partial: T.handle("float16", "global"), glse: T.handle("float16", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 32768, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "blockIdx.y": 32, "blockIdx.z": 1, "threadIdx.x": 128, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "blockIdx.z", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [1, 2], "tl.smem_alignment_map": {"K_shared": 128, "Q_shared": 128, "V_shared": 128}})
+        Output_1 = T.decl_buffer((524288,), "float16", data=Output)
+        Output_partial_1 = T.decl_buffer((2097152,), "float16", data=Output_partial)
+        glse_1 = T.decl_buffer((16384,), "float16", data=glse)
+        bx = T.launch_thread("blockIdx.x", 1)
+        lse_logsum_local = T.alloc_buffer((1,), scope="local")
+        o_accum_local = T.alloc_buffer((128,), scope="local")
+        lse_local = T.alloc_buffer((4,), "float16", scope="local")
+        lse_max_local_clear_pack = T.alloc_buffer((1,), "float32x2", scope="local")
+        lse_max_local_clear = T.alloc_buffer((1,), scope="local")
+        lse_max_local = T.alloc_buffer((1,), scope="local")
+        lse_local_split = T.alloc_buffer((1,), scope="local")
+        po_local = T.alloc_buffer((128,), "float16", scope="local")
+        scale_local = T.alloc_buffer((1,), scope="local")
+        o_shared = T.alloc_buffer((16384,), "float16", scope="shared.dyn")
+        by = T.launch_thread("blockIdx.y", 32)
+        bz = T.launch_thread("blockIdx.z", 1)
+        tx = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        o_accum_local_1 = T.decl_buffer((128,), data=o_accum_local.data, scope="local")
+        o_shared_1 = T.decl_buffer((16384,), "float16", data=o_shared.data, scope="shared.dyn")
+        lse_local_1 = T.decl_buffer((4,), "float16", data=lse_local.data, scope="local")
+        lse_local_split_1 = T.decl_buffer((1,), data=lse_local_split.data, scope="local")
+        lse_logsum_local_1 = T.decl_buffer((1,), data=lse_logsum_local.data, scope="local")
+        lse_max_local_1 = T.decl_buffer((1,), data=lse_max_local.data, scope="local")
+        lse_logsum_local_1[0] = T.float32(0.0)
+        for i in T.unroll(32):
+            o_accum_local_1[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        for i in T.unroll(4):
+            lse_local_1[i] = glse_1[by * 512 + i * 128 + tx]
+        lse_max_local_clear_pack[0] = T.Broadcast(T.float32("-inf"), 2)
+        for rv in T.unroll(2):
+            lse_max_local_clear_pack[0] = T.max2(lse_max_local_clear_pack[0], T.Cast("float32x2", lse_local_1[rv * 2:rv * 2 + 2]))
+        lse_max_local_clear[0] = T.max(T.Shuffle([lse_max_local_clear_pack[0]], [0]), T.Shuffle([lse_max_local_clear_pack[0]], [1]))
+        lse_max_local_1[0] = T.max(lse_max_local_1[0], lse_max_local_clear[0])
+        for k in range(4):
+            lse_local_split_1[0] = T.Cast("float32", lse_local_1[k])
+            lse_logsum_local_1[0] = lse_logsum_local_1[0] + T.exp2(lse_local_split_1[0] - lse_max_local_1[0])
+        lse_logsum_local_1[0] = T.log2(lse_logsum_local_1[0]) + lse_max_local_1[0]
+        for k in range(4):
+            po_local_1 = T.decl_buffer((128,), "float16", data=po_local.data, scope="local")
+            scale_local_1 = T.decl_buffer((1,), data=scale_local.data, scope="local")
+            for i in T.unroll(16):
+                po_local_1[i * 8:i * 8 + 8] = Output_partial_1[tx * 16384 + by * 512 + k * 128 + i * 8:tx * 16384 + by * 512 + k * 128 + i * 8 + 8]
+            lse_local_split_1[0] = T.Cast("float32", lse_local_1[k])
+            scale_local_1[0] = T.exp2(lse_local_split_1[0] - lse_logsum_local_1[0])
+            for i in T.unroll(32):
+                o_accum_local_1[i * 4:i * 4 + 4] = o_accum_local_1[i * 4:i * 4 + 4] + T.Cast("float32x4", po_local_1[i * 4:i * 4 + 4]) * T.Broadcast(scale_local_1[0], 4)
+        for i in T.unroll(16):
+            T.attr(0, "lexical_alloc_scope", 1)
+            o_shared_local_cast_1 = T.alloc_buffer((8,), "float16", scope="local")
+            for vec in range(2):
+                o_shared_local_cast_1[vec * 4:vec * 4 + 4] = T.Cast("float16x4", o_accum_local_1[i * 8 + vec * 4:i * 8 + vec * 4 + 4])
+            o_shared_1[tx * 128 + i * 8:tx * 128 + i * 8 + 8] = o_shared_local_cast_1[0:8]
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            Output_1[i * 32768 + tx // 16 * 4096 + by * 128 + tx % 16 * 8:i * 32768 + tx // 16 * 4096 + by * 128 + tx % 16 * 8 + 8] = o_shared_1[i * 1024 + tx * 8:i * 1024 + tx * 8 + 8]

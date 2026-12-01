@@ -1,0 +1,86 @@
+{
+  "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "shape": [
+    4096,
+    4096,
+    4096
+  ],
+  "grid": [
+    32,
+    32,
+    4
+  ],
+  "node_count": 36438016,
+  "dag": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/55d69205d8fbb0cbb3be97e11f5ee90f431f328655c42f56e25e996b9c4aeda6/workload.dag",
+  "dag_bytes": 18670272414,
+  "phase": "complete",
+  "started_utc_epoch": 1796056484.1162708,
+  "experiment": {
+    "baseline": "/home/wch/work/ppu/gemm-speed-e2b6a3a/report.json",
+    "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+    "change": {
+      "cache_inflight_requests": {
+        "before": 1024,
+        "after": 1000000
+      }
+    },
+    "scope_note": "This key also sets the LLC atomic operation slot limit. All other queue, bandwidth and latency parameters remain unchanged.",
+    "progress_offsets": [
+      1024,
+      1008,
+      1104
+    ],
+    "binary_variant": "isolated_atomic_and_fabric_host_optimization",
+    "expected_binary_sha256": "593cc11ffa83103782220a296750e8f8dd9214a455eee2d784248c34d548c57c",
+    "optimization_diff_sha256": "7264ee4cf3ade386ae88ac5202b2b046a9a71c7e543a1bff5b2abe9c54b2ebd0",
+    "validation": {
+      "ctest_passed": 48,
+      "pressure_differential_cases": 15,
+      "gemm_caps": [
+        1024,
+        1000000
+      ],
+      "atomic_randomized_cases": 24,
+      "atomic_event_sha256": "ef811c8fd2af4a093e27349b9cce57a73c994c88e5c6b3e88b8163bc7a6a4bc0",
+      "fabric_randomized_cases": 24,
+      "fabric_event_sha256": "1ea290655693053e00d8db0e12636dc561a39f971c41bd7552004e52f77755bd"
+    },
+    "fabric_optimization_diff_sha256": "8f9aa5620fe1c65840aacdbfc7f3a2f6a38fd20486baf6767b6c9a4ac1a4b77d"
+  },
+  "dag_sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+  "binary_sha256": "593cc11ffa83103782220a296750e8f8dd9214a455eee2d784248c34d548c57c",
+  "config_sha256": "7f39e88b08674c6295a5a4f36fb8186281d2c3dabd1700c3d4d0aa39574733ea",
+  "pid": 1818569,
+  "command": [
+    "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/fabric-optimized-build/gtsim_ir",
+    "--timeline",
+    "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/fabric-optimized-run/gemm_splitk.tsv",
+    "--timeline-blocks",
+    "0",
+    "--perf-report",
+    "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/fabric-optimized-run/native-perf.json"
+  ],
+  "native_started_utc_epoch": 1796056517.7486553,
+  "exit_code": 0,
+  "native_wall_seconds": 2480.433892339992,
+  "finished_utc_epoch": 1796058998.1825485,
+  "perf": {
+    "schema": 1,
+    "wall_seconds": {
+      "profile_and_dsl_parse": 441.869667566,
+      "initialization": 247.849946427,
+      "simulation_loop": 1699.15841417,
+      "console_output": 36.414957543,
+      "trace_output": 1.038320095
+    },
+    "peak_rss_bytes": 72213565440,
+    "memory_retries": {
+      "eligible": 3194211,
+      "attempted": 2213855,
+      "accepted": 883672,
+      "capacity_skipped": 980356,
+      "issue_limit_skipped": 0,
+      "max_queue_peak_pending": 34
+    }
+  }
+}

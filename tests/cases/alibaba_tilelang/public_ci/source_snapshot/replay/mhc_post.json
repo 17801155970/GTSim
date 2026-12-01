@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "kernel": "mhc_post_tilelang_kernel",
+  "target": "ppu_15",
+  "grid": [
+    4096,
+    1,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_post.json.gz",
+  "tir_sha256": "aa12dc60b0a8f1d225345018774a4dfe884c30d6d6bd36beb4b43b471a8e0d01",
+  "inputs": {
+    "num_tokens": 4096
+  },
+  "inputs_sha256": "29f785348fe8e2b1b9f565bd3be541635390aaf62a7a1de81a9758f1d2e7820b",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "unsupported intrinsic tl.ptx_cp_async"
+}

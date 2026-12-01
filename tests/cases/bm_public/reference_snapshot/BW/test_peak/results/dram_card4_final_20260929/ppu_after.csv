@@ -1,0 +1,2 @@
+index, pci.bus_id, temperature.ppu [C], temperature.memory [C], power.draw [W], clocks.current.cu [MHz], clocks.current.memory [MHz], clocks.max.cu [MHz], clocks.max.memory [MHz], clocks_throttle_reasons.active
+4, 00000000:83:00.0, 31 C, 39 C, 175.91 W, 200 MHz, 1600 MHz, 1300 MHz, 1600 MHz, 0x0000000000000001

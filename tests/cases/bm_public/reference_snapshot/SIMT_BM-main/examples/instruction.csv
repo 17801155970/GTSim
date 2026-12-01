@@ -1,0 +1,99 @@
+instruction,syntax
+cos,"cos.approx.f32 d, a;"
+div,"div.type d, a, b;
+.type = { .u16, .u32, .u64, .s16, .s32, .s64 };
+
+div.approx.f32 d, a, b;
+div.full.f32 d, a, b;
+div.rnd.f32 d, a, b;
+div.rnd.f64 d, a, b;
+.rnd = { .rn, .rz, .rm, .rp };"
+sqrt,"sqrt.approx.f32 d, a;
+sqrt.rnd.f32 d, a;
+sqrt.rnd.f64 d, a;
+.rnd = { .rn, .rz, .rm, .rp };"
+ex2,"ex2.approx.f32 d, a;
+
+ex2.approx.atype d, a;
+ex2.approx.ftz.btype d, a;
+.atype = { .f16,  .f16x2 };
+.btype = { .bf16, .bf16x2 };"
+tanh,"tanh.approx.f32 d, a;
+
+tanh.approx.type d, a;
+.type = {.f16, .f16x2, .bf16, .bf16x2};"
+fma,"fma.rnd.f32 d, a, b, c;
+fma.rnd.f32x2 d, a, b, c;
+fma.rnd.f64 d, a, b, c;
+
+fma.rnd.f16 d, a, b, c;
+fma.rnd.f16x2 d, a, b, c;
+fma.rnd.relu.f16 d, a, b, c;
+fma.rnd.relu.f16x2 d, a, b, c;
+fma.rnd.bf16 d, a, b, c;
+fma.rnd.bf16x2 d, a, b, c;
+fma.rnd.oob.type d, a, b, c;
+
+fma.rnd.f32.abtype d, a, b, c;
+.abtype = { .f16, .bf16 };
+.rnd = { .rn, .rz, .rm, .rp };"
+mad,"mad.mode.type d, a, b, c;
+.mode = { .hi, .lo, .wide };
+.type = { .u16, .u32, .u64, .s16, .s32, .s64 };
+
+mad.f32 d, a, b, c;
+mad.rnd.f32 d, a, b, c;
+mad.rnd.f64 d, a, b, c;
+.rnd = { .rn, .rz, .rm, .rp };"
+mul,"mul.mode.type d, a, b;
+.mode = { .hi, .lo, .wide };
+.type = { .u16, .u32, .u64, .s16, .s32, .s64 };
+
+mul.f32 d, a, b;
+mul.f32x2 d, a, b;
+mul.f64 d, a, b;
+
+mul.f16 d, a, b;
+mul.f16x2 d, a, b;
+mul.bf16 d, a, b;
+mul.bf16x2 d, a, b;"
+add,"add.type d, a, b;
+.type = { .u16, .u32, .u64, .s16, .s32, .s64, .u16x2, .s16x2 };
+
+add.f32 d, a, b;
+add.f32x2 d, a, b;
+add.f64 d, a, b;
+
+add.f16 d, a, b;
+add.f16x2 d, a, b;
+add.bf16 d, a, b;
+add.bf16x2 d, a, b;
+
+add.f32.atype d, a, c;
+.atype = { .f16, .bf16 };"
+max,"max.atype d, a, b;
+max.btype d, a, b;
+.atype = { .u16, .u32, .u64, .u16x2, .s16, .s64 };
+.btype = { .s16x2, .s32 };
+
+max.f32 d, a, b;
+max.f32 d, a, b, c;
+max.f64 d, a, b;
+
+max.f16 d, a, b;
+max.f16x2 d, a, b;
+max.bf16 d, a, b;
+max.bf16x2 d, a, b;"
+min,"min.atype d, a, b;
+min.btype d, a, b;
+.atype = { .u16, .u32, .u64, .u16x2, .s16, .s64 };
+.btype = { .s16x2, .s32 };
+
+min.f32 d, a, b;
+min.f32 d, a, b, c;
+min.f64 d, a, b;
+
+min.f16 d, a, b;
+min.f16x2 d, a, b;
+min.bf16 d, a, b;
+min.bf16x2 d, a, b;"

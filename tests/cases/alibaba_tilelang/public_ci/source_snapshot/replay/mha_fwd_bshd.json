@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "kernel": "main_kernel",
+  "target": "ppu_15",
+  "grid": [
+    2,
+    32,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bshd.json.gz",
+  "tir_sha256": "a6124eaa29497ff5e9f62b59d2b107b926fd5f7f9544a7c06de9faf5b76f9fe1",
+  "inputs": {},
+  "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "expected bfloat16 intrinsic pointer"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "op": "add",
+    "iterations": 1,
+    "cycles": 2053,
+    "elements": 262144,
+    "rate": 127.68826108134438,
+    "error": ""
+  },
+  {
+    "op": "add",
+    "iterations": 4,
+    "cycles": 8197,
+    "elements": 1048576,
+    "rate": 127.92192265462974,
+    "error": ""
+  },
+  {
+    "op": "mul",
+    "iterations": 1,
+    "cycles": 2053,
+    "elements": 262144,
+    "rate": 127.68826108134438,
+    "error": ""
+  },
+  {
+    "op": "mul",
+    "iterations": 4,
+    "cycles": 8197,
+    "elements": 1048576,
+    "rate": 127.92192265462974,
+    "error": ""
+  },
+  {
+    "op": "exp2",
+    "iterations": 1,
+    "cycles": 16389,
+    "elements": 262144,
+    "rate": 15.99511867716151,
+    "error": ""
+  },
+  {
+    "op": "exp2",
+    "iterations": 4,
+    "cycles": 65541,
+    "elements": 1048576,
+    "rate": 15.998779390000152,
+    "error": ""
+  },
+  {
+    "op": "div",
+    "iterations": 1,
+    "cycles": 65541,
+    "elements": 262144,
+    "rate": 3.999694847500038,
+    "error": ""
+  },
+  {
+    "op": "div",
+    "iterations": 4,
+    "cycles": 262149,
+    "elements": 1048576,
+    "rate": 3.9999237075098515,
+    "error": ""
+  }
+]

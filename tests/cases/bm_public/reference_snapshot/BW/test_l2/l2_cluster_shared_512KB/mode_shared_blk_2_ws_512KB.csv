@@ -1,0 +1,2 @@
+"ID","Process ID","Process Name","Host Name","Kernel Name","Kernel Mangled Name","Block Size","Grid Size","Device","ksd__requests_hit_rate.pct","kvd__requests_hit_rate.pct","l2__requests_hit_rate.pct","llc__requests_hit_rate.pct","llc__transactions_pipe_dram_mem_global_op_ld_lookup_miss.sum","ppu__time_duration.sum"
+"0","19788","19788","fadcdc8880a4","cache_scope_kernel","cache_scope_kernel","(256,1,1)","(2,1,1)","1",0,0,50,0.361707,33056,28062.222222

@@ -1,0 +1,352 @@
+{
+  "binaries": {
+    "before": "8e6fc065b5cde5df18e2f7f6674486179d90789d71b7df28f978f7d1b1c6eb8a",
+    "after": "a32273966683de83eb7c78aa936dab668e5c4fbf0b8e75a9377312eb3f40ddd7"
+  },
+  "runs": [
+    {
+      "case": "splitk4",
+      "mode": "before",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 6.868610610952601,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.218588746,
+        "initialization": 0.212778644,
+        "simulation_loop": 6.361128526,
+        "console_output": 0.018710522,
+        "trace_output": 8.25e-07
+      },
+      "peak_rss_bytes": 72081408,
+      "memory_retries": {
+        "eligible": 58828736,
+        "attempted": 35223,
+        "accepted": 15360,
+        "capacity_skipped": 58793513,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 3856
+      }
+    },
+    {
+      "case": "splitk4",
+      "mode": "after",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 1.74940471095033,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.198538334,
+        "initialization": 0.177603064,
+        "simulation_loop": 1.300252081,
+        "console_output": 0.017075649,
+        "trace_output": 5.5e-07
+      },
+      "peak_rss_bytes": 72597504,
+      "memory_retries": {
+        "eligible": 58828736,
+        "attempted": 35223,
+        "accepted": 15360,
+        "capacity_skipped": 58793513,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 3856
+      }
+    },
+    {
+      "case": "splitk4",
+      "mode": "after",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 1.45723447506316,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.176590057,
+        "initialization": 0.157144002,
+        "simulation_loop": 1.057313485,
+        "console_output": 0.015001784,
+        "trace_output": 5.5e-07
+      },
+      "peak_rss_bytes": 72601600,
+      "memory_retries": {
+        "eligible": 58828736,
+        "attempted": 35223,
+        "accepted": 15360,
+        "capacity_skipped": 58793513,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 3856
+      }
+    },
+    {
+      "case": "splitk4",
+      "mode": "before",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 3.378281814046204,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.185634981,
+        "initialization": 0.166387109,
+        "simulation_loop": 2.956184664,
+        "console_output": 0.016921191,
+        "trace_output": 5.5e-07
+      },
+      "peak_rss_bytes": 72339456,
+      "memory_retries": {
+        "eligible": 58828736,
+        "attempted": 35223,
+        "accepted": 15360,
+        "capacity_skipped": 58793513,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 3856
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "before",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 55.10486912797205,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 1.418863398,
+        "initialization": 2.875372699,
+        "simulation_loop": 49.965047782,
+        "console_output": 0.305029406,
+        "trace_output": 6.42e-07
+      },
+      "peak_rss_bytes": 1042407424,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "after",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 15.692469358909875,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 1.018203485,
+        "initialization": 2.816533944,
+        "simulation_loop": 11.076020408,
+        "console_output": 0.253745076,
+        "trace_output": 3.66e-07
+      },
+      "peak_rss_bytes": 1042432000,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "after",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 19.491284126183018,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 1.579658939,
+        "initialization": 3.090467482,
+        "simulation_loop": 14.026403678,
+        "console_output": 0.263299116,
+        "trace_output": 5.5e-07
+      },
+      "peak_rss_bytes": 1042313216,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "before",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 56.893030524021015,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 1.0674981,
+        "initialization": 2.868260748,
+        "simulation_loop": 52.241967231,
+        "console_output": 0.279662158,
+        "trace_output": 6.3e-07
+      },
+      "peak_rss_bytes": 1042325504,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    },
+    {
+      "case": "mha",
+      "mode": "before",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 14.473188269883394,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 8.40285765,
+        "initialization": 2.31832062,
+        "simulation_loop": 2.86052229,
+        "console_output": 0.29775519,
+        "trace_output": 4.5e-07
+      },
+      "peak_rss_bytes": 883281920,
+      "memory_retries": {
+        "eligible": 0,
+        "attempted": 0,
+        "accepted": 0,
+        "capacity_skipped": 0,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 0
+      }
+    },
+    {
+      "case": "mha",
+      "mode": "after",
+      "repeat": 0,
+      "trace": false,
+      "process_wall_seconds": 13.341433410067111,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 7.50215547,
+        "initialization": 2.668419,
+        "simulation_loop": 2.23730955,
+        "console_output": 0.30937725,
+        "trace_output": 7.2e-07
+      },
+      "peak_rss_bytes": 883318784,
+      "memory_retries": {
+        "eligible": 0,
+        "attempted": 0,
+        "accepted": 0,
+        "capacity_skipped": 0,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 0
+      }
+    },
+    {
+      "case": "mha",
+      "mode": "after",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 12.292389360023662,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 7.32077568,
+        "initialization": 2.07940608,
+        "simulation_loop": 1.96182999,
+        "console_output": 0.30342555,
+        "trace_output": 5.4e-07
+      },
+      "peak_rss_bytes": 883253248,
+      "memory_retries": {
+        "eligible": 0,
+        "attempted": 0,
+        "accepted": 0,
+        "capacity_skipped": 0,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 0
+      }
+    },
+    {
+      "case": "mha",
+      "mode": "before",
+      "repeat": 1,
+      "trace": false,
+      "process_wall_seconds": 12.49214966990985,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 6.77916567,
+        "initialization": 2.18838159,
+        "simulation_loop": 2.61507321,
+        "console_output": 0.30006324,
+        "trace_output": 6.3e-07
+      },
+      "peak_rss_bytes": 883183616,
+      "memory_retries": {
+        "eligible": 0,
+        "attempted": 0,
+        "accepted": 0,
+        "capacity_skipped": 0,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 0
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "before",
+      "repeat": "trace",
+      "trace": true,
+      "process_wall_seconds": 58.47570305992849,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.99445581,
+        "initialization": 3.09042234,
+        "simulation_loop": 50.63225904,
+        "console_output": 0.2994687,
+        "trace_output": 2.9182455
+      },
+      "peak_rss_bytes": 1048510464,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    },
+    {
+      "case": "splitk64",
+      "mode": "after",
+      "repeat": "trace",
+      "trace": true,
+      "process_wall_seconds": 18.32912360993214,
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 1.21217256,
+        "initialization": 2.76306363,
+        "simulation_loop": 10.66493655,
+        "console_output": 0.24255864,
+        "trace_output": 2.98446318
+      },
+      "peak_rss_bytes": 1048317952,
+      "memory_retries": {
+        "eligible": 16882600104,
+        "attempted": 3222649,
+        "accepted": 261120,
+        "capacity_skipped": 16879377455,
+        "issue_limit_skipped": 0,
+        "max_queue_peak_pending": 8192
+      }
+    }
+  ],
+  "fidelity": {
+    "splitk4:stdout": "7b3d9cb104a9ab1684d7b1917d039f0a3420aac62d6bd27a0b6f64642bc146e4",
+    "splitk64:stdout": "578b92fb827bf36f6612fc6d45fdeb855c3a46a08676737def149c58ae6b3b24",
+    "mha:stdout": "20ef708a1306d983b086fdc81cc56b26823575f6411e2a28d87117f9a26ddf21",
+    "splitk64:timeline": "a11b84e26ffca5bcedf4eccbfe1e52103422d372e81a14e40daa889fc30ef24a",
+    "splitk64:residency": "236ba743859c5285df39ecbc3085241950dc661998332d79d7bfa5855de944ac",
+    "splitk64:fabric-trace": "5d00ffbeb5c96c9fd7aa6ae0fdc5c94b5e8057746f88fe546366975ff15a00ef"
+  }
+}

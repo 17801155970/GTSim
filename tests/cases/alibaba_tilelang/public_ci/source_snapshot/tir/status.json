@@ -1,0 +1,147 @@
+[
+  {
+    "name": "mhc_post",
+    "source": "deepseek_mhc/example_mhc_post.py",
+    "function": "mhc_post_tilelang",
+    "kwargs": {
+      "hc": 4,
+      "hidden": 2560
+    },
+    "inputs": {
+      "num_tokens": 4096
+    },
+    "status": "lowered"
+  },
+  {
+    "name": "mhc_pre_gemm",
+    "source": "deepseek_mhc/example_mhc_pre.py",
+    "function": "mhc_pre_gemm_sqrsum_tilelang",
+    "kwargs": {
+      "hc_mult3": 24,
+      "hc_hidden_size": 16384
+    },
+    "inputs": {
+      "num_tokens": 2048
+    },
+    "status": "lowered"
+  },
+  {
+    "name": "mhc_pre_fuse",
+    "source": "deepseek_mhc/example_mhc_pre.py",
+    "function": "mhc_pre_big_fuse_tilelang",
+    "kwargs": {
+      "hidden_size": 4096,
+      "rms_eps": 1e-06,
+      "hc_pre_eps": 1e-06,
+      "hc_sinkhorn_eps": 1e-06,
+      "hc_post_mult_value": 1.0,
+      "sinkhorn_repeat": 10,
+      "n_splits": 1,
+      "hc_mult": 4
+    },
+    "inputs": {
+      "num_tokens": 2048
+    },
+    "status": "lowered"
+  },
+  {
+    "name": "mha_fwd_bhsd",
+    "source": "flash_attention/example_mha_fwd_bhsd.py",
+    "function": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_q": 256,
+      "seq_kv": 256,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 2,
+      "threads": 256
+    },
+    "inputs": {},
+    "status": "lowered"
+  },
+  {
+    "name": "moe_routed",
+    "source": "fusedmoe/example_fusedmoe_tilelang.py",
+    "function": "moe_forward_tilelang_routed",
+    "kwargs": {
+      "dhidden": 1024,
+      "dexpert": 256,
+      "n_routed_experts": 8,
+      "dtype": "float16",
+      "group_sum": 4096,
+      "group_count": 8,
+      "block_token": 128,
+      "block_dhidden": 128,
+      "block_dexpert": 128,
+      "threads": 256,
+      "num_stages": 1
+    },
+    "inputs": {},
+    "status": "lowered"
+  },
+  {
+    "name": "mha_inference_ppu",
+    "source": "ppu/flash_decoding/example_mha_inference.py",
+    "function": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seqlen_q": 128,
+      "seqlen_kv": 2048,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 64
+    },
+    "inputs": {},
+    "status": "lowered"
+  },
+  {
+    "name": "mha_fwd_bshd",
+    "source": "flash_attention/example_mha_fwd_bshd.py",
+    "function": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_len": 256,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 1,
+      "threads": 128
+    },
+    "inputs": {},
+    "status": "lowered"
+  },
+  {
+    "name": "gemm_splitk",
+    "source": "gemm_splitk/example_tilelang_gemm_splitk.py",
+    "function": "matmul",
+    "kwargs": {
+      "block_M": 128,
+      "block_N": 128,
+      "block_K": 32,
+      "split_k": 4
+    },
+    "inputs": {},
+    "status": "lowered"
+  },
+  {
+    "name": "gemm_splitk_vec",
+    "source": "gemm_splitk/example_tilelang_gemm_splitk_vectorize_atomicadd.py",
+    "function": "matmul",
+    "kwargs": {
+      "block_M": 128,
+      "block_N": 128,
+      "block_K": 32,
+      "split_k": 4
+    },
+    "inputs": {},
+    "status": "lowered"
+  }
+]

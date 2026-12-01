@@ -1,0 +1,112 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def moe_forward_tilelang_routed_kernel(group_idx_for_bx: T.handle("int32", "global"), group_offsets: T.handle("int32", "global"), group_padded_offsets: T.handle("int32", "global"), group_sizes: T.handle("int32", "global"), input: T.handle("float16", "global"), routed_expert_gate: T.handle("float16", "global"), routed_expert_up: T.handle("float16", "global"), up_logits: T.handle("float16", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 65536, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 40, "blockIdx.y": 2, "threadIdx.x": 256, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [0, 1, 2, 3, 4, 5, 6], "tl.smem_alignment_map": {"routed_expert_down_shared": 128, "routed_expert_gate_shared": 128, "routed_expert_up_shared": 128}})
+        up_logits_1 = T.decl_buffer((1048576,), "float16", data=up_logits)
+        input_1 = T.decl_buffer((4194304,), "float16", data=input)
+        routed_expert_up_1 = T.decl_buffer((2097152,), "float16", data=routed_expert_up)
+        routed_expert_gate_1 = T.decl_buffer((2097152,), "float16", data=routed_expert_gate)
+        group_padded_offsets_1 = T.decl_buffer((8,), "int32", data=group_padded_offsets)
+        group_offsets_1 = T.decl_buffer((8,), "int32", data=group_offsets)
+        group_sizes_1 = T.decl_buffer((8,), "int32", data=group_sizes)
+        group_idx_for_bx_1 = T.decl_buffer((40,), "int32", data=group_idx_for_bx)
+        bx = T.launch_thread("blockIdx.x", 40)
+        buf_dyn_shmem = T.alloc_buffer((65536,), "uint8", scope="shared.dyn")
+        routed_expert_gate_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        routed_expert_up_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 32768)
+        gate_logits_local = T.alloc_buffer((64,), scope="local")
+        up_logits_local = T.alloc_buffer((64,), scope="local")
+        input_shared = T.alloc_buffer((128,), "float16", scope="local")
+        by = T.launch_thread("blockIdx.y", 2)
+        thread_binding = T.launch_thread("threadIdx.x", 256)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        gate_logits_local_1 = T.decl_buffer((64,), data=gate_logits_local.data, scope="local")
+        up_logits_local_1 = T.decl_buffer((64,), data=up_logits_local.data, scope="local")
+        gate_logits_local_2 = T.decl_buffer((64,), data=gate_logits_local.data, scope="local")
+        up_logits_local_2 = T.decl_buffer((64,), data=up_logits_local.data, scope="local")
+        routed_expert_gate_shared_1 = T.decl_buffer((16384,), "float16", data=routed_expert_gate_shared, scope="shared.dyn")
+        routed_expert_up_shared_1 = T.decl_buffer((16384,), "float16", data=routed_expert_up_shared, scope="shared.dyn")
+        input_shared_1 = T.decl_buffer((128,), "float16", data=input_shared.data, scope="local")
+        routed_expert_gate_shared_2 = T.decl_buffer((16384,), "float16", data=routed_expert_gate_shared, scope="shared.dyn")
+        routed_expert_up_shared_2 = T.decl_buffer((16384,), "float16", data=routed_expert_up_shared, scope="shared.dyn")
+        input_shared_2 = T.decl_buffer((128,), "float16", data=input_shared.data, scope="local")
+        T.attr(None, "threadblock_swizzle_pattern", T.tvm_tuple("rasterization2DRow", 10))
+        cur_group_idx: T.int32 = group_idx_for_bx_1[bx]
+        cur_group_size: T.int32 = T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, group_sizes_1[T.Cast("int64", cur_group_idx)], 0)
+        m_start: T.int32 = bx * 128 + T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, group_offsets_1[T.Cast("int64", cur_group_idx)], 0) - T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, group_padded_offsets_1[T.Cast("int64", cur_group_idx)], 0)
+        actual_rows: T.int32 = T.max(0, T.min(128, cur_group_size + T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, group_padded_offsets_1[T.Cast("int64", cur_group_idx)], 0) - bx * 128))
+        for i in T.unroll(16):
+            gate_logits_local_2[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        for i in T.unroll(16):
+            up_logits_local_2[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        for i in T.unroll(8):
+            routed_expert_gate_shared_1[thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, routed_expert_gate_1[T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8):T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(8)], T.Broadcast(T.float16(0.0), 8))
+        T.ptx_commit_group()
+        for i in T.unroll(8):
+            routed_expert_up_shared_1[thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, routed_expert_up_1[T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8):T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(8)], T.Broadcast(T.float16(0.0), 8))
+        T.ptx_commit_group()
+        for k in T.serial(7, annotations={"tl_pipelined_num_stages": 1}):
+            for i in T.unroll(64):
+                input_shared_1[i * 2:i * 2 + 2] = T.if_then_else(thread_binding % 128 // 32 * 32 + i % 8 // 4 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start < 4096 and 0 <= thread_binding % 128 // 32 * 32 + i % 8 // 4 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start, input_1[T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(32768) + T.Cast("int64", i) % T.int64(8) // T.int64(4) * T.int64(16384) + T.Cast("int64", i) % T.int64(2) * T.int64(8192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(1024) + T.Cast("int64", m_start) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", i) // T.int64(8) * T.int64(16) + T.Cast("int64", i) % T.int64(4) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2):T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(32768) + T.Cast("int64", i) % T.int64(8) // T.int64(4) * T.int64(16384) + T.Cast("int64", i) % T.int64(2) * T.int64(8192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(1024) + T.Cast("int64", m_start) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", i) // T.int64(8) * T.int64(16) + T.Cast("int64", i) % T.int64(4) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2) + T.int64(2)], T.Broadcast(T.float16(0.0), 2))
+            T.ptx_wait_group(1)
+            T.tvm_storage_sync("shared")
+            with T.attr(0, "lexical_alloc_scope", 1):
+                B_local = T.alloc_buffer((32,), "float16", scope="local")
+                for ki in range(8):
+                    for i in range(4):
+                        T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), routed_expert_gate_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 128 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                    for i, j in T.grid(2, 4):
+                        T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", input_shared.data, ki * 16 + i * 8, B_local.data, j * 8, gate_logits_local.data, i * 32 + j * 8, T.bool(False))
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(8):
+                routed_expert_gate_shared_2[thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, routed_expert_gate_1[T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(128):T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(128) + T.int64(8)], T.Broadcast(T.float16(0.0), 8))
+            T.ptx_commit_group()
+            T.ptx_wait_group(1)
+            T.tvm_storage_sync("shared")
+            with T.attr(0, "lexical_alloc_scope", 1):
+                B_local = T.alloc_buffer((32,), "float16", scope="local")
+                for ki in range(8):
+                    for i in range(4):
+                        T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), routed_expert_up_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 128 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                    for i, j in T.grid(2, 4):
+                        T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", input_shared.data, ki * 16 + i * 8, B_local.data, j * 8, up_logits_local.data, i * 32 + j * 8, T.bool(False))
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(8):
+                routed_expert_up_shared_2[thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 8192 + i * 1024 + thread_binding // 16 * 64 + (thread_binding % 128 // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(cur_group_idx < 8 and 0 <= cur_group_idx, routed_expert_up_1[T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(128):T.Cast("int64", cur_group_idx) * T.int64(262144) + T.Cast("int64", by) * T.int64(131072) + T.Cast("int64", i) * T.int64(16384) + T.Cast("int64", thread_binding) // T.int64(16) * T.int64(1024) + T.Cast("int64", k) * T.int64(128) + T.Cast("int64", thread_binding) % T.int64(16) * T.int64(8) + T.int64(128) + T.int64(8)], T.Broadcast(T.float16(0.0), 8))
+            T.ptx_commit_group()
+        for i in T.unroll(64):
+            input_shared_2[i * 2:i * 2 + 2] = T.if_then_else(thread_binding % 128 // 32 * 32 + i % 8 // 4 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start < 4096 and 0 <= thread_binding % 128 // 32 * 32 + i % 8 // 4 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start, input_1[T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(32768) + T.Cast("int64", i) % T.int64(8) // T.int64(4) * T.int64(16384) + T.Cast("int64", i) % T.int64(2) * T.int64(8192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(1024) + T.Cast("int64", m_start) * T.int64(1024) + T.Cast("int64", i) // T.int64(8) * T.int64(16) + T.Cast("int64", i) % T.int64(4) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2) + T.int64(896):T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(32768) + T.Cast("int64", i) % T.int64(8) // T.int64(4) * T.int64(16384) + T.Cast("int64", i) % T.int64(2) * T.int64(8192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(1024) + T.Cast("int64", m_start) * T.int64(1024) + T.Cast("int64", i) // T.int64(8) * T.int64(16) + T.Cast("int64", i) % T.int64(4) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2) + T.int64(896) + T.int64(2)], T.Broadcast(T.float16(0.0), 2))
+        T.ptx_wait_group(1)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((32,), "float16", scope="local")
+            for ki in range(8):
+                for i in range(4):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), routed_expert_gate_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 128 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                for i, j in T.grid(2, 4):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", input_shared.data, ki * 16 + i * 8, B_local.data, j * 8, gate_logits_local.data, i * 32 + j * 8, T.bool(False))
+        T.ptx_wait_group(0)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((32,), "float16", scope="local")
+            for ki in range(8):
+                for i in range(4):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), routed_expert_up_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 128 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                for i, j in T.grid(2, 4):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", input_shared.data, ki * 16 + i * 8, B_local.data, j * 8, up_logits_local.data, i * 32 + j * 8, T.bool(False))
+        for i in T.unroll(16):
+            gate_logits_local_1[i * 4:i * 4 + 4] = gate_logits_local_1[i * 4:i * 4 + 4] * (T.Broadcast(T.float32(1.0), 4) / (T.Broadcast(T.float32(1.0), 4) + T.exp2(gate_logits_local_1[i * 4:i * 4 + 4] * T.Broadcast(T.float32(-1.0), 4) * T.Broadcast(T.float32(1.44269504), 4))))
+            up_logits_local_1[i * 4:i * 4 + 4] = up_logits_local_1[i * 4:i * 4 + 4] * gate_logits_local_1[i * 4:i * 4 + 4]
+        for i in T.unroll(32):
+            T.attr(0, "lexical_alloc_scope", 1)
+            up_logits_local_cast = T.alloc_buffer((2,), "float16", scope="local")
+            if thread_binding % 128 // 32 * 32 + i // 16 * 16 + i % 2 * 8 + thread_binding % 32 // 4 < actual_rows:
+                up_logits_local_cast[0:2] = T.Cast("float16x2", up_logits_local_1[i * 2:i * 2 + 2])
+                if 0 <= thread_binding % 128 // 32 * 32 + i // 16 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start:
+                    if thread_binding % 128 // 32 * 32 + i // 16 * 16 + i % 2 * 8 + thread_binding % 32 // 4 + m_start < 4096:
+                        up_logits_1[T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(8192) + T.Cast("int64", i) // T.int64(16) * T.int64(4096) + T.Cast("int64", i) % T.int64(2) * T.int64(2048) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(256) + T.Cast("int64", m_start) * T.int64(256) + T.Cast("int64", by) * T.int64(128) + T.Cast("int64", thread_binding) // T.int64(128) * T.int64(64) + T.Cast("int64", i) % T.int64(16) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2):T.Cast("int64", thread_binding) % T.int64(128) // T.int64(32) * T.int64(8192) + T.Cast("int64", i) // T.int64(16) * T.int64(4096) + T.Cast("int64", i) % T.int64(2) * T.int64(2048) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(256) + T.Cast("int64", m_start) * T.int64(256) + T.Cast("int64", by) * T.int64(128) + T.Cast("int64", thread_binding) // T.int64(128) * T.int64(64) + T.Cast("int64", i) % T.int64(16) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2) + T.int64(2)] = up_logits_local_cast[0:2]

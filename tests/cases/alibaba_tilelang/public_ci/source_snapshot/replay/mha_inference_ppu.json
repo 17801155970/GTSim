@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "diagnostic": "expected one device PrimFunc"
+}

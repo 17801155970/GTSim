@@ -1,0 +1,32 @@
+{
+  "baseline": "/home/wch/work/ppu/gemm-speed-e2b6a3a/report.json",
+  "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "change": {
+    "cache_inflight_requests": {
+      "before": 1024,
+      "after": 1000000
+    }
+  },
+  "scope_note": "This key also sets the LLC atomic operation slot limit. All other queue, bandwidth and latency parameters remain unchanged.",
+  "progress_offsets": [
+    1024,
+    1008,
+    1104
+  ],
+  "binary_variant": "isolated_atomic_and_fabric_host_optimization",
+  "expected_binary_sha256": "593cc11ffa83103782220a296750e8f8dd9214a455eee2d784248c34d548c57c",
+  "optimization_diff_sha256": "7264ee4cf3ade386ae88ac5202b2b046a9a71c7e543a1bff5b2abe9c54b2ebd0",
+  "validation": {
+    "ctest_passed": 48,
+    "pressure_differential_cases": 15,
+    "gemm_caps": [
+      1024,
+      1000000
+    ],
+    "atomic_randomized_cases": 24,
+    "atomic_event_sha256": "ef811c8fd2af4a093e27349b9cce57a73c994c88e5c6b3e88b8163bc7a6a4bc0",
+    "fabric_randomized_cases": 24,
+    "fabric_event_sha256": "1ea290655693053e00d8db0e12636dc561a39f971c41bd7552004e52f77755bd"
+  },
+  "fabric_optimization_diff_sha256": "8f9aa5620fe1c65840aacdbfc7f3a2f6a38fd20486baf6767b6c9a4ac1a4b77d"
+}

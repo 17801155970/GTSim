@@ -1,0 +1,41 @@
+{
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "grid": [
+    4096,
+    1,
+    1
+  ],
+  "frontend": "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+  "frontend_sha256": "65bb96655352417a66d78a6587a6911c69d6244aa8b8d48b8f9e365d29b3b7ea",
+  "tir_sha256": "a34ad0de32e61080934f418cc647b1f6610eaa8c1ec05d9f5b8244c47f418c48",
+  "runs": [
+    {
+      "repeat": 0,
+      "block": 0,
+      "nodes": 3547,
+      "register_peak": 212,
+      "build_seconds": 0.7787855970673263,
+      "serialize_seconds": 0.02289200806990266,
+      "dag_sha256": "47aed849edbdd77a763815a2284ec126c4304a0df5df538a4a2dbafa8325fdff"
+    },
+    {
+      "repeat": 0,
+      "block": 1,
+      "nodes": 3547,
+      "register_peak": 212,
+      "build_seconds": 0.7561212878208607,
+      "serialize_seconds": 0.02518413309007883,
+      "dag_sha256": "7f20d2a8a427bbcc46a7f9c65dd9c84e66db9865523fa9ae86544cb5e113b06b"
+    },
+    {
+      "repeat": 0,
+      "block": 4095,
+      "nodes": 3547,
+      "register_peak": 212,
+      "build_seconds": 0.8487441290635616,
+      "serialize_seconds": 0.023980366066098213,
+      "dag_sha256": "13dd7ada7f973e0336a0f368ed892aae881ef0d1195535e92cdae5c9256521d2"
+    }
+  ]
+}

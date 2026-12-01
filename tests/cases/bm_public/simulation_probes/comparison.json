@@ -1,0 +1,217 @@
+{
+  "base_commit": "d35106b9d2006e3c5ae40f100401851ed367b240",
+  "tracked_diff_sha256": "484d3ea0227127b249a9566ced636be7dcd9eb9c03156e11a40a07e79924bd9c",
+  "profile_sha256": "e163091e3da24fd0934adead011008f6d26d0f768b9204d0ee0f4c97d34783dd",
+  "simulator_sha256": "7c0e895e8ecbbd1d4a08c3c1b7e778efb5722043ae487352f07fa9680d6887aa",
+  "bm_simt": [
+    {
+      "PTX Instruction": "add",
+      "Actual Executed Inst": "add.f32 d, a, b",
+      "Input_Num": "2",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "20784012",
+      "Total Cycles": "20784012",
+      "TFLOPS": "0.1639",
+      "Ops/Cycle/SM": "126.1277"
+    },
+    {
+      "PTX Instruction": "div",
+      "Actual Executed Inst": "div.approx.f32 d, a, b",
+      "Input_Num": "2",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "61721112",
+      "Total Cycles": "61721112",
+      "TFLOPS": "0.0382",
+      "Ops/Cycle/SM": "42.4723"
+    },
+    {
+      "PTX Instruction": "div",
+      "Actual Executed Inst": "div.rn.f32 d, a, b",
+      "Input_Num": "2",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "1389773004",
+      "Total Cycles": "1389773004",
+      "TFLOPS": "0.0025",
+      "Ops/Cycle/SM": "1.8862"
+    },
+    {
+      "PTX Instruction": "ex2",
+      "Actual Executed Inst": "ex2.approx.f32 d, a",
+      "Input_Num": "1",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "492040218",
+      "Total Cycles": "492040218",
+      "TFLOPS": "0.0048",
+      "Ops/Cycle/SM": "5.3277"
+    },
+    {
+      "PTX Instruction": "max",
+      "Actual Executed Inst": "max.f32 d, a, b",
+      "Input_Num": "2",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "460332",
+      "Total Cycles": "460332",
+      "TFLOPS": "6.8828",
+      "Ops/Cycle/SM": "5694.6725"
+    },
+    {
+      "PTX Instruction": "mul",
+      "Actual Executed Inst": "mul.f32 d, a, b",
+      "Input_Num": "2",
+      "Output_Num": "1",
+      "Input_Type": "f32",
+      "Output_Type": "f32",
+      "Total Threads": "256",
+      "Iterations": "10000",
+      "Unroll Factor": "1024",
+      "Total Ops": "2621440000",
+      "Block Execution Cycles": "20760622",
+      "Total Cycles": "20760622",
+      "TFLOPS": "0.1638",
+      "Ops/Cycle/SM": "126.2698"
+    }
+  ],
+  "simt": [
+    {
+      "op": "add",
+      "iterations": 1,
+      "cycles": 2053,
+      "elements": 262144,
+      "rate": 127.68826108134438,
+      "error": ""
+    },
+    {
+      "op": "add",
+      "iterations": 4,
+      "cycles": 8197,
+      "elements": 1048576,
+      "rate": 127.92192265462974,
+      "error": ""
+    },
+    {
+      "op": "mul",
+      "iterations": 1,
+      "cycles": 2053,
+      "elements": 262144,
+      "rate": 127.68826108134438,
+      "error": ""
+    },
+    {
+      "op": "mul",
+      "iterations": 4,
+      "cycles": 8197,
+      "elements": 1048576,
+      "rate": 127.92192265462974,
+      "error": ""
+    },
+    {
+      "op": "exp2",
+      "iterations": 1,
+      "cycles": 16389,
+      "elements": 262144,
+      "rate": 15.99511867716151,
+      "error": ""
+    },
+    {
+      "op": "exp2",
+      "iterations": 4,
+      "cycles": 65541,
+      "elements": 1048576,
+      "rate": 15.998779390000152,
+      "error": ""
+    },
+    {
+      "op": "div",
+      "iterations": 1,
+      "cycles": 65541,
+      "elements": 262144,
+      "rate": 3.999694847500038,
+      "error": ""
+    },
+    {
+      "op": "div",
+      "iterations": 4,
+      "cycles": 262149,
+      "elements": 1048576,
+      "rate": 3.9999237075098515,
+      "error": ""
+    }
+  ],
+  "exp2_pasm": [
+    {
+      "iterations": 1,
+      "nodes": 49152,
+      "cycles": 31789,
+      "exp2_elements": 262144,
+      "rate": 8.246374532070842,
+      "error": ""
+    },
+    {
+      "iterations": 2,
+      "nodes": 98304,
+      "cycles": 63559,
+      "exp2_elements": 524288,
+      "rate": 8.248839660787615,
+      "error": ""
+    }
+  ],
+  "cache": [
+    {
+      "kib_per_block": 64,
+      "bm_kvd_hit_percent": 99.0,
+      "bm_l2_hit_percent": 5.054645,
+      "bm_llc_hit_percent": 1.462954,
+      "gtsim_l2_byte_hit_percent": 99.0,
+      "gtsim_l2_source_bytes": 1638400,
+      "gtsim_llc_read_bytes": 262144
+    },
+    {
+      "kib_per_block": 128,
+      "bm_kvd_hit_percent": 0.703125,
+      "bm_l2_hit_percent": 98.941917,
+      "bm_llc_hit_percent": 5.096419,
+      "gtsim_l2_byte_hit_percent": 99.0,
+      "gtsim_l2_source_bytes": 3276800,
+      "gtsim_llc_read_bytes": 524288
+    },
+    {
+      "kib_per_block": 192,
+      "bm_kvd_hit_percent": 0.074219,
+      "bm_l2_hit_percent": 0.326498,
+      "bm_llc_hit_percent": 98.991418,
+      "gtsim_l2_byte_hit_percent": 99.0,
+      "gtsim_l2_source_bytes": 4915200,
+      "gtsim_llc_read_bytes": 786432
+    }
+  ]
+}

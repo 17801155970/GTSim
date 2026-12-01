@@ -1,0 +1,178 @@
+{
+  "cases": 8,
+  "complete": 6,
+  "traces": 8,
+  "results": [
+    {
+      "case": "example_mhc_post",
+      "kernel": "mhc_post",
+      "count": 3547,
+      "hidden": false,
+      "empty": false,
+      "rows": 3547,
+      "hits": 3547,
+      "components": [
+        "LD",
+        "ST",
+        "control",
+        "SIMD"
+      ]
+    },
+    {
+      "case": "example_mhc_pre",
+      "kernel": "mhc_pre_gemm",
+      "count": 130379,
+      "hidden": false,
+      "empty": false,
+      "rows": 130379,
+      "hits": 130379,
+      "components": [
+        "SIMD",
+        "LD",
+        "ST",
+        "control",
+        "PPU-matrix",
+        "SHFL"
+      ]
+    },
+    {
+      "case": "example_mhc_pre",
+      "kernel": "mhc_pre_fuse",
+      "count": 1198,
+      "hidden": false,
+      "empty": false,
+      "rows": 1198,
+      "hits": 1198,
+      "components": [
+        "SIMD",
+        "LD",
+        "SFU",
+        "ST",
+        "control",
+        "SHFL"
+      ]
+    },
+    {
+      "case": "example_mha_fwd_bhsd",
+      "kernel": "mha_bhsd",
+      "count": 8390,
+      "hidden": false,
+      "empty": false,
+      "rows": 8390,
+      "hits": 8390,
+      "components": [
+        "LD",
+        "ST",
+        "SIMD",
+        "control",
+        "PPU-matrix",
+        "SHFL",
+        "SFU"
+      ]
+    },
+    {
+      "case": "example_mha_fwd_bshd",
+      "kernel": "mha_bshd",
+      "count": 10456,
+      "hidden": false,
+      "empty": false,
+      "rows": 10456,
+      "hits": 10456,
+      "components": [
+        "LD",
+        "ST",
+        "SIMD",
+        "control",
+        "PPU-matrix",
+        "SHFL",
+        "SFU"
+      ]
+    },
+    {
+      "case": "example_mha_inference",
+      "kernel": "mha_inference_main",
+      "count": 22002,
+      "hidden": false,
+      "empty": false,
+      "rows": 22002,
+      "hits": 22002,
+      "components": [
+        "LD",
+        "ST",
+        "SIMD",
+        "control",
+        "PPU-matrix",
+        "SHFL",
+        "SFU"
+      ]
+    },
+    {
+      "case": "example_mha_inference",
+      "kernel": "mha_inference_combine",
+      "count": 0,
+      "hidden": true,
+      "empty": true,
+      "rows": 0,
+      "hits": 0,
+      "components": []
+    },
+    {
+      "case": "example_fusedmoe_tilelang",
+      "kernel": "moe_part0",
+      "count": 0,
+      "hidden": true,
+      "empty": true,
+      "rows": 0,
+      "hits": 0,
+      "components": []
+    },
+    {
+      "case": "example_fusedmoe_tilelang",
+      "kernel": "moe_part1",
+      "count": 0,
+      "hidden": true,
+      "empty": true,
+      "rows": 0,
+      "hits": 0,
+      "components": []
+    },
+    {
+      "case": "example_tilelang_gemm_splitk",
+      "kernel": "gemm_splitk",
+      "count": 8896,
+      "hidden": false,
+      "empty": false,
+      "rows": 8896,
+      "hits": 8896,
+      "components": [
+        "SIMD",
+        "control",
+        "LD",
+        "ST",
+        "PPU-matrix"
+      ]
+    },
+    {
+      "case": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+      "kernel": "gemm_splitk_vec",
+      "count": 8896,
+      "hidden": false,
+      "empty": false,
+      "rows": 8896,
+      "hits": 8896,
+      "components": [
+        "SIMD",
+        "control",
+        "LD",
+        "ST",
+        "PPU-matrix"
+      ]
+    }
+  ],
+  "errors": [],
+  "requests": [
+    "file:///E:/ppu/ppu15-hardware-comparison-20261130/PPU15-GTSim-vs-Hardware.html"
+  ],
+  "download": "passed",
+  "mobile": "passed"
+}

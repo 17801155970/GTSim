@@ -1,0 +1,11 @@
+{
+  "html": "E:\\ppu\\deepseek-v41-pipelines-20261128\\DeepSeek-V4.1-PPU15-traces.html",
+  "cases": 15,
+  "svg_charts": 31,
+  "embedded_downloads": 79,
+  "trace_nodes": 1733820,
+  "bytes": 45533015,
+  "sha256": "85a65e7d138807e69edecaf907ecb8191fbe36a9d4a6b9f004d5152283750f21",
+  "offline_references": true,
+  "embedded_files_byte_exact": true
+}

@@ -1,0 +1,14 @@
+{
+  "gemm": {
+    "workload": "gemm",
+    "cases": 8,
+    "mape_percent": 2.7357110557676334,
+    "pearson_r": 0.9988395245833457
+  },
+  "fa3": {
+    "workload": "fa3",
+    "cases": 6,
+    "mape_percent": 7.131420914752106,
+    "pearson_r": 0.9995049655301155
+  }
+}

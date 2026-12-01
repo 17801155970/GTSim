@@ -1,0 +1,73 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 960  of event 'cpu-clock:u'
+# Event count (approx.): 19591836480
+#
+# Overhead  Symbol                                                                                                                                                                                                                                                                                                                                                            Shared Object        IPC   [IPC Coverage]
+# ........  ................................................................................................................................................................................................................................................................................................................................................................  ...................  ....................
+#
+    57.81%  [.] GTSim::Subpartition::try_enqueue_memory                                                                                                                                                                                                                                                                                                                       gtsim_ir             -      -            
+            |
+            ---GTSim::Subpartition::step
+               GTSim::SM::step
+               GTSim::GPU::step
+               GTSim::Simulator::run
+               main
+               0xffff9ae9903f
+               __libc_start_main
+               _start
+
+    16.15%  [.] std::_Hashtable<int, std::pair<int const, GTSim::DAGNode*>, std::allocator<std::pair<int const, GTSim::DAGNode*> >, std::__detail::_Select1st, std::equal_to<int>, std::hash<int>, std::__detail::_Mod_range_hashing, std::__detail::_Default_ranged_hash, std::__detail::_Prime_rehash_policy, std::__detail::_Hashtable_traits<false, false, true> >::find  gtsim_ir             -      -            
+            |
+            ---GTSim::Subpartition::step
+               GTSim::SM::step
+               GTSim::GPU::step
+               GTSim::Simulator::run
+               main
+               0xffff9ae9903f
+               __libc_start_main
+               _start
+
+    14.90%  [.] GTSim::Subpartition::step                                                                                                                                                                                                                                                                                                                                     gtsim_ir             -      -            
+            |
+            ---GTSim::SM::step
+               GTSim::GPU::step
+               GTSim::Simulator::run
+               main
+               0xffff9ae9903f
+               __libc_start_main
+               _start
+
+     7.08%  [.] GTSim::Subpartition::enqueue_transaction                                                                                                                                                                                                                                                                                                                      gtsim_ir             -      -            
+            |
+            ---GTSim::Subpartition::try_enqueue_memory
+               GTSim::Subpartition::step
+               GTSim::SM::step
+               GTSim::GPU::step
+               GTSim::Simulator::run
+               main
+               0xffff9ae9903f
+               __libc_start_main
+               _start
+
+     2.71%  [.] GTSim::L2Cache::enqueue_atomic                                                                                                                                                                                                                                                                                                                                gtsim_ir             -      -            
+            |
+            ---GTSim::Subpartition::enqueue_transaction
+               GTSim::Subpartition::try_enqueue_memory
+               GTSim::Subpartition::step
+               GTSim::SM::step
+               GTSim::GPU::step
+               GTSim::Simulator::run
+               main
+               0xffff9ae9903f
+               __libc_start_main
+               _start
+
+
+
+#
+# (Tip: Use parent filter to see specific call path: perf report -p <regex>)
+#

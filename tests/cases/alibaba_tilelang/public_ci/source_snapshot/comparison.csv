@@ -1,0 +1,9 @@
+﻿name,shape,measured_us,simulated_us,error_percent,status,errors
+mHC post,"n=4096, h=2560, hc=4",87.98673516949147,,,blocked_before_complete_DAG,['gtsim_tilelang: unsupported intrinsic tl.ptx_cp_async']
+mHC pre,"n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",518.538955128204,,,blocked_before_complete_DAG,"['gtsim_tilelang: unsupported kernel parameter: expected a supported global pointer, got custom[tfloat32]', 'gtsim_tilelang: unsupported value call tirx.rsqrt (float32) at IR#527']"
+MHA BHSD,"B=1, H=32, Q=256, KV=256, D=64, causal=false",10.892614785992036,,,blocked_before_complete_DAG,['gtsim_tilelang: expected bfloat16 intrinsic pointer']
+MHA BSHD,"B=1, H=32, S=256, D=128, causal=false",41.617348314607106,,,blocked_before_complete_DAG,['gtsim_tilelang: expected bfloat16 intrinsic pointer']
+MHA inference PPU,"B=1, H=32, Q=128, KV=2048, D=128, causal=false",208.92875502007973,,,blocked_before_complete_DAG,['gtsim_tilelang: expected one device PrimFunc']
+routed MoE,"tokens=1024, hidden=1024, expert=256, experts=8, topk=4",175.63316285311902,,,blocked_before_complete_DAG,['gtsim_tilelang: expected one device PrimFunc']
+split-K GEMM,"M=N=K=4096, split_k=4, block=128x128x32",1314.4883043478249,,,blocked_before_complete_DAG,['gtsim_tilelang: expected bfloat16 intrinsic pointer']
+split-K GEMM vector atomic,"M=N=K=4096, split_k=4, block=128x128x32",1310.4007681159424,,,blocked_before_complete_DAG,['gtsim_tilelang: expected bfloat16 intrinsic pointer']

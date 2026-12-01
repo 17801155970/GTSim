@@ -1,0 +1,102 @@
+{
+  "device": 5,
+  "device_name": "ZW-M890P",
+  "dtype": "fp16",
+  "m": 64,
+  "n": 64,
+  "k": 16384,
+  "warmup_sec": 2.0,
+  "measure_target_sec": 0.5,
+  "layouts": [
+    "rr",
+    "rc",
+    "cr",
+    "cc"
+  ],
+  "results": [
+    {
+      "batch": 1024,
+      "layout": "rr",
+      "a_stride": [
+        1048576,
+        16384,
+        1
+      ],
+      "b_stride": [
+        1048576,
+        64,
+        1
+      ],
+      "avg_ms": 2.0217998056759234,
+      "tflops": 67.97851750017936,
+      "minimum_effective_gbs": 2128.477751317872,
+      "working_set_mib": 4104.0,
+      "warmup_launches": 900,
+      "measure_iters": 247,
+      "checksum": -179269.921875
+    },
+    {
+      "batch": 1024,
+      "layout": "rc",
+      "a_stride": [
+        1048576,
+        16384,
+        1
+      ],
+      "b_stride": [
+        1048576,
+        1,
+        16384
+      ],
+      "avg_ms": 2.0808101669881354,
+      "tflops": 66.05069297163986,
+      "minimum_effective_gbs": 2068.1155697296904,
+      "working_set_mib": 4104.0,
+      "warmup_launches": 890,
+      "measure_iters": 241,
+      "checksum": -242306.4375
+    },
+    {
+      "batch": 1024,
+      "layout": "cr",
+      "a_stride": [
+        1048576,
+        1,
+        64
+      ],
+      "b_stride": [
+        1048576,
+        64,
+        1
+      ],
+      "avg_ms": 2.1424332317124066,
+      "tflops": 64.1508689454689,
+      "minimum_effective_gbs": 2008.630112855563,
+      "working_set_mib": 4104.0,
+      "warmup_launches": 830,
+      "measure_iters": 234,
+      "checksum": 507029.3125
+    },
+    {
+      "batch": 1024,
+      "layout": "cc",
+      "a_stride": [
+        1048576,
+        1,
+        64
+      ],
+      "b_stride": [
+        1048576,
+        1,
+        16384
+      ],
+      "avg_ms": 2.0219883474743803,
+      "tflops": 67.97217879305381,
+      "minimum_effective_gbs": 2128.279279836219,
+      "working_set_mib": 4104.0,
+      "warmup_launches": 894,
+      "measure_iters": 247,
+      "checksum": -3667.1640625
+    }
+  ]
+}

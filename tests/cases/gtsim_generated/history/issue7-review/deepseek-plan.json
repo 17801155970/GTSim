@@ -1,0 +1,448 @@
+[
+  {
+    "name": "act_fp8",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "act_fp8_qdq",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "act_fp4_qdq",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "act_fp4_latent_qdq",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 16,
+      "inplace": true,
+      "scale": "float8_e4m3"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "act_fp4_packed",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "gemm_fp8",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128,
+      "K": 128
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "gemm_fp4",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128,
+      "K": 128
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "sparse_window",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 1024,
+      "topk": 128,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "repeat_pad"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "sparse_compressed",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 1024,
+      "topk": 640,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "repeat_pad"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "mhc_sinkhorn",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 1,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "act_fp8_hidden",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "gemm_fp4_expert",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "query_m1",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 1,
+      "N": 1280,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_up_m1",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 1,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_down_m1",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 1,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "quant_hidden_m1",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 1,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "sinkhorn_n1",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 1,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "query_m32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 1280,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_up_m32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_down_m32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "quant_hidden_m32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "sinkhorn_n32",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 32,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "query_m256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 1280,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_up_m256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "expert_down_m256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "quant_hidden_m256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "sinkhorn_n256",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 256,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "attention_b1_m16_k128",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 16,
+      "n": 8192,
+      "topk": 128,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "uniform"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "attention_b1_m16_k640",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 16,
+      "n": 8192,
+      "topk": 640,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "uniform"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "attention_b8_m1_k128",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 8192,
+      "topk": 128,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "uniform"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "attention_b8_m1_k640",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 8192,
+      "topk": 640,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "uniform"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  },
+  {
+    "name": "attention_all_invalid",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 1024,
+      "topk": 128,
+      "h": 64,
+      "d": 512
+    },
+    "options": {
+      "pattern": "all_invalid"
+    },
+    "shape_origin": "benchmark-selected; model widths from pinned config where applicable"
+  }
+]

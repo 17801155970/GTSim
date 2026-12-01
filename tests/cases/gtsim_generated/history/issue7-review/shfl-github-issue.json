@@ -1,0 +1,8 @@
+{
+  "number": 1,
+  "html_url": "https://github.com/wang-chonghao/PPU-benchmark/issues/1",
+  "title": "核查 SHFL 依赖链的循环开销，校准有效结果延迟",
+  "state": "open",
+  "created": true,
+  "body_matches": true
+}

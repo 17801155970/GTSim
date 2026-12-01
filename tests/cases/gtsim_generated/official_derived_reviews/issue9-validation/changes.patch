@@ -1,0 +1,2473 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index cf902bf..d9360fd 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -1,17 +1,17 @@
+-name: CI
+-
+-on:
+-  push:
+-  pull_request:
+-
+-jobs:
+-  build-and-test:
+-    runs-on: ubuntu-latest
+-    steps:
+-      - uses: actions/checkout@v4
+-      - name: Configure
+-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+-      - name: Build
+-        run: cmake --build build --parallel
+-      - name: Test and verify Core Beta references
+-        run: ctest --test-dir build --output-on-failure
++name: CI
++
++on:
++  push:
++  pull_request:
++
++jobs:
++  build-and-test:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - name: Configure
++        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
++      - name: Build
++        run: cmake --build build --parallel
++      - name: Test and verify Core Beta references
++        run: ctest --test-dir build --output-on-failure
+diff --git a/.gitignore b/.gitignore
+index e4129fb..f9e60bd 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,17 +1,17 @@
+-build/
+-cmake-build-*/
+-CMakeCache.txt
+-CMakeFiles/
+-Testing/
+-*.o
+-*.a
+-*.dylib
+-*.so
+-*.exe
+-*.log
+-*.ncu-rep
+-*.trace*
+-__pycache__/
+-.DS_Store
+-.vscode/
+-validation/results/
++build/
++cmake-build-*/
++CMakeCache.txt
++CMakeFiles/
++Testing/
++*.o
++*.a
++*.dylib
++*.so
++*.exe
++*.log
++*.ncu-rep
++*.trace*
++__pycache__/
++.DS_Store
++.vscode/
++validation/results/
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7ee0160..ddfafa2 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -39,6 +39,9 @@ target_link_libraries(gtsim_fa3 PRIVATE gtsim_core)
+ 
+ include(CTest)
+ if(BUILD_TESTING)
++  add_executable(atomic_tests tests/atomic.cpp)
++  target_link_libraries(atomic_tests PRIVATE gtsim_core)
++  add_test(NAME atomic_rmw COMMAND atomic_tests)
+   add_executable(fabric_tests tests/fabric.cpp)
+   target_link_libraries(fabric_tests PRIVATE gtsim_core)
+   add_test(NAME dynamic_ce_fabric COMMAND fabric_tests)
+@@ -54,6 +57,8 @@ if(BUILD_TESTING)
+   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
+   find_package(Python3 COMPONENTS Interpreter)
+   if(Python3_Interpreter_FOUND)
++    add_test(NAME tilelang_official_coverage
++      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue9_coverage.py $<TARGET_FILE:gtsim_ir>)
+     add_test(NAME ppu_dependency_latency
+       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/issue8_latency.py $<TARGET_FILE:gtsim_ir>)
+     add_test(NAME tilelang_fabric_trace
+@@ -89,4 +94,4 @@ install(TARGETS gtsim_core gtsim_gemm gtsim_fa3 gtsim_ir
+ install(DIRECTORY configs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gtsim/configs
+   FILES_MATCHING PATTERN "device.cfg")
+ install(DIRECTORY include/ DESTINATION include/gtsim)
+-install(PROGRAMS scripts/gtsim_tilelang.py DESTINATION ${CMAKE_INSTALL_BINDIR})
++install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+index c103119..2c35a20 100644
+--- a/CONTRIBUTING.md
++++ b/CONTRIBUTING.md
+@@ -1,9 +1,9 @@
+-# Contributing
+-
+-Contributions to the simulator core and reference workloads are welcome.
+-
+-Timing changes must be justified by a documented shared hardware profile or a
+-microbenchmark, not by per-workload latency overrides. Run the build, CTest
+-suite, `scripts/check_workload_profile.py`, and the relevant validation sweep
+-before proposing a change. Do not add traces, proprietary profiler exports, or
+-third-party code/data unless its redistribution terms are documented.
++# Contributing
++
++Contributions to the simulator core and reference workloads are welcome.
++
++Timing changes must be justified by a documented shared hardware profile or a
++microbenchmark, not by per-workload latency overrides. Run the build, CTest
++suite, `scripts/check_workload_profile.py`, and the relevant validation sweep
++before proposing a change. Do not add traces, proprietary profiler exports, or
++third-party code/data unless its redistribution terms are documented.
+diff --git a/LICENSE b/LICENSE
+index b7da6d1..a260cde 100644
+--- a/LICENSE
++++ b/LICENSE
+@@ -1,21 +1,21 @@
+-MIT License
+-
+-Copyright (c) 2026 Jiawei Huang
+-
+-Permission is hereby granted, free of charge, to any person obtaining a copy
+-of this software and associated documentation files (the "Software"), to deal
+-in the Software without restriction, including without limitation the rights
+-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+-copies of the Software, and to permit persons to whom the Software is
+-furnished to do so, subject to the following conditions:
+-
+-The above copyright notice and this permission notice shall be included in all
+-copies or substantial portions of the Software.
+-
+-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+-SOFTWARE.
++MIT License
++
++Copyright (c) 2026 Jiawei Huang
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/README.md b/README.md
+index d867562..2a17b27 100644
+--- a/README.md
++++ b/README.md
+@@ -96,6 +96,13 @@ and flat, read-only integer tensors used for control or addresses. Indirect
+ indices can be staged in local registers. Unresolved memory predicates and
+ unsupported intrinsics report an import error. Kernels must be race-free.
+ 
++Use `--kernel` to select a PrimFunc from a multi-function device module. For
++multiple host launches, `scripts/gtsim_launches.py` takes an explicit ordered
++manifest and sums complete kernel times with cold caches per launch. See
++[host launches and modeling assumptions](docs/tilelang-host-launches.md) for
++the format, FP16/TF32 matrix paths, cp.async groups, FP32 atomic add, and
++the parameters currently borrowed from other operations.
++
+ The DeepSeek-V4.1 regression covers FP8 activation quantization, FP4
+ quantization/dequantization, FP8 and mixed FP8/FP4 GEMM, sparse attention, and
+ mHC Sinkhorn. For the bundled sparse-attention TIR, set `topk_idxs` in the
+@@ -110,8 +117,9 @@ for cross-warp rounds. The device TIR samples contain one row with 32 or 128
+ elements and one active thread per element. Supported reductions use full
+ participating warps and static power-of-two spans and lane strides. Cross-warp
+ rounds use a validated workspace and a uniform one-dimensional CTA.
+-`run_batch`, named barriers and other reduction types require distinct lowering.
+-The PPU profile models `exp` and `exp2` on the SFU and uses a separate effective rate
++`run_batch` and other reduction types require distinct lowering. Named shared
++barriers require an explicit participating thread count and complete warps.
++The PPU profile models `exp`, `exp2`, `rsqrt` and `log2` on the SFU and uses a separate effective rate
+ for FP32 division on the shared SIMD resource. SFU, division, shuffle and
+ barrier settings are calibration inputs.
+ 
+diff --git a/configs/h100/references.json b/configs/h100/references.json
+index 3efa34f..b496bb4 100644
+--- a/configs/h100/references.json
++++ b/configs/h100/references.json
+@@ -1,24 +1,24 @@
+-{
+-  "schema_version": 1,
+-  "release": "GTSim v0.1.0",
+-  "references": [
+-    {
+-      "id": "h100_gemm_512",
+-      "status": "release_reproduced",
+-      "workload": "H100 persistent two-stage GEMM",
+-      "hardware": "H100 SXM",
+-      "arguments": ["512", "512", "512"],
+-      "expected_total_cycles": 12956,
+-      "command": "gtsim_gemm 512 512 512"
+-    },
+-    {
+-      "id": "h100_fa3_1_1_1_128_128",
+-      "status": "release_reproduced",
+-      "workload": "H100 FA3 two-stage pipeline",
+-      "hardware": "H100 SXM",
+-      "arguments": ["1", "1", "1", "128", "128"],
+-      "expected_total_cycles": 7168,
+-      "command": "gtsim_fa3 1 1 1 128 128"
+-    }
+-  ]
+-}
++{
++  "schema_version": 1,
++  "release": "GTSim v0.1.0",
++  "references": [
++    {
++      "id": "h100_gemm_512",
++      "status": "release_reproduced",
++      "workload": "H100 persistent two-stage GEMM",
++      "hardware": "H100 SXM",
++      "arguments": ["512", "512", "512"],
++      "expected_total_cycles": 12956,
++      "command": "gtsim_gemm 512 512 512"
++    },
++    {
++      "id": "h100_fa3_1_1_1_128_128",
++      "status": "release_reproduced",
++      "workload": "H100 FA3 two-stage pipeline",
++      "hardware": "H100 SXM",
++      "arguments": ["1", "1", "1", "128", "128"],
++      "expected_total_cycles": 7168,
++      "command": "gtsim_fa3 1 1 1 128 128"
++    }
++  ]
++}
+diff --git a/configs/ppu15/device.cfg b/configs/ppu15/device.cfg
+index e4dd185..246e704 100644
+--- a/configs/ppu15/device.cfg
++++ b/configs/ppu15/device.cfg
+@@ -157,3 +157,20 @@ cost.add.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback
+ cost.sub.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback
+ cost.mul.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback
+ cost.fma.bfloat16.*.0=SIMD 128 1 1 4 flop 2 uncalibrated_bf16_fallback
++
++# ISSUE 9 explicit uncalibrated aliases. TF32 retains 32-bit storage.
++cube.custom[tfloat32].float32=16 16 8 1 16 1 tf32_borrow_fp32_cube_assumption
++cost.add.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption
++cost.sub.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption
++cost.mul.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption
++cost.cast.bfloat16.custom[tfloat32].0=SIMD 128 1 1 4 element_op 0 tf32_conversion_borrow_fp32_assumption
++cost.cast.custom[tfloat32].float32.0=SIMD 128 1 1 4 element_op 0 tf32_conversion_borrow_fp32_assumption
++cost.rsqrt.float32.*.0=SFU 16 1 1 4 element_op 0 rsqrt_borrow_exp_assumption
++cost.rsqrt.float16.*.0=SFU 16 1 1 4 element_op 0 rsqrt_borrow_exp_assumption
++cost.log2.float32.*.0=SFU 16 1 1 4 element_op 0 log2_borrow_exp_assumption
++cost.log2.float16.*.0=SFU 16 1 1 4 element_op 0 log2_borrow_exp_assumption
++# Relaxed device FP32 atomic RMW: LLC serialization, throughput placeholder.
++# Rate borrows the CU vector add rate; it is NOT measured atomic throughput.
++atomic_elements_per_cycle=128
++atomic_tail_cycles=4
++atomic_source=llc_rmw_borrow_vector_add_unmeasured
+diff --git a/docs/release-scope.md b/docs/release-scope.md
+index 7baef11..f388b3d 100644
+--- a/docs/release-scope.md
++++ b/docs/release-scope.md
+@@ -1,17 +1,17 @@
+-# GTSim v0.1.0 release scope
+-
+-GTSim v0.1.0 is the first public core release. It provides the graph-driven
+-simulation backend and exactly two hand-written H100 reference tile-graph
+-builders: persistent two-stage GEMM and FA3.
+-
+-The following paper-described capabilities are not included in v0.1.0:
+-
+-- a general TileLang-IR frontend or automatic graph construction;
+-- CTA graph-template sharing;
+-- workload builders beyond the supplied H100 GEMM and FA3 references;
+-- B200/FA4 case-study code and its validation path; and
+-- the full set of runtime engineering and validation experiments used in the
+-  paper.
+-
+-v0.1.0 includes the simulator core, H100 GEMM, and H100 FA3. It does not
+-include the other components described in the paper.
++# GTSim v0.1.0 release scope
++
++GTSim v0.1.0 is the first public core release. It provides the graph-driven
++simulation backend and exactly two hand-written H100 reference tile-graph
++builders: persistent two-stage GEMM and FA3.
++
++The following paper-described capabilities are not included in v0.1.0:
++
++- a general TileLang-IR frontend or automatic graph construction;
++- CTA graph-template sharing;
++- workload builders beyond the supplied H100 GEMM and FA3 references;
++- B200/FA4 case-study code and its validation path; and
++- the full set of runtime engineering and validation experiments used in the
++  paper.
++
++v0.1.0 includes the simulator core, H100 GEMM, and H100 FA3. It does not
++include the other components described in the paper.
+diff --git a/include/architecture.h b/include/architecture.h
+index bc847a1..0787cad 100644
+--- a/include/architecture.h
++++ b/include/architecture.h
+@@ -108,6 +108,8 @@ struct Architecture {
+     bool fair_fabric = false;
+     int fabric_latency_cycles = 0, fabric_ce_write_bytes_per_cycle = 0;
+     std::string fabric_source;
++    int atomic_elements_per_cycle = 0, atomic_tail_cycles = 0;
++    std::string atomic_source;
+ 
+ 
+     Architecture();
+diff --git a/include/dag_node.h b/include/dag_node.h
+index c5cf789..1cb6524 100644
+--- a/include/dag_node.h
++++ b/include/dag_node.h
+@@ -175,7 +175,8 @@ enum class DataType {
+     UINT32,
+     INT64,
+     UINT64,
+-    FP64
++    FP64,
++    TF32
+ };
+ 
+ inline DataType parse_element_type(std::string_view type) {
+@@ -185,7 +186,7 @@ inline DataType parse_element_type(std::string_view type) {
+         {"float4_e2m1fn", DataType::FP4_E2M1}, {"bool", DataType::BOOL},
+         {"int8", DataType::INT8}, {"uint8", DataType::UINT8}, {"int16", DataType::INT16},
+         {"uint16", DataType::UINT16}, {"int32", DataType::INT32}, {"uint32", DataType::UINT32},
+-        {"int64", DataType::INT64}, {"uint64", DataType::UINT64}};
++        {"int64", DataType::INT64}, {"uint64", DataType::UINT64}, {"custom[tfloat32]", DataType::TF32}};
+     for (const auto& [name, dtype] : types)
+         if (type == name) return dtype;
+     throw std::invalid_argument("unsupported element type: " + std::string(type));
+@@ -194,7 +195,7 @@ inline DataType parse_element_type(std::string_view type) {
+ inline std::string element_type_name(DataType type) {
+     static const char* names[] = {"float16", "bfloat16", "float8_e4m3", "float32", "int8",
+         "float8_e8m0fnu", "float4_e2m1fn", "bool", "uint8", "int16", "uint16", "int32",
+-        "uint32", "int64", "uint64", "float64"};
++        "uint32", "int64", "uint64", "float64", "custom[tfloat32]"};
+     return names[static_cast<int>(type)];
+ }
+ 
+@@ -206,6 +207,7 @@ inline int bytes_per_element(DataType type) {
+         case DataType::UINT16:
+             return 2;
+         case DataType::FP32:
++        case DataType::TF32:
+         case DataType::INT32:
+         case DataType::UINT32:
+             return 4;
+@@ -254,6 +256,7 @@ struct VectorWork {
+ struct TransferWork {
+     OpType path; // Encodes source, destination and engine. Tile and strides give the valid region.
+     std::optional<std::uint64_t> shared_destination_byte = std::nullopt;
++    std::vector<std::uint64_t> shared_destination_lanes = {};
+ };
+ using OperationWork = std::variant<std::monostate, MatrixWork, VectorWork, TransferWork>;
+ 
+@@ -290,6 +293,8 @@ public:
+     int lanes = 32, banks = 32, bank_bytes = 4;
+     bool direct_to_last_level = false;
+     bool bypass_kvd = false;
++    bool atomic_add = false;
++    int atomic_elements_per_cycle = 0, atomic_tail_cycles = 0;
+     bool coalesce_copy_command = false;
+     bool charge_global_payload_bytes = false;
+     std::uint64_t global_request_bytes = 0;
+diff --git a/include/gpu.h b/include/gpu.h
+index 5536e07..66f22b0 100644
+--- a/include/gpu.h
++++ b/include/gpu.h
+@@ -55,6 +55,7 @@ public:
+     int num_sms;
+     int next_dispatch_cu = 0;
+     std::map<int, int> pending_blocks; // block -> provisional owner, until admission
++    std::map<int, int> pending_placement_hints;
+     void dispatch_blocks(int cycle);
+ 
+     GPU(int num_streaming_multiprocessors, int warp_count, int tensor_throughput,
+diff --git a/include/memory.h b/include/memory.h
+index 08e4ef3..f9e5482 100644
+--- a/include/memory.h
++++ b/include/memory.h
+@@ -11,6 +11,7 @@
+ #include <iostream>
+ #include <array>
+ #include <list>
++#include <map>
+ #include <memory>
+ #include <limits>
+ #include <optional>
+@@ -791,6 +792,7 @@ public:
+     }
+ 
+     bool enqueue_source_request(DAGNode& node, bool is_write, const GlobalMemoryRequest& request) {
++        if (node.atomic_add) return enqueue_atomic(node, request);
+         if (!enqueue_transaction_key(node.id, request.key, is_write, request.bytes, false,
+                                      request.ranges, false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
+         node.global_request_bytes += request.bytes;
+@@ -1022,6 +1024,7 @@ public:
+             for (const auto& transfer : dram.step(current_cycle)) finish_transfer(transfer, current_cycle);
+         }
+         if (writeback_blocked) ++writeback_blocked_cycles;
++        progress_atomics(completed, current_cycle);
+         return completed;
+     }
+ 
+@@ -1039,6 +1042,69 @@ public:
+     }
+ 
+ private:
++    // Atomic requests hold only overlapping byte ranges from the read admission
++    // through the write acknowledgement. Other addresses may progress in parallel.
++    // Both phases use the normal LLC/fabric/DRAM queues and effective byte ranges.
++    struct AtomicRequest {
++        DAGNode* node;
++        GlobalMemoryRequest request;
++        int phase = 0, ready = 0;
++    };
++    std::map<int, AtomicRequest> atomics;
++    double atomic_service_ready = 0;
++
++    bool enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
++        if (downstream) throw std::invalid_argument("atomic RMW must be arbitrated at the shared LLC");
++        if (atomics.size() >= static_cast<size_t>(inflight_limit) || !can_accept_transaction()) return false;
++        auto spans = [](const GlobalMemoryRequest& r) {
++            auto ranges = r.ranges.empty() ? CacheByteRanges{{0,r.bytes}} : r.ranges;
++            return ranges;
++        };
++        for (const auto& [token, active] : atomics) {
++            if (active.request.key.matrix_id != request.key.matrix_id) continue;
++            for (auto a : spans(active.request)) for (auto b : spans(request)) {
++                auto a0 = active.request.key.line_addr + a.begin, a1 = active.request.key.line_addr + a.end;
++                auto b0 = request.key.line_addr + b.begin, b1 = request.key.line_addr + b.end;
++                if (a0 < b1 && b0 < a1) return false;
++            }
++        }
++        int token = next_fill_token--;
++        if (!enqueue_transaction_key(token, request.key, false, request.bytes, false, request.ranges,
++                                     false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint)) return false;
++        atomics.emplace(token, AtomicRequest{&node, request});
++        node.global_request_bytes += request.bytes;
++        return true;
++    }
++
++    void progress_atomics(std::vector<int>& completed, int cycle) {
++        std::vector<int> result;
++        for (int token : completed) {
++            auto found = atomics.find(token);
++            if (found == atomics.end()) { result.push_back(token); continue; }
++            auto& state = found->second;
++            if (state.phase == 0) {
++                int elements = state.request.bytes / state.node->element_size_bytes();
++                int rate = state.node->atomic_elements_per_cycle;
++                atomic_service_ready = std::max(double(cycle), atomic_service_ready) + double(elements) / rate;
++                state.ready = static_cast<int>(std::ceil(atomic_service_ready)) + state.node->atomic_tail_cycles;
++                state.phase = 1;
++            } else if (state.phase == 2) {
++                result.push_back(state.node->id);
++                atomics.erase(found);
++            } else throw std::logic_error("unexpected atomic completion phase");
++        }
++        completed.swap(result);
++        for (auto& [token, state] : atomics) {
++            const auto& r = state.request;
++            if (state.phase == 1 && cycle >= state.ready &&
++                enqueue_transaction_key(token, r.key, true, r.bytes, false, r.ranges, false,
++                                        fabric ? state.node->sm_id / source_cus_per_endpoint : endpoint)) {
++                state.phase = 2;
++                state.node->global_request_bytes += r.bytes;
++            }
++        }
++    }
++
+     struct Fill { L2Cache* cache; LowerTransfer transfer; };
+     std::unordered_map<int, Fill> fills;
+     std::unordered_map<int, Transaction> fabric_transactions;
+diff --git a/include/noc.h b/include/noc.h
+index efcc9a5..25625f4 100644
+--- a/include/noc.h
++++ b/include/noc.h
+@@ -1,394 +1,394 @@
+-#ifndef NOC_H
+-#define NOC_H
+-
+-#include <vector>
+-#include <deque>
+-#include <cmath>
+-#include <cstdlib>
+-
+-namespace GTSim {
+-
+-enum class NoCPhase {
+-    FORWARD,  // Request traveling from source to destination SM
+-    RETURN    // Read data traveling back from destination to source SM
+-};
+-
+-enum class NoCTopology {
+-    CROSSBAR,  // Full crossbar: single-hop, uniform latency
+-    MESH       // 2D mesh: Manhattan-distance routing
+-};
+-
+-struct NoCRequest {
+-    int node_id;
+-    int src_sm_id;      // Originating SM
+-    int dst_sm_id;      // Target SM (for FORWARD) or source SM (for RETURN)
+-    int bytes;
+-    bool is_write;
+-    int bank_conflict;  // Bank conflict factor for SRAM access
+-    NoCPhase phase;
+-    int complete_cycle; // Cycle when this request completes NoC traversal
+-    std::vector<int> route;  // Link IDs along XY path (used by MeshNoC)
+-    int enqueue_cycle;        // Cycle when request entered NoC
+-    int nominal_complete_cycle;  // completion without NoC arbitration delay
+-};
+-
+-// Abstract base class for Network-on-Chip implementations.
+-// All topologies share the same interface so GPU routing logic is topology-agnostic.
+-class NoC {
+-public:
+-    int bandwidth_bytes_per_cycle;
+-    int queue_depth;
+-    int sms_per_cluster;  // 0 = all SMs in one cluster (no restriction)
+-
+-    std::deque<NoCRequest> in_flight;
+-    long long stat_enqueued_requests;
+-    long long stat_completed_requests;
+-    long long stat_enqueued_bytes;
+-    long long stat_completed_bytes;
+-    long long stat_total_residence_cycles;
+-    long long stat_total_nominal_cycles;
+-    long long stat_total_internal_delay_cycles;
+-    int stat_peak_inflight;
+-    int stat_first_enqueue_cycle;
+-    int stat_last_completion_cycle;
+-    long long stat_active_cycles;  // Cycles where at least one request is in-flight
+-
+-    NoC(int bandwidth, int depth, int sms_per_cluster_ = 0)
+-        : bandwidth_bytes_per_cycle(bandwidth), queue_depth(depth),
+-          sms_per_cluster(sms_per_cluster_),
+-          stat_enqueued_requests(0),
+-          stat_completed_requests(0),
+-          stat_enqueued_bytes(0),
+-          stat_completed_bytes(0),
+-          stat_total_residence_cycles(0),
+-          stat_total_nominal_cycles(0),
+-          stat_total_internal_delay_cycles(0),
+-          stat_peak_inflight(0),
+-          stat_first_enqueue_cycle(-1),
+-          stat_last_completion_cycle(-1),
+-          stat_active_cycles(0) {}
+-
+-    // Cluster helpers: cluster_id = sm_id / sms_per_cluster
+-    int cluster_of(int sm_id) const {
+-        return (sms_per_cluster > 0) ? sm_id / sms_per_cluster : 0;
+-    }
+-    bool same_cluster(int sm_a, int sm_b) const {
+-        return cluster_of(sm_a) == cluster_of(sm_b);
+-    }
+-
+-    virtual ~NoC() = default;
+-
+-    // Enqueue a forward request (subpartition -> target SM's SRAM)
+-    virtual bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
+-                         int bytes, bool is_write, int bank_conflict,
+-                         int current_cycle) = 0;
+-
+-    // Enqueue a return request (read data traveling back to source SM)
+-    virtual bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
+-                                int bytes, int bank_conflict,
+-                                int current_cycle) = 0;
+-
+-    // Step the NoC: returns all requests that completed this cycle
+-    // Default implementation: drain in_flight queue respecting bandwidth cap
+-    virtual std::vector<NoCRequest> step(int current_cycle) {
+-        if (!in_flight.empty()) stat_active_cycles++;
+-
+-        std::vector<NoCRequest> completed;
+-        int bytes_this_cycle = 0;
+-
+-        auto it = in_flight.begin();
+-        while (it != in_flight.end()) {
+-            if (it->complete_cycle <= current_cycle) {
+-                // Cap arbitration charge at one cycle worth of bandwidth so
+-                // requests larger than per-cycle BW do not deadlock forever.
+-                int arbitration_bytes =
+-                    std::min(it->bytes, std::max(1, bandwidth_bytes_per_cycle));
+-                if (bytes_this_cycle + arbitration_bytes <= bandwidth_bytes_per_cycle) {
+-                    bytes_this_cycle += arbitration_bytes;
+-                    record_completion(*it, current_cycle);
+-                    completed.push_back(*it);
+-                    it = in_flight.erase(it);
+-                } else {
+-                    // Bandwidth exceeded: delay by 1 cycle
+-                    it->complete_cycle = current_cycle + 1;
+-                    ++it;
+-                }
+-            } else {
+-                ++it;
+-            }
+-        }
+-        return completed;
+-    }
+-
+-    virtual bool is_full() const {
+-        return static_cast<int>(in_flight.size()) >= queue_depth;
+-    }
+-
+-protected:
+-    void record_enqueue(const NoCRequest& req) {
+-        stat_enqueued_requests++;
+-        stat_enqueued_bytes += req.bytes;
+-        stat_peak_inflight = std::max(stat_peak_inflight,
+-                                      static_cast<int>(in_flight.size()));
+-        if (stat_first_enqueue_cycle < 0) {
+-            stat_first_enqueue_cycle = req.enqueue_cycle;
+-        }
+-    }
+-
+-    void record_completion(const NoCRequest& req, int current_cycle) {
+-        stat_completed_requests++;
+-        stat_completed_bytes += req.bytes;
+-        int residence = std::max(0, current_cycle - req.enqueue_cycle);
+-        int nominal = std::max(0, req.nominal_complete_cycle - req.enqueue_cycle);
+-        stat_total_residence_cycles += residence;
+-        stat_total_nominal_cycles += nominal;
+-        stat_total_internal_delay_cycles += std::max(0, residence - nominal);
+-        stat_last_completion_cycle =
+-            std::max(stat_last_completion_cycle, current_cycle);
+-    }
+-};
+-
+-// ============================================================================
+-// Crossbar NoC: single-hop interconnect between all SMs.
+-// All SM pairs have equal latency (full crossbar).
+-// ============================================================================
+-class CrossbarNoC : public NoC {
+-public:
+-    int latency_cycles;
+-
+-    CrossbarNoC(int latency, int bandwidth, int depth, int sms_per_cluster_ = 0)
+-        : NoC(bandwidth, depth, sms_per_cluster_), latency_cycles(latency) {}
+-
+-    bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
+-                 int bytes, bool is_write, int bank_conflict,
+-                 int current_cycle) override {
+-        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
+-        if (is_full()) return false;
+-        int complete = current_cycle + latency_cycles;
+-        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, is_write,
+-                             bank_conflict, NoCPhase::FORWARD, complete, {},
+-                             current_cycle, complete});
+-        record_enqueue(in_flight.back());
+-        return true;
+-    }
+-
+-    bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
+-                        int bytes, int bank_conflict,
+-                        int current_cycle) override {
+-        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
+-        if (is_full()) return false;
+-        int complete = current_cycle + latency_cycles;
+-        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, false,
+-                             bank_conflict, NoCPhase::RETURN, complete, {},
+-                             current_cycle, complete});
+-        record_enqueue(in_flight.back());
+-        return true;
+-    }
+-    // Crossbar step with a single global NoC budget per cycle.
+-    // This keeps aggregate crossbar throughput bounded by
+-    // bandwidth_bytes_per_cycle, regardless of destination fanout.
+-    std::vector<NoCRequest> step(int current_cycle) override {
+-        if (!in_flight.empty()) stat_active_cycles++;
+-
+-        std::vector<NoCRequest> completed;
+-        int bytes_this_cycle = 0;
+-
+-        auto it = in_flight.begin();
+-        while (it != in_flight.end()) {
+-            if (it->complete_cycle <= current_cycle) {
+-                int arbitration_bytes =
+-                    std::min(it->bytes, std::max(1, bandwidth_bytes_per_cycle));
+-                if (bytes_this_cycle + arbitration_bytes <= bandwidth_bytes_per_cycle) {
+-                    bytes_this_cycle += arbitration_bytes;
+-                    record_completion(*it, current_cycle);
+-                    completed.push_back(*it);
+-                    it = in_flight.erase(it);
+-                } else {
+-                    it->complete_cycle = current_cycle + 1;
+-                    ++it;
+-                }
+-            } else {
+-                ++it;
+-            }
+-        }
+-        return completed;
+-    }
+-};
+-
+-// ============================================================================
+-// Mesh NoC: 2D grid interconnect.
+-// SMs are laid out in a rows x cols grid. SM i is at position
+-//   row = i / cols,  col = i % cols
+-// Latency = manhattan_distance * per_hop_latency_cycles.
+-// Minimum latency is per_hop_latency_cycles (even for same-row/col neighbors).
+-// ============================================================================
+-class MeshNoC : public NoC {
+-public:
+-    int base_latency_cycles;    // Fixed injection + ejection overhead (DSMEM protocol)
+-    int per_hop_latency_cycles; // Per-hop router pipeline latency
+-    int mesh_rows;  // Intra-cluster mesh rows
+-    int mesh_cols;  // Intra-cluster mesh columns
+-
+-    // Logical SM → physical mesh node mapping.
+-    // sm_to_physical[logical_sm] = physical_node
+-    // physical_node → row = node / mesh_cols, col = node % mesh_cols
+-    // Empty vector = identity mapping (backward compatible).
+-    std::vector<int> sm_to_physical;
+-
+-    // Per-link bandwidth tracking
+-    int link_bandwidth_bytes_per_cycle;  // Bandwidth limit per physical link
+-    int num_links;                        // Total number of links in the mesh
+-    std::vector<int> link_bytes_this_cycle;  // Per-link bandwidth usage
+-    int last_reset_cycle;                 // For lazy reset of per-cycle counters
+-
+-    MeshNoC(int base_latency, int per_hop_latency, int bandwidth, int depth,
+-            int rows, int cols, int sms_per_cluster_ = 0,
+-            int link_bandwidth = 0,
+-            const std::vector<int>& mapping = {})
+-        : NoC(bandwidth, depth, sms_per_cluster_),
+-          base_latency_cycles(base_latency),
+-          per_hop_latency_cycles(per_hop_latency),
+-          mesh_rows(rows), mesh_cols(cols),
+-          sm_to_physical(mapping),
+-          link_bandwidth_bytes_per_cycle(link_bandwidth > 0 ? link_bandwidth : bandwidth),
+-          last_reset_cycle(-1) {
+-        num_links = num_horizontal_links() + num_vertical_links();
+-        link_bytes_this_cycle.assign(num_links, 0);
+-    }
+-
+-    // Map logical SM ID to physical mesh node ID
+-    int to_physical(int sm_id) const {
+-        if (sm_to_physical.empty()) return sm_id;  // identity
+-        if (sm_id >= 0 && sm_id < static_cast<int>(sm_to_physical.size()))
+-            return sm_to_physical[sm_id];
+-        return sm_id;  // fallback
+-    }
+-
+-    // Link topology helpers
+-    int num_horizontal_links() const { return mesh_rows * (mesh_cols - 1); }
+-    int num_vertical_links() const { return (mesh_rows - 1) * mesh_cols; }
+-    int h_link_id(int row, int col) const { return row * (mesh_cols - 1) + col; }
+-    int v_link_id(int row, int col) const { return num_horizontal_links() + row * mesh_cols + col; }
+-
+-    // Compute XY dimension-order route as a list of link IDs.
+-    // Applies logical→physical mapping before computing row/col.
+-    std::vector<int> compute_route(int src_sm_id, int dst_sm_id) const {
+-        int psrc = to_physical(src_sm_id);
+-        int pdst = to_physical(dst_sm_id);
+-        int r0 = psrc / mesh_cols, c0 = psrc % mesh_cols;
+-        int r1 = pdst / mesh_cols, c1 = pdst % mesh_cols;
+-
+-        std::vector<int> links;
+-        // X first (horizontal)
+-        int c = c0;
+-        while (c != c1) {
+-            int next_c = c + (c1 > c0 ? 1 : -1);
+-            int min_c = std::min(c, next_c);
+-            links.push_back(h_link_id(r0, min_c));
+-            c = next_c;
+-        }
+-        // Then Y (vertical)
+-        int r = r0;
+-        while (r != r1) {
+-            int next_r = r + (r1 > r0 ? 1 : -1);
+-            int min_r = std::min(r, next_r);
+-            links.push_back(v_link_id(min_r, c1));
+-            r = next_r;
+-        }
+-        return links;
+-    }
+-
+-    // Compute Manhattan distance using mapped physical mesh positions
+-    int hop_count(int sm_a, int sm_b) const {
+-        int pa = to_physical(sm_a);
+-        int pb = to_physical(sm_b);
+-        int row_a = pa / mesh_cols, col_a = pa % mesh_cols;
+-        int row_b = pb / mesh_cols, col_b = pb % mesh_cols;
+-        int dist = std::abs(row_a - row_b) + std::abs(col_a - col_b);
+-        return dist > 0 ? dist : 1;
+-    }
+-
+-    int compute_latency(int src_sm_id, int dst_sm_id) const {
+-        return base_latency_cycles + hop_count(src_sm_id, dst_sm_id) * per_hop_latency_cycles;
+-    }
+-
+-    bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
+-                 int bytes, bool is_write, int bank_conflict,
+-                 int current_cycle) override {
+-        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
+-        if (is_full()) return false;
+-        int latency = compute_latency(src_sm_id, dst_sm_id);
+-        auto route = compute_route(src_sm_id, dst_sm_id);
+-        int complete = current_cycle + latency;
+-        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, is_write,
+-                             bank_conflict, NoCPhase::FORWARD, complete,
+-                             std::move(route), current_cycle, complete});
+-        record_enqueue(in_flight.back());
+-        return true;
+-    }
+-
+-    bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
+-                        int bytes, int bank_conflict,
+-                        int current_cycle) override {
+-        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
+-        if (is_full()) return false;
+-        int latency = compute_latency(dst_sm_id, src_sm_id);
+-        // Return path: dst -> src
+-        auto route = compute_route(dst_sm_id, src_sm_id);
+-        int complete = current_cycle + latency;
+-        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, false,
+-                             bank_conflict, NoCPhase::RETURN, complete,
+-                             std::move(route), current_cycle, complete});
+-        record_enqueue(in_flight.back());
+-        return true;
+-    }
+-
+-    // Per-link bandwidth enforcement
+-    std::vector<NoCRequest> step(int current_cycle) override {
+-        if (!in_flight.empty()) stat_active_cycles++;
+-
+-        // Lazy reset: clear per-link counters when cycle changes
+-        if (current_cycle != last_reset_cycle) {
+-            std::fill(link_bytes_this_cycle.begin(), link_bytes_this_cycle.end(), 0);
+-            last_reset_cycle = current_cycle;
+-        }
+-
+-        std::vector<NoCRequest> completed;
+-        auto it = in_flight.begin();
+-        while (it != in_flight.end()) {
+-            if (it->complete_cycle <= current_cycle) {
+-                // Check per-link bandwidth for all links on this request's route
+-                bool can_complete = true;
+-                int arbitration_bytes =
+-                    std::min(it->bytes, std::max(1, link_bandwidth_bytes_per_cycle));
+-                for (int link_id : it->route) {
+-                    if (link_bytes_this_cycle[link_id] + arbitration_bytes >
+-                        link_bandwidth_bytes_per_cycle) {
+-                        can_complete = false;
+-                        break;
+-                    }
+-                }
+-                if (can_complete) {
+-                    // Consume bandwidth on all route links
+-                    for (int link_id : it->route) {
+-                        link_bytes_this_cycle[link_id] += arbitration_bytes;
+-                    }
+-                    record_completion(*it, current_cycle);
+-                    completed.push_back(*it);
+-                    it = in_flight.erase(it);
+-                } else {
+-                    // Bandwidth exceeded on at least one link: delay by 1 cycle
+-                    it->complete_cycle = current_cycle + 1;
+-                    ++it;
+-                }
+-            } else {
+-                ++it;
+-            }
+-        }
+-        return completed;
+-    }
+-};
+-
+-} // namespace GTSim
+-
+-#endif // NOC_H
++#ifndef NOC_H
++#define NOC_H
++
++#include <vector>
++#include <deque>
++#include <cmath>
++#include <cstdlib>
++
++namespace GTSim {
++
++enum class NoCPhase {
++    FORWARD,  // Request traveling from source to destination SM
++    RETURN    // Read data traveling back from destination to source SM
++};
++
++enum class NoCTopology {
++    CROSSBAR,  // Full crossbar: single-hop, uniform latency
++    MESH       // 2D mesh: Manhattan-distance routing
++};
++
++struct NoCRequest {
++    int node_id;
++    int src_sm_id;      // Originating SM
++    int dst_sm_id;      // Target SM (for FORWARD) or source SM (for RETURN)
++    int bytes;
++    bool is_write;
++    int bank_conflict;  // Bank conflict factor for SRAM access
++    NoCPhase phase;
++    int complete_cycle; // Cycle when this request completes NoC traversal
++    std::vector<int> route;  // Link IDs along XY path (used by MeshNoC)
++    int enqueue_cycle;        // Cycle when request entered NoC
++    int nominal_complete_cycle;  // completion without NoC arbitration delay
++};
++
++// Abstract base class for Network-on-Chip implementations.
++// All topologies share the same interface so GPU routing logic is topology-agnostic.
++class NoC {
++public:
++    int bandwidth_bytes_per_cycle;
++    int queue_depth;
++    int sms_per_cluster;  // 0 = all SMs in one cluster (no restriction)
++
++    std::deque<NoCRequest> in_flight;
++    long long stat_enqueued_requests;
++    long long stat_completed_requests;
++    long long stat_enqueued_bytes;
++    long long stat_completed_bytes;
++    long long stat_total_residence_cycles;
++    long long stat_total_nominal_cycles;
++    long long stat_total_internal_delay_cycles;
++    int stat_peak_inflight;
++    int stat_first_enqueue_cycle;
++    int stat_last_completion_cycle;
++    long long stat_active_cycles;  // Cycles where at least one request is in-flight
++
++    NoC(int bandwidth, int depth, int sms_per_cluster_ = 0)
++        : bandwidth_bytes_per_cycle(bandwidth), queue_depth(depth),
++          sms_per_cluster(sms_per_cluster_),
++          stat_enqueued_requests(0),
++          stat_completed_requests(0),
++          stat_enqueued_bytes(0),
++          stat_completed_bytes(0),
++          stat_total_residence_cycles(0),
++          stat_total_nominal_cycles(0),
++          stat_total_internal_delay_cycles(0),
++          stat_peak_inflight(0),
++          stat_first_enqueue_cycle(-1),
++          stat_last_completion_cycle(-1),
++          stat_active_cycles(0) {}
++
++    // Cluster helpers: cluster_id = sm_id / sms_per_cluster
++    int cluster_of(int sm_id) const {
++        return (sms_per_cluster > 0) ? sm_id / sms_per_cluster : 0;
++    }
++    bool same_cluster(int sm_a, int sm_b) const {
++        return cluster_of(sm_a) == cluster_of(sm_b);
++    }
++
++    virtual ~NoC() = default;
++
++    // Enqueue a forward request (subpartition -> target SM's SRAM)
++    virtual bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
++                         int bytes, bool is_write, int bank_conflict,
++                         int current_cycle) = 0;
++
++    // Enqueue a return request (read data traveling back to source SM)
++    virtual bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
++                                int bytes, int bank_conflict,
++                                int current_cycle) = 0;
++
++    // Step the NoC: returns all requests that completed this cycle
++    // Default implementation: drain in_flight queue respecting bandwidth cap
++    virtual std::vector<NoCRequest> step(int current_cycle) {
++        if (!in_flight.empty()) stat_active_cycles++;
++
++        std::vector<NoCRequest> completed;
++        int bytes_this_cycle = 0;
++
++        auto it = in_flight.begin();
++        while (it != in_flight.end()) {
++            if (it->complete_cycle <= current_cycle) {
++                // Cap arbitration charge at one cycle worth of bandwidth so
++                // requests larger than per-cycle BW do not deadlock forever.
++                int arbitration_bytes =
++                    std::min(it->bytes, std::max(1, bandwidth_bytes_per_cycle));
++                if (bytes_this_cycle + arbitration_bytes <= bandwidth_bytes_per_cycle) {
++                    bytes_this_cycle += arbitration_bytes;
++                    record_completion(*it, current_cycle);
++                    completed.push_back(*it);
++                    it = in_flight.erase(it);
++                } else {
++                    // Bandwidth exceeded: delay by 1 cycle
++                    it->complete_cycle = current_cycle + 1;
++                    ++it;
++                }
++            } else {
++                ++it;
++            }
++        }
++        return completed;
++    }
++
++    virtual bool is_full() const {
++        return static_cast<int>(in_flight.size()) >= queue_depth;
++    }
++
++protected:
++    void record_enqueue(const NoCRequest& req) {
++        stat_enqueued_requests++;
++        stat_enqueued_bytes += req.bytes;
++        stat_peak_inflight = std::max(stat_peak_inflight,
++                                      static_cast<int>(in_flight.size()));
++        if (stat_first_enqueue_cycle < 0) {
++            stat_first_enqueue_cycle = req.enqueue_cycle;
++        }
++    }
++
++    void record_completion(const NoCRequest& req, int current_cycle) {
++        stat_completed_requests++;
++        stat_completed_bytes += req.bytes;
++        int residence = std::max(0, current_cycle - req.enqueue_cycle);
++        int nominal = std::max(0, req.nominal_complete_cycle - req.enqueue_cycle);
++        stat_total_residence_cycles += residence;
++        stat_total_nominal_cycles += nominal;
++        stat_total_internal_delay_cycles += std::max(0, residence - nominal);
++        stat_last_completion_cycle =
++            std::max(stat_last_completion_cycle, current_cycle);
++    }
++};
++
++// ============================================================================
++// Crossbar NoC: single-hop interconnect between all SMs.
++// All SM pairs have equal latency (full crossbar).
++// ============================================================================
++class CrossbarNoC : public NoC {
++public:
++    int latency_cycles;
++
++    CrossbarNoC(int latency, int bandwidth, int depth, int sms_per_cluster_ = 0)
++        : NoC(bandwidth, depth, sms_per_cluster_), latency_cycles(latency) {}
++
++    bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
++                 int bytes, bool is_write, int bank_conflict,
++                 int current_cycle) override {
++        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
++        if (is_full()) return false;
++        int complete = current_cycle + latency_cycles;
++        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, is_write,
++                             bank_conflict, NoCPhase::FORWARD, complete, {},
++                             current_cycle, complete});
++        record_enqueue(in_flight.back());
++        return true;
++    }
++
++    bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
++                        int bytes, int bank_conflict,
++                        int current_cycle) override {
++        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
++        if (is_full()) return false;
++        int complete = current_cycle + latency_cycles;
++        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, false,
++                             bank_conflict, NoCPhase::RETURN, complete, {},
++                             current_cycle, complete});
++        record_enqueue(in_flight.back());
++        return true;
++    }
++    // Crossbar step with a single global NoC budget per cycle.
++    // This keeps aggregate crossbar throughput bounded by
++    // bandwidth_bytes_per_cycle, regardless of destination fanout.
++    std::vector<NoCRequest> step(int current_cycle) override {
++        if (!in_flight.empty()) stat_active_cycles++;
++
++        std::vector<NoCRequest> completed;
++        int bytes_this_cycle = 0;
++
++        auto it = in_flight.begin();
++        while (it != in_flight.end()) {
++            if (it->complete_cycle <= current_cycle) {
++                int arbitration_bytes =
++                    std::min(it->bytes, std::max(1, bandwidth_bytes_per_cycle));
++                if (bytes_this_cycle + arbitration_bytes <= bandwidth_bytes_per_cycle) {
++                    bytes_this_cycle += arbitration_bytes;
++                    record_completion(*it, current_cycle);
++                    completed.push_back(*it);
++                    it = in_flight.erase(it);
++                } else {
++                    it->complete_cycle = current_cycle + 1;
++                    ++it;
++                }
++            } else {
++                ++it;
++            }
++        }
++        return completed;
++    }
++};
++
++// ============================================================================
++// Mesh NoC: 2D grid interconnect.
++// SMs are laid out in a rows x cols grid. SM i is at position
++//   row = i / cols,  col = i % cols
++// Latency = manhattan_distance * per_hop_latency_cycles.
++// Minimum latency is per_hop_latency_cycles (even for same-row/col neighbors).
++// ============================================================================
++class MeshNoC : public NoC {
++public:
++    int base_latency_cycles;    // Fixed injection + ejection overhead (DSMEM protocol)
++    int per_hop_latency_cycles; // Per-hop router pipeline latency
++    int mesh_rows;  // Intra-cluster mesh rows
++    int mesh_cols;  // Intra-cluster mesh columns
++
++    // Logical SM → physical mesh node mapping.
++    // sm_to_physical[logical_sm] = physical_node
++    // physical_node → row = node / mesh_cols, col = node % mesh_cols
++    // Empty vector = identity mapping (backward compatible).
++    std::vector<int> sm_to_physical;
++
++    // Per-link bandwidth tracking
++    int link_bandwidth_bytes_per_cycle;  // Bandwidth limit per physical link
++    int num_links;                        // Total number of links in the mesh
++    std::vector<int> link_bytes_this_cycle;  // Per-link bandwidth usage
++    int last_reset_cycle;                 // For lazy reset of per-cycle counters
++
++    MeshNoC(int base_latency, int per_hop_latency, int bandwidth, int depth,
++            int rows, int cols, int sms_per_cluster_ = 0,
++            int link_bandwidth = 0,
++            const std::vector<int>& mapping = {})
++        : NoC(bandwidth, depth, sms_per_cluster_),
++          base_latency_cycles(base_latency),
++          per_hop_latency_cycles(per_hop_latency),
++          mesh_rows(rows), mesh_cols(cols),
++          sm_to_physical(mapping),
++          link_bandwidth_bytes_per_cycle(link_bandwidth > 0 ? link_bandwidth : bandwidth),
++          last_reset_cycle(-1) {
++        num_links = num_horizontal_links() + num_vertical_links();
++        link_bytes_this_cycle.assign(num_links, 0);
++    }
++
++    // Map logical SM ID to physical mesh node ID
++    int to_physical(int sm_id) const {
++        if (sm_to_physical.empty()) return sm_id;  // identity
++        if (sm_id >= 0 && sm_id < static_cast<int>(sm_to_physical.size()))
++            return sm_to_physical[sm_id];
++        return sm_id;  // fallback
++    }
++
++    // Link topology helpers
++    int num_horizontal_links() const { return mesh_rows * (mesh_cols - 1); }
++    int num_vertical_links() const { return (mesh_rows - 1) * mesh_cols; }
++    int h_link_id(int row, int col) const { return row * (mesh_cols - 1) + col; }
++    int v_link_id(int row, int col) const { return num_horizontal_links() + row * mesh_cols + col; }
++
++    // Compute XY dimension-order route as a list of link IDs.
++    // Applies logical→physical mapping before computing row/col.
++    std::vector<int> compute_route(int src_sm_id, int dst_sm_id) const {
++        int psrc = to_physical(src_sm_id);
++        int pdst = to_physical(dst_sm_id);
++        int r0 = psrc / mesh_cols, c0 = psrc % mesh_cols;
++        int r1 = pdst / mesh_cols, c1 = pdst % mesh_cols;
++
++        std::vector<int> links;
++        // X first (horizontal)
++        int c = c0;
++        while (c != c1) {
++            int next_c = c + (c1 > c0 ? 1 : -1);
++            int min_c = std::min(c, next_c);
++            links.push_back(h_link_id(r0, min_c));
++            c = next_c;
++        }
++        // Then Y (vertical)
++        int r = r0;
++        while (r != r1) {
++            int next_r = r + (r1 > r0 ? 1 : -1);
++            int min_r = std::min(r, next_r);
++            links.push_back(v_link_id(min_r, c1));
++            r = next_r;
++        }
++        return links;
++    }
++
++    // Compute Manhattan distance using mapped physical mesh positions
++    int hop_count(int sm_a, int sm_b) const {
++        int pa = to_physical(sm_a);
++        int pb = to_physical(sm_b);
++        int row_a = pa / mesh_cols, col_a = pa % mesh_cols;
++        int row_b = pb / mesh_cols, col_b = pb % mesh_cols;
++        int dist = std::abs(row_a - row_b) + std::abs(col_a - col_b);
++        return dist > 0 ? dist : 1;
++    }
++
++    int compute_latency(int src_sm_id, int dst_sm_id) const {
++        return base_latency_cycles + hop_count(src_sm_id, dst_sm_id) * per_hop_latency_cycles;
++    }
++
++    bool enqueue(int node_id, int src_sm_id, int dst_sm_id,
++                 int bytes, bool is_write, int bank_conflict,
++                 int current_cycle) override {
++        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
++        if (is_full()) return false;
++        int latency = compute_latency(src_sm_id, dst_sm_id);
++        auto route = compute_route(src_sm_id, dst_sm_id);
++        int complete = current_cycle + latency;
++        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, is_write,
++                             bank_conflict, NoCPhase::FORWARD, complete,
++                             std::move(route), current_cycle, complete});
++        record_enqueue(in_flight.back());
++        return true;
++    }
++
++    bool enqueue_return(int node_id, int src_sm_id, int dst_sm_id,
++                        int bytes, int bank_conflict,
++                        int current_cycle) override {
++        if (!same_cluster(src_sm_id, dst_sm_id)) return false;
++        if (is_full()) return false;
++        int latency = compute_latency(dst_sm_id, src_sm_id);
++        // Return path: dst -> src
++        auto route = compute_route(dst_sm_id, src_sm_id);
++        int complete = current_cycle + latency;
++        in_flight.push_back({node_id, src_sm_id, dst_sm_id, bytes, false,
++                             bank_conflict, NoCPhase::RETURN, complete,
++                             std::move(route), current_cycle, complete});
++        record_enqueue(in_flight.back());
++        return true;
++    }
++
++    // Per-link bandwidth enforcement
++    std::vector<NoCRequest> step(int current_cycle) override {
++        if (!in_flight.empty()) stat_active_cycles++;
++
++        // Lazy reset: clear per-link counters when cycle changes
++        if (current_cycle != last_reset_cycle) {
++            std::fill(link_bytes_this_cycle.begin(), link_bytes_this_cycle.end(), 0);
++            last_reset_cycle = current_cycle;
++        }
++
++        std::vector<NoCRequest> completed;
++        auto it = in_flight.begin();
++        while (it != in_flight.end()) {
++            if (it->complete_cycle <= current_cycle) {
++                // Check per-link bandwidth for all links on this request's route
++                bool can_complete = true;
++                int arbitration_bytes =
++                    std::min(it->bytes, std::max(1, link_bandwidth_bytes_per_cycle));
++                for (int link_id : it->route) {
++                    if (link_bytes_this_cycle[link_id] + arbitration_bytes >
++                        link_bandwidth_bytes_per_cycle) {
++                        can_complete = false;
++                        break;
++                    }
++                }
++                if (can_complete) {
++                    // Consume bandwidth on all route links
++                    for (int link_id : it->route) {
++                        link_bytes_this_cycle[link_id] += arbitration_bytes;
++                    }
++                    record_completion(*it, current_cycle);
++                    completed.push_back(*it);
++                    it = in_flight.erase(it);
++                } else {
++                    // Bandwidth exceeded on at least one link: delay by 1 cycle
++                    it->complete_cycle = current_cycle + 1;
++                    ++it;
++                }
++            } else {
++                ++it;
++            }
++        }
++        return completed;
++    }
++};
++
++} // namespace GTSim
++
++#endif // NOC_H
+diff --git a/include/sm.h b/include/sm.h
+index 200fc56..971a870 100644
+--- a/include/sm.h
++++ b/include/sm.h
+@@ -41,6 +41,7 @@ public:
+     std::vector<ResidencyEvent> residency;
+     bool admit(int tb, int cycle = 0);
+     bool fits(int tb) const;
++    bool fits(const BlockResources& need) const;
+     bool dynamic_blocks = false;
+     int max_concurrent_blocks;  // Maximum concurrent thread blocks per SM
+ 
+diff --git a/scripts/gtsim_tilelang.py b/scripts/gtsim_tilelang.py
+index 13aa8c2..6cf0740 100644
+--- a/scripts/gtsim_tilelang.py
++++ b/scripts/gtsim_tilelang.py
+@@ -20,7 +20,7 @@ import tempfile
+ 
+ INTEGER_TYPES = {f"{prefix}int{bits}": (1 << bits, bool(prefix))
+                  for prefix in ("", "u") for bits in (8, 16, 32, 64)}
+-ELEMENT_BITS = {"bool": 8, "float16": 16, "bfloat16": 16, "float32": 32, "float64": 64,
++ELEMENT_BITS = {"bool": 8, "float16": 16, "bfloat16": 16, "float32": 32, "float64": 64, "custom[tfloat32]": 32,
+                 "float8_e4m3": 8, "float8_e8m0fnu": 8, "float4_e2m1fn": 4,
+                 **{name: modulus.bit_length() - 1 for name, (modulus, _) in INTEGER_TYPES.items()}}
+ ELEMENT_BYTES = {dtype: bits // 8 for dtype, bits in ELEMENT_BITS.items() if bits % 8 == 0}
+@@ -31,10 +31,13 @@ BIT_OPERATORS = {"tirx.bitwise_and": operator.and_, "tirx.bitwise_or": operator.
+                  "tirx.bitwise_xor": operator.xor, "tirx.shift_left": operator.lshift,
+                  "tirx.shift_right": operator.rshift}
+ FLOAT_CALLS = {"tirx.exp2": ("exp2", 1), "tirx.exp": ("exp", 1), "tirx.fma": ("fma", 3),
++              "tirx.rsqrt": ("rsqrt", 1), "tirx.log2": ("log2", 1),
+               "tl.abs2": ("abs", 1), "tl.max2": ("max", 2)}
+ ALLREDUCE = re.compile(r"tl::AllReduce<tl::(Sum|Max|Min)Op,\s*(\d+),\s*(\d+),\s*(\d+)>::run")
+ REDUCER_OP = {"Sum": "add", "Max": "max", "Min": "min"}
+ MMA = {("m16n16k16", "bf16"): ("mma", "bfloat16", (16, 16, 16)),
++       ("m16n16k16", "fp16"): ("mma_fp16", "float16", (16, 16, 16)),
++       ("m16n16k8", "tf32"): ("mma_tf32", "custom[tfloat32]", (16, 16, 8)),
+        ("m16n16k32", "e4m3"): ("mma_fp8", "float8_e4m3", (16, 16, 32))}
+ 
+ 
+@@ -75,11 +78,15 @@ class TIR:
+               "tirx.GE": operator.ge, "tirx.EQ": operator.eq, "tirx.NE": operator.ne,
+               "tirx.And": operator.and_, "tirx.Or": operator.or_}
+ 
+-    def __init__(self, document, inputs=None):
++    def __init__(self, document, inputs=None, kernel=None):
+         self.nodes = document["nodes"]
+         root = self.data(document["root_index"], "ir.IRModule")
+         functions = self.data(root["functions"], "ffi.Map")
+-        require(len(functions) == 2, "expected one device PrimFunc")
++        if kernel is not None:
++            functions = [ref for i in range(0, len(functions), 2)
++                         if self.data(self.data(functions[i], "ir.GlobalVar")["name_hint"]) == kernel
++                         for ref in functions[i:i+2]]
++        require(len(functions) == 2, "expected one device PrimFunc; select --kernel or use a launch manifest")
+         fn = self.data(functions[1], "tirx.PrimFunc")
+         self.kernel = self.data(self.data(functions[0], "ir.GlobalVar")["name_hint"])
+         self.body = fn["body"]
+@@ -122,7 +129,8 @@ class TIR:
+                          (self.data(attrs["tl.readonly_param_indices"]) if "tl.readonly_param_indices" in attrs else [])}
+         require(self.input_values.keys() <= self.readonly, "integer input data must be read-only")
+         self.swizzle = None
+-        for entry in self.nodes:
++        for ref in self.statements(self.body):
++            entry = self.nodes[ref]
+             if entry["type"] == "tirx.AttrStmt" and self.data(entry["data"]["attr_key"]) == "threadblock_swizzle_pattern":
+                 op, args = self.call(entry["data"]["value"])
+                 require(op == "tirx.tvm_tuple" and len(args) == 2 and self.swizzle is None,
+@@ -131,6 +139,17 @@ class TIR:
+                 require(mode == "rasterization2DRow" and panel > 0, f"unsupported CTA swizzle {mode}")
+                 self.swizzle = panel
+ 
++    def statements(self, ref):
++        """Visit only this PrimFunc's statements, never sibling kernels' attributes."""
++        yield ref
++        data = self.data(ref)
++        if self.kind(ref) == "tirx.SeqStmt":
++            children = self.data(data["seq"])
++        else:
++            children = [data[key] for key in ("body", "then_case", "else_case") if data.get(key)]
++        for child in children:
++            yield from self.statements(child)
++
+     @staticmethod
+     def checked_input(value, dtype, name):
+         require(type(value) is int and typed_integer(value, dtype) == value,
+@@ -164,8 +183,18 @@ class TIR:
+                 raise UnknownScalar(f"unbound or dynamic scalar {self.data(data['name'])}")
+             value = env[ref]
+             if isinstance(value, ScalarBinding):
++                thread = env.get("warp_start", 0) + env.get("lane", 0)
++                if thread in value.values:
++                    if "address_reads" in env:
++                        env["address_reads"].update(value.slots[thread])
++                    index = env.get("vector_index", 0)
++                    require(0 <= index < len(value.values[thread]), "bound vector index outside value")
++                    result = value.values[thread][index]
++                    if isinstance(result, UnknownScalar):
++                        raise result
++                    return result
+                 context = {key: env[key] for key in ("lane_values", "warp_base", "lane", "read_integer",
+-                                                       "address_reads", "vector_index") if key in env}
++                                                       "address_reads", "vector_index", "warp_start", "active") if key in env}
+                 value = self.scalar(value.expr, {**value.env, **context, **context.get("lane_values", {})})
+             return typed_integer(value, dtype_shape(data["dtype"])[0])
+         if kind in ("tirx.And", "tirx.Or"):
+@@ -202,6 +231,8 @@ class TIR:
+ class ScalarBinding:
+     expr: int
+     env: dict
++    values: dict = field(default_factory=dict)
++    slots: dict = field(default_factory=dict)
+ 
+ 
+ @dataclass
+@@ -231,6 +262,7 @@ class Node:
+     # Physical TSM element offsets, indexed by destination lane then local element.
+     fragment_offsets: tuple = ()
+     copy_destination_byte: int = None
++    copy_destination_lanes: tuple = ()
+     result_dtype: str = None
+     conversion_pack: int = 0
+     matrix_shape: tuple = ()
+@@ -365,7 +397,7 @@ class Block:
+         self.shared_views = {}
+         self.shared_allocation = None
+         self.allocation_bytes = {}
+-        self.shared_traffic = set()
++        self.barrier_traffic = set()
+         self.thread_vars = {}
+         self.thread_shape = tuple(ir.launch.get(f"threadIdx.{axis}", 1) for axis in "xyz")
+ 
+@@ -384,7 +416,7 @@ class Block:
+             return set()
+         op = self.nodes[i].op
+         # AIU enqueue releases the issuing warp. A wait/sync releases it on completion.
+-        event = "A" if op == "aiu_load" else "D" if op in ("sync", "wait", "commit") else "I"
++        event = "A" if op in ("aiu_load", "cp_async") else "D" if op in ("sync", "wait", "commit") else "I"
+         return {(event, i)}
+ 
+     def add(self, w, op, **kwargs):
+@@ -400,12 +432,12 @@ class Block:
+         warp = self.warps[w]
+         reads, writes = set(reads), set(writes)
+         for slot in reads:
+-            require(slot in warp.writers, f"uninitialized local operand {slot}")
++            if slot not in warp.writers:
++                raise ValueError(f"uninitialized local operand {slot}")
+         if warp.pressure is not None:
+             warp.pressure.local_access(index, reads, writes)
+-        for slot in reads | writes:
+-            if slot in warp.writers:
+-                self.nodes[index].deps.add(("D", warp.writers[slot]))
++        self.nodes[index].deps.update(("D", writer) for writer in
++                                      {warp.writers[slot] for slot in reads | writes if slot in warp.writers})
+         for slot in writes:
+             self.nodes[index].deps.update(("R", r) for r in warp.readers.pop(slot, ()) if r != index)
+             warp.writers[slot] = index
+@@ -536,6 +568,7 @@ class Block:
+             require(ptr in self.shared_views, f"unsupported memory scope {self.scope(ptr)}")
+             return self.shared_memory(w, self.shared_views[ptr], dtype, starts, width, write, deps)
+         n = self.transfer(w, op, tensor, dtype, starts, width, deps)
++        self.barrier_traffic.add(n)
+         if ptr not in ir.readonly:
+             node = self.nodes[n]
+             self.memory_dependencies(w, n, ByteAccess(space, node.lanes, node.tile[3] // len(node.lanes),
+@@ -564,7 +597,7 @@ class Block:
+                 f"access outside TSM bounds=[{lower},{limit})")
+         op = "shared_store" if write else "shared_load"
+         n = self.transfer(w, op, 0, dtype, starts, width, deps)
+-        self.shared_traffic.add(n)
++        self.barrier_traffic.add(n)
+         node = self.nodes[n]
+         self.memory_dependencies(w, n, ByteAccess(("shared", 0), node.lanes, node.tile[3] // len(node.lanes),
+                                                   ELEMENT_BYTES[node.dtype]), write)
+@@ -623,7 +656,7 @@ class Block:
+         if name in BIT_OPERATORS and len(args) == 2 and dtype in INTEGER_TYPES:
+             return emit("shift" if name.startswith("tirx.shift_") else "bitwise", operands())
+         require(name in FLOAT_CALLS and len(args) == FLOAT_CALLS[name][1] and
+-                dtype in ({"float16", "float32"} if name in ("tirx.exp", "tirx.exp2") else
++                dtype in ({"float16", "float32"} if name in ("tirx.exp", "tirx.exp2", "tirx.rsqrt", "tirx.log2") else
+                           {"float16", "bfloat16", "float32", "float64"}),
+                 f"unsupported value call {name} ({dtype}) at IR#{ref}")
+         require(all(dtype_shape(ir.data(arg)["dtype"])[0] == dtype for arg in args),
+@@ -657,11 +690,14 @@ class Block:
+         n = self.compute_value(w, "select", dtype, len(env["active"]) * width, operands, active=env["active"])
+         return {n}, []
+ 
+-    def has_memory_read(self, ref):
++    def has_memory_read(self, ref, *, include_local=False, env=None):
+         ir = self.ir
+         kind, data = ir.kind(ref), ir.data(ref)
++        if kind == "tirx.Var" and env is not None:
++            binding = env.get(ref)
++            return isinstance(binding, ScalarBinding) and bool(binding.slots)
+         if kind == "tirx.BufferLoad":
+-            return self.scope(ir.data(data["buffer"])["data"]) != "local"
++            return include_local or self.scope(ir.data(data["buffer"])["data"]) != "local"
+         if kind == "tirx.Call":
+             refs = ir.call(ref)[1]
+         elif kind == "tirx.Shuffle":
+@@ -674,7 +710,7 @@ class Block:
+             refs = (data["condition"], data["true_value"], data["false_value"])
+         else:
+             return False
+-        return any(self.has_memory_read(child) for child in refs)
++        return any(self.has_memory_read(child, include_local=include_local, env=env) for child in refs)
+ 
+     def value(self, ref, dtype, width, w, env):
+         """Return producer nodes and local slots read by a scalar or vector expression."""
+@@ -699,8 +735,14 @@ class Block:
+             return {n}, []
+         if kind in ("ir.FloatImm", "ir.IntImm"):
+             return set(), []
+-        if kind == "tirx.Var" and width == 1 and (dtype in INTEGER_TYPES or dtype == "bool"):
+-            require(not isinstance(env.get(ref), ScalarBinding), "expected a directly bound scalar operand")
++        if kind == "tirx.Var":
++            binding = env.get(ref)
++            if isinstance(binding, ScalarBinding):
++                if binding.slots:
++                    return set(), [slot for lane in env["active"] for slot in binding.slots[env["warp_start"] + lane]]
++                context = {key: env[key] for key in ("active", "warp_start", "warp_base", "lane_values",
++                           "read_integer", "control_deps", "predicate_slots") if key in env}
++                return self.value(binding.expr, dtype, width, w, {**binding.env, **context, **context.get("warp_base", {})})
+             ir.scalar(ref, env)
+             return set(), []
+         if kind == "tirx.Broadcast":
+@@ -800,6 +842,11 @@ class Block:
+                         "lane-varying collective argument")
+         return val
+ 
++    def pointer_dtype(self, ref):
++        name, args = self.ir.call(ref)
++        require(name == "tirx.tvm_access_ptr" and len(args) == 5, "invalid intrinsic access pointer")
++        return self.ir.data(args[0])["dtype"]
++
+     def access_ptr(self, ref, mode, env, dtype="bfloat16", *, lane_offsets=False):
+         name, args = self.ir.call(ref)
+         require(name == "tirx.tvm_access_ptr" and len(args) == 5 and
+@@ -807,7 +854,7 @@ class Block:
+         annotation, _ = self.ir.call(args[0])
+         require(annotation == "tirx.type_annotation" and self.ir.data(args[0])["dtype"] == dtype,
+                 f"expected {dtype} intrinsic pointer")
+-        offsets = (tuple(self.ir.scalar(args[2], self.lane_env(env, lane)) for lane in range(32))
++        offsets = (tuple(self.ir.scalar(args[2], self.lane_env(env, lane)) for lane in env["active"])
+                    if lane_offsets else self.uniform(args[2], env))
+         return args[1], offsets, self.uniform(args[3], env)
+ 
+@@ -826,13 +873,54 @@ class Block:
+ 
+     def intrinsic(self, w, name, args, env, call_ref):
+         ir, warp = self.ir, self.warps[w]
++        first_node = len(self.nodes)
++        address_reads = set(env.get("predicate_slots", ()))
++        env = {**env, "address_reads": address_reads}
+         def val(i):
+             return self.uniform(args[i], env)
+-        if name == "tl.ppu_aiu_load":
+-            dest, offset, extent = self.access_ptr(args[0], 2, env)
++        if name in ("tl.ptx_cp_async", "tirx.ptx_cp_async"):
++            require(len(args) in (3, 4), "invalid cp_async arguments")
++            dtype = self.pointer_dtype(args[0])
++            require(dtype in ELEMENT_BYTES, "cp_async requires byte-addressable elements")
++            dst, offsets, _ = self.access_ptr(args[0], 2, env, dtype, lane_offsets=True)
++            src, starts, _ = self.access_ptr(args[1], 1, env, dtype, lane_offsets=True)
++            size = ELEMENT_BYTES[dtype]
++            byte_count = val(2) * size if name.startswith("tl.") else val(2)
++            require(byte_count in (4, 8, 16) and byte_count % size == 0, "unsupported cp_async transfer width")
++            require(src in ir.tensors and ir.types[src] == dtype, "cp_async requires matching global source")
++            width = byte_count // size
++            view = self.shared_pointer(dst, lambda expr: self.uniform(expr, env))
++            lower, limit = view.bounds(ir.shared)
++            destinations = tuple(view.base + offset * size for offset in offsets)
++            require(all(lower <= offset <= limit-byte_count and offset % byte_count == 0 for offset in destinations),
++                    "cp_async destination outside shared view or unaligned")
++            valid = tuple(len(args) == 3 or bool(ir.scalar(args[3], self.lane_env(env, lane)))
++                          for lane in env["active"])
++            for read_global in (True, False):
++                selected = [i for i, predicate in enumerate(valid) if predicate == read_global]
++                if not selected:
++                    continue
++                dst_bytes = tuple(destinations[i] for i in selected)
++                if read_global:
++                    source = tuple(starts[i] for i in selected)
++                    self.check_global_range(src, dtype, source, width)
++                    n = self.transfer(w, "cp_async", ir.tensors[src], dtype, source, width, ())
++                    self.nodes[n].copy_destination_lanes = dst_bytes
++                    self.nodes[n].detail.update(cache="cg" if byte_count == 16 else "ca")
++                    if src not in ir.readonly:
++                        self.memory_dependencies(w, n, ByteAccess(("global", src), source, width, size, "R"))
++                else:
++                    n = self.transfer(w, "shared_store", 0, dtype, tuple(x // size for x in dst_bytes), width, ())
++                    self.nodes[n].detail["async_zero_fill"] = True
++                self.memory_dependencies(w, n, ByteAccess(("shared", 0), dst_bytes, byte_count, 1), write=True)
++                warp.pending.append(n)
++        elif name == "tl.ppu_aiu_load":
++            dtype = self.pointer_dtype(args[0])
++            require(dtype in ("float16", "bfloat16"), "unsupported AIU storage dtype")
++            dest, offset, extent = self.access_ptr(args[0], 2, env, dtype)
+             dim_bytes, dim_rows, width, height, pitch, x, y, swizzle, enable, prefetch = (
+                 val(i) for i in range(2, 12))
+-            require(ir.types.get(args[1]) == "bfloat16" and enable == 1
++            require(ir.types.get(args[1]) == dtype and enable == 1
+                     and min(width, height) > 0 and width % 2 == x % 2 == pitch % 2 == 0
+                     and swizzle in (0, 1) and prefetch in (0, 64, 128, 256)
+                     and 0 <= x <= dim_bytes - width and 0 <= y <= dim_rows - height
+@@ -843,12 +931,12 @@ class Block:
+             require(shared_byte % ELEMENT_BYTES["bfloat16"] == 0, "unaligned AIU BF16 destination")
+             require(lower <= shared_byte <= limit - extent * 2,
+                     f"AIU outside TSM bounds=[{lower},{limit})")
+-            n = self.add(w, "aiu_load", tensor=ir.tensors[args[1]],
++            n = self.add(w, "aiu_load", tensor=ir.tensors[args[1]], dtype=dtype,
+                          tile=(y, x // 2, height, width // 2, pitch // 2),
+                          copy_destination_byte=shared_byte,
+                          detail=dict(shared_byte=shared_byte, swizzle=swizzle, prefetch=prefetch))
+             starts = tuple(row * (pitch // 2) + x // 2 for row in range(y, y + height))
+-            self.check_global_range(args[1], "bfloat16", starts, width // 2)
++            self.check_global_range(args[1], dtype, starts, width // 2)
+             if args[1] not in ir.readonly:
+                 self.memory_dependencies(w, n, ByteAccess(("global", args[1]), starts, width // 2, 2, "R"))
+             self.memory_dependencies(w, n, ByteAccess(("shared", 0), (shared_byte,), extent * 2, 1), write=True)
+@@ -865,30 +953,33 @@ class Block:
+                 done.update(("D", i) for i in warp.groups.popleft())
+             self.add(w, "wait", deps=done, detail=dict(keep=keep))
+         elif name == "tl.tix_ldmatrix_swzl":
+-            src, offset, extent = self.access_ptr(args[2], 1, env)
+-            dst, slot, count = self.access_ptr(args[3], 2, env)
++            dtype = self.pointer_dtype(args[2])
++            require(dtype in ("bfloat16", "float16"), "swizzled x4 requires 16-bit elements")
++            src, offset, extent = self.access_ptr(args[2], 1, env, dtype)
++            dst, slot, count = self.access_ptr(args[3], 2, env, dtype)
+             mode, trans, trans_block = val(4), val(0), val(5)
+             require(val(1) == 4 and count == extent == 8 and
+                     trans in (0, 1) and mode in (0, 1) and trans_block in (0, 1), "unsupported ldmatrix encoding")
+             view = self.shared_pointer(src, lambda expr: self.uniform(expr, env))
+             offsets = fragment_offsets(view.base, offset, view.bounds(ir.shared), mode, trans,
+                                        f"block={self.block} warp={w} {name} IR#{call_ref}", trans_block=trans_block)
+-            n = self.add(w, "tsm_fragment_load", tile=(0, 0, 1, count * 32, 0),
++            n = self.add(w, "tsm_fragment_load", tile=(0, 0, 1, count * 32, 0), dtype=dtype,
+                          fragment_offsets=offsets,
+                          detail=dict(transpose=bool(trans), swizzle=mode, trans_block=int(trans_block), local_slot=slot,
+                                      view_byte=view.base, offset_bf16=offset, model="x4_lane_words"))
+             self.memory_dependencies(w, n, ByteAccess(("shared", 0), offsets, 1, 2))
+-            self.registers(w, n, writes=self.fragment_local(dst, slot, count, "bfloat16"))
+-            self.shared_traffic.add(n)
++            self.registers(w, n, writes=self.fragment_local(dst, slot, count, dtype))
++            self.barrier_traffic.add(n)
+         elif name == "tl.ptx_ldmatrix":
+             require(len(args) == 4 and val(0) == 0 and val(1) == 4,
+                     "expected non-transposed x4 ldmatrix")
+             dtype = ir.data(ir.call(args[2])[1][0])["dtype"]
+-            require(dtype in ("bfloat16", "float8_e4m3"), f"unsupported ldmatrix dtype {dtype}")
++            require(dtype in ("bfloat16", "float16", "custom[tfloat32]", "float8_e4m3"), f"unsupported ldmatrix dtype {dtype}")
+             src, rows, extent = self.access_ptr(args[2], 1, env, dtype, lane_offsets=True)
+             dst, slot, count = self.access_ptr(args[3], 2, env, dtype)
+             size = ELEMENT_BYTES[dtype]
+-            require(count == extent == 16 // size, "expected 16-byte x4 ldmatrix payload per lane")
++            require(count * size >= 16 and extent * size >= 16, "x4 ldmatrix pointer extent smaller than 16 bytes")
++            count = 16 // size  # Four 32-bit registers, irrespective of the pointer's declared extent.
+             view = self.shared_pointer(src, lambda expr: self.uniform(expr, env))
+             lower, limit = view.bounds(ir.shared)
+             row_bytes = tuple(view.base + row * size for row in rows)
+@@ -898,12 +989,34 @@ class Block:
+             # one m8n8.b16 matrix. Four destination lanes receive one word each.
+             offsets = tuple((row_bytes[matrix * 8 + lane // 4] + (lane % 4) * 4) // size + j
+                             for lane in range(32) for matrix in range(4) for j in range(4 // size))
+-            op = "tsm_fragment_load" if dtype == "bfloat16" else "tsm_fragment_load_fp8"
++            op = "tsm_fragment_load_fp8" if dtype == "float8_e4m3" else "tsm_fragment_load"
+             n = self.add(w, op, tile=(0, 0, 1, count * 32, 0), dtype=dtype,
+                          fragment_offsets=offsets, detail=dict(local_slot=slot, model="x4_row_addresses"))
+             self.memory_dependencies(w, n, ByteAccess(("shared", 0), offsets, 1, size))
+             self.registers(w, n, writes=self.fragment_local(dst, slot, count, dtype))
+-            self.shared_traffic.add(n)
++            self.barrier_traffic.add(n)
++        elif name == "tl.atomic_add_elem_op":
++            require(len(args) in (2, 3) and (len(args) == 2 or val(2) == 0),
++                    "only device-scope relaxed atomic_add is currently modeled")
++            dtype = self.pointer_dtype(args[0])
++            require(dtype == "float32", "atomic_add currently requires float32")
++            ptr, starts, extent = self.access_ptr(args[0], 3, {**env, "address_reads": address_reads}, dtype, lane_offsets=True)
++            require(ptr in ir.tensors and ptr not in ir.readonly and extent == 1, "atomic_add requires a mutable global scalar pointer")
++            self.check_global_range(ptr, dtype, starts, 1)
++            producers, reads = self.expression_operand(args[1], w, env)
++            # Do not coalesce multiple RMWs to the same address into one update.
++            rounds = defaultdict(list)
++            seen = Counter()
++            for start in starts:
++                rounds[seen[start]].append(start)
++                seen[start] += 1
++            for unique_starts in rounds.values():
++                n = self.transfer(w, "atomic_add", ir.tensors[ptr], dtype, tuple(unique_starts), 1,
++                                  (("D", producer) for producer in producers))
++                self.registers(w, n, reads=[*reads, *address_reads])
++                self.memory_dependencies(w, n, ByteAccess(("global", ptr), tuple(unique_starts), 1, ELEMENT_BYTES[dtype]), write=True)
++                self.nodes[n].detail.update(memory_order="relaxed", scope="device", model="llc_locked_rmw")
++                self.barrier_traffic.add(n)
+         elif name == "tirx.ptx_mma":
+             shape, layout_a, layout_b, type_a, type_b, accum = (val(i) for i in range(6))
+             require((layout_a, layout_b, accum) == ("row", "col", "fp32") and type_a == type_b
+@@ -918,6 +1031,8 @@ class Block:
+             self.registers(w, n, a + b + acc, acc)
+         else:
+             raise ValueError(f"unsupported intrinsic {name}")
++        for n in range(first_node, len(self.nodes)):
++            self.registers(w, n, reads=address_reads)
+ 
+     def active_warps(self, env, guards):
+         threads = prod(self.thread_shape)
+@@ -950,16 +1065,18 @@ class Block:
+                 fallthrough[w] = (tuple(no), deps)
+         return taken, fallthrough
+ 
+-    def sync(self, scope, **detail):
+-        # A CTA rendezvous waits for ordinary shared accesses. AIU transfers
+-        # are made visible by their explicit wait groups.
+-        deps = {("D", n) for n in self.shared_traffic}
+-        for w in range(len(self.warps)):
++    def sync(self, scope, participants=None, **detail):
++        # A rendezvous waits for participating threads' synchronous memory work,
++        # including global RMW. Async copies require their explicit wait groups.
++        participants = tuple(range(len(self.warps))) if participants is None else tuple(participants)
++        traffic = {n for n in self.barrier_traffic if self.nodes[n].warp in participants}
++        deps = {("D", n) for n in traffic}
++        for w in participants:
+             deps.update(self.prior(w))
+-        n = self.add(0, "sync", deps=deps, detail=dict(scope=scope, **detail))
+-        for warp in self.warps:
+-            warp.last = n
+-        self.shared_traffic.clear()
++        n = self.add(participants[0], "sync", deps=deps, detail=dict(scope=scope, **detail))
++        for w in participants:
++            self.warps[w].last = n
++        self.barrier_traffic.difference_update(traffic)
+ 
+     def allreduce(self, stmt, active_warps):
+         """Lower a scalar PPU AllReduce call across the participating warps."""
+@@ -1118,7 +1235,30 @@ class Block:
+             var = stmt["var"]
+             if ir.data(var)["dtype"] != "handle":
+                 lexical = {key: value for key, value in env.items() if key not in self.thread_vars.values()}
+-                env[var] = ScalarBinding(stmt["value"], lexical)
++                binding = ScalarBinding(stmt["value"], lexical)
++                if any(key in env for key in self.thread_vars.values()) and self.has_memory_read(stmt["value"], include_local=True, env=env):
++                    dtype, width = dtype_shape(ir.data(var)["dtype"])
++                    for w, lanes in self.active_warps(env, guards):
++                        operand = self.expression_operand(stmt["value"], w, lanes)
++                        n = self.compute_value(w, "move", dtype, width * len(lanes["active"]), [operand], active=lanes["active"])
++                        for lane in lanes["active"]:
++                            # Lexical scalar slots are disjoint from buffer storage and
++                            # persist until a new binding of this Var overwrites them.
++                            slots = [(("binding", var, lane), byte) for byte in range((ELEMENT_BITS[dtype] * width + 7)//8)]
++                            thread = lanes["warp_start"] + lane
++                            binding.slots[thread] = slots
++                            values = []
++                            for index in range(width):
++                                try:
++                                    values.append(ir.scalar(stmt["value"], {
++                                        **self.lane_env(lanes, lane), "vector_index": index}))
++                                except UnknownScalar as error:
++                                    values.append(error)
++                            binding.values[thread] = tuple(values)
++                            self.registers(w, n, writes=slots)
++                        if self.warps[w].pressure is not None:
++                            self.warps[w].pressure.bind_local(n)
++                env[var] = binding
+                 return
+             require(not guards, "conditional pointer binding")
+             # These named views are block-wide. A thread-dependent binding needs
+@@ -1144,11 +1284,25 @@ class Block:
+                             "expected AIU loads with explicit commit/wait")
+                 if name == "tirx.tvm_storage_sync":
+                     scope = ir.scalar(args[0], env)
+-                    require(sum(len(lane0["active"]) for _, lane0 in active_warps) == prod(self.thread_shape),
+-                            "divergent CTA barrier")
++                    if scope == "warp":
++                        # The paired PPU code generator emits no instruction for this scope.
++                        require(len(args) == 1, "unsupported warp sync arguments")
++                        return
++                    require(len(args) in (1, 3), "named storage_sync requires an explicit thread count")
++                    participants = [w for w, _ in active_warps]
++                    expected = prod(self.thread_shape) if len(args) == 1 else self.uniform(args[2], active_warps[0][1])
++                    barrier_id = 0 if len(args) == 1 else self.uniform(args[1], active_warps[0][1])
++                    if len(args) == 3:
++                        require(barrier_id >= 0 and expected > 0 and all(
++                            self.uniform(args[1], lanes) == barrier_id and self.uniform(args[2], lanes) == expected
++                            for _, lanes in active_warps), "inconsistent partial barrier identity/count")
++                    require(all(len(lanes["active"]) == 32 for _, lanes in active_warps) and
++                            sum(len(lanes["active"]) for _, lanes in active_warps) == expected,
++                            "divergent CTA barrier or unmatched partial barrier participants")
+                     require(scope in ("shared", "shared.dyn"), f"unsupported sync scope {scope}")
+                     n = len(self.nodes)
+-                    self.sync(scope)
++                    self.sync(scope, participants, barrier_id=barrier_id,
++                              thread_count=expected)
+                     self.nodes[n].deps.update(dep for _, lane0 in active_warps for dep in lane0["control_deps"])
+                     return
+             elif ir.kind(stmt["value"]) == "tirx.Call":
+@@ -1162,7 +1316,8 @@ class Block:
+                 active = lane0["active"]
+                 first_node = len(self.nodes)
+                 if kind == "tirx.Evaluate":
+-                    require(len(active) == 32, f"unsupported partial-warp collective {name}")
++                    require(len(active) == 32 or name in ("tl.ptx_cp_async", "tirx.ptx_cp_async", "tl.atomic_add_elem_op"),
++                            f"unsupported partial-warp collective {name}")
+                     self.intrinsic(w, name, args, lane0, stmt["value"])
+                 else:
+                     self.store(w, stmt, lane0)
+@@ -1240,7 +1395,9 @@ def dag_lines(launch, groups, register_bytes=None, *, source=None, granularity=0
+             row.append(len(n.deps))
+             for event, parent in sorted(n.deps):
+                 row.extend((event, base + parent))
+-            if n.copy_destination_byte is not None:
++            if n.copy_destination_lanes:
++                row.extend(("copy_lanes", len(n.copy_destination_lanes), *n.copy_destination_lanes))
++            elif n.copy_destination_byte is not None:
+                 row.extend(("copy", n.copy_destination_byte))
+             elif n.lowered_vector or n.execution_ranges or (n.result_dtype is not None and n.op not in ("cast", "cast_bf16")):
+                 row.extend(("vector", n.result_dtype or n.dtype, n.conversion_pack,
+@@ -1447,6 +1604,10 @@ def record_simulation(manifest, output):
+                        "Register estimate warp granularity bytes": "warp_granularity_bytes",
+                        "Register estimate block granularity bytes": "block_granularity_bytes"}
+     for line in output.splitlines():
++        if line.startswith("Core frequency: "):
++            manifest["core_frequency_mhz"] = float(line.split()[2])
++        if line.startswith("Total cycles: "):
++            manifest["total_cycles"] = int(line.split(": ")[1])
+         if line.startswith("LLC/Fabric policy: "):
+             policy, *fields = line.removeprefix("LLC/Fabric policy: ").split()
+             manifest["fabric"] = dict(policy=policy, **dict(item.split("=",1) for item in fields))
+@@ -1541,6 +1702,7 @@ def record_simulation(manifest, output):
+ def main():
+     parser = TileLangArgumentParser(description=__doc__)
+     parser.add_argument("device_json", type=Path)
++    parser.add_argument("--kernel", help="device PrimFunc name (required for a multi-function module)")
+     parser.add_argument("--sim", help="gtsim_ir executable (default: installed sibling or PATH)")
+     parser.add_argument("--dag", type=Path, help="also save the replayable native DAG")
+     parser.add_argument("--register-bytes-per-block", help="explicit occupancy override in allocated bytes")
+@@ -1559,7 +1721,7 @@ def main():
+                                args.backend_report, args.residency, args.fabric_trace) if p]
+     safe_report = safe_report_path(args.report, other_paths)
+     opener = gzip.open if args.device_json.suffix == ".gz" else open
+-    manifest = dict(status="failed", returncode=1, jobs=args.jobs)
++    manifest = dict(status="failed", returncode=1, jobs=args.jobs, adaptor_sha256=file_digest(Path(__file__)))
+     try:
+         require((args.report is None or safe_report is not None)
+                 and len({p.resolve() for p in other_paths}) == len(other_paths),
+@@ -1580,6 +1742,13 @@ def main():
+         with opener(args.device_json, "rb") as source:
+             raw = source.read()
+         document = json.loads(raw)
++        if args.kernel:
++            root = document["nodes"][document["root_index"]]["data"]
++            functions = document["nodes"][root["functions"]]["data"]
++            selected = TIR(document, inputs, args.kernel)
++            functions[:] = [ref for i in range(0, len(functions), 2)
++                            if selected.data(selected.data(functions[i])["name_hint"]) == args.kernel
++                            for ref in functions[i:i+2]]
+         ir = TIR(document, inputs)
+         grid, threads = launch_geometry(ir)
+         warps = (threads + 31) // 32
+@@ -1611,6 +1780,8 @@ def main():
+                 if block_id in spills:
+                     nodes = insert_spills(nodes, spills[block_id], len(ir.params) + len(ir.nodes) + block_id)
+                 counts.update(n.op for n in nodes)
++                if (block_id + 1) % max(1, launch[0] // 20) == 0 or block_id + 1 == launch[0]:
++                    print(f"Built {block_id + 1}/{launch[0]} CTAs, {sum(counts.values())} nodes", flush=True)
+                 yield nodes
+ 
+         counts = Counter()
+diff --git a/scripts/run_validation.py b/scripts/run_validation.py
+index 4c74d91..ae11c22 100644
+--- a/scripts/run_validation.py
++++ b/scripts/run_validation.py
+@@ -1,132 +1,132 @@
+-#!/usr/bin/env python3
+-"""Validate the public H100 GEMM and FA3 builders against measured cycles."""
+-
+-import argparse
+-import csv
+-import json
+-import math
+-import re
+-import subprocess
+-import sys
+-from collections import deque
+-from pathlib import Path
+-
+-
+-def run_simulator(command: list[str]) -> int:
+-    """Stream simulator output so large graphs do not retain full logs in memory."""
+-    process = subprocess.Popen(command, text=True, stdout=subprocess.PIPE,
+-                               stderr=subprocess.STDOUT)
+-    total_cycles = None
+-    tail: deque[str] = deque(maxlen=20)
+-    assert process.stdout is not None
+-    for line in process.stdout:
+-        tail.append(line)
+-        match = re.fullmatch(r"Total cycles:\s*(\d+)\s*", line.strip())
+-        if match:
+-            total_cycles = int(match.group(1))
+-    if process.wait() != 0:
+-        raise RuntimeError(f"simulator exited with status {process.returncode}\n{''.join(tail)}")
+-    if total_cycles is None:
+-        raise RuntimeError("simulator output does not contain a total-cycle line")
+-    return total_cycles
+-
+-
+-def pearson(xs: list[int], ys: list[int]) -> float:
+-    if len(xs) < 2:
+-        return float("nan")
+-    x_mean = sum(xs) / len(xs)
+-    y_mean = sum(ys) / len(ys)
+-    numerator = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys))
+-    x_scale = math.sqrt(sum((x - x_mean) ** 2 for x in xs))
+-    y_scale = math.sqrt(sum((y - y_mean) ** 2 for y in ys))
+-    return numerator / (x_scale * y_scale) if x_scale and y_scale else float("nan")
+-
+-
+-def load_cases(path: Path, start: int, limit: int | None) -> list[dict[str, str]]:
+-    with path.open(newline="") as file:
+-        cases = list(csv.DictReader(file))
+-    cases = cases[start:]
+-    return cases if limit is None else cases[:limit]
+-
+-
+-def validate(root: Path, build: Path, name: str, fields: list[str], start: int, limit: int | None,
+-             verbose: bool) -> dict:
+-    cases = load_cases(root / "validation" / "data" / f"h100_{name}.csv", start, limit)
+-    executable = build / f"gtsim_{name}"
+-    if not executable.is_file():
+-        raise FileNotFoundError(f"missing executable: {executable}")
+-
+-    rows = []
+-    for index, case in enumerate(cases, start=1):
+-        command = [str(executable), *(case[field] for field in fields)]
+-        simulated = run_simulator(command)
+-        measured = int(case["measured_cycles"])
+-        error = abs(simulated - measured) / measured * 100.0
+-        rows.append({**case, "simulated_cycles": simulated, "ape_percent": error})
+-        if verbose:
+-            print(f"{name} {index}/{len(cases)}: measured={measured}, simulated={simulated}, APE={error:.2f}%")
+-
+-    measured_values = [int(row["measured_cycles"]) for row in rows]
+-    simulated_values = [row["simulated_cycles"] for row in rows]
+-    return {
+-        "workload": name,
+-        "cases": len(rows),
+-        "mape_percent": sum(row["ape_percent"] for row in rows) / len(rows),
+-        "pearson_r": pearson(measured_values, simulated_values),
+-        "rows": rows,
+-    }
+-
+-
+-def write_report(out_dir: Path, report: dict) -> None:
+-    out_dir.mkdir(parents=True, exist_ok=True)
+-    for workload in ("gemm", "fa3"):
+-        if workload not in report:
+-            continue
+-        rows = report[workload].pop("rows")
+-        if rows:
+-            with (out_dir / f"h100_{workload}_results.csv").open("w", newline="") as file:
+-                writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+-                writer.writeheader()
+-                writer.writerows(rows)
+-    (out_dir / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=True) + "\n")
+-
+-
+-def main() -> int:
+-    parser = argparse.ArgumentParser()
+-    parser.add_argument("--build-dir", default="build")
+-    parser.add_argument("--workload", choices=("all", "gemm", "fa3"), default="all")
+-    parser.add_argument("--start-case", type=int, default=0,
+-                        help="zero-based case offset, useful for split runs")
+-    parser.add_argument("--max-cases", type=int)
+-    parser.add_argument("--out-dir", default="validation/results")
+-    parser.add_argument("--verbose", action="store_true", help="print each case as it completes")
+-    args = parser.parse_args()
+-    if args.start_case < 0:
+-        parser.error("--start-case must not be negative")
+-    if args.max_cases is not None and args.max_cases < 1:
+-        parser.error("--max-cases must be positive")
+-
+-    root = Path(__file__).resolve().parents[1]
+-    build = (root / args.build_dir).resolve()
+-    selected = ("gemm", "fa3") if args.workload == "all" else (args.workload,)
+-    specifications = {
+-        "gemm": ["M", "N", "K"],
+-        "fa3": ["batch", "heads_q", "heads_kv", "seq_q", "seq_kv"],
+-    }
+-    report = {name: validate(root, build, name, specifications[name], args.start_case,
+-                             args.max_cases, args.verbose)
+-              for name in selected}
+-    write_report((root / args.out_dir).resolve(), report)
+-    for name in selected:
+-        summary = report[name]
+-        print(f"{name}: {summary['cases']} cases, MAPE={summary['mape_percent']:.2f}%, "
+-              f"Pearson r={summary['pearson_r']:.6f}")
+-    return 0
+-
+-
+-if __name__ == "__main__":
+-    try:
+-        raise SystemExit(main())
+-    except (FileNotFoundError, RuntimeError) as error:
+-        print(f"Validation failed: {error}", file=sys.stderr)
+-        raise SystemExit(1)
++#!/usr/bin/env python3
++"""Validate the public H100 GEMM and FA3 builders against measured cycles."""
++
++import argparse
++import csv
++import json
++import math
++import re
++import subprocess
++import sys
++from collections import deque
++from pathlib import Path
++
++
++def run_simulator(command: list[str]) -> int:
++    """Stream simulator output so large graphs do not retain full logs in memory."""
++    process = subprocess.Popen(command, text=True, stdout=subprocess.PIPE,
++                               stderr=subprocess.STDOUT)
++    total_cycles = None
++    tail: deque[str] = deque(maxlen=20)
++    assert process.stdout is not None
++    for line in process.stdout:
++        tail.append(line)
++        match = re.fullmatch(r"Total cycles:\s*(\d+)\s*", line.strip())
++        if match:
++            total_cycles = int(match.group(1))
++    if process.wait() != 0:
++        raise RuntimeError(f"simulator exited with status {process.returncode}\n{''.join(tail)}")
++    if total_cycles is None:
++        raise RuntimeError("simulator output does not contain a total-cycle line")
++    return total_cycles
++
++
++def pearson(xs: list[int], ys: list[int]) -> float:
++    if len(xs) < 2:
++        return float("nan")
++    x_mean = sum(xs) / len(xs)
++    y_mean = sum(ys) / len(ys)
++    numerator = sum((x - x_mean) * (y - y_mean) for x, y in zip(xs, ys))
++    x_scale = math.sqrt(sum((x - x_mean) ** 2 for x in xs))
++    y_scale = math.sqrt(sum((y - y_mean) ** 2 for y in ys))
++    return numerator / (x_scale * y_scale) if x_scale and y_scale else float("nan")
++
++
++def load_cases(path: Path, start: int, limit: int | None) -> list[dict[str, str]]:
++    with path.open(newline="") as file:
++        cases = list(csv.DictReader(file))
++    cases = cases[start:]
++    return cases if limit is None else cases[:limit]
++
++
++def validate(root: Path, build: Path, name: str, fields: list[str], start: int, limit: int | None,
++             verbose: bool) -> dict:
++    cases = load_cases(root / "validation" / "data" / f"h100_{name}.csv", start, limit)
++    executable = build / f"gtsim_{name}"
++    if not executable.is_file():
++        raise FileNotFoundError(f"missing executable: {executable}")
++
++    rows = []
++    for index, case in enumerate(cases, start=1):
++        command = [str(executable), *(case[field] for field in fields)]
++        simulated = run_simulator(command)
++        measured = int(case["measured_cycles"])
++        error = abs(simulated - measured) / measured * 100.0
++        rows.append({**case, "simulated_cycles": simulated, "ape_percent": error})
++        if verbose:
++            print(f"{name} {index}/{len(cases)}: measured={measured}, simulated={simulated}, APE={error:.2f}%")
++
++    measured_values = [int(row["measured_cycles"]) for row in rows]
++    simulated_values = [row["simulated_cycles"] for row in rows]
++    return {
++        "workload": name,
++        "cases": len(rows),
++        "mape_percent": sum(row["ape_percent"] for row in rows) / len(rows),
++        "pearson_r": pearson(measured_values, simulated_values),
++        "rows": rows,
++    }
++
++
++def write_report(out_dir: Path, report: dict) -> None:
++    out_dir.mkdir(parents=True, exist_ok=True)
++    for workload in ("gemm", "fa3"):
++        if workload not in report:
++            continue
++        rows = report[workload].pop("rows")
++        if rows:
++            with (out_dir / f"h100_{workload}_results.csv").open("w", newline="") as file:
++                writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
++                writer.writeheader()
++                writer.writerows(rows)
++    (out_dir / "summary.json").write_text(json.dumps(report, indent=2, allow_nan=True) + "\n")
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--build-dir", default="build")
++    parser.add_argument("--workload", choices=("all", "gemm", "fa3"), default="all")
++    parser.add_argument("--start-case", type=int, default=0,
++                        help="zero-based case offset, useful for split runs")
++    parser.add_argument("--max-cases", type=int)
++    parser.add_argument("--out-dir", default="validation/results")
++    parser.add_argument("--verbose", action="store_true", help="print each case as it completes")
++    args = parser.parse_args()
++    if args.start_case < 0:
++        parser.error("--start-case must not be negative")
++    if args.max_cases is not None and args.max_cases < 1:
++        parser.error("--max-cases must be positive")
++
++    root = Path(__file__).resolve().parents[1]
++    build = (root / args.build_dir).resolve()
++    selected = ("gemm", "fa3") if args.workload == "all" else (args.workload,)
++    specifications = {
++        "gemm": ["M", "N", "K"],
++        "fa3": ["batch", "heads_q", "heads_kv", "seq_q", "seq_kv"],
++    }
++    report = {name: validate(root, build, name, specifications[name], args.start_case,
++                             args.max_cases, args.verbose)
++              for name in selected}
++    write_report((root / args.out_dir).resolve(), report)
++    for name in selected:
++        summary = report[name]
++        print(f"{name}: {summary['cases']} cases, MAPE={summary['mape_percent']:.2f}%, "
++              f"Pearson r={summary['pearson_r']:.6f}")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except (FileNotFoundError, RuntimeError) as error:
++        print(f"Validation failed: {error}", file=sys.stderr)
++        raise SystemExit(1)
+diff --git a/src/architecture.cpp b/src/architecture.cpp
+index 6306d3a..cea3ce5 100644
+--- a/src/architecture.cpp
++++ b/src/architecture.cpp
+@@ -275,11 +275,25 @@ void Architecture::bind(DAGNode& node) const {
+     if (!node.fragment_offsets.empty() &&
+         (node.lanes != 32 || node.fragment_offsets.size() != static_cast<size_t>(node.tile.element_count()) ||
+          node.tile.element_count() != 512 / node.element_size_bytes() || node.op_type != OpType::LD_SRAM2REG ||
+-         (node.data_type != DataType::BF16 && node.data_type != DataType::FP8) || !node.lane_offsets.empty() ||
++         (node.data_type != DataType::BF16 && node.data_type != DataType::FP16 && node.data_type != DataType::TF32 && node.data_type != DataType::FP8) || !node.lane_offsets.empty() ||
+          node.tsm_elements_per_lane != 16 / node.element_size_bytes()))
+         reject("invalid x4 fragment access geometry");
+     if (node.tsm_elements_per_lane && node.tile.element_count() > std::numeric_limits<int>::max() / node.element_size_bytes())
+         reject("TSM read payload exceeds supported byte count");
+     if (std::holds_alternative<TransferWork>(node.work)) transfer_end_byte(node);
++    if (node.op == "ppu15.cp_async") {
++        // .ca retains KVD; .cg bypasses it. Both traverse CE L2 and LLC.
++        node.bypass_kvd = node.access_bytes == 16;
++        node.coalesce_copy_command = true;
++        node.cost_source = "cp_async_copy_command_resource_assumption";
++    }
++    if (node.op == "ppu15.atomic_add") {
++        if (atomic_elements_per_cycle <= 0 || atomic_source.empty()) reject("missing atomic service assumption");
++        node.atomic_add = true;
++        node.direct_to_last_level = true;
++        node.atomic_elements_per_cycle = atomic_elements_per_cycle;
++        node.atomic_tail_cycles = atomic_tail_cycles;
++        node.cost_source = atomic_source;
++    }
+ }
+ } // namespace GTSim
+diff --git a/src/device_profile.cpp b/src/device_profile.cpp
+index 86d0419..e9a4412 100644
+--- a/src/device_profile.cpp
++++ b/src/device_profile.cpp
+@@ -220,8 +220,12 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+     matrix.k = ppu15::Fp8Mma::k;
+     matrix.input = DataType::FP8;
+     a.instructions.emplace(ppu15::Fp8Mma::mnemonic, matrix);
++    matrix.k = 16; matrix.input = DataType::FP16;
++    a.instructions.emplace("ppu15.mma_fp16", matrix);
++    matrix.k = 8; matrix.input = DataType::TF32;
++    a.instructions.emplace("ppu15.mma_tf32", matrix);
+     a.instructions["ppu15.tsm_fragment_load"] = {OpType::LD_SRAM2REG, "LD"};
+-    a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16};
++    a.instructions.at("ppu15.tsm_fragment_load").types = {DataType::BF16, DataType::FP16, DataType::TF32};
+     a.instructions["ppu15.tsm_fragment_load_fp8"] = {OpType::LD_SRAM2REG, "LD"};
+     a.instructions.at("ppu15.tsm_fragment_load_fp8").types = {DataType::FP8};
+     a.paths[OpType::LD_SRAM2REG].access_bytes = s.count("tsm_read_bytes_per_lane");
+@@ -245,8 +249,16 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+         cfg.register_estimate_block_granularity_bytes = s.count("register_estimate_block_granularity_bytes", 0);
+     // Reuse the bulk transfer resource and its typed completion events for AIU loads.
+     a.instructions["ppu15.aiu_load"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
++    a.instructions["ppu15.cp_async"] = {OpType::CP_DRAM2SRAM_TMA,"LD"};
+     a.instructions["ppu15.cast_bf16"] = {OpType::COMPUTE,"SIMD"};
+     a.instructions["ppu15.store"] = {OpType::ST_REG2DRAM,"ST"};
++    a.instructions["ppu15.atomic_add"] = {OpType::ST_REG2DRAM,"ST"};
++    a.instructions.at("ppu15.atomic_add").types = {DataType::FP32};
++    if (s.contains("atomic_elements_per_cycle")) {
++        a.atomic_elements_per_cycle = s.count("atomic_elements_per_cycle");
++        a.atomic_tail_cycles = s.count("atomic_tail_cycles", 0);
++        a.atomic_source = s.take("atomic_source");
++    }
+     a.instructions["ppu15.vector_load"] = {OpType::LD_DRAM2REG, "LD"};
+     a.instructions["ppu15.spill_reload"] = {OpType::LD_DRAM2REG, "LD"};
+     a.instructions["ppu15.spill_store"] = {OpType::ST_REG2DRAM, "ST"};
+@@ -256,7 +268,7 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+     a.instructions["ppu15.shared_load"] = {OpType::LD_SRAM2REG, "LD"};
+     for (const char* op : {"add", "sub", "mul", "fma", "cast", "move", "fill"})
+         a.instructions[std::string("ppu15.") + op] = {OpType::COMPUTE, "SIMD"};
+-    const std::set<DataType> byte_types{DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64,
++    const std::set<DataType> byte_types{DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64, DataType::TF32,
+         DataType::FP8, DataType::FP8_E8M0, DataType::BOOL, DataType::INT8, DataType::UINT8,
+         DataType::INT16, DataType::UINT16, DataType::INT32, DataType::UINT32, DataType::INT64, DataType::UINT64};
+     auto scalar_types = byte_types;
+@@ -279,19 +291,22 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+         a.instructions[op] = {OpType::COMPUTE, "SIMD"};
+     a.instructions["ppu15.exp2"] = {OpType::COMPUTE, "SFU"};
+     a.instructions["ppu15.exp"] = {OpType::COMPUTE, "SFU"};
++    a.instructions["ppu15.rsqrt"] = {OpType::COMPUTE, "SFU"};
++    a.instructions["ppu15.log2"] = {OpType::COMPUTE, "SFU"};
+     a.instructions["ppu15.shuffle_xor"] = {OpType::COMPUTE, "SHFL"};
+     for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div", "ppu15.exp2", "ppu15.exp", "ppu15.shuffle_xor"})
+         a.instructions.at(op).types = {DataType::FP32};
+     for (const char* op : {"ppu15.max", "ppu15.min", "ppu15.div"})
+         a.instructions.at(op).types = {DataType::FP16, DataType::BF16, DataType::FP32, DataType::FP64};
+-    for (const char* op : {"ppu15.exp", "ppu15.exp2"})
++    for (const char* op : {"ppu15.exp", "ppu15.exp2", "ppu15.rsqrt", "ppu15.log2"})
+         a.instructions.at(op).types = {DataType::FP16, DataType::FP32};
+     if (s.contains("sfu_batch_elements")) s.count("sfu_batch_elements");
+     if (s.contains("sfu_width_elements_per_cycle")) cfg.sfu_width = s.count("sfu_width_elements_per_cycle");
+     if (s.contains("sfu_tail_cycles")) cfg.sfu_latency_cycles = s.count("sfu_tail_cycles",0);
+     if (s.contains("cta_barrier_result_latency_cycles"))
+         a.instructions.at("ppu15.sync").result_latency = s.count("cta_barrier_result_latency_cycles");
+-    a.instructions.at("ppu15.aiu_load").types = {DataType::BF16};
++    a.instructions.at("ppu15.aiu_load").types = {DataType::BF16, DataType::FP16};
++    a.instructions.at("ppu15.cp_async").types = byte_types;
+     a.instructions.at("ppu15.cast_bf16").types = {DataType::FP32};
+     a.instructions.at("ppu15.cast_bf16").result_type = DataType::BF16;
+     std::map<ComputeKey, std::string> compute_origins;
+@@ -428,6 +443,12 @@ void configure_ppu15(SimulatorConfig& cfg, Settings& s) {
+         fragment.types={acc}; fragment.use_matrix_cost=true;
+         a.instructions.emplace("ppu15.mma."+element_type_name(input)+"."+element_type_name(acc),fragment);
+     }
++    // Older profiles do not declare these precisions. Do not invent their
++    // rates or make unrelated BF16 workloads fail profile loading.
++    for (const auto& name : {"ppu15.mma_fp16", "ppu15.mma_tf32"}) {
++        const auto& model = a.instructions.at(name);
++        if (!a.matrix_costs.count({model.input, model.accumulator})) a.instructions.erase(name);
++    }
+     // Validate encoded aliases even when no workload happens to exercise them.
+     for (const auto& [name, model] : a.instructions)
+         if (model.use_matrix_cost) a.instruction_model(name);
+diff --git a/src/gpu.cpp b/src/gpu.cpp
+index 10bd40a..ce5f3fa 100644
+--- a/src/gpu.cpp
++++ b/src/gpu.cpp
+@@ -1,4 +1,6 @@
+ #include "gpu.h"
++#include <set>
++#include <tuple>
+ 
+ namespace GTSim {
+ 
+@@ -47,21 +49,30 @@ static bool enqueue_forward_to_destination_sram(
+ }
+ 
+ void GPU::dispatch_blocks(int cycle) {
++    // Admission can only consume resources within this call. Once a placement
++    // class cannot fit on any CU, later blocks of that class cannot fit either.
++    // Recheck next cycle, when a retirement or dispatch deadline may free a CU.
++    std::set<std::tuple<int,int,int,int>> blocked;
+     for (auto it = pending_blocks.begin(); it != pending_blocks.end();) {
+         int block = it->first;
+         auto* original = sms[it->second];
+         auto& nodes = original->tb_to_nodes.at(block);
+-        int hint = -1;
+-        for (auto* node : nodes) if (node->placement_hint >= 0) hint = node->placement_hint;
++        auto [cached, inserted] = pending_placement_hints.try_emplace(block, -1);
++        if (inserted)
++            for (auto* node : nodes) if (node->placement_hint >= 0) cached->second = node->placement_hint;
++        int hint = cached->second;
++        const auto& need = original->requirements.at(block);
++        auto key = std::make_tuple(hint, need.warps, need.register_bytes, need.shared_bytes);
++        if (blocked.count(key)) { ++it; continue; }
+         SM* target = nullptr;
+         for (int offset = 0; offset < num_sms; ++offset) {
+             auto* candidate = sms[(next_dispatch_cu + offset) % num_sms];
+             if (hint >= 0 && candidate->sm_id != hint) continue;
+             if (!candidate->tb_dispatch_ready.empty() && candidate->tb_dispatch_ready.front() > cycle) continue;
+-            candidate->requirements[block] = original->requirements.at(block);
+-            if (candidate->fits(block)) { target = candidate; break; }
++            if (candidate->fits(need)) { target = candidate; break; }
+         }
+-        if (!target) { ++it; continue; }
++        if (!target) { blocked.insert(key); ++it; continue; }
++        target->requirements[block] = need;
+         if (target != original) {
+             target->tb_to_nodes[block] = nodes;
+             target->tb_remaining_count[block] = static_cast<int>(nodes.size());
+@@ -83,6 +94,7 @@ void GPU::dispatch_blocks(int cycle) {
+         target->admit(block, cycle);
+         if (!target->tb_dispatch_ready.empty()) target->tb_dispatch_ready.pop_front();
+         next_dispatch_cu = (target->sm_id + 1) % num_sms;
++        pending_placement_hints.erase(block);
+         it = pending_blocks.erase(it);
+     }
+ }
+diff --git a/src/sm.cpp b/src/sm.cpp
+index 4b0fe3e..405174e 100644
+--- a/src/sm.cpp
++++ b/src/sm.cpp
+@@ -5,7 +5,10 @@
+ namespace GTSim {
+ 
+ bool SM::fits(int tb) const {
+-    const auto& need = requirements.at(tb);
++    return fits(requirements.at(tb));
++}
++
++bool SM::fits(const BlockResources& need) const {
+     if (static_cast<int>(resident_tb_ids.size()) >= max_resident_tbs ||
+         need.warps > capacity.warps - used.warps ||
+         need.register_bytes > capacity.register_bytes - used.register_bytes ||
+diff --git a/validation/README.md b/validation/README.md
+index 9f78815..f17b5ac 100644
+--- a/validation/README.md
++++ b/validation/README.md
+@@ -1,16 +1,16 @@
+-# H100 validation data
+-
+-These are the H100 validation cycle targets used by the v0.1.0 public release.
+-
+-- `data/h100_gemm.csv` has 8 persistent two-stage GEMM points, selected from
+-  the smaller M/N/K combinations (each dimension is at most 1024).
+-- `data/h100_fa3.csv` has 6 H100 attention-pipeline points, covering 8 and 16
+-  heads at sequence lengths 512, 1024, and 1536. These are selected from the
+-  smaller configurations, excluding the 2048-length cases.
+-
+-Run `python3 scripts/run_validation.py --build-dir build` to produce per-case
+-simulated cycles, absolute percentage errors, MAPE, and Pearson correlation.
+-The command writes generated reports under `validation/results/`, which is not
+-versioned so that reports always identify the exact simulator revision used.
+-For machines with a short job limit, split a long sweep with `--start-case` and
+-`--max-cases`; each invocation is independently reported.
++# H100 validation data
++
++These are the H100 validation cycle targets used by the v0.1.0 public release.
++
++- `data/h100_gemm.csv` has 8 persistent two-stage GEMM points, selected from
++  the smaller M/N/K combinations (each dimension is at most 1024).
++- `data/h100_fa3.csv` has 6 H100 attention-pipeline points, covering 8 and 16
++  heads at sequence lengths 512, 1024, and 1536. These are selected from the
++  smaller configurations, excluding the 2048-length cases.
++
++Run `python3 scripts/run_validation.py --build-dir build` to produce per-case
++simulated cycles, absolute percentage errors, MAPE, and Pearson correlation.
++The command writes generated reports under `validation/results/`, which is not
++versioned so that reports always identify the exact simulator revision used.
++For machines with a short job limit, split a long sweep with `--start-case` and
++`--max-cases`; each invocation is independently reported.
+diff --git a/validation/data/h100_fa3.csv b/validation/data/h100_fa3.csv
+index 5c7de3e..b05eb4c 100644
+--- a/validation/data/h100_fa3.csv
++++ b/validation/data/h100_fa3.csv
+@@ -1,7 +1,7 @@
+-batch,heads_q,heads_kv,seq_q,seq_kv,measured_cycles
+-1,8,8,512,512,17052
+-1,8,8,1024,1024,29771
+-1,8,8,1536,1536,44766
+-1,16,16,512,512,17492
+-1,16,16,1024,1024,31993
+-1,16,16,1536,1536,89291
++batch,heads_q,heads_kv,seq_q,seq_kv,measured_cycles
++1,8,8,512,512,17052
++1,8,8,1024,1024,29771
++1,8,8,1536,1536,44766
++1,16,16,512,512,17492
++1,16,16,1024,1024,31993
++1,16,16,1536,1536,89291
+diff --git a/validation/data/h100_gemm.csv b/validation/data/h100_gemm.csv
+index ac96f8d..a636241 100644
+--- a/validation/data/h100_gemm.csv
++++ b/validation/data/h100_gemm.csv
+@@ -1,9 +1,9 @@
+-M,N,K,measured_cycles
+-512,512,512,13143
+-512,512,1024,24072
+-512,1024,512,13085
+-512,1024,1024,23999
+-1024,512,512,13077
+-1024,512,1024,24046
+-1024,1024,512,13296
+-1024,1024,1024,24123
++M,N,K,measured_cycles
++512,512,512,13143
++512,512,1024,24072
++512,1024,512,13085
++512,1024,1024,23999
++1024,512,512,13077
++1024,512,1024,24046
++1024,1024,512,13296
++1024,1024,1024,24123
+diff --git a/validation/v0.1.0.md b/validation/v0.1.0.md
+index f92783f..82abec4 100644
+--- a/validation/v0.1.0.md
++++ b/validation/v0.1.0.md
+@@ -1,17 +1,17 @@
+-# GTSim v0.1.0 validation
+-
+-v0.1.0 validates the supplied H100 GEMM and FA3 reference builders using
+-the measurement points in `validation/data/`.
+-
+-| Workload | Cases | MAPE | Pearson r |
+-| --- | ---: | ---: | ---: |
+-| H100 GEMM | 8 | 2.65% | 0.999758 |
+-| H100 FA3 | 6 | 9.79% | 0.999679 |
+-
+-Reproduce the report with:
+-
+-```bash
+-python3 scripts/run_validation.py --build-dir build
+-```
+-
+-The command writes per-case results to `validation/results/`.
++# GTSim v0.1.0 validation
++
++v0.1.0 validates the supplied H100 GEMM and FA3 reference builders using
++the measurement points in `validation/data/`.
++
++| Workload | Cases | MAPE | Pearson r |
++| --- | ---: | ---: | ---: |
++| H100 GEMM | 8 | 2.65% | 0.999758 |
++| H100 FA3 | 6 | 9.79% | 0.999679 |
++
++Reproduce the report with:
++
++```bash
++python3 scripts/run_validation.py --build-dir build
++```
++
++The command writes per-case results to `validation/results/`.
+diff --git a/workloads/tilelang/main.cpp b/workloads/tilelang/main.cpp
+index 8561055..3ee64ac 100644
+--- a/workloads/tilelang/main.cpp
++++ b/workloads/tilelang/main.cpp
+@@ -59,6 +59,11 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
+     if (typed) {
+         if (tag == "copy" && copy) {
+             transfer->shared_destination_byte = offset(in);
++        } else if (tag == "copy_lanes" && copy) {
++            int count = number(in, 1);
++            if (count != static_cast<int>(node.lane_offsets.size()))
++                throw std::invalid_argument("async copy destination/source lane count mismatch");
++            for (int i=0; i<count; ++i) transfer->shared_destination_lanes.push_back(offset(in));
+         } else if (tag == "convert" && cast) {
+             vector->result_type = element_type(in);
+             if (v5) vector->conversion_pack = number(in);
+@@ -108,6 +113,11 @@ void bind_work(std::istream& in, DAGNode& node, bool typed, bool decoded, bool v
+             int size = node.element_size_bytes();
+             outside = *dst > capacity || *dst % size || std::uint64_t(node.tile.element_count()) * size > capacity - *dst;
+         }
++        if (!transfer->shared_destination_lanes.empty()) {
++            auto width = std::uint64_t(node.tile.element_count()) * node.element_size_bytes() / transfer->shared_destination_lanes.size();
++            for (auto dst : transfer->shared_destination_lanes)
++                outside |= dst > capacity || width > capacity-dst || dst % node.element_size_bytes();
++        }
+         if (outside) throw std::invalid_argument("access outside block TSM at node " + std::to_string(node.id));
+     }
+ }
+@@ -199,7 +209,7 @@ int load(std::istream& in, DAG& dag, const SimulatorConfig& cfg, std::vector<std
+         if (decoded && op == "shared_load" && lanes)
+             node->tsm_elements_per_lane = rows * cols / lanes;
+         if (decoded && (op == "tsm_fragment_load" || op == "tsm_fragment_load_fp8")) {
+-            auto expected_type = op == "tsm_fragment_load" ? DataType::BF16 : DataType::FP8;
++            auto expected_type = op == "tsm_fragment_load" ? dtype : DataType::FP8;
+             int elements = 512 / bytes_per_element(expected_type);
+             if (lanes || rows * cols != elements || dtype != expected_type)
+                 throw std::invalid_argument("invalid x4 fragment payload or precision");

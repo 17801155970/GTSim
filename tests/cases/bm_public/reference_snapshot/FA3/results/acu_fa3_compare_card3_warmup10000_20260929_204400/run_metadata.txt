@@ -1,0 +1,15 @@
+run_name=acu_fa3_compare_card3_warmup10000_20260929_204400
+run_dir=/bmcp_lvm_fs/xxy/BM/FA3/results/acu_fa3_compare_card3_warmup10000_20260929_204400
+device=3
+warmup=10000
+config=/bmcp_lvm_fs/xxy/BM/FA3/config/fa3_compare_with_david.json
+start_time=2026-09-29 20:44:00 +0800
+acu_clock_control=none
+88c3962d6beb63c1a051346ec0a99d3971db66013798124960ddabd21de084c7  test_flash_attention_fa3.py
+b3e1d249eaa7aafd4da308140e41318e1e87670970eba03c787cefe4f91cea54  config/fa3_compare_with_david.json
+de9aa63e1f441ad29c0907cb199dfdc1e5404e45a87196f0f80352d76f6cf6cd  /bmcp_lvm_fs/xxy/fa3_compare_launcher.py
+command=acu --devices 3 --clock-control none --profile-from-start off --set=full --target-processes all ... python3 /bmcp_lvm_fs/xxy/fa3_compare_launcher.py --device 3 --warmup 10000 --iters 1 --min-runtime-sec 0 --max-iters 1 --profile
+acu_end_time=2026-09-29 20:49:32 +0800
+monitor_end_time=2026-09-29 20:49:38 +0800
+acu_exit_status=0
+convert_exit_status=0

@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "name": "example_gqa_decode",
+      "latency": 1.2702679315068497,
+      "status": "success",
+      "file": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+      "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+      "error": "",
+      "duration_s": 15.761820207815617
+    },
+    {
+      "name": "example_mha_inference",
+      "latency": 0.20892875502007974,
+      "status": "success",
+      "file": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+      "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+      "error": "",
+      "duration_s": 15.761820207815617
+    },
+    {
+      "name": "block_sparse_attn_tilelang",
+      "latency": 0.01260462133384054,
+      "status": "success",
+      "file": "examples/ppu/seer_attention/regression_block_sparse_attn_tilelang.py",
+      "source": "examples/ppu/seer_attention/regression_block_sparse_attn_tilelang.py",
+      "error": "",
+      "duration_s": 10.074230015743524
+    },
+    {
+      "name": "example_gqa_sink_bwd_bhsd",
+      "latency": 0.03869666292134805,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_gqa_sink_bwd_bhsd_sliding_window",
+      "latency": 0.023813057224606714,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_mha_sink_bwd_bhsd",
+      "latency": 0.10446385333333418,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_mha_sink_bwd_bhsd_sliding_window",
+      "latency": 0.07184387762906279,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_mha_sink_fwd_bhsd",
+      "latency": 0.022944457264957606,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_mha_sink_fwd_bhsd_sliding_window",
+      "latency": 0.024335884285714274,
+      "status": "success",
+      "file": "examples/attention_sink/regression_attention_sink.py",
+      "source": "examples/attention_sink/regression_attention_sink.py",
+      "error": "",
+      "duration_s": 68.74177688034251
+    },
+    {
+      "name": "example_gqa_bwd",
+      "latency": 0.09348619739696379,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_gqa_bwd_tma_reduce_varlen",
+      "latency": 0.19920387619047647,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_gqa_fwd_bshd",
+      "latency": 0.1698623670520236,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_mha_bwd_bhsd",
+      "latency": 0.033536625382262895,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_mha_bwd_bshd",
+      "latency": 0.033968172043010524,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_mha_fwd_bhsd",
+      "latency": 0.010892614785992035,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_mha_fwd_bshd",
+      "latency": 0.04161734831460711,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_mha_fwd_varlen",
+      "latency": 0.13265489113924078,
+      "status": "success",
+      "file": "examples/flash_attention/regression_example_flash_attention.py",
+      "source": "examples/flash_attention/regression_example_flash_attention.py",
+      "error": "",
+      "duration_s": 60.41548242792487
+    },
+    {
+      "name": "example_gqa_decode",
+      "latency": 1.3031264571428571,
+      "status": "success",
+      "file": "examples/flash_decoding/regression_example_flash_decoding.py",
+      "source": "examples/flash_decoding/regression_example_flash_decoding.py",
+      "error": "",
+      "duration_s": 15.921392312273383
+    },
+    {
+      "name": "example_mha_inference",
+      "latency": 0.2086516290322581,
+      "status": "success",
+      "file": "examples/flash_decoding/regression_example_flash_decoding.py",
+      "source": "examples/flash_decoding/regression_example_flash_decoding.py",
+      "error": "",
+      "duration_s": 15.921392312273383
+    },
+    {
+      "name": "block_sparse_attn_tilelang",
+      "latency": 0.014447222772640635,
+      "status": "success",
+      "file": "examples/seer_attention/regression_block_sparse_attn_tilelang.py",
+      "source": "examples/seer_attention/regression_block_sparse_attn_tilelang.py",
+      "error": "",
+      "duration_s": 10.301858420018107
+    },
+    {
+      "name": "example_tilelang_gemm_splitk",
+      "latency": 1.3144883043478248,
+      "status": "success",
+      "file": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+      "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+      "error": "",
+      "duration_s": 7.097528459038585
+    },
+    {
+      "name": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+      "latency": 1.3104007681159424,
+      "status": "success",
+      "file": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+      "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+      "error": "",
+      "duration_s": 7.097528459038585
+    },
+    {
+      "name": "example_blocksparse_gemm",
+      "latency": 0.025925276150627705,
+      "status": "success",
+      "file": "examples/blocksparse_gemm/regression_example_blocksparse_gemm.py",
+      "source": "examples/blocksparse_gemm/regression_example_blocksparse_gemm.py",
+      "error": "",
+      "duration_s": 5.2791917361319065
+    },
+    {
+      "name": "example_fusedmoe_tilelang",
+      "latency": 0.17563316285311903,
+      "status": "success",
+      "file": "examples/fusedmoe/regression_example_fusedmoe.py",
+      "source": "examples/fusedmoe/regression_example_fusedmoe.py",
+      "error": "",
+      "duration_s": 15.94886154634878
+    },
+    {
+      "name": "example_mhc_post",
+      "latency": 0.08798673516949147,
+      "status": "success",
+      "file": "examples/deepseek_mhc/regression_example_mhc.py",
+      "source": "examples/deepseek_mhc/regression_example_mhc.py",
+      "error": "",
+      "duration_s": 11.298548656050116
+    },
+    {
+      "name": "example_mhc_pre",
+      "latency": 0.5185389551282039,
+      "status": "success",
+      "file": "examples/deepseek_mhc/regression_example_mhc.py",
+      "source": "examples/deepseek_mhc/regression_example_mhc.py",
+      "error": "",
+      "duration_s": 11.298548656050116
+    }
+  ],
+  "meta": {}
+}

@@ -1,0 +1,194 @@
+[
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/add_fp32.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 1910,
+    "sha256": "4cdddd8afba72d989d4cf5cc44ed9da0f856982ecfc23d30cb6dd272782880ae"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/aiu_off.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 7525,
+    "sha256": "569d2341c5f7e3b9719152f8a85ade6cd0a45ea3d78e82debdbfb1e1aef7a8cb"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/aiu_on.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 6619,
+    "sha256": "9fbfe1b2d25d635a9c0ea19190f76dbff4a5c3bf8c994c8efdb4bc701bfaadac"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/copy_2d.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 1819,
+    "sha256": "efea0d4b9a6e2fde4e646d2cd1eb98252f65fbb775000cf63dc23c5f1014be15"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/copy_bf16.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 1763,
+    "sha256": "c24b1f1e045da000e53bfa5d84988d10b3a21bff568a31e81d9bce274e7f9aad"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/copy_fp16.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 1762,
+    "sha256": "c077fd897d683d39034d7a1bb823fc150a8df5a1217bcf9f3acab24f8843fce7"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/act_fp4_qdq.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 5844,
+    "sha256": "6b019b808fb4f117481210d76f6c2eac4e0db2007dc408eb4169e3cb0e6802b1"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/act_fp8.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 5413,
+    "sha256": "8deb4d2284e277216c4d72677fc1feb46fac18af12f7ec50b07a250a266152c9"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/gemm_fp4.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 16984,
+    "sha256": "fb48f67ed3ebe30ba171b3aa021eb3c5c97f4d6af56ecba1342b84c1f8198492"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/gemm_fp8.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 15451,
+    "sha256": "f11232f12441dcac2b118de1a1426d6d08dfea6089badcdd5483586d02dfc69f"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/mhc_dynamic.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 5543,
+    "sha256": "de5b47d15ecc5f896afccfe3132f3dc981c08d70680bc4559412add680aeda15"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/mhc_sinkhorn.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 5055,
+    "sha256": "5d4049dc25a3d32a8aa5d7bae794cf0a1fa4b3131770fe42935fd36b26b10e67"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/README.md",
+    "reason": "existing_repository_fixture",
+    "bytes": 843,
+    "sha256": "61787c0cc81af6cc9b00409fa9ce1293c9b79f4a65228b36e62a31fa6ea8f033"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/deepseek_v41/sparse_window.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 13440,
+    "sha256": "04cda73002fd790d40e30bec2adbd1f5cb62b41ec7d64e443c190f0a5741b27a"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/fused_cast.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 2450,
+    "sha256": "53c865cb27927b49e2c1e44edd26005ee15ee03eba2280913693a1d526a03737"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/LICENSE.tilelang",
+    "reason": "existing_repository_fixture",
+    "bytes": 2438,
+    "sha256": "63aaaf37e56f97401ba778920ddc49b30ef63572790aa21d02193da23c2610c0"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/mha_inference_ppu.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 28683,
+    "sha256": "80e3acf7dd27d0b47759e35909f06b10e31e72daf7c69e62c0b7f3b514649203"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/mhc_post.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 11225,
+    "sha256": "a34ad0de32e61080934f418cc647b1f6610eaa8c1ec05d9f5b8244c47f418c48"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/mhc_pre_fuse.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 12367,
+    "sha256": "7c62dc86f48af55acc506e05dbaeae40f7f9763c1681d0cd897763a26b8a8c9e"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/moe_routed.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 23525,
+    "sha256": "98a028990857c9373e1225cc1ba9abc34462d238f97198a6a1b670fb7dc507a1"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/official/README.md",
+    "reason": "existing_repository_fixture",
+    "bytes": 2116,
+    "sha256": "ca60d8c542a2a5d93983a9951c4575ac77c886400db2561a60d4e5720393d46a"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/softmax128.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 3110,
+    "sha256": "20964c8528c28f00aea20c6a741d8b49698fee50e799ea637f95b56220400812"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/softmax32.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 2662,
+    "sha256": "1903e651883c04a7079f43d80ed79ede5f89c19a11bb72c987a4ad84acc70f75"
+  },
+  {
+    "source": "E:/ppu/GTSim-ppu/tests/data/tilelang/tail_add_fp32.json.gz",
+    "reason": "existing_repository_fixture",
+    "bytes": 2020,
+    "sha256": "223e27cc301a1ff55a51a3a1f8ff9e75fb0fefb4375f0a9b78da43a750f838cd"
+  },
+  {
+    "case": "example_mhc_post",
+    "kernel": "mhc_post",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/a788b05ae36c14f52e4de667b99ee652d819a97bf5bce07f7e177584f47ecdf4/workload.dag",
+    "sha256": "590fec502314edd0cda2436183575d4def22b3b48c6c0a5b4cc9c9b4f21587c5",
+    "bytes": 2784967448,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  },
+  {
+    "case": "example_mhc_pre",
+    "kernel": "mhc_pre_gemm",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/794621708633c39bb17dc859b74f78c281b212d4f948066704767fdbed66e876/workload.dag",
+    "sha256": "16c652e0bdc3de4e356480add865c4c57b0ee6c6d6a18c6ba58b41eca120e7c3",
+    "bytes": 2298833088,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  },
+  {
+    "case": "example_mhc_pre",
+    "kernel": "mhc_pre_fuse",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/c751d3212fd7a87dcfe82576d9cbf8780dba1091f921d86145af272e5a94baa9/workload.dag",
+    "sha256": "2d7c46e08a58d7bb7c28fead0b844b29387a303febb30b8542d64424b07c3313",
+    "bytes": 545098088,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  },
+  {
+    "case": "example_mha_fwd_bhsd",
+    "kernel": "mha_bhsd",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/661cc2398ca6f9d407f004e90f2f63fe9bf793cefe78a3b9e9fd7f51811b00d5/workload.dag",
+    "sha256": "c9abe0ab1568d0b19e999b3b73562ccc5013f13f86a3222550a41d67cccc9c8d",
+    "bytes": 201063443,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  },
+  {
+    "case": "example_mha_fwd_bshd",
+    "kernel": "mha_bshd",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/82abc2bb40ff2a7e599cb2e3e95b5340d4430cb46dae8031daf65cb0b94e24bb/workload.dag",
+    "sha256": "3c8afa13ca373a05b88a1ff85e8d605e90435d05b50b38730213e38bae7b34b1",
+    "bytes": 235732357,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  },
+  {
+    "case": "example_mha_inference",
+    "kernel": "mha_inference_main",
+    "source": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/194725c0aaddfdf524a1de66d4adaa85bc709f8e03355b6ac43162f3560cb3ec/workload.dag",
+    "sha256": "5a7ea10860a5ea1495f9937d2e29e7b74edd28cc5ef31334872ad4bcce51e2ae",
+    "bytes": 1030471955,
+    "reason": "remote_full_dag_rebuild_from_archived_TIR"
+  }
+]

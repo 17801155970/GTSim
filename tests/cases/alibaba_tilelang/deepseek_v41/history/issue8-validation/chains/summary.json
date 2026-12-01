@@ -1,0 +1,1140 @@
+{
+  "fma": [
+    {
+      "issue": "1",
+      "end": "4",
+      "operands_read": "4",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "5",
+      "end": "8",
+      "operands_read": "8",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "9",
+      "end": "12",
+      "operands_read": "12",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "13",
+      "end": "16",
+      "operands_read": "16",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "17",
+      "end": "20",
+      "operands_read": "20",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "21",
+      "end": "24",
+      "operands_read": "24",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "25",
+      "end": "28",
+      "operands_read": "28",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "29",
+      "end": "32",
+      "operands_read": "32",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "33",
+      "end": "36",
+      "operands_read": "36",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "37",
+      "end": "40",
+      "operands_read": "40",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "41",
+      "end": "44",
+      "operands_read": "44",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "45",
+      "end": "48",
+      "operands_read": "48",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "49",
+      "end": "52",
+      "operands_read": "52",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "53",
+      "end": "56",
+      "operands_read": "56",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "57",
+      "end": "60",
+      "operands_read": "60",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "61",
+      "end": "64",
+      "operands_read": "64",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    }
+  ],
+  "fma_independent": [
+    {
+      "issue": "1",
+      "end": "4",
+      "operands_read": "4",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "1",
+      "end": "4",
+      "operands_read": "4",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "1",
+      "end": "4",
+      "operands_read": "4",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "1",
+      "end": "4",
+      "operands_read": "4",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "2",
+      "end": "5",
+      "operands_read": "5",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "2",
+      "end": "5",
+      "operands_read": "5",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "2",
+      "end": "5",
+      "operands_read": "5",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "2",
+      "end": "5",
+      "operands_read": "5",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "3",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "3",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "3",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "3",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "4",
+      "end": "7",
+      "operands_read": "7",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "4",
+      "end": "7",
+      "operands_read": "7",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "4",
+      "end": "7",
+      "operands_read": "7",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    },
+    {
+      "issue": "4",
+      "end": "7",
+      "operands_read": "7",
+      "fu_service_cycles": "0.25",
+      "tail": "2",
+      "cost_source": "user_chain4_fp32_fma_pasm_pending"
+    }
+  ],
+  "mma": [
+    {
+      "issue": "1",
+      "end": "10",
+      "operands_read": "2",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "11",
+      "end": "20",
+      "operands_read": "12",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "21",
+      "end": "30",
+      "operands_read": "22",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "31",
+      "end": "40",
+      "operands_read": "32",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "41",
+      "end": "50",
+      "operands_read": "42",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "51",
+      "end": "60",
+      "operands_read": "52",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "61",
+      "end": "70",
+      "operands_read": "62",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "71",
+      "end": "80",
+      "operands_read": "72",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "81",
+      "end": "90",
+      "operands_read": "82",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "91",
+      "end": "100",
+      "operands_read": "92",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "101",
+      "end": "110",
+      "operands_read": "102",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "111",
+      "end": "120",
+      "operands_read": "112",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "121",
+      "end": "130",
+      "operands_read": "122",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "131",
+      "end": "140",
+      "operands_read": "132",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "141",
+      "end": "150",
+      "operands_read": "142",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "151",
+      "end": "160",
+      "operands_read": "152",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    }
+  ],
+  "mma_independent": [
+    {
+      "issue": "1",
+      "end": "10",
+      "operands_read": "2",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "2",
+      "end": "11",
+      "operands_read": "3",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "3",
+      "end": "12",
+      "operands_read": "4",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "4",
+      "end": "13",
+      "operands_read": "5",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "5",
+      "end": "14",
+      "operands_read": "6",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "6",
+      "end": "15",
+      "operands_read": "7",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "7",
+      "end": "16",
+      "operands_read": "8",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "8",
+      "end": "17",
+      "operands_read": "9",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "9",
+      "end": "18",
+      "operands_read": "10",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "10",
+      "end": "19",
+      "operands_read": "11",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "11",
+      "end": "20",
+      "operands_read": "12",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "12",
+      "end": "21",
+      "operands_read": "13",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "13",
+      "end": "22",
+      "operands_read": "14",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "14",
+      "end": "23",
+      "operands_read": "15",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "15",
+      "end": "24",
+      "operands_read": "16",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "16",
+      "end": "25",
+      "operands_read": "17",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    }
+  ],
+  "shuffle_xor": [
+    {
+      "issue": "1",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "7",
+      "end": "12",
+      "operands_read": "12",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "13",
+      "end": "18",
+      "operands_read": "18",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "19",
+      "end": "24",
+      "operands_read": "24",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "25",
+      "end": "30",
+      "operands_read": "30",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "31",
+      "end": "36",
+      "operands_read": "36",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "37",
+      "end": "42",
+      "operands_read": "42",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "43",
+      "end": "48",
+      "operands_read": "48",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "49",
+      "end": "54",
+      "operands_read": "54",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "55",
+      "end": "60",
+      "operands_read": "60",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "61",
+      "end": "66",
+      "operands_read": "66",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "67",
+      "end": "72",
+      "operands_read": "72",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "73",
+      "end": "78",
+      "operands_read": "78",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "79",
+      "end": "84",
+      "operands_read": "84",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "85",
+      "end": "90",
+      "operands_read": "90",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "91",
+      "end": "96",
+      "operands_read": "96",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    }
+  ],
+  "shuffle_xor_independent": [
+    {
+      "issue": "1",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "2",
+      "end": "7",
+      "operands_read": "7",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "3",
+      "end": "8",
+      "operands_read": "8",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "4",
+      "end": "9",
+      "operands_read": "9",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "5",
+      "end": "10",
+      "operands_read": "10",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "6",
+      "end": "11",
+      "operands_read": "11",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "7",
+      "end": "12",
+      "operands_read": "12",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "8",
+      "end": "13",
+      "operands_read": "13",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "9",
+      "end": "14",
+      "operands_read": "14",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "10",
+      "end": "15",
+      "operands_read": "15",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "11",
+      "end": "16",
+      "operands_read": "16",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "12",
+      "end": "17",
+      "operands_read": "17",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "13",
+      "end": "18",
+      "operands_read": "18",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "14",
+      "end": "19",
+      "operands_read": "19",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "15",
+      "end": "20",
+      "operands_read": "20",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    },
+    {
+      "issue": "16",
+      "end": "21",
+      "operands_read": "21",
+      "fu_service_cycles": "1",
+      "tail": "4",
+      "cost_source": "verified_bfly_chain6_1300mhz"
+    }
+  ],
+  "encoded_k": [
+    {
+      "issue": "1",
+      "end": "10",
+      "operands_read": "2",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    },
+    {
+      "issue": "11",
+      "end": "20",
+      "operands_read": "12",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    }
+  ],
+  "logical_k": [
+    {
+      "issue": "1",
+      "end": "20",
+      "operands_read": "12",
+      "fu_service_cycles": "2",
+      "tail": "-1",
+      "cost_source": "user_chain10_bf16_recurrence_pasm_pending"
+    }
+  ],
+  "shared_load": [
+    {
+      "issue": "1",
+      "end": "37",
+      "operands_read": "37",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "38",
+      "end": "74",
+      "operands_read": "74",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "75",
+      "end": "111",
+      "operands_read": "111",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "112",
+      "end": "148",
+      "operands_read": "148",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "149",
+      "end": "185",
+      "operands_read": "185",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "186",
+      "end": "222",
+      "operands_read": "222",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "223",
+      "end": "259",
+      "operands_read": "259",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "260",
+      "end": "296",
+      "operands_read": "296",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "297",
+      "end": "333",
+      "operands_read": "333",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "334",
+      "end": "370",
+      "operands_read": "370",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "371",
+      "end": "407",
+      "operands_read": "407",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "408",
+      "end": "444",
+      "operands_read": "444",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "445",
+      "end": "481",
+      "operands_read": "481",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "482",
+      "end": "518",
+      "operands_read": "518",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "519",
+      "end": "555",
+      "operands_read": "555",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "556",
+      "end": "592",
+      "operands_read": "592",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    }
+  ],
+  "shared_load_steady_interval": 37,
+  "vector_load": [
+    {
+      "issue": "1",
+      "end": "448",
+      "operands_read": "448",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "449",
+      "end": "463",
+      "operands_read": "463",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "464",
+      "end": "478",
+      "operands_read": "478",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "479",
+      "end": "493",
+      "operands_read": "493",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "494",
+      "end": "508",
+      "operands_read": "508",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "509",
+      "end": "523",
+      "operands_read": "523",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "524",
+      "end": "538",
+      "operands_read": "538",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "539",
+      "end": "553",
+      "operands_read": "553",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "554",
+      "end": "568",
+      "operands_read": "568",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "569",
+      "end": "583",
+      "operands_read": "583",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "584",
+      "end": "598",
+      "operands_read": "598",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "599",
+      "end": "613",
+      "operands_read": "613",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "614",
+      "end": "628",
+      "operands_read": "628",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "629",
+      "end": "643",
+      "operands_read": "643",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "644",
+      "end": "658",
+      "operands_read": "658",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "659",
+      "end": "673",
+      "operands_read": "673",
+      "fu_service_cycles": "1",
+      "tail": "-1",
+      "cost_source": ""
+    }
+  ],
+  "vector_load_steady_interval": 15,
+  "barrier_False": [
+    {
+      "issue": "1",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "4",
+      "cost_source": "user_rate_grain1_assumption"
+    },
+    {
+      "issue": "1",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "4",
+      "cost_source": "user_rate_grain1_assumption"
+    },
+    {
+      "issue": "7",
+      "end": "8",
+      "operands_read": "8",
+      "fu_service_cycles": "0",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "9",
+      "end": "14",
+      "operands_read": "14",
+      "fu_service_cycles": "0.25",
+      "tail": "4",
+      "cost_source": "user_rate_grain1_assumption"
+    }
+  ],
+  "barrier_True": [
+    {
+      "issue": "1",
+      "end": "6",
+      "operands_read": "6",
+      "fu_service_cycles": "0.25",
+      "tail": "4",
+      "cost_source": "user_rate_grain1_assumption"
+    },
+    {
+      "issue": "1",
+      "end": "13",
+      "operands_read": "13",
+      "fu_service_cycles": "8",
+      "tail": "4",
+      "cost_source": "user_exp_rate_grain1_assumption"
+    },
+    {
+      "issue": "14",
+      "end": "15",
+      "operands_read": "15",
+      "fu_service_cycles": "0",
+      "tail": "-1",
+      "cost_source": ""
+    },
+    {
+      "issue": "16",
+      "end": "21",
+      "operands_read": "21",
+      "fu_service_cycles": "0.25",
+      "tail": "4",
+      "cost_source": "user_rate_grain1_assumption"
+    }
+  ]
+}

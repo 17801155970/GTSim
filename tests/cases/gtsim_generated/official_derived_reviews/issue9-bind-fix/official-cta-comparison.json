@@ -1,0 +1,562 @@
+[
+  {
+    "name": "mhc_post",
+    "kernel": "mhc_post_tilelang_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "nodes": 3547,
+      "ops": {
+        "vector_load": 60,
+        "shared_store": 120,
+        "commit": 40,
+        "sync": 27,
+        "cp_async": 20,
+        "wait": 40,
+        "shared_load": 140,
+        "cast": 100,
+        "mul": 1600,
+        "add": 1280,
+        "cast_bf16": 80,
+        "store": 40
+      },
+      "peak_bytes_per_thread": 212,
+      "cta_cycles": 10908,
+      "wall_seconds": 2.6957013281062245
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "nodes": 3547,
+      "ops": {
+        "vector_load": 60,
+        "shared_store": 120,
+        "commit": 40,
+        "sync": 27,
+        "cp_async": 20,
+        "wait": 40,
+        "shared_load": 140,
+        "cast": 100,
+        "mul": 1600,
+        "add": 1280,
+        "cast_bf16": 80,
+        "store": 40
+      },
+      "peak_bytes_per_thread": 212,
+      "cta_cycles": 10908,
+      "wall_seconds": 3.4886289739515632
+    }
+  },
+  {
+    "name": "mhc_pre_gemm",
+    "kernel": "mhc_pre_gemm_sqrsum_tilelang_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        64,
+        1,
+        1
+      ],
+      "nodes": 130379,
+      "ops": {
+        "clear": 12,
+        "mul": 20480,
+        "add": 20504,
+        "idiv": 2048,
+        "compare": 2048,
+        "vector_load": 2048,
+        "select": 2048,
+        "shared_store": 3072,
+        "commit": 512,
+        "sync": 255,
+        "cp_async": 3072,
+        "wait": 512,
+        "shared_load": 32768,
+        "cast": 24576,
+        "tsm_fragment_load": 8192,
+        "mma_tf32": 8192,
+        "fill": 8,
+        "shuffle_xor": 16,
+        "store": 16
+      },
+      "peak_bytes_per_thread": 568,
+      "cta_cycles": 445490,
+      "wall_seconds": 58.84398990799673
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        64,
+        1,
+        1
+      ],
+      "nodes": 130379,
+      "ops": {
+        "clear": 12,
+        "mul": 20480,
+        "add": 20504,
+        "idiv": 2048,
+        "compare": 2048,
+        "vector_load": 2048,
+        "select": 2048,
+        "shared_store": 3072,
+        "commit": 512,
+        "sync": 255,
+        "cp_async": 3072,
+        "wait": 512,
+        "shared_load": 32768,
+        "cast": 24576,
+        "tsm_fragment_load": 8192,
+        "mma_tf32": 8192,
+        "fill": 8,
+        "shuffle_xor": 16,
+        "store": 16
+      },
+      "peak_bytes_per_thread": 568,
+      "cta_cycles": 445490,
+      "wall_seconds": 37.24042009888217
+    }
+  },
+  {
+    "name": "mhc_pre_fuse",
+    "kernel": "mhc_pre_big_fuse_tilelang_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        2048,
+        1,
+        1
+      ],
+      "nodes": 1262,
+      "ops": {
+        "fill": 30,
+        "vector_load": 140,
+        "add": 223,
+        "div": 25,
+        "rsqrt": 3,
+        "mul": 134,
+        "shared_store": 130,
+        "sync": 9,
+        "shared_load": 195,
+        "sub": 3,
+        "exp": 3,
+        "store": 34,
+        "max": 3,
+        "shuffle_xor": 42,
+        "cast": 128,
+        "commit": 16,
+        "wait": 16,
+        "clear": 32,
+        "move": 64,
+        "cast_bf16": 32
+      },
+      "peak_bytes_per_thread": 164,
+      "cta_cycles": 36466,
+      "wall_seconds": 0.4985597289633006
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        2048,
+        1,
+        1
+      ],
+      "nodes": 1198,
+      "ops": {
+        "fill": 30,
+        "vector_load": 140,
+        "add": 223,
+        "div": 25,
+        "rsqrt": 3,
+        "mul": 134,
+        "shared_store": 130,
+        "sync": 9,
+        "shared_load": 195,
+        "sub": 3,
+        "exp": 3,
+        "store": 34,
+        "max": 3,
+        "shuffle_xor": 42,
+        "cast": 128,
+        "commit": 16,
+        "wait": 16,
+        "clear": 32,
+        "cast_bf16": 32
+      },
+      "peak_bytes_per_thread": 164,
+      "cta_cycles": 36274,
+      "wall_seconds": 0.5456262570805848
+    }
+  },
+  {
+    "name": "mha_fwd_bhsd",
+    "kernel": "main_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        2,
+        32,
+        1
+      ],
+      "nodes": 8390,
+      "ops": {
+        "vector_load": 160,
+        "shared_store": 288,
+        "clear": 328,
+        "mul": 1352,
+        "commit": 32,
+        "wait": 32,
+        "sync": 6,
+        "tsm_fragment_load": 1088,
+        "mma_fp16": 1024,
+        "move": 16,
+        "fill": 64,
+        "max": 1136,
+        "shuffle_xor": 128,
+        "sub": 528,
+        "exp2": 528,
+        "add": 1104,
+        "cast": 384,
+        "div": 128,
+        "shared_load": 32,
+        "store": 32
+      },
+      "peak_bytes_per_thread": 544,
+      "cta_cycles": 21153,
+      "wall_seconds": 2.093384121078998
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        2,
+        32,
+        1
+      ],
+      "nodes": 8390,
+      "ops": {
+        "vector_load": 160,
+        "shared_store": 288,
+        "clear": 328,
+        "mul": 1352,
+        "commit": 32,
+        "wait": 32,
+        "sync": 6,
+        "tsm_fragment_load": 1088,
+        "mma_fp16": 1024,
+        "move": 16,
+        "fill": 64,
+        "max": 1136,
+        "shuffle_xor": 128,
+        "sub": 528,
+        "exp2": 528,
+        "add": 1104,
+        "cast": 384,
+        "div": 128,
+        "shared_load": 32,
+        "store": 32
+      },
+      "peak_bytes_per_thread": 544,
+      "cta_cycles": 21153,
+      "wall_seconds": 1.9922283890191466
+    }
+  },
+  {
+    "name": "moe_routed",
+    "kernel": "moe_forward_tilelang_routed_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "blocked",
+      "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "wall_seconds": 0.025977693032473326
+    },
+    "after": {
+      "status": "blocked",
+      "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "wall_seconds": 0.02033350197598338
+    }
+  },
+  {
+    "name": "moe_routed",
+    "kernel": "moe_forward_tilelang_routed_kernel_1",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "blocked",
+      "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "wall_seconds": 0.02008453500457108
+    },
+    "after": {
+      "status": "blocked",
+      "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "wall_seconds": 0.019548558862879872
+    }
+  },
+  {
+    "name": "mha_inference_ppu",
+    "kernel": "flashattn_mha_inference_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        1,
+        32,
+        4
+      ],
+      "nodes": 22002,
+      "ops": {
+        "vector_load": 576,
+        "shared_store": 832,
+        "clear": 644,
+        "mul": 4232,
+        "commit": 64,
+        "wait": 64,
+        "sync": 30,
+        "tsm_fragment_load": 2560,
+        "mma_fp16": 4096,
+        "move": 32,
+        "fill": 256,
+        "max": 2464,
+        "shuffle_xor": 512,
+        "sub": 1056,
+        "exp2": 1056,
+        "add": 2340,
+        "cast": 784,
+        "div": 256,
+        "log2": 4,
+        "store": 80,
+        "shared_load": 64
+      },
+      "peak_bytes_per_thread": 896,
+      "cta_cycles": 99577,
+      "wall_seconds": 5.748367591062561
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        1,
+        32,
+        4
+      ],
+      "nodes": 22002,
+      "ops": {
+        "vector_load": 576,
+        "shared_store": 832,
+        "clear": 644,
+        "mul": 4232,
+        "commit": 64,
+        "wait": 64,
+        "sync": 30,
+        "tsm_fragment_load": 2560,
+        "mma_fp16": 4096,
+        "move": 32,
+        "fill": 256,
+        "max": 2464,
+        "shuffle_xor": 512,
+        "sub": 1056,
+        "exp2": 1056,
+        "add": 2340,
+        "cast": 784,
+        "div": 256,
+        "log2": 4,
+        "store": 80,
+        "shared_load": 64
+      },
+      "peak_bytes_per_thread": 896,
+      "cta_cycles": 99577,
+      "wall_seconds": 6.809342875843868
+    }
+  },
+  {
+    "name": "mha_inference_ppu",
+    "kernel": "flashattn_mha_inference_kernel_1",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "blocked",
+      "error": "uninitialized local operand in ('local', 3799) [0,4)",
+      "wall_seconds": 0.05230106203816831
+    },
+    "after": {
+      "status": "blocked",
+      "error": "uninitialized local operand in ('local', 3799) [0,4)",
+      "wall_seconds": 0.03900151094421744
+    }
+  },
+  {
+    "name": "mha_fwd_bshd",
+    "kernel": "main_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        2,
+        32,
+        1
+      ],
+      "nodes": 10456,
+      "ops": {
+        "vector_load": 320,
+        "shared_store": 576,
+        "clear": 388,
+        "mul": 1572,
+        "commit": 16,
+        "wait": 16,
+        "sync": 8,
+        "tsm_fragment_load": 1152,
+        "mma_fp16": 2048,
+        "move": 8,
+        "fill": 64,
+        "max": 1128,
+        "shuffle_xor": 128,
+        "sub": 520,
+        "exp2": 520,
+        "add": 1096,
+        "cast": 512,
+        "div": 256,
+        "shared_load": 64,
+        "store": 64
+      },
+      "peak_bytes_per_thread": 1216,
+      "cta_cycles": 55710,
+      "wall_seconds": 3.543464910937473
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        2,
+        32,
+        1
+      ],
+      "nodes": 10456,
+      "ops": {
+        "vector_load": 320,
+        "shared_store": 576,
+        "clear": 388,
+        "mul": 1572,
+        "commit": 16,
+        "wait": 16,
+        "sync": 8,
+        "tsm_fragment_load": 1152,
+        "mma_fp16": 2048,
+        "move": 8,
+        "fill": 64,
+        "max": 1128,
+        "shuffle_xor": 128,
+        "sub": 520,
+        "exp2": 520,
+        "add": 1096,
+        "cast": 512,
+        "div": 256,
+        "shared_load": 64,
+        "store": 64
+      },
+      "peak_bytes_per_thread": 1216,
+      "cta_cycles": 55710,
+      "wall_seconds": 3.5283510929439217
+    }
+  },
+  {
+    "name": "gemm_splitk",
+    "kernel": "matmul_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        32,
+        32,
+        4
+      ],
+      "nodes": 8896,
+      "ops": {
+        "clear": 128,
+        "sync": 64,
+        "vector_load": 1024,
+        "shared_store": 1024,
+        "tsm_fragment_load": 2048,
+        "mma_fp16": 4096,
+        "atomic_add": 512
+      },
+      "peak_bytes_per_thread": 640,
+      "cta_cycles": 131716,
+      "wall_seconds": 4.371300497092307
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        32,
+        32,
+        4
+      ],
+      "nodes": 8896,
+      "ops": {
+        "clear": 128,
+        "sync": 64,
+        "vector_load": 1024,
+        "shared_store": 1024,
+        "tsm_fragment_load": 2048,
+        "mma_fp16": 4096,
+        "atomic_add": 512
+      },
+      "peak_bytes_per_thread": 640,
+      "cta_cycles": 131716,
+      "wall_seconds": 4.4122315919958055
+    }
+  },
+  {
+    "name": "gemm_splitk_vec",
+    "kernel": "matmul_kernel",
+    "scope": "complete CTA 0, original shape and tiling",
+    "before": {
+      "status": "passed",
+      "grid": [
+        32,
+        32,
+        4
+      ],
+      "nodes": 8896,
+      "ops": {
+        "clear": 128,
+        "sync": 64,
+        "vector_load": 1024,
+        "shared_store": 1024,
+        "tsm_fragment_load": 2048,
+        "mma_fp16": 4096,
+        "atomic_add": 512
+      },
+      "peak_bytes_per_thread": 640,
+      "cta_cycles": 131716,
+      "wall_seconds": 5.116080027073622
+    },
+    "after": {
+      "status": "passed",
+      "grid": [
+        32,
+        32,
+        4
+      ],
+      "nodes": 8896,
+      "ops": {
+        "clear": 128,
+        "sync": 64,
+        "vector_load": 1024,
+        "shared_store": 1024,
+        "tsm_fragment_load": 2048,
+        "mma_fp16": 4096,
+        "atomic_add": 512
+      },
+      "peak_bytes_per_thread": 640,
+      "cta_cycles": 131716,
+      "wall_seconds": 4.674995485926047
+    }
+  }
+]

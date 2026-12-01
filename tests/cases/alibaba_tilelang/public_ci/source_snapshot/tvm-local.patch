@@ -1,0 +1,118 @@
+diff --git a/3rdparty/tvm-ffi b/3rdparty/tvm-ffi
+--- a/3rdparty/tvm-ffi
++++ b/3rdparty/tvm-ffi
+@@ -1 +1 @@
+-Subproject commit 3c35034fd1026011736e19a4e0e1ed0f22058c42
++Subproject commit 3c35034fd1026011736e19a4e0e1ed0f22058c42-dirty
+diff --git a/cmake/utils/Linker.cmake b/cmake/utils/Linker.cmake
+index dfc1891..9dae0f5 100644
+--- a/cmake/utils/Linker.cmake
++++ b/cmake/utils/Linker.cmake
+@@ -57,7 +57,7 @@ function(find_and_set_linker use_alternative_linker)
+       return()
+     endif()
+   elseif(LLD_BIN)
+-    add_to_linker_flags("-fuse-ld=lld")
++    add_to_linker_flags("-fuse-ld=gold")
+   elseif(${use_alternative_linker} MATCHES ${IS_TRUE_PATTERN})
+     message(FATAL_ERROR "Could not find 'mold' or 'lld' executable but USE_ALTERNATIVE_LINKER was set to ON")
+   endif()
+diff --git a/include/tvm/runtime/device_api.h b/include/tvm/runtime/device_api.h
+index be5d4e8..ee675b0 100644
+--- a/include/tvm/runtime/device_api.h
++++ b/include/tvm/runtime/device_api.h
+@@ -345,6 +345,8 @@ inline const char* DLDeviceType2Str(int type) {
+       return "webgpu";
+     case kDLHexagon:
+       return "hexagon";
++    case kDLPPU:
++      return "ppu";
+     default:
+       TVM_FFI_THROW(InternalError) << "unknown type = " << type;
+   }
+diff --git a/src/arith/ir_mutator_with_analyzer.cc b/src/arith/ir_mutator_with_analyzer.cc
+index 7c64cc8..b316e50 100644
+--- a/src/arith/ir_mutator_with_analyzer.cc
++++ b/src/arith/ir_mutator_with_analyzer.cc
+@@ -83,8 +83,28 @@ Stmt IRMutatorWithAnalyzer::VisitStmt_(const ForNode* op) {
+     Range dom = Range::FromMinExtent(op->min, op->extent);
+     analyzer_->Bind(op->loop_var, dom);
+     iter_vars_.Set(op->loop_var, dom);
+-    constraint_scope_.Current().Emplace(analyzer_, op->extent > 0);
+-    return StmtExprMutator::VisitStmt_(op);
++
++    PrimExpr min = this->VisitExpr(op->min);
++    PrimExpr extent = this->VisitExpr(op->extent);
++    ffi::Optional<PrimExpr> step{std::nullopt};
++    if (op->step.has_value()) {
++      step = this->VisitExpr(*op->step);
++    }
++    Stmt body = constraint_scope_.WithNewScope([&]() -> Stmt {
++      constraint_scope_.Current().Emplace(analyzer_, extent > 0);
++      return this->VisitStmt(op->body);
++    });
++    if (min.same_as(op->min) && extent.same_as(op->extent) && body.same_as(op->body) &&
++        step.same_as(op->step)) {
++      return ffi::GetRef<Stmt>(op);
++    } else {
++      auto n = this->CopyOnWrite(op);
++      n->min = std::move(min);
++      n->extent = std::move(extent);
++      n->step = std::move(step);
++      n->body = std::move(body);
++      return Stmt(n);
++    }
+   });
+ }
+ 
+diff --git a/src/arith/ir_visitor_with_analyzer.cc b/src/arith/ir_visitor_with_analyzer.cc
+index 1df367a..35b50e1 100644
+--- a/src/arith/ir_visitor_with_analyzer.cc
++++ b/src/arith/ir_visitor_with_analyzer.cc
+@@ -35,8 +35,15 @@ using namespace tirx;
+ void IRVisitorWithAnalyzer::VisitStmt_(const ForNode* op) {
+   constraint_scope_.WithNewScope([&]() {
+     analyzer_.Bind(op->loop_var, Range::FromMinExtent(op->min, op->extent));
+-    constraint_scope_.Current().Emplace(&analyzer_, op->extent > 0);
+-    StmtExprVisitor::VisitStmt_(op);
++    this->VisitExpr(op->min);
++    this->VisitExpr(op->extent);
++    if (op->step.has_value()) {
++      this->VisitExpr(*op->step);
++    }
++    constraint_scope_.WithNewScope([&]() {
++      constraint_scope_.Current().Emplace(&analyzer_, op->extent > 0);
++      this->VisitStmt(op->body);
++    });
+   });
+ }
+ 
+diff --git a/src/arith/iter_affine_map.cc b/src/arith/iter_affine_map.cc
+index e4fb36e..9a97ded 100644
+--- a/src/arith/iter_affine_map.cc
++++ b/src/arith/iter_affine_map.cc
+@@ -1894,6 +1894,12 @@ PrimExpr IterMapRewriter::SplitFloorDivConst(IterSplitExpr lhs, PrimExpr base, P
+   // We handle scale!=1 in above code, hence we only consider floordiv(x, rhs) below
+   // where x=floormod(floordiv(iter, lower_factor), extent) + base
+ 
++  if (analyzer_->CanProveLess(rhs, 1)) {
++    ErrorLogger(this) << "Cannot represent as IterMap: the divisor " << rhs
++                      << " of FloorDiv is not positive.";
++    return PrimExpr();
++  }
++
+   auto pair = PadDividendToDivisor(lhs, base, rhs);
+   IterSplitExpr padded = pair.first;
+   PrimExpr left_pad = pair.second;
+@@ -2009,6 +2015,11 @@ PrimExpr IterMapRewriter::SplitFloorModConst(IterSplitExpr lhs, PrimExpr base, P
+ 
+   // We handle scale!=1 in above code, hence we only consider floormod(x, rhs) below
+   // where x=floormod(floordiv(iter, lower_factor), extent) + base
++  if (analyzer_->CanProveLess(rhs, 1)) {
++    ErrorLogger(this) << "Cannot represent as IterMap: the divisor " << rhs
++                      << " of FloorMod is not positive.";
++    return PrimExpr();
++  }
+   PrimExpr source_upper_bound = lhs->source->extent;
+   auto origin_it = padded_origin_map_.find(lhs->source);
+   if (origin_it != padded_origin_map_.end()) {

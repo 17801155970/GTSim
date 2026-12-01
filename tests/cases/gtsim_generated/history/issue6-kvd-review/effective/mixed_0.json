@@ -1,0 +1,96 @@
+{
+  "name": "mixed_0",
+  "nodes": 120,
+  "hbm_read": 1286,
+  "expected": [
+    {
+      "request": 8191,
+      "downstream_read": 2015,
+      "downstream_write": 2785,
+      "read_request_bytes": 5406,
+      "read_hit_bytes": 3391,
+      "hit": 5109
+    },
+    {
+      "request": 4800,
+      "downstream_read": 2015,
+      "downstream_write": 2785,
+      "read_request_bytes": 2015,
+      "read_hit_bytes": 0,
+      "hit": 1718
+    },
+    {
+      "request": 4800,
+      "downstream_read": 1286,
+      "downstream_write": 0,
+      "read_request_bytes": 2015,
+      "read_hit_bytes": 729,
+      "hit": 2750
+    }
+  ],
+  "actual": [
+    {
+      "request": 8191,
+      "hit": 5109,
+      "downstream": 4800,
+      "downstream_read": 2015,
+      "downstream_write": 2785,
+      "read_requests": 129,
+      "read_hits": 63,
+      "read_misses": 66,
+      "read_merged_misses": 0,
+      "read_request_bytes": 5406,
+      "read_hit_bytes": 3391,
+      "read_miss_bytes": 2015,
+      "downstream_demand_read": 2015,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 2785,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 21338,
+      "last_downstream_writeback_cycle": null
+    },
+    {
+      "request": 4800,
+      "hit": 1718,
+      "downstream": 4800,
+      "downstream_read": 2015,
+      "downstream_write": 2785,
+      "read_requests": 66,
+      "read_hits": 0,
+      "read_misses": 66,
+      "read_merged_misses": 0,
+      "read_request_bytes": 2015,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 2015,
+      "downstream_demand_read": 2015,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 2785,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 21308,
+      "last_downstream_writeback_cycle": null
+    },
+    {
+      "request": 4800,
+      "hit": 2750,
+      "downstream": 1286,
+      "downstream_read": 1286,
+      "downstream_write": 0,
+      "read_requests": 66,
+      "read_hits": 26,
+      "read_misses": 40,
+      "read_merged_misses": 0,
+      "read_request_bytes": 2015,
+      "read_hit_bytes": 729,
+      "read_miss_bytes": 1286,
+      "downstream_demand_read": 1286,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    }
+  ]
+}

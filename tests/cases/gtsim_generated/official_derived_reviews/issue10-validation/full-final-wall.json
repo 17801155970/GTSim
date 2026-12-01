@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "final",
+    "returncode": 0,
+    "seconds": 44.17798730917275,
+    "command": [
+      "/usr/bin/python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.json.gz",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.inputs.json",
+      "--sim",
+      "/mnt/e/ppu/bm-gtsim-review-20261127/kvd-effective-validation/build/gtsim_ir",
+      "--jobs",
+      "4",
+      "--report",
+      "/mnt/e/ppu/issue10-validation/mha-final.json",
+      "--timeline",
+      "/mnt/e/ppu/issue10-validation/mha-final.tsv",
+      "--timeline-blocks",
+      "0,1,63",
+      "--residency",
+      "/mnt/e/ppu/issue10-validation/mha-final.residency.tsv",
+      "--fabric-trace",
+      "/mnt/e/ppu/issue10-validation/mha-final.fabric.tsv",
+      "--cache-dir",
+      "/mnt/e/ppu/issue10-validation/final-cache",
+      "--stats",
+      "--dag",
+      "/mnt/e/ppu/issue10-validation/mha-final.dag"
+    ]
+  },
+  {
+    "mode": "final-cached",
+    "returncode": 0,
+    "seconds": 15.09521517297253,
+    "command": [
+      "/usr/bin/python3",
+      "/mnt/e/ppu/GTSim-ppu/scripts/gtsim_tilelang.py",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.json.gz",
+      "--inputs",
+      "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.inputs.json",
+      "--sim",
+      "/mnt/e/ppu/bm-gtsim-review-20261127/kvd-effective-validation/build/gtsim_ir",
+      "--jobs",
+      "4",
+      "--report",
+      "/mnt/e/ppu/issue10-validation/mha-final-cached.json",
+      "--timeline",
+      "/mnt/e/ppu/issue10-validation/mha-final-cached.tsv",
+      "--timeline-blocks",
+      "0,1,63",
+      "--residency",
+      "/mnt/e/ppu/issue10-validation/mha-final-cached.residency.tsv",
+      "--fabric-trace",
+      "/mnt/e/ppu/issue10-validation/mha-final-cached.fabric.tsv",
+      "--cache-dir",
+      "/mnt/e/ppu/issue10-validation/final-cache",
+      "--stats"
+    ]
+  }
+]

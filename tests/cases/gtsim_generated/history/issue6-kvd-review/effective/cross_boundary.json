@@ -1,0 +1,96 @@
+{
+  "name": "cross_boundary",
+  "nodes": 3,
+  "hbm_read": 32,
+  "expected": [
+    {
+      "request": 128,
+      "downstream_read": 64,
+      "downstream_write": 32,
+      "read_request_bytes": 96,
+      "read_hit_bytes": 32,
+      "hit": 32
+    },
+    {
+      "request": 96,
+      "downstream_read": 64,
+      "downstream_write": 32,
+      "read_request_bytes": 64,
+      "read_hit_bytes": 0,
+      "hit": 0
+    },
+    {
+      "request": 96,
+      "downstream_read": 32,
+      "downstream_write": 0,
+      "read_request_bytes": 64,
+      "read_hit_bytes": 32,
+      "hit": 32
+    }
+  ],
+  "actual": [
+    {
+      "request": 128,
+      "hit": 32,
+      "downstream": 96,
+      "downstream_read": 64,
+      "downstream_write": 32,
+      "read_requests": 4,
+      "read_hits": 2,
+      "read_misses": 2,
+      "read_merged_misses": 0,
+      "read_request_bytes": 96,
+      "read_hit_bytes": 32,
+      "read_miss_bytes": 64,
+      "downstream_demand_read": 64,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 32,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 139,
+      "last_downstream_writeback_cycle": null
+    },
+    {
+      "request": 96,
+      "hit": 0,
+      "downstream": 96,
+      "downstream_read": 64,
+      "downstream_write": 32,
+      "read_requests": 2,
+      "read_hits": 0,
+      "read_misses": 2,
+      "read_merged_misses": 0,
+      "read_request_bytes": 64,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 64,
+      "downstream_demand_read": 64,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 32,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 109,
+      "last_downstream_writeback_cycle": null
+    },
+    {
+      "request": 96,
+      "hit": 32,
+      "downstream": 32,
+      "downstream_read": 32,
+      "downstream_write": 0,
+      "read_requests": 2,
+      "read_hits": 0,
+      "read_misses": 2,
+      "read_merged_misses": 0,
+      "read_request_bytes": 64,
+      "read_hit_bytes": 32,
+      "read_miss_bytes": 32,
+      "downstream_demand_read": 32,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    }
+  ]
+}

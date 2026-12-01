@@ -1,0 +1,9 @@
+limit=96 done=0 cycle=1
+limit=96 done=1 cycle=3
+limit=96 done=2 cycle=5
+ACK bytes=16 pending_before=64 pending_after=48
+ACK bytes=64 pending_before=80 pending_after=16
+ACK bytes=16 pending_before=48 pending_after=32
+ACK bytes=16 pending_before=32 pending_after=16
+ACK bytes=32 pending_before=16 pending_after=-16
+RESULT limit=96 done=3 outstanding=1 wb_current=0 wb_sent=160 wb_done=160

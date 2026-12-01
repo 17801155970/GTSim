@@ -1,0 +1,29 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "kernel": "mhc_pre_big_fuse_tilelang_kernel",
+  "target": "ppu_15",
+  "grid": [
+    2048,
+    1,
+    1
+  ],
+  "threads_per_block": 96,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/mhc_pre_fuse.json.gz",
+  "tir_sha256": "3ca358a42e0459aeaeb242d637e1049bf7e3b16251d21b25a4bb8291023b8cb8",
+  "inputs": {
+    "num_tokens": 2048
+  },
+  "inputs_sha256": "28026fc22890b7368adaaf8c012afbc1b90d70ca5facbe0f6f8903b7dc3e827f",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "unsupported value call tirx.rsqrt (float32) at IR#527"
+}

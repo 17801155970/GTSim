@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "built",
+  "key": "661cc2398ca6f9d407f004e90f2f63fe9bf793cefe78a3b9e9fd7f51811b00d5",
+  "identity": {
+    "tir_sha256": "92714c7671fe36ab8f3c74f3b0b25713674fb43664bf1b9e206e0cd0afcc5c38",
+    "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "inputs": {},
+    "kernel": "main_kernel",
+    "target": "ppu_15",
+    "dsl_version": 6,
+    "modules": {
+      "gtsim_tilelang.py": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+      "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+      "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+      "gtsim_cache.py": "954b8b816eb72eb84ae3b4bf8823ca52b6a724320ecba835a6cc3d196a9b11bf",
+      "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+    },
+    "register_policy": "auto",
+    "register_override": null,
+    "backend_report": null,
+    "compile_metadata": null
+  },
+  "dag": {
+    "sha256": "c9abe0ab1568d0b19e999b3b73562ccc5013f13f86a3222550a41d67cccc9c8d",
+    "bytes": 201063443
+  },
+  "build": {
+    "nodes": {
+      "vector_load": 10240,
+      "shared_store": 18432,
+      "clear": 20992,
+      "mul": 86528,
+      "commit": 2048,
+      "wait": 2048,
+      "sync": 384,
+      "tsm_fragment_load": 69632,
+      "mma_fp16": 65536,
+      "move": 1024,
+      "fill": 4096,
+      "max": 72704,
+      "shuffle_xor": 8192,
+      "sub": 33792,
+      "exp2": 33792,
+      "add": 70656,
+      "cast": 24576,
+      "div": 8192,
+      "shared_load": 2048,
+      "store": 2048
+    },
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "threads_per_block": 256,
+    "register_peak_bytes_per_thread": 544,
+    "parameter_dtypes": {
+      "K": "float16",
+      "Output": "float16",
+      "Q": "float16",
+      "V": "float16"
+    },
+    "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/mha_fwd_bhsd.json.gz",
+    "compile_metadata": null
+  },
+  "metadata_sha256": "c06eb5681197632bdaab8066e195ba3c95001abb32d9d87a83500d60ae05a33c"
+}

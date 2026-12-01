@@ -1,0 +1,13 @@
+{
+  "benchmark": "example_mha_fwd_bhsd",
+  "measured_us": 10.892614785992036,
+  "build_log": "E:\\ppu\\issue9-review\\build.log",
+  "tests": "42/42",
+  "bind_direct_cycles": 597,
+  "bind_extra_move_cycles": 603,
+  "independently_replayed": true,
+  "simulated_cycles": 31858,
+  "simulated_us": 24.506153846153847,
+  "error_percent": 124.97953271668894,
+  "completed_nodes": 536960
+}

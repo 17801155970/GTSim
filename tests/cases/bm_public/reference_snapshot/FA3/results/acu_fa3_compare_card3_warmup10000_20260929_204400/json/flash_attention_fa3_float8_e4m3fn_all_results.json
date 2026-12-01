@@ -1,0 +1,162 @@
+[
+  {
+    "shape": [
+      2,
+      4,
+      2560,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 388.8487243652344,
+    "total_time_ms": 388.8487243652344,
+    "iterations": 1,
+    "tflops": 0.06903338989685519,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      8,
+      2560,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 246.4865264892578,
+    "total_time_ms": 246.4865264892578,
+    "iterations": 1,
+    "tflops": 0.10890471776423802,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      2,
+      2,
+      3584,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 249.09767150878906,
+    "total_time_ms": 249.09767150878906,
+    "iterations": 1,
+    "tflops": 0.10560787071456751,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      4,
+      4,
+      8192,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 341.43896484375,
+    "total_time_ms": 341.43896484375,
+    "iterations": 1,
+    "tflops": 1.6101144582006928,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      16,
+      8192,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 340.8256530761719,
+    "total_time_ms": 340.8256530761719,
+    "iterations": 1,
+    "tflops": 1.6130118402945857,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      1,
+      1024,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 241.84759521484375,
+    "total_time_ms": 241.84759521484375,
+    "iterations": 1,
+    "tflops": 0.0022198728563874045,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      4,
+      1024,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 245.75396728515625,
+    "total_time_ms": 245.75396728515625,
+    "iterations": 1,
+    "tflops": 0.008738347835126526,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      2,
+      2048,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 246.42474365234375,
+    "total_time_ms": 246.42474365234375,
+    "iterations": 1,
+    "tflops": 0.017429123522024817,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      1,
+      32,
+      4096,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 295.0790100097656,
+    "total_time_ms": 295.0790100097656,
+    "iterations": 1,
+    "tflops": 0.9315400201962958,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  },
+  {
+    "shape": [
+      4,
+      4,
+      8192,
+      128
+    ],
+    "dtype": "float8_e4m3fn",
+    "status": "passed",
+    "avg_latency_ms": 343.00531005859375,
+    "total_time_ms": 343.00531005859375,
+    "iterations": 1,
+    "tflops": 1.6027618167021618,
+    "input_dtype": "torch.float8_e4m3fn",
+    "output_dtype": "torch.bfloat16"
+  }
+]

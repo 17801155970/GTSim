@@ -1,0 +1,14 @@
+{
+  "base_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "files": {
+    "memory.h": {
+      "before": "5f2c17262c51bb0c8799fdf2c89309e657dd83e5b5529f88691a4abe230ae34e",
+      "after": "e576a4f36a6e7c99a5d4568a8f82600097af5058b72e55a5078f33265a7be72f"
+    },
+    "shared_bandwidth.h": {
+      "before": "5ed4f69096db81506abb67004deafca06c5679c3c0bc03670cc6c67f7bb69886",
+      "after": "fd5ca717c237534111fe5904efd50325b06ea113a21f5f2c2b1221ff65c37884"
+    }
+  },
+  "formal_repository_modified": false
+}

@@ -1,0 +1,145 @@
+{
+  "act_fp4_qdq": {
+    "cycles": 1578,
+    "nodes": 1012,
+    "edges": {
+      "D": 1280,
+      "I": 960,
+      "R": 32
+    },
+    "violations": 0,
+    "dram_read": 16512,
+    "dram_write": 0
+  },
+  "act_fp8": {
+    "cycles": 1533,
+    "nodes": 884,
+    "edges": {
+      "D": 1112,
+      "I": 864,
+      "R": 32
+    },
+    "violations": 0,
+    "dram_read": 12416,
+    "dram_write": 0
+  },
+  "aiu_off": {
+    "cycles": 7412,
+    "nodes": 954,
+    "edges": {
+      "I": 888,
+      "D": 1744,
+      "R": 376
+    },
+    "violations": 0,
+    "dram_read": 53248,
+    "dram_write": 0
+  },
+  "aiu_on": {
+    "cycles": 3993,
+    "nodes": 810,
+    "edges": {
+      "I": 696,
+      "A": 72,
+      "D": 1488,
+      "R": 376
+    },
+    "violations": 0,
+    "dram_read": 53248,
+    "dram_write": 0
+  },
+  "gemm_fp4": {
+    "cycles": 8260,
+    "nodes": 2310,
+    "edges": {
+      "I": 2220,
+      "D": 4333,
+      "R": 1084
+    },
+    "violations": 0,
+    "dram_read": 21120,
+    "dram_write": 0
+  },
+  "gemm_fp8": {
+    "cycles": 5600,
+    "nodes": 1560,
+    "edges": {
+      "I": 1516,
+      "D": 3086,
+      "R": 772
+    },
+    "violations": 0,
+    "dram_read": 28928,
+    "dram_write": 0
+  },
+  "mhc_dynamic": {
+    "cycles": 4134,
+    "nodes": 692,
+    "edges": {
+      "D": 1101,
+      "I": 689,
+      "R": 326
+    },
+    "violations": 0,
+    "dram_read": 768,
+    "dram_write": 0
+  },
+  "mhc_sinkhorn": {
+    "cycles": 4134,
+    "nodes": 692,
+    "edges": {
+      "D": 1101,
+      "I": 689,
+      "R": 326
+    },
+    "violations": 0,
+    "dram_read": 768,
+    "dram_write": 0
+  },
+  "official_bf16_off": {
+    "cycles": 7412,
+    "nodes": 954,
+    "edges": {
+      "I": 888,
+      "D": 1744,
+      "R": 376
+    },
+    "violations": 0,
+    "dram_read": 53248,
+    "dram_write": 0
+  },
+  "official_bf16_on": {
+    "cycles": 3993,
+    "nodes": 810,
+    "edges": {
+      "I": 696,
+      "A": 72,
+      "D": 1488,
+      "R": 376
+    },
+    "violations": 0,
+    "dram_read": 53248,
+    "dram_write": 0
+  },
+  "official_fp16_default": {
+    "error": "expected bfloat16 intrinsic pointer"
+  },
+  "official_mha": {
+    "error": "expected AIU loads with explicit commit/wait"
+  },
+  "official_mha_causal": {
+    "error": "expected AIU loads with explicit commit/wait"
+  },
+  "sparse_window": {
+    "cycles": 140780,
+    "nodes": 26938,
+    "edges": {
+      "I": 26896,
+      "D": 57696,
+      "R": 10176
+    },
+    "violations": 0,
+    "dram_read": 190208,
+    "dram_write": 0
+  }
+}

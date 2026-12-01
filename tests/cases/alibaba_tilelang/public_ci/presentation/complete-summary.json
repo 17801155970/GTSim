@@ -1,0 +1,262 @@
+[
+  {
+    "benchmark": "example_mhc_post",
+    "name": "mHC post",
+    "shape": "n=4096, h=2560, hc=4",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "measured_us": 87.98673516949147,
+    "simulated_us": 124.03307692307692,
+    "error_percent": 40.967927363310295,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/deepseek_mhc/regression_example_mhc.py",
+    "kernels": [
+      {
+        "key": "mhc_post",
+        "label": "mHC post",
+        "status": "完整子核",
+        "simulated_us": 124.03307692307692,
+        "trace_key": "mhc_post",
+        "report_sha256": "41ae8d57986d2a79e81c734a16cdb4ab1f658408dc96778dd80202fb1112e8ce",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_mhc_pre",
+    "name": "mHC pre",
+    "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "measured_us": 518.538955128204,
+    "simulated_us": 541.7284615384615,
+    "error_percent": 4.472085690172323,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真；多 kernel 按执行顺序累加，每个 kernel 冷启动。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/deepseek_mhc/regression_example_mhc.py",
+    "kernels": [
+      {
+        "key": "mhc_pre_gemm",
+        "label": "1. GEMM + sqrsum",
+        "status": "完整子核",
+        "simulated_us": 393.1469230769231,
+        "trace_key": "mhc_pre_gemm",
+        "report_sha256": "7aeac7e97d352465714d14009e6cd28bbe2d354b0ae1ac450ef566cbb9167606",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      },
+      {
+        "key": "mhc_pre_fuse",
+        "label": "2. fuse",
+        "status": "完整子核",
+        "simulated_us": 148.58153846153846,
+        "trace_key": "mhc_pre_fuse",
+        "report_sha256": "be87911b630f930f871fde636e0e67f2a9fc5b548f0c2699d52daab51271fe9a",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_mha_fwd_bhsd",
+    "name": "MHA BHSD",
+    "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 10.892614785992036,
+    "simulated_us": 22.803076923076922,
+    "error_percent": 109.34438030803962,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/flash_attention/regression_example_flash_attention.py",
+    "kernels": [
+      {
+        "key": "mha_bhsd",
+        "label": "MHA BHSD",
+        "status": "完整子核",
+        "simulated_us": 22.803076923076922,
+        "trace_key": "mha_bhsd",
+        "report_sha256": "c53f69a81fb370fe5bc22d63089fa010054cd856e2e3eeea85d02553c06ee52b",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_mha_fwd_bshd",
+    "name": "MHA BSHD",
+    "shape": "B=1, H=32, S=256, D=128, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 41.617348314607106,
+    "simulated_us": 51.98076923076923,
+    "error_percent": 24.901684840224945,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/flash_attention/regression_example_flash_attention.py",
+    "kernels": [
+      {
+        "key": "mha_bshd",
+        "label": "MHA BSHD",
+        "status": "完整子核",
+        "simulated_us": 51.98076923076923,
+        "trace_key": "mha_bshd",
+        "report_sha256": "e883b02af1664cea27dcabda1369c3ea3e49ed3058f0644596fac9285da5f8e4",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_mha_inference",
+    "name": "MHA inference PPU",
+    "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+    "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "measured_us": 208.92875502007973,
+    "simulated_us": null,
+    "error_percent": null,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "部分完成",
+    "note": "combine 被未初始化读取阻断：官方源代码对 lse_max_local 执行 reduce_max(clear=False)，没有先初始化该累加器。只展示已完成主核；不与实测两核总时间计算误差。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "kernels": [
+      {
+        "key": "mha_inference_main",
+        "label": "1. split attention",
+        "status": "完整子核",
+        "simulated_us": 179.11,
+        "trace_key": "mha_inference_main",
+        "report_sha256": "a8088a6addac1ce47dc76d8e98e07ea39d9ed801982c3d74c5f294c57f1a2f2b",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      },
+      {
+        "key": "mha_inference_combine",
+        "label": "2. combine",
+        "status": "阻断",
+        "simulated_us": null,
+        "trace_key": null,
+        "error": "uninitialized local operand in ('local', 3799) [0,4)"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_fusedmoe_tilelang",
+    "name": "routed MoE",
+    "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+    "source": "examples/fusedmoe/regression_example_fusedmoe.py",
+    "measured_us": 175.63316285311902,
+    "simulated_us": null,
+    "error_percent": null,
+    "simulator_commits": [],
+    "simulator_labels": [],
+    "status": "缺少完整结果",
+    "note": "缺少实测路由数组 group_sizes、group_offset、group_padded_offsets、group_idx_for_bx，无法复现相同访存和任务划分。未用人工路由替代。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/fusedmoe/regression_example_fusedmoe.py",
+    "kernels": [
+      {
+        "key": "moe_part0",
+        "label": "1. routed projection",
+        "status": "阻断",
+        "simulated_us": null,
+        "trace_key": null,
+        "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs"
+      },
+      {
+        "key": "moe_part1",
+        "label": "2. routed output",
+        "status": "阻断",
+        "simulated_us": null,
+        "trace_key": null,
+        "error": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_tilelang_gemm_splitk",
+    "name": "split-K GEMM",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "measured_us": 1314.4883043478249,
+    "simulated_us": 1545.1923076923076,
+    "error_percent": 17.55086010133389,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。 两种实现导出的完整 DAG 已通过哈希核对，字节一致；共用这次完整 grid 的仿真结果与 CTA 0 流水，实测耗时分别保留。vector atomic 用例未另跑一次仿真。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "kernels": [
+      {
+        "key": "gemm_splitk",
+        "label": "split-K GEMM",
+        "status": "完整子核",
+        "simulated_us": 1545.1923076923076,
+        "trace_key": "gemm_splitk",
+        "report_sha256": "ef35b8ad167e4b18edef290dd49b1767212e38fdcb7573af9ce31d5fdb8e3ddf",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  },
+  {
+    "benchmark": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+    "name": "split-K GEMM vector atomic",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "measured_us": 1310.4007681159424,
+    "simulated_us": 1545.1923076923076,
+    "error_percent": 17.917536778762887,
+    "simulator_commits": [
+      "e2b6a3a102d91629fae4215011dd17058785e79b"
+    ],
+    "simulator_labels": [
+      "e2b6a3a + LLC 100万（隔离加速实验）"
+    ],
+    "status": "完整仿真",
+    "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。 两种实现导出的完整 DAG 已通过哈希核对，字节一致；共用这次完整 grid 的仿真结果与 CTA 0 流水，实测耗时分别保留。vector atomic 用例未另跑一次仿真。",
+    "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "kernels": [
+      {
+        "key": "gemm_splitk_vec",
+        "label": "split-K GEMM vector atomic",
+        "status": "完整子核",
+        "simulated_us": 1545.1923076923076,
+        "trace_key": "gemm_splitk_vec",
+        "report_sha256": "b8d1cfdec717661e715e8cf19b77629230c2cb001b57c20352d48fe0bd49f5aa",
+        "simulator_commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+        "simulator_label": "e2b6a3a + LLC 100万（隔离加速实验）"
+      }
+    ]
+  }
+]

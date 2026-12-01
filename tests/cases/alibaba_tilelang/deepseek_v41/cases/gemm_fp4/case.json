@@ -1,0 +1,20 @@
+{
+  "id": "gemm_fp4",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "(M,N,K) = (32,128,128)",
+  "measured_us": null,
+  "simulated_us": 30.41923076923077,
+  "note": "历史小 shape 仿真样例；不等于公开 CI 的实测 shape。来源与改动见 snapshot.json 的 source_files / fixture_provenance。",
+  "kernels": [
+    {
+      "name": "gemm_fp4",
+      "kernel": "fp4_gemm_kernel__kernel",
+      "status": "passed",
+      "tir": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.tir.json.gz",
+      "inputs": {},
+      "report": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.run.json",
+      "profile_root": "alibaba_tilelang/deepseek_v41/cases/gemm_fp4/profiles"
+    }
+  ]
+}

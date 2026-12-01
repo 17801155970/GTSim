@@ -1,0 +1,287 @@
+--- e2b6a3a/include/memory.h
++++ experimental/include/memory.h
+@@ -16,6 +16,7 @@
+ #include <memory>
+ #include <limits>
+ #include <optional>
++#include <set>
+ #include <tuple>
+ #include <unordered_map>
+ #include <unordered_set>
+@@ -820,9 +821,17 @@
+     int endpoint = -1;
+     int source_cus_per_endpoint = 1;
+     std::unique_ptr<SharedBandwidth> fabric;
++    SharedBandwidth::Gate fabric_receive_gate, fabric_write_gate;
++    SharedBandwidth::Gate receive_gate() {
++        if (!fabric_receive_gate) fabric_receive_gate = std::make_shared<const SharedBandwidth::Ready>(
++            [this](int) { return can_receive_data(); });
++        return fabric_receive_gate;
++    }
+     void configure_fabric(int endpoints, int read_cap, int write_cap, int latency) {
+         fabric = std::make_unique<SharedBandwidth>(endpoints, l2_bandwidth_bytes_per_cycle,
+             read_cap, write_cap, l2_write_bandwidth_bytes_per_cycle, latency);
++        fabric_write_gate = std::make_shared<const SharedBandwidth::Ready>(
++            [this](int) { return can_receive_data() && fabric_ready_writes.empty(); });
+     }
+     bool busy() const {
+         return outstanding_requests || writeback_bytes || !unsent.empty() || !deferred_fills.empty() ||
+@@ -921,11 +930,12 @@
+                 if (fabric) {
+                     auto tx = fabric_transactions.at(node_id);
+                     if (tx.is_write) retire_fabric_transaction(node_id);
+-                    else fabric->enqueue(tx.endpoint, false, tx.bytes,
+-                        [this, original=tx.node_id](int) {
+-                            auto target = fills.find(original);
+-                            return target == fills.end() || target->second.cache->can_receive_data();
+-                        }, [this,node_id](int) { retire_fabric_transaction(node_id); });
++                    else {
++                        auto target = fills.find(tx.node_id);
++                        auto gate = target == fills.end() ? SharedBandwidth::Gate{} : target->second.cache->receive_gate();
++                        fabric->enqueue_gated(tx.endpoint, false, tx.bytes, std::move(gate),
++                            [this,node_id](int) { retire_fabric_transaction(node_id); });
++                    }
+                 } else {
+                     completed.push_back(node_id);
+                     --outstanding_requests;
+@@ -944,8 +954,7 @@
+             }
+             while (!l2_queue_write.empty()) {
+                 auto tx = std::move(l2_queue_write.front()); l2_queue_write.pop_front();
+-                fabric->enqueue(tx.endpoint, true, tx.bytes,
+-                    [this](int) { return can_receive_data() && fabric_ready_writes.empty(); },
++                fabric->enqueue_gated(tx.endpoint, true, tx.bytes, fabric_write_gate,
+                     [this,tx](int cycle) {
+                         if (can_service_write(tx,cycle)) service(tx,cycle,!bypass_cache && max_lines > 0);
+                         else fabric_ready_writes.push_back(tx);
+@@ -1058,36 +1067,64 @@
+     // Atomic requests hold only overlapping byte ranges from the read admission
+     // through the write acknowledgement. Other addresses may progress in parallel.
+     // Both phases use the normal LLC/fabric/DRAM queues and effective byte ranges.
++    using AtomicSpan = std::pair<std::int64_t, std::int64_t>;
+     struct AtomicRequest {
+         DAGNode* node;
+         GlobalMemoryRequest request;
+         int phase = 0, ready = 0;
++        std::vector<AtomicSpan> locked;
+     };
+     std::map<int, AtomicRequest> atomics;
++    // Accepted atomic ranges are mutually disjoint. Each overlap query needs
++    // only the predecessor and successor in the corresponding matrix index.
++    std::map<int, std::map<std::int64_t, std::int64_t>> atomic_ranges;
++    std::multimap<int, int> atomic_write_deadlines;
++    std::set<int> atomic_ready_writes;
+     double atomic_service_ready = 0;
++
++    static std::vector<AtomicSpan> atomic_spans(const GlobalMemoryRequest& request) {
++        std::vector<AtomicSpan> spans;
++        if (request.ranges.empty()) {
++            if (request.bytes > 0)
++                spans.emplace_back(request.key.line_addr, request.key.line_addr + request.bytes);
++        } else {
++            for (auto range : request.ranges)
++                if (range.begin < range.end)
++                    spans.emplace_back(request.key.line_addr + range.begin, request.key.line_addr + range.end);
++        }
++        std::sort(spans.begin(), spans.end());
++        std::size_t used = 0;
++        for (const auto span : spans) {
++            if (used && span.first <= spans[used - 1].second)
++                spans[used - 1].second = std::max(spans[used - 1].second, span.second);
++            else spans[used++] = span;
++        }
++        spans.resize(used);
++        return spans;
++    }
+ 
+     Admission enqueue_atomic(DAGNode& node, const GlobalMemoryRequest& request) {
+         if (downstream) throw std::invalid_argument("atomic RMW must be arbitrated at the shared LLC");
+         if (atomics.size() >= static_cast<size_t>(inflight_limit)) return Admission::AtomicSlotsFull;
+         auto admission = transaction_admission();
+         if (admission != Admission::Accepted) return admission;
+-        auto spans = [](const GlobalMemoryRequest& r) {
+-            auto ranges = r.ranges.empty() ? CacheByteRanges{{0,r.bytes}} : r.ranges;
+-            return ranges;
+-        };
+-        for (const auto& [token, active] : atomics) {
+-            if (active.request.key.matrix_id != request.key.matrix_id) continue;
+-            for (auto a : spans(active.request)) for (auto b : spans(request)) {
+-                auto a0 = active.request.key.line_addr + a.begin, a1 = active.request.key.line_addr + a.end;
+-                auto b0 = request.key.line_addr + b.begin, b1 = request.key.line_addr + b.end;
+-                if (a0 < b1 && b0 < a1) return Admission::AddressConflict;
++        auto spans = atomic_spans(request);
++        auto matrix = atomic_ranges.find(request.key.matrix_id);
++        if (matrix != atomic_ranges.end()) {
++            const auto& index = matrix->second;
++            for (const auto& span : spans) {
++                auto next = index.lower_bound(span.first);
++                if (next != index.end() && next->first < span.second) return Admission::AddressConflict;
++                if (next != index.begin() && std::prev(next)->second > span.first) return Admission::AddressConflict;
+             }
+         }
+         int token = next_fill_token--;
+         if (!enqueue_transaction_key(token, request.key, false, request.bytes, false, request.ranges,
+                                      false, fabric ? node.sm_id / source_cus_per_endpoint : endpoint))
+             throw std::logic_error("atomic admission changed without intervening service");
+-        atomics.emplace(token, AtomicRequest{&node, request});
++        for (const auto& span : spans)
++            atomic_ranges[request.key.matrix_id].emplace(span.first, span.second);
++        atomics.emplace(token, AtomicRequest{&node, request, 0, 0, std::move(spans)});
+         node.global_request_bytes += request.bytes;
+         return Admission::Accepted;
+     }
+@@ -1104,20 +1141,34 @@
+                 atomic_service_ready = std::max(double(cycle), atomic_service_ready) + double(elements) / rate;
+                 state.ready = static_cast<int>(std::ceil(atomic_service_ready)) + state.node->atomic_tail_cycles;
+                 state.phase = 1;
++                atomic_write_deadlines.emplace(state.ready, token);
+             } else if (state.phase == 2) {
+                 result.push_back(state.node->id);
++                auto matrix = atomic_ranges.find(state.request.key.matrix_id);
++                if (matrix != atomic_ranges.end()) {
++                    for (const auto& span : state.locked) matrix->second.erase(span.first);
++                    if (matrix->second.empty()) atomic_ranges.erase(matrix);
++                }
+                 atomics.erase(found);
+             } else throw std::logic_error("unexpected atomic completion phase");
+         }
+         completed.swap(result);
+-        for (auto& [token, state] : atomics) {
+-            const auto& r = state.request;
+-            if (state.phase == 1 && cycle >= state.ready &&
+-                enqueue_transaction_key(token, r.key, true, r.bytes, false, r.ranges, false,
+-                                        fabric ? state.node->sm_id / source_cus_per_endpoint : endpoint)) {
+-                state.phase = 2;
+-                state.node->global_request_bytes += r.bytes;
+-            }
++        while (!atomic_write_deadlines.empty() && atomic_write_deadlines.begin()->first <= cycle) {
++            atomic_ready_writes.insert(atomic_write_deadlines.begin()->second);
++            atomic_write_deadlines.erase(atomic_write_deadlines.begin());
++        }
++        // Preserve the original ascending token order among all due writes.
++        // No cache service occurs within this phase; capacity cannot recover
++        // after a rejection until a later step.
++        for (auto it = atomic_ready_writes.begin(); it != atomic_ready_writes.end();) {
++            int token = *it;
++            auto& state = atomics.at(token);
++            const auto& request = state.request;
++            if (!enqueue_transaction_key(token, request.key, true, request.bytes, false, request.ranges, false,
++                                         fabric ? state.node->sm_id / source_cus_per_endpoint : endpoint)) break;
++            state.phase = 2;
++            state.node->global_request_bytes += request.bytes;
++            it = atomic_ready_writes.erase(it);
+         }
+     }
+ 
+--- e2b6a3a/include/shared_bandwidth.h
++++ experimental/include/shared_bandwidth.h
+@@ -7,6 +7,8 @@
+ #include <functional>
+ #include <limits>
+ #include <map>
++#include <memory>
++#include <cstdint>
+ #include <stdexcept>
+ #include <vector>
+ 
+@@ -28,6 +30,7 @@
+     };
+     using Ready = std::function<bool(int)>;
+     using Complete = std::function<void(int)>;
++    using Gate = std::shared_ptr<const Ready>;
+     SharedBandwidth(int endpoints, int total, int read_cap, int write_cap,
+                     int global_write_cap, int latency)
+         : total(total), read_cap(read_cap), write_cap(write_cap),
+@@ -36,14 +39,24 @@
+             throw std::invalid_argument("invalid shared bandwidth configuration");
+     }
+     void enqueue(int endpoint, bool write, int bytes, Ready ready, Complete complete) {
++        enqueue_gated(endpoint, write, bytes,
++            ready ? std::make_shared<const Ready>(std::move(ready)) : Gate{}, std::move(complete));
++    }
++    // Sharing a Gate explicitly declares the same pure readiness predicate.
++    // A gate is evaluated once per step; requests retain global FIFO order
++    // among ready requests in each endpoint/direction.
++    void enqueue_gated(int endpoint, bool write, int bytes, Gate gate, Complete complete) {
+         if (endpoint < 0 || endpoint >= static_cast<int>(queues.size()) || bytes <= 0)
+             throw std::invalid_argument("invalid shared bandwidth endpoint or byte count");
+-        queues[endpoint][write].push_back({double(bytes), std::move(ready), std::move(complete)});
++        auto& group = queues[endpoint][write][gate.get()];
++        group.gate = std::move(gate);
++        group.whole_bytes += bytes;
++        group.jobs.push_back({double(bytes), bytes, next_order++, std::move(complete)});
+     }
+     bool busy() const {
+         if (!deliveries.empty()) return true;
+         for (const auto& endpoint : queues)
+-            for (const auto& queue : endpoint) if (!queue.empty()) return true;
++            for (const auto& groups : endpoint) if (!groups.empty()) return true;
+         return false;
+     }
+     void step(int cycle) {
+@@ -59,12 +72,13 @@
+         std::vector<bool> blocked(count, false);
+         for (size_t e = 0; e < count; ++e) {
+             for (int d = 0; d < 2; ++d) {
+-                // Oldest-ready per endpoint/direction. Background writebacks can
+-                // bypass a write waiting for the capacity those writebacks release.
+-                for (auto& job : queues[e][d]) {
+-                    job.eligible = !job.ready || job.ready(cycle);
+-                    if (!job.eligible) { blocked[e] = true; continue; }
+-                    demand[e][d] += job.remaining;
++                for (auto& [key, group] : queues[e][d]) {
++                    group.eligible = !group.gate || (*group.gate)(cycle);
++                    if (!group.eligible) { blocked[e] = true; continue; }
++                    const auto& head = group.jobs.front();
++                    // Only the head may be partially served. Integer accounting
++                    // for all other jobs avoids accumulated subtraction error.
++                    demand[e][d] += double(group.whole_bytes - head.original_bytes) + head.remaining;
+                 }
+                 queued[e][d] = demand[e][d];
+                 const int cap = d ? write_cap : read_cap;
+@@ -108,17 +122,26 @@
+             if (trace_enabled && (demand[e][0] + demand[e][1] > epsilon || blocked[e]))
+                 trace.push_back({cycle, int(e), demand[e][0], demand[e][1], grant[e][0], grant[e][1], blocked[e]});
+             for (int d = 0; d < 2; ++d) {
+-                auto& queue = queues[e][d];
++                auto& groups = queues[e][d];
+                 double bytes = grant[e][d];
+-                for (auto it = queue.begin(); bytes > epsilon && it != queue.end();) {
+-                    auto& job = *it;
+-                    if (!job.eligible) { ++it; continue; }
++                while (bytes > epsilon) {
++                    auto oldest = groups.end();
++                    for (auto it = groups.begin(); it != groups.end(); ++it) {
++                        if (!it->second.eligible) continue;
++                        if (oldest == groups.end() || it->second.jobs.front().order < oldest->second.jobs.front().order)
++                            oldest = it;
++                    }
++                    if (oldest == groups.end()) break;
++                    auto& group = oldest->second;
++                    auto& job = group.jobs.front();
+                     double part = std::min(bytes, job.remaining);
+                     job.remaining -= part; bytes -= part;
+                     if (job.remaining <= epsilon) {
+                         deliveries.emplace(cycle + 1 + latency, std::move(job.complete));
+-                        it = queue.erase(it);
+-                    } else ++it;
++                        group.whole_bytes -= job.original_bytes;
++                        group.jobs.pop_front();
++                        if (group.jobs.empty()) groups.erase(oldest);
++                    }
+                 }
+             }
+         }
+@@ -127,8 +150,10 @@
+     bool trace_enabled = false;
+ private:
+     static constexpr double epsilon = 1e-8;
+-    struct Job { double remaining; Ready ready; Complete complete; bool eligible = false; };
+-    std::vector<std::array<std::deque<Job>,2>> queues;
++    struct Job { double remaining; int original_bytes; std::uint64_t order; Complete complete; };
++    struct Group { Gate gate; std::deque<Job> jobs; std::uint64_t whole_bytes = 0; bool eligible = false; };
++    std::uint64_t next_order = 0;
++    std::vector<std::array<std::map<const Ready*, Group>,2>> queues;
+     std::multimap<int, Complete> deliveries;
+ public:
+     std::vector<Stats> stats;

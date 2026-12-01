@@ -1,0 +1,29 @@
+[
+  {
+    "kib": 64,
+    "stats": [
+      "Global source request bytes by operation/tensor: ppu15.vector_load,0,1638400",
+      "Local cache 0 request/hit/downstream bytes: 1638400/1622016/262144, downstream read/write bytes: 262144/0, demand/write-allocate read bytes: 262144/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Device cache request/hit/downstream bytes: 262144/0/262144, downstream read/write bytes: 262144/0, demand/write-allocate read bytes: 262144/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Total cycles: 16680"
+    ]
+  },
+  {
+    "kib": 128,
+    "stats": [
+      "Global source request bytes by operation/tensor: ppu15.vector_load,0,3276800",
+      "Local cache 0 request/hit/downstream bytes: 3276800/3244032/524288, downstream read/write bytes: 524288/0, demand/write-allocate read bytes: 524288/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Device cache request/hit/downstream bytes: 524288/0/524288, downstream read/write bytes: 524288/0, demand/write-allocate read bytes: 524288/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Total cycles: 33112"
+    ]
+  },
+  {
+    "kib": 192,
+    "stats": [
+      "Global source request bytes by operation/tensor: ppu15.vector_load,0,4915200",
+      "Local cache 0 request/hit/downstream bytes: 4915200/4866048/786432, downstream read/write bytes: 786432/0, demand/write-allocate read bytes: 786432/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Device cache request/hit/downstream bytes: 786432/0/786432, downstream read/write bytes: 786432/0, demand/write-allocate read bytes: 786432/0, dirty writeback bytes: 0, completed write/writeback bytes: 0/0, last downstream write/writeback cycles: -1/-1",
+      "Total cycles: 49544"
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+mode,blocks,workset_kb,iters,stride_bytes,flush_mb,smem_kb,ksd__requests_hit_rate.pct,kvd__requests_hit_rate.pct,l2__requests_hit_rate.pct,llc__requests_hit_rate.pct,dram__bytes_read.sum,dram__bytes_write.sum,l2__bytes_pipe_l1_mem_global_op_ld.sum,llc__bytes_load_pipe_fabric.sum,llc__transactions_pipe_dram_mem_global_op_ld_lookup_miss.sum,ppu__time_duration.sum
+private,4,4096,100,64,512,160,0.0,0.0,0.000702,98.999716,,,,,1048880.0,11345987.777778

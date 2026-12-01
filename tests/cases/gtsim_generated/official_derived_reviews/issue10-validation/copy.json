@@ -1,0 +1,2167 @@
+{
+  "status": "passed",
+  "returncode": 0,
+  "jobs": 1,
+  "adaptor_sha256": "925665acda5d00e27b357c4f6990375d814bf3688030ac8d346b1aaa8b0c6867",
+  "adaptor_modules": {
+    "gtsim_tilelang.py": "925665acda5d00e27b357c4f6990375d814bf3688030ac8d346b1aaa8b0c6867",
+    "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+    "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+    "gtsim_cache.py": "0464e8920e977ada59fcd75286253ab3adea664785f310d98b01c0660620431f",
+    "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+  },
+  "wall_seconds": {
+    "ir_and_inputs_read": 0.0025897659361362457,
+    "ir_prepare": 0.005715141072869301,
+    "cache_lookup_validate": 0.00022889208048582077,
+    "dag_build_and_serialize": 0.005132049089297652,
+    "cache_publish": 0.0119689148850739,
+    "dag_export": 0.018627214012667537,
+    "native_process": 0.01675877207890153,
+    "total_before_report_write": 0.13144163810648024
+  },
+  "kernel": "kernel_kernel",
+  "target": "ppu_15",
+  "grid": [
+    2,
+    1,
+    1
+  ],
+  "threads_per_block": 64,
+  "tir_path": "/mnt/e/ppu/GTSim-ppu/tests/data/tilelang/copy_fp16.json.gz",
+  "tir_sha256": "0738836ce996c58337c7e3124dd2ff997ca811316019af7044e2e799fb497b73",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "compile_metadata": null,
+  "performance": {
+    "host": {
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "jobs": 1,
+      "cpu_count": 8,
+      "affinity_cpus": 8,
+      "visible_cgroup_cpu_max": null,
+      "temporary_directory": "/tmp",
+      "peak_rss_source": "getrusage_process_lifetime",
+      "timing_note": "worker sums overlap; result wait includes worker execution and IPC; process peaks are not simultaneous"
+    },
+    "adaptor": {
+      "ctas": [
+        {
+          "block": 0,
+          "worker_pid": 2574897,
+          "wall_seconds": 0.0014537409879267216,
+          "cpu_seconds": 0.0015382000000000035,
+          "peak_rss_bytes": 29560832
+        },
+        {
+          "block": 1,
+          "worker_pid": 2574897,
+          "wall_seconds": 0.001208991976454854,
+          "cpu_seconds": 0.001318600000000003,
+          "peak_rss_bytes": 29560832
+        }
+      ],
+      "worker_cpu_seconds_sum": 0.0028568000000000066,
+      "cta_build_seconds_sum": 0.0026627329643815756,
+      "worker_peak_rss_bytes": {
+        "2574897": 29560832
+      },
+      "edges": 8,
+      "group_delivery_seconds": 0.004969615023583174,
+      "serialization_write_and_pool_close_seconds": 0.0001624340657144785,
+      "parent_peak_rss_bytes": 29560832,
+      "dsl_bytes": 1416,
+      "nodes": 8,
+      "cta_count": 2
+    },
+    "native": {
+      "schema": 1,
+      "wall_seconds": {
+        "profile_and_dsl_parse": 0.003903441,
+        "initialization": 0.000766608,
+        "simulation_loop": 0.003602408,
+        "console_output": 0.000408192,
+        "trace_output": 1.008e-06
+      },
+      "peak_rss_bytes": 30347264
+    }
+  },
+  "dag_cache": {
+    "key": "f66f3727e2a0d228fd3590e93df32ee784ca850544be7a9e914c5aa4ce59b43d",
+    "hit": false,
+    "enabled": true
+  },
+  "nodes": {
+    "vector_load": 4,
+    "store": 4
+  },
+  "dag": {
+    "sha256": "a43d39c6b6d1c887a8d95e041f7240108ed214aeca064ca539fb30680f2cb930",
+    "bytes": 1416,
+    "dsl_version": 6,
+    "path": "/mnt/e/ppu/issue10-validation/copy.dag",
+    "retained": true
+  },
+  "simulator": {
+    "executable": "/mnt/e/ppu/bm-gtsim-review-20261127/kvd-effective-validation/build/gtsim_ir",
+    "sha256": "b5b2841c4c0abe96ec5a469dc1e8ba2e59b0751c4c02e392196b0ff05ed3eb35"
+  },
+  "config_dir_override": null,
+  "timeline_blocks": null,
+  "command": [
+    "/mnt/e/ppu/bm-gtsim-review-20261127/kvd-effective-validation/build/gtsim_ir",
+    "--perf-report",
+    "/tmp/gtsim-run-kylpp6j9/native.json"
+  ],
+  "compute_costs": [],
+  "effective_resources": {
+    "Modeled register bytes/block": "256",
+    "Register allocation source": "estimated, allocation granularity bytes: unknown",
+    "Modeled resident block limits (registers / TSM / warps / blocks)": "2048 / unconstrained / 32 / 64",
+    "Backend spill coverage": "unknown"
+  },
+  "register_estimate": {
+    "logical_bytes_per_thread": 4,
+    "word_bytes": 4,
+    "warp_granularity_bytes": 0,
+    "block_granularity_bytes": 0,
+    "rounded_bytes_per_block": 256,
+    "effective_bytes_per_block": 256,
+    "capacity_bytes_per_cu": 524288,
+    "cap_reason": "none"
+  },
+  "profile": {
+    "path": "/mnt/e/ppu/GTSim-ppu/configs/ppu15/device.cfg",
+    "text": "# Peak-rate scenario based on PPU 1.5 specifications and BM counter-derived cache rates.\n# See the calibration register for unmeasured timing and topology assumptions.\narch=ppu15\n# Uncalibrated limits per cache instance, including queued and unacknowledged requests.\ncache_inflight_requests=1024\ncache_writeback_bytes=262144\nlocal_cache_inflight_requests=1024\nlocal_cache_writeback_bytes=262144\nkvd_inflight_requests=1024\nkvd_writeback_bytes=262144\n# Deterministic round-robin search of CUs with available block resources.\nblock_placement=dynamic\n# Per TSM read/write port. 0 = bytes only, 1 = legacy one request/cycle.\nshared_requests_per_cycle=1\nshared_port_mode=shared\nname=PPU 1.5\nstatus=UNCALIBRATED latency; cache peak rates estimated from BM counters\n# Topology scenario from the project notes: 39 active CUs, groups of up to 4 per CE.\ncu_count=39\ncus_per_local_cache=4\nshared_bytes_per_cu=262144\n# One aggregate matrix resource per CU.\nmatrix_instances_per_cu=1\ncopy_command_instances_per_cu=1\nstartup_delay_cycles=0\nblock_schedule_latency_cycles=0\nmax_blocks_per_cu=64\nwarp_slots_per_cu=64\n# 131072 thread registers per CU, at 4 B per register.\nregister_bytes_per_cu=524288\ngemm_register_bytes_per_block=16384\n# TIR pressure estimate assumes byte packing and 4 B register words.\n# No additional allocation rounding until a warp or block granularity is known.\nregister_estimate_word_bytes=4\nregister_estimate_warp_granularity_bytes=0\nregister_estimate_block_granularity_bytes=0\n# The DRAM service tick uses the nominal memory clock reported by the device.\ncore_frequency_mhz=1300\nmemory_frequency_mhz=1600\n# One modeled device-wide read/write budget. Mixed traffic efficiency needs calibration.\ndram_bandwidth_gbps=3200\ndram_size_bytes=154618822656\ndram_latency_cycles=300\n# Fabric/LLC represented by the shared device cache.\ndevice_cache_write_miss=allocate_written_bytes\ndevice_cache_bytes=33554432\ncache_line_bytes=128\ndevice_cache_latency_cycles=100\n# Device-wide LLC fabric: about 2.66 TB/s in either direction alone at 1.3 GHz.\n# The simulator shares the total byte budget across reads and writes.\ndevice_cache_bytes_per_cycle=2048\ndevice_cache_write_bytes_per_cycle=2048\ncache_queue_depth=1024\nlocal_cache_write_miss=write_through\n# Assumed per-CE capacity. L2 service rates are estimated from vector traffic.\nlocal_cache_bytes=1572864\nlocal_cache_latency_cycles=30\n# Aggregate budget with a write cap. Concurrent read/write arbitration is assumed.\nlocal_cache_bytes_per_cycle=1024\nlocal_cache_write_bytes_per_cycle=256\n# Per-CE read-return ceiling; all CEs also share the device LLC/Fabric budget.\nlocal_cache_fabric_read_bytes_per_cycle=256\n# Replaces the device-cache FIFO byte charge and the CE return reservation.\n# Equal CE weights; equal ready directions within a CE, oldest-ready requests.\n# 0 write cap = no extra per-CE write limit; global write cap remains configured.\n# Cache/HBM latencies remain; no additional measured propagation latency exists.\nfabric_arbitration=ce_equal\nfabric_direction_policy=equal_ready\nfabric_latency_cycles=0\nfabric_ce_write_bytes_per_cycle=0\nfabric_source=unmeasured_equal_ce_zero_extra_latency\nlocal_cache_queue_depth=128\n# Experimental KVD model. Capacity and placement follow the 64 KiB scan scenario.\n# Bandwidth, queue depth and latency are uncalibrated. Set cus_per_kvd=0 to disable.\ncus_per_kvd=1\nkvd_bytes=65536\nkvd_bytes_per_cycle=128\nkvd_write_bytes_per_cycle=128\nkvd_latency_cycles=8\nkvd_queue_depth=128\n# GPU-reference approximation, not measured PPU latency. Starts at TSM enqueue.\nshared_latency_cycles=30\nshared_bytes_per_cycle=128\nshared_queue_depth=64\n# Modeled TSM read service bytes per lane for indexed vector and fragment loads.\ntsm_read_bytes_per_lane=4\nload_store_batch_bytes=128\nload_store_width_bytes=128\nload_store_tail_cycles=4\n# Aggregate FP32 add peak scenario at equal FADD/FMA result throughput.\nvector_width_elements_per_cycle=128\nvector_tail_cycles=4\n# FP32 math resource assumptions. Division uses the SIMD pool at an effective rate.\nsfu_width_elements_per_cycle=16\nsfu_tail_cycles=4\n# Warp exchange and CTA release costs after all predecessors are ready.\ncta_barrier_result_latency_cycles=1\ncopy_setup_cycles=16\ncopy_bytes_per_cycle=64\ncopy_command_interval_cycles=1\ncopy_destination=shared_write_port\n# Shared by logical tiles and all encoded MMA aliases: M N K II L operand-read provenance.\n# Legacy tc02_* keys are accepted only without the corresponding cube entry.\n# FP32 is full FP32 here, not TF32. Rates derive from user-supplied shapes.\ncube.float32.float32=16 16 8 1 16 1 user_shape_unmeasured_latency\ncube.float16.float32=16 16 16 1 16 1 user_shape_unmeasured_latency\ncube.float8_e4m3.float32=16 16 32 1 16 1 user_shape_unmeasured_latency\ncube.float4_e2m1fn.float32=16 16 64 1 16 1 user_shape_unmeasured_latency\n# Recurrence target 10 = L 9 + dependency wake 1; operand-read remains assumed.\n# BF16 m16n16k16/FP32 accumulation inferred from supplied chain; PASM archive pending.\ncube.bfloat16.float32=16 16 16 1 9 1 user_chain10_bf16_recurrence_pasm_pending\n\n# cost.OP.INPUT.OUTPUT.PACK = FU rate logical-grain lowered-grain tail unit FLOPs source\n# Logical FP16 arithmetic: 256-element row. Device IR commands have no recovered\n# pre-layout row boundary: explicitly assume 32-element warp granularity instead.\n# Other grains are uncalibrated; 1 retains element service where unspecified.\n# Tail starts at end of service; grain latency L = grain/rate + tail.\ncost.add.float16.*.0=SIMD 256 256 32 4 flop 1 user_rate_row256_warp32_assumption\ncost.sub.float16.*.0=SIMD 256 256 32 4 flop 1 user_rate_row256_warp32_assumption\ncost.mul.float16.*.0=SIMD 256 256 32 4 flop 1 user_rate_row256_warp32_assumption\ncost.fma.float16.*.0=SIMD 256 256 32 4 flop 2 user_rate_row256_warp32_assumption\ncost.add.float32.*.0=SIMD 128 1 1 4 flop 1 user_rate_grain1_assumption\ncost.sub.float32.*.0=SIMD 128 1 1 4 flop 1 user_rate_grain1_assumption\ncost.mul.float32.*.0=SIMD 128 1 1 4 flop 1 user_rate_grain1_assumption\n# FP32 warp FMA: ceil(32/128 + tail 2) + wake 1 = 4 cycles.\n# FP32 attribution follows the earlier experiment description; PASM confirmation pending.\ncost.fma.float32.*.0=SIMD 128 1 1 2 flop 2 user_chain4_fp32_fma_pasm_pending\ncost.add.float64.*.0=SIMD 32 1 1 4 flop 1 user_rate_grain1_assumption\ncost.sub.float64.*.0=SIMD 32 1 1 4 flop 1 user_rate_grain1_assumption\ncost.mul.float64.*.0=SIMD 32 1 1 4 flop 1 user_rate_grain1_assumption\ncost.fma.float64.*.0=SIMD 32 1 1 4 flop 2 user_rate_grain1_assumption\ncost.exp.float16.*.0=SFU 16 1 1 4 element_op 0 user_exp_rate_grain1_assumption\ncost.exp.float32.*.0=SFU 16 1 1 4 element_op 0 user_exp_rate_grain1_assumption\ncost.exp2.float16.*.0=SFU 16 1 1 4 element_op 0 exp2_equal_exp_assumption\ncost.exp2.float32.*.0=SFU 16 1 1 4 element_op 0 exp2_equal_exp_assumption\n# Named legacy fallbacks, not calibrated peaks; no inferred bit-width scaling.\ncost.add.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.sub.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.mul.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.fma.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.max.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.min.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.div.*.*.0=SIMD 4 1 1 4 flop 1 uncalibrated_div_fallback\ncost.idiv.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.imod.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.compare.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_compare_fallback\ncost.select.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.cast.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_conversion_fallback\ncost.move.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.fill.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.clear.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.abs.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.bitwise.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.shift.*.*.0=SIMD 128 1 1 4 element_op 0 uncalibrated_legacy_fallback\ncost.shuffle_xor.float32.*.0=SHFL 32 32 32 4 exchange 0 verified_bfly_chain6_1300mhz\ncost.add.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback\ncost.sub.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback\ncost.mul.bfloat16.*.0=SIMD 128 1 1 4 flop 1 uncalibrated_bf16_fallback\ncost.fma.bfloat16.*.0=SIMD 128 1 1 4 flop 2 uncalibrated_bf16_fallback\n\n# ISSUE 9 explicit uncalibrated aliases. TF32 retains 32-bit storage.\ncube.custom[tfloat32].float32=16 16 8 1 16 1 tf32_borrow_fp32_cube_assumption\ncost.add.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption\ncost.sub.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption\ncost.mul.custom[tfloat32].*.0=SIMD 128 1 1 4 flop 1 tf32_scalar_borrow_fp32_assumption\ncost.cast.bfloat16.custom[tfloat32].0=SIMD 128 1 1 4 element_op 0 tf32_conversion_borrow_fp32_assumption\ncost.cast.custom[tfloat32].float32.0=SIMD 128 1 1 4 element_op 0 tf32_conversion_borrow_fp32_assumption\ncost.rsqrt.float32.*.0=SFU 16 1 1 4 element_op 0 rsqrt_borrow_exp_assumption\ncost.rsqrt.float16.*.0=SFU 16 1 1 4 element_op 0 rsqrt_borrow_exp_assumption\ncost.log2.float32.*.0=SFU 16 1 1 4 element_op 0 log2_borrow_exp_assumption\ncost.log2.float16.*.0=SFU 16 1 1 4 element_op 0 log2_borrow_exp_assumption\n# Relaxed device FP32 atomic RMW: LLC serialization, throughput placeholder.\n# Rate borrows the CU vector add rate; it is NOT measured atomic throughput.\natomic_elements_per_cycle=128\natomic_tail_cycles=4\natomic_source=llc_rmw_borrow_vector_add_unmeasured\n",
+    "sha256": "02a4a28aecfa11161fe14cd4953bf0d59fb96c9512bff6b3f1f76bb548193b17"
+  },
+  "block_placement": "dynamic",
+  "fabric": {
+    "policy": "ce_equal",
+    "direction": "equal_ready",
+    "queue": "oldest_ready",
+    "unit": "bytes_per_core_cycle",
+    "scope": "device_shared",
+    "total": "2048",
+    "ce_read": "256",
+    "ce_write": "0",
+    "global_write": "2048",
+    "propagation": "0",
+    "source": "unmeasured_equal_ce_zero_extra_latency"
+  },
+  "core_frequency_mhz": 1300.0,
+  "shared_requests_per_cycle": 1,
+  "shared_port": {
+    "mode": "shared",
+    "bytes_per_cycle": 128,
+    "fixed_latency": 30
+  },
+  "global_source_request_bytes": {
+    "ppu15.store": {
+      "0": 512
+    },
+    "ppu15.vector_load": {
+      "1": 512
+    }
+  },
+  "cache_initial_state": "cold",
+  "cache": {
+    "KVD cache 0": {
+      "request": 512,
+      "hit": 0,
+      "downstream": 512,
+      "downstream_read": 256,
+      "downstream_write": 256,
+      "read_requests": 2,
+      "read_hits": 0,
+      "read_misses": 2,
+      "read_merged_misses": 0,
+      "read_request_bytes": 256,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 256,
+      "downstream_demand_read": 256,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 256,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 589,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 1": {
+      "request": 512,
+      "hit": 0,
+      "downstream": 512,
+      "downstream_read": 256,
+      "downstream_write": 256,
+      "read_requests": 2,
+      "read_hits": 0,
+      "read_misses": 2,
+      "read_merged_misses": 0,
+      "read_request_bytes": 256,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 256,
+      "downstream_demand_read": 256,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 256,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 589,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 2": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 3": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 4": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 5": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 6": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 7": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 8": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 9": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 10": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 11": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 12": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 13": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 14": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 15": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 16": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 17": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 18": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 19": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 20": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 21": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 22": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 23": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 24": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 25": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 26": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 27": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 28": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 29": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 30": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 31": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 32": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 33": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 34": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 35": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 36": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 37": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "KVD cache 38": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 0": {
+      "request": 1024,
+      "hit": 0,
+      "downstream": 1024,
+      "downstream_read": 512,
+      "downstream_write": 512,
+      "read_requests": 4,
+      "read_hits": 0,
+      "read_misses": 4,
+      "read_merged_misses": 0,
+      "read_request_bytes": 512,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 512,
+      "downstream_demand_read": 512,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 512,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": 559,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 1": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 2": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 3": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 4": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 5": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 6": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 7": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 8": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Local cache 9": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0,
+      "read_requests": 0,
+      "read_hits": 0,
+      "read_misses": 0,
+      "read_merged_misses": 0,
+      "read_request_bytes": 0,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 0,
+      "downstream_demand_read": 0,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    },
+    "Device cache": {
+      "request": 1024,
+      "hit": 0,
+      "downstream": 512,
+      "downstream_read": 512,
+      "downstream_write": 0,
+      "read_requests": 4,
+      "read_hits": 0,
+      "read_misses": 4,
+      "read_merged_misses": 0,
+      "read_request_bytes": 512,
+      "read_hit_bytes": 0,
+      "read_miss_bytes": 512,
+      "downstream_demand_read": 512,
+      "downstream_write_allocate_read": 0,
+      "downstream_writeback": 0,
+      "downstream_completed_write": 0,
+      "downstream_completed_writeback": 0,
+      "last_downstream_write_cycle": null,
+      "last_downstream_writeback_cycle": null
+    }
+  },
+  "cache_flow": {
+    "KVD 0": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 2,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 1": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 2,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 2": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 3": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 4": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 5": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 6": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 7": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 8": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 9": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 10": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 11": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 12": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 13": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 14": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 15": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 16": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 17": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 18": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 19": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 20": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 21": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 22": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 23": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 24": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 25": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 26": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 27": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 28": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 29": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 30": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 31": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 32": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 33": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 34": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 35": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 36": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 37": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "KVD 38": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 0": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 4,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 1": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 2": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 3": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 4": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 5": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 6": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 7": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 8": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "CE 9": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 0,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    },
+    "LLC": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 4,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  "fabric_endpoints": {
+    "0": {
+      "read_bytes": 512.0,
+      "write_bytes": 512.0,
+      "active_cycles": 4.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 1.71524288107
+    },
+    "1": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "2": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "3": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "4": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "5": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "6": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "7": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "8": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    },
+    "9": {
+      "read_bytes": 0.0,
+      "write_bytes": 0.0,
+      "active_cycles": 0.0,
+      "wait_cycles": 0.0,
+      "blocked_cycles": 0.0,
+      "average_bytes_per_cycle": 0.0
+    }
+  },
+  "fabric_drain_cycle": 597,
+  "completion_cycle": 597,
+  "total_cycles": 597
+}

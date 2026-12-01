@@ -1,0 +1,16 @@
+run_name=mma_fp16_m64_n64_k16384_card5_20260930_093301
+run_dir=/bmcp_lvm_fs/xxy/BM/MMA_BW/results/mma_fp16_m64_n64_k16384_card5_20260930_093301
+device=5
+dtype=fp16
+shape=64x64x16384
+warmup_sec=2.0
+start_time=2026-09-30 09:33:01 +0800
+acu_clock_control=none
+88f1781364f49869a8a23888ebac2dbdee5eec634c963823891bff60f6e5f7ad  /bmcp_lvm_fs/xxy/BM/MMA_BW/mma_bandwidth.py
+bbbded776d96c741ee92b18dacd02edb624942bb3f3847fbde7d8f61e771b49b  /bmcp_lvm_fs/xxy/BM/MMA_BW/run_mma.sh
+acu_end_time=2026-09-30 09:33:24 +0800
+monitor_end_time=2026-09-30 09:33:30 +0800
+acu_exit_status=0
+convert_exit_status=0
+report=/bmcp_lvm_fs/xxy/BM/MMA_BW/results/mma_fp16_m64_n64_k16384_card5_20260930_093301/acu/PPU_mma_fp16_m64_n64_k16384_card5_20260930_093301.acurep
+csv=/bmcp_lvm_fs/xxy/BM/MMA_BW/results/mma_fp16_m64_n64_k16384_card5_20260930_093301/csv/PPU_mma_fp16_m64_n64_k16384_card5_20260930_093301_raw.csv

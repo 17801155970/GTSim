@@ -1,0 +1,12 @@
+{
+  "same_tir": true,
+  "same_inputs": true,
+  "same_profile_text": true,
+  "same_register_estimate": true,
+  "before_cycles": 247446,
+  "after_cycles": 248279,
+  "cycle_delta": 833,
+  "percent_delta": 0.33663910509767786,
+  "after_microseconds": 190.98384615384614,
+  "same_non_move_counts": true
+}

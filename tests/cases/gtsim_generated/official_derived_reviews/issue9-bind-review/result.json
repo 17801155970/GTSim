@@ -1,0 +1,30 @@
+[
+  {
+    "name": "direct",
+    "launch": [
+      2,
+      2,
+      0
+    ],
+    "counts": {
+      "vector_load": 4,
+      "store": 4
+    },
+    "cycles": 597,
+    "sha256": "99d9e4ea8da6a8b6283704cf71287f7b966a284c28a0ff7cf33918cde568f46f"
+  },
+  {
+    "name": "bound",
+    "launch": [
+      2,
+      2,
+      0
+    ],
+    "counts": {
+      "vector_load": 4,
+      "store": 4
+    },
+    "cycles": 597,
+    "sha256": "5c4ca088a015b1d42a020377d5258011b2bb376e24cd953c26263be69b137d68"
+  }
+]

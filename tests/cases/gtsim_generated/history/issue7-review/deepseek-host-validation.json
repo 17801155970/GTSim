@@ -1,0 +1,841 @@
+[
+  {
+    "case": "act_fp8",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "act_fp8_qdq",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "act_fp4_qdq",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "act_fp4_latent_qdq",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        8
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "act_fp4_packed",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        64
+      ],
+      [
+        32,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "gemm_fp8",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        4
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "gemm_fp4",
+    "cpu_data": [
+      [
+        32,
+        128
+      ],
+      [
+        128,
+        64
+      ],
+      [
+        32,
+        128
+      ],
+      [
+        32,
+        4
+      ],
+      [
+        128,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "sparse_window",
+    "cpu_data": [
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        1,
+        1024,
+        512
+      ],
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        1,
+        1,
+        128
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "sparse_compressed",
+    "cpu_data": [
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        1,
+        1024,
+        512
+      ],
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        1,
+        1,
+        640
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "mhc_sinkhorn",
+    "cpu_data": [
+      [
+        1,
+        24
+      ],
+      [
+        3
+      ],
+      [
+        24
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "act_fp8_hidden",
+    "cpu_data": [
+      [
+        32,
+        5120
+      ],
+      [
+        32,
+        5120
+      ],
+      [
+        32,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "gemm_fp4_expert",
+    "cpu_data": [
+      [
+        32,
+        5120
+      ],
+      [
+        2304,
+        2560
+      ],
+      [
+        32,
+        2304
+      ],
+      [
+        32,
+        160
+      ],
+      [
+        2304,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "query_m1",
+    "cpu_data": [
+      [
+        1,
+        5120
+      ],
+      [
+        1280,
+        5120
+      ],
+      [
+        1,
+        1280
+      ],
+      [
+        1,
+        160
+      ],
+      [
+        40,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_up_m1",
+    "cpu_data": [
+      [
+        1,
+        5120
+      ],
+      [
+        2304,
+        2560
+      ],
+      [
+        1,
+        2304
+      ],
+      [
+        1,
+        160
+      ],
+      [
+        2304,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_down_m1",
+    "cpu_data": [
+      [
+        1,
+        2304
+      ],
+      [
+        5120,
+        1152
+      ],
+      [
+        1,
+        5120
+      ],
+      [
+        1,
+        72
+      ],
+      [
+        5120,
+        72
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "quant_hidden_m1",
+    "cpu_data": [
+      [
+        1,
+        5120
+      ],
+      [
+        1,
+        5120
+      ],
+      [
+        1,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "sinkhorn_n1",
+    "cpu_data": [
+      [
+        1,
+        24
+      ],
+      [
+        3
+      ],
+      [
+        24
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        4,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "query_m32",
+    "cpu_data": [
+      [
+        32,
+        5120
+      ],
+      [
+        1280,
+        5120
+      ],
+      [
+        32,
+        1280
+      ],
+      [
+        32,
+        160
+      ],
+      [
+        40,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_up_m32",
+    "cpu_data": [
+      [
+        32,
+        5120
+      ],
+      [
+        2304,
+        2560
+      ],
+      [
+        32,
+        2304
+      ],
+      [
+        32,
+        160
+      ],
+      [
+        2304,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_down_m32",
+    "cpu_data": [
+      [
+        32,
+        2304
+      ],
+      [
+        5120,
+        1152
+      ],
+      [
+        32,
+        5120
+      ],
+      [
+        32,
+        72
+      ],
+      [
+        5120,
+        72
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "quant_hidden_m32",
+    "cpu_data": [
+      [
+        32,
+        5120
+      ],
+      [
+        32,
+        5120
+      ],
+      [
+        32,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "sinkhorn_n32",
+    "cpu_data": [
+      [
+        32,
+        24
+      ],
+      [
+        3
+      ],
+      [
+        24
+      ],
+      [
+        32,
+        4
+      ],
+      [
+        32,
+        4
+      ],
+      [
+        32,
+        4,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "query_m256",
+    "cpu_data": [
+      [
+        256,
+        5120
+      ],
+      [
+        1280,
+        5120
+      ],
+      [
+        256,
+        1280
+      ],
+      [
+        256,
+        160
+      ],
+      [
+        40,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_up_m256",
+    "cpu_data": [
+      [
+        256,
+        5120
+      ],
+      [
+        2304,
+        2560
+      ],
+      [
+        256,
+        2304
+      ],
+      [
+        256,
+        160
+      ],
+      [
+        2304,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "expert_down_m256",
+    "cpu_data": [
+      [
+        256,
+        2304
+      ],
+      [
+        5120,
+        1152
+      ],
+      [
+        256,
+        5120
+      ],
+      [
+        256,
+        72
+      ],
+      [
+        5120,
+        72
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "quant_hidden_m256",
+    "cpu_data": [
+      [
+        256,
+        5120
+      ],
+      [
+        256,
+        5120
+      ],
+      [
+        256,
+        160
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "sinkhorn_n256",
+    "cpu_data": [
+      [
+        256,
+        24
+      ],
+      [
+        3
+      ],
+      [
+        24
+      ],
+      [
+        256,
+        4
+      ],
+      [
+        256,
+        4
+      ],
+      [
+        256,
+        4,
+        4
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "attention_b1_m16_k128",
+    "cpu_data": [
+      [
+        1,
+        16,
+        64,
+        512
+      ],
+      [
+        1,
+        8192,
+        512
+      ],
+      [
+        1,
+        16,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        1,
+        16,
+        128
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "attention_b1_m16_k640",
+    "cpu_data": [
+      [
+        1,
+        16,
+        64,
+        512
+      ],
+      [
+        1,
+        8192,
+        512
+      ],
+      [
+        1,
+        16,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        1,
+        16,
+        640
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "attention_b8_m1_k128",
+    "cpu_data": [
+      [
+        8,
+        1,
+        64,
+        512
+      ],
+      [
+        8,
+        8192,
+        512
+      ],
+      [
+        8,
+        1,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        8,
+        1,
+        128
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "attention_b8_m1_k640",
+    "cpu_data": [
+      [
+        8,
+        1,
+        64,
+        512
+      ],
+      [
+        8,
+        8192,
+        512
+      ],
+      [
+        8,
+        1,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        8,
+        1,
+        640
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  },
+  {
+    "case": "attention_all_invalid",
+    "cpu_data": [
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        1,
+        1024,
+        512
+      ],
+      [
+        1,
+        1,
+        64,
+        512
+      ],
+      [
+        64
+      ],
+      [
+        1,
+        1,
+        128
+      ]
+    ],
+    "finite_reference": true,
+    "lowering": "passed"
+  }
+]

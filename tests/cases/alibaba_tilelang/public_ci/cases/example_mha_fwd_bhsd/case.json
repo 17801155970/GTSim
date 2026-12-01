@@ -1,0 +1,30 @@
+{
+  "id": "example_mha_fwd_bhsd",
+  "source_category": "alibaba_official_ci",
+  "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
+  "status": "完整仿真",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/flash_attention/regression_example_flash_attention.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 10.892614785992036,
+  "simulated_us": 22.803076923076922,
+  "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+  "kernels": [
+    {
+      "name": "mha_bhsd",
+      "status": "passed",
+      "report": "alibaba_tilelang/public_ci/results/mha_bhsd.json",
+      "kernel": "main_kernel",
+      "inputs": {},
+      "tir": "alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bhsd.json.gz",
+      "simulated_us": 22.803076923076922,
+      "diagnostic": null,
+      "grid": [
+        2,
+        32,
+        1
+      ],
+      "profile_root": "alibaba_tilelang/public_ci/cases/example_mha_fwd_bhsd/mha_bhsd/profiles"
+    }
+  ]
+}

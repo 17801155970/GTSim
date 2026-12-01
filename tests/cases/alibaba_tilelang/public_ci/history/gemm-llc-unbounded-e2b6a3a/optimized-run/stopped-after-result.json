@@ -1,0 +1,75 @@
+{
+  "reason": "Validated second isolated run completed the same full DAG with the same model configuration. Stop slower backup to free public-server resources.",
+  "finished_result": "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/fabric-optimized-run/comparison.json",
+  "status_before_stop": {
+    "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+    "shape": [
+      4096,
+      4096,
+      4096
+    ],
+    "grid": [
+      32,
+      32,
+      4
+    ],
+    "node_count": 36438016,
+    "dag": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/55d69205d8fbb0cbb3be97e11f5ee90f431f328655c42f56e25e996b9c4aeda6/workload.dag",
+    "dag_bytes": 18670272414,
+    "phase": "native_running",
+    "started_utc_epoch": 1796054932.1140456,
+    "experiment": {
+      "baseline": "/home/wch/work/ppu/gemm-speed-e2b6a3a/report.json",
+      "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+      "change": {
+        "cache_inflight_requests": {
+          "before": 1024,
+          "after": 1000000
+        }
+      },
+      "scope_note": "This key also sets the LLC atomic operation slot limit. All other queue, bandwidth and latency parameters remain unchanged.",
+      "progress_offsets": [
+        1024,
+        1008,
+        1104
+      ],
+      "binary_variant": "isolated_host_optimization",
+      "expected_binary_sha256": "4211ea416d3d4c022205cdd450d11023ec01e6ba69f8e470e564cf36d8aad7c7",
+      "optimization_diff_sha256": "7264ee4cf3ade386ae88ac5202b2b046a9a71c7e543a1bff5b2abe9c54b2ebd0",
+      "validation": {
+        "ctest_passed": 48,
+        "pressure_differential_cases": 15,
+        "gemm_caps": [
+          1024,
+          1000000
+        ],
+        "atomic_randomized_cases": 24,
+        "atomic_event_sha256": "ef811c8fd2af4a093e27349b9cce57a73c994c88e5c6b3e88b8163bc7a6a4bc0"
+      }
+    },
+    "dag_sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+    "binary_sha256": "4211ea416d3d4c022205cdd450d11023ec01e6ba69f8e470e564cf36d8aad7c7",
+    "config_sha256": "7f39e88b08674c6295a5a4f36fb8186281d2c3dabd1700c3d4d0aa39574733ea",
+    "pid": 1741287,
+    "command": [
+      "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/optimized-build/gtsim_ir",
+      "--timeline",
+      "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/optimized-run/gemm_splitk.tsv",
+      "--timeline-blocks",
+      "0",
+      "--perf-report",
+      "/home/wch/work/ppu/gemm-llc-unbounded-e2b6a3a/optimized-run/native-perf.json"
+    ],
+    "native_started_utc_epoch": 1796054971.0513957
+  },
+  "progress": {
+    "elapsed_s": 4050,
+    "input_read_pct": 100.0,
+    "rss_gib": 67.25,
+    "cycle": 1875139,
+    "retired": 34761717,
+    "node_progress_pct": 95.4,
+    "recent_eta_minutes": 1.2
+  },
+  "stopped_utc_epoch": 1796059032.5181727
+}

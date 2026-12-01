@@ -1,0 +1,165 @@
+[
+  {
+    "name": "mHC post",
+    "benchmark": "example_mhc_post",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "shape": "n=4096, h=2560, hc=4",
+    "measured_us": 87.98673516949147,
+    "simulated_us": 311.46076923076924,
+    "error_percent": 253.98605100052083,
+    "status": "passed_full_grid",
+    "kernels": [
+      "mhc_post"
+    ],
+    "errors": [],
+    "reports": [
+      {
+        "path": "mhc_post.json",
+        "sha256": "60c4108d88aa8262969ac66956a72ff92175c9136b7a661258eef3bb93d0b466"
+      }
+    ],
+    "policy": "serial_sum_cold_kernels"
+  },
+  {
+    "name": "mHC pre",
+    "benchmark": "example_mhc_pre",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
+    "measured_us": 518.538955128204,
+    "simulated_us": 583.4407692307692,
+    "error_percent": 12.516285123943849,
+    "status": "passed_full_grid",
+    "kernels": [
+      "mhc_pre_gemm",
+      "mhc_pre_fuse"
+    ],
+    "errors": [],
+    "reports": [
+      {
+        "path": "mhc_pre_gemm.json",
+        "sha256": "839984d925e931e94f69b773ce649022fbfaf4ef713f00d1576470266e6c4acb"
+      },
+      {
+        "path": "mhc_pre_fuse.json",
+        "sha256": "56f2016b408523a3c4e026adf787e1da5b4d216c7870855b726ff23ad4965bd0"
+      }
+    ],
+    "policy": "serial_sum_cold_kernels"
+  },
+  {
+    "name": "MHA BHSD",
+    "benchmark": "example_mha_fwd_bhsd",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
+    "measured_us": 10.892614785992036,
+    "simulated_us": 24.506153846153847,
+    "error_percent": 124.97953271668894,
+    "status": "passed_full_grid",
+    "kernels": [
+      "mha_fwd_bhsd"
+    ],
+    "errors": [],
+    "reports": [
+      {
+        "path": "mha_bhsd_full.json",
+        "sha256": "09eacac3f9815cdf79e5fa094eb065ea349540288e3cdc93466aaab1fda67454"
+      }
+    ],
+    "policy": "serial_sum_cold_kernels"
+  },
+  {
+    "name": "MHA BSHD",
+    "benchmark": "example_mha_fwd_bshd",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "shape": "B=1, H=32, S=256, D=128, causal=false",
+    "measured_us": 41.617348314607106,
+    "simulated_us": 51.98076923076923,
+    "error_percent": 24.901684840224945,
+    "status": "passed_full_grid",
+    "kernels": [
+      "mha_fwd_bshd"
+    ],
+    "errors": [],
+    "reports": [
+      {
+        "path": "mha_bshd_full.json",
+        "sha256": "f7576f739a99ffd1c129064decc6daa036278c07be16b72b5ad228793e804a99"
+      }
+    ],
+    "policy": "serial_sum_cold_kernels"
+  },
+  {
+    "name": "MHA inference PPU",
+    "benchmark": "example_mha_inference",
+    "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+    "measured_us": 208.92875502007973,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_by_input_or_IR",
+    "kernels": [
+      "mha_inference_ppu"
+    ],
+    "errors": [
+      "uninitialized local operand (('local', 3799, 7), 1)"
+    ],
+    "reports": [
+      {
+        "path": "mha_combine_uninitialized.json",
+        "sha256": "4b856dd2931d1972a26d29df5fe32c1ec77fc20d1b22dc79ce12a12d2f58bac2"
+      }
+    ]
+  },
+  {
+    "name": "routed MoE",
+    "benchmark": "example_fusedmoe_tilelang",
+    "source": "examples/fusedmoe/regression_example_fusedmoe.py",
+    "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+    "measured_us": 175.63316285311902,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_by_input_or_IR",
+    "kernels": [
+      "moe_routed"
+    ],
+    "errors": [
+      "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs"
+    ],
+    "reports": [
+      {
+        "path": "moe_missing_routes.json",
+        "sha256": "74c5c85f14fba876e62d4f77a0691ae04ec80985be830a1dda010afd743e6e12"
+      }
+    ]
+  },
+  {
+    "name": "split-K GEMM",
+    "benchmark": "example_tilelang_gemm_splitk",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "measured_us": 1314.4883043478249,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "full_replay_pending",
+    "kernels": [
+      "gemm_splitk"
+    ],
+    "errors": [],
+    "reports": []
+  },
+  {
+    "name": "split-K GEMM vector atomic",
+    "benchmark": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "measured_us": 1310.4007681159424,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "full_replay_pending",
+    "kernels": [
+      "gemm_splitk_vec"
+    ],
+    "errors": [],
+    "reports": []
+  }
+]

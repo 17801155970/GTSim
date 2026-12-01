@@ -1,0 +1,12 @@
+{
+  "cpu": {
+    "Architecture:": "aarch64",
+    "CPU(s):": "192",
+    "Vendor ID:": "HiSilicon",
+    "Model name:": "Kunpeng-920",
+    "Thread(s) per core:": "1"
+  },
+  "compiler": "c++ (GCC) 10.3.1",
+  "build_type": "Release",
+  "monitoring": "19 Hz perf sampling for 5 seconds; read-only progress field snapshots every 30 seconds; no pause or mutation of simulation process"
+}

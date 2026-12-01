@@ -1,0 +1,79 @@
+# from tvm.script import tirx as T
+
+@T.prim_func
+def moe_forward_tilelang_routed(input: T.handle, routed_expert_gate: T.handle, routed_expert_up: T.handle, routed_expert_down: T.handle, routed_expert_weights: T.handle, group_sizes: T.handle, group_offsets: T.handle, group_padded_offsets: T.handle, group_idx_for_bx: T.handle, up_logits: T.handle, output: T.handle):
+    input_1 = T.match_buffer(input, (4096, 1024), "float16", strides=(1024, 1))
+    routed_expert_gate_1 = T.match_buffer(routed_expert_gate, (8, 256, 1024), "float16", strides=(262144, 1024, 1))
+    routed_expert_up_1 = T.match_buffer(routed_expert_up, (8, 256, 1024), "float16", strides=(262144, 1024, 1))
+    routed_expert_down_1 = T.match_buffer(routed_expert_down, (8, 1024, 256), "float16", strides=(262144, 256, 1))
+    routed_expert_weights_1 = T.match_buffer(routed_expert_weights, (4096,), "float16", strides=(1,))
+    group_sizes_1 = T.match_buffer(group_sizes, (8,), "int32", strides=(1,))
+    group_offsets_1 = T.match_buffer(group_offsets, (8,), "int32", strides=(1,))
+    group_padded_offsets_1 = T.match_buffer(group_padded_offsets, (8,), "int32", strides=(1,))
+    group_idx_for_bx_1 = T.match_buffer(group_idx_for_bx, (40,), "int32", strides=(1,))
+    up_logits_1 = T.match_buffer(up_logits, (4096, 256), "float16", strides=(256, 1))
+    output_1 = T.match_buffer(output, (4096, 1024), "float16", strides=(1024, 1))
+    # with T.sblock("root"):
+    for bx in T.thread_binding(40, thread="blockIdx.x"):
+        for by in T.thread_binding(2, thread="blockIdx.y"):
+            tx: T.int32 = T.launch_thread_idx(0)
+            ty: T.int32 = T.launch_thread_idx(1)
+            tz: T.int32 = T.launch_thread_idx(2)
+            with T.sblock("tilelang_root"):
+                T.reads()
+                T.writes()
+                T.sblock_attr({"tl.launch_threads": [256, 1, 1]})
+                input_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="local.fragment")
+                routed_expert_gate_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                routed_expert_up_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                gate_logits_local = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                up_logits_local = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                T.attr(None, "threadblock_swizzle_pattern", T.tvm_tuple("rasterization2DRow", 10))
+                m_start_padded: T.int32 = bx * 128
+                cur_group_idx: T.int32 = group_idx_for_bx_1[bx]
+                cur_group_size: T.int32 = group_sizes_1[cur_group_idx]
+                m_start: T.int32 = m_start_padded - group_padded_offsets_1[cur_group_idx] + group_offsets_1[cur_group_idx]
+                actual_rows: T.int32 = T.max(0, T.min(128, cur_group_size - (m_start_padded - group_padded_offsets_1[cur_group_idx])))
+                T.fill(T.region(gate_logits_local[0, 0], 2, 128, 128), 0)
+                T.fill(T.region(up_logits_local[0, 0], 2, 128, 128), 0)
+                for k in T.serial(8, annotations={"num_stages": 1}):
+                    T.copy(T.region(input_1[m_start, k * 128], 1, 128, 128), T.region(input_shared[0, 0], 2, 128, 128))
+                    T.copy(T.region(routed_expert_gate_1[cur_group_idx, by * 128, k * 128], 1, 1, 128, 128), T.region(routed_expert_gate_shared[0, 0], 2, 128, 128))
+                    T.gemm(T.region(input_shared[0, 0], 1, 128, 128), T.region(routed_expert_gate_shared[0, 0], 1, 128, 128), T.region(gate_logits_local[0, 0], 3, 128, 128), T.bool(False), T.bool(True), 128, 128, 128, 0, T.bool(False), 0, 0, 0)
+                    T.copy(T.region(routed_expert_up_1[cur_group_idx, by * 128, k * 128], 1, 1, 128, 128), T.region(routed_expert_up_shared[0, 0], 2, 128, 128))
+                    T.gemm(T.region(input_shared[0, 0], 1, 128, 128), T.region(routed_expert_up_shared[0, 0], 1, 128, 128), T.region(up_logits_local[0, 0], 3, 128, 128), T.bool(False), T.bool(True), 128, 128, 128, 0, T.bool(False), 0, 0, 0)
+                for i in T.parallel(128):
+                    for j in T.parallel(128):
+                        gate_logits_local[i, j] = gate_logits_local[i, j] * (T.float32(1.0) / (T.float32(1.0) + T.exp2(gate_logits_local[i, j] * T.float32(-1.0) * T.float32(1.44269504))))
+                        up_logits_local[i, j] = up_logits_local[i, j] * gate_logits_local[i, j]
+                for i in T.parallel(128):
+                    for j in T.parallel(128):
+                        if i < actual_rows:
+                            up_logits_1[m_start + i, by * 128 + j] = T.Cast("float16", up_logits_local[i, j])
+    for bx in T.thread_binding(40, thread="blockIdx.x"):
+        for by in T.thread_binding(8, thread="blockIdx.y"):
+            tx: T.int32 = T.launch_thread_idx(0)
+            ty: T.int32 = T.launch_thread_idx(1)
+            tz: T.int32 = T.launch_thread_idx(2)
+            with T.sblock("tilelang_root"):
+                T.reads()
+                T.writes()
+                T.sblock_attr({"tl.launch_threads": [256, 1, 1]})
+                up_logits_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="local.fragment")
+                routed_expert_down_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                output_local = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                T.attr(None, "threadblock_swizzle_pattern", T.tvm_tuple("rasterization2DRow", 10))
+                m_start_padded: T.int32 = bx * 128
+                cur_group_idx: T.int32 = group_idx_for_bx_1[bx]
+                cur_group_size: T.int32 = group_sizes_1[cur_group_idx]
+                m_start: T.int32 = m_start_padded - group_padded_offsets_1[cur_group_idx] + group_offsets_1[cur_group_idx]
+                actual_rows: T.int32 = T.max(0, T.min(128, cur_group_size - (m_start_padded - group_padded_offsets_1[cur_group_idx])))
+                T.fill(T.region(output_local[0, 0], 2, 128, 128), 0)
+                for k in T.serial(2, annotations={"num_stages": 1}):
+                    T.copy(T.region(up_logits_1[m_start, k * 128], 1, 128, 128), T.region(up_logits_shared[0, 0], 2, 128, 128))
+                    T.copy(T.region(routed_expert_down_1[cur_group_idx, by * 128, k * 128], 1, 1, 128, 128), T.region(routed_expert_down_shared[0, 0], 2, 128, 128))
+                    T.gemm(T.region(up_logits_shared[0, 0], 1, 128, 128), T.region(routed_expert_down_shared[0, 0], 1, 128, 128), T.region(output_local[0, 0], 3, 128, 128), T.bool(False), T.bool(True), 128, 128, 128, 0, T.bool(False), 0, 0, 0)
+                for i in T.parallel(128):
+                    for j in T.parallel(128):
+                        if i < actual_rows:
+                            output_1[m_start + i, by * 128 + j] = T.Cast("float16", output_local[i, j] * T.Cast("float32", routed_expert_weights_1[m_start + i]))

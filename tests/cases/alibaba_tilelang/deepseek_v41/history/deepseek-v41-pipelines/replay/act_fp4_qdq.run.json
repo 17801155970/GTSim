@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "returncode": 0,
+  "jobs": 1,
+  "kernel": "fp4_quant_kernel__kernel",
+  "target": "ppu_15",
+  "grid": [
+    1,
+    4,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/home/wch/work/ppu/gtsim-v41-sZTveo/fixtures/act_fp4_qdq.json.gz",
+  "tir_sha256": "fd4c358b05521e9e3a872af41877cbe1fa686c47d9d6209294b1e75414dc8aa1",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "nodes": {
+    "vector_load": 16,
+    "shared_store": 32,
+    "commit": 16,
+    "wait": 16,
+    "sync": 4,
+    "shared_load": 32,
+    "clear": 16,
+    "cast": 208,
+    "abs": 64,
+    "max": 176,
+    "move": 48,
+    "sub": 32,
+    "shuffle_xor": 32,
+    "mul": 64,
+    "shift": 32,
+    "bitwise": 32,
+    "compare": 16,
+    "select": 16,
+    "add": 32,
+    "div": 32,
+    "min": 32,
+    "cast_bf16": 32,
+    "store": 32
+  },
+  "simulator": {
+    "executable": "/home/wch/work/ppu/issue4-section11-aYLzhE/build/gtsim_ir",
+    "sha256": "dac09821df83e0a9bf5a8f43ce9cf92e3aebc5e5ff7c5d975c01a00f8eebd7e5"
+  },
+  "timeline_blocks": null,
+  "effective_resources": {
+    "Modeled register bytes/block": "4096",
+    "Register allocation source": "estimated, allocation granularity bytes: unknown",
+    "Modeled resident block limits (registers / TSM / warps / blocks)": "32 / 64 / 16 / 8",
+    "Backend spill coverage": "unknown"
+  },
+  "register_estimate": {
+    "logical_bytes_per_thread": 32,
+    "word_bytes": 4,
+    "warp_granularity_bytes": 0,
+    "block_granularity_bytes": 0,
+    "rounded_bytes_per_block": 4096,
+    "effective_bytes_per_block": 4096,
+    "capacity_bytes_per_cu": 131072,
+    "cap_reason": "none"
+  },
+  "profile": {
+    "path": "/home/wch/work/ppu/issue4-section11-aYLzhE/source/configs/ppu15/device.cfg",
+    "text": "# Peak-rate scenario based on user-provided PPU 1.5 specifications.\n# See the calibration register for unmeasured timing and topology assumptions.\narch=ppu15\nname=PPU 1.5\nstatus=UNCALIBRATED latency; peak rates from PPU 1.5 specifications\n# Topology scenario from the project notes: 39 active CUs, groups of up to 4 per CE.\ncu_count=39\ncus_per_local_cache=4\nshared_bytes_per_cu=262144\n# One aggregate matrix resource per CU.\nmatrix_instances_per_cu=1\ncopy_command_instances_per_cu=1\nstartup_delay_cycles=0\nblock_schedule_latency_cycles=0\nmax_blocks_per_cu=8\nwarp_slots_per_cu=64\n# Interpret the specified 128 KiB SIMT register capacity as a per-CU budget.\nregister_bytes_per_cu=131072\ngemm_register_bytes_per_block=16384\n# TIR pressure estimate assumes byte packing and 4 B register words.\n# No additional allocation rounding until a warp or block granularity is known.\nregister_estimate_word_bytes=4\nregister_estimate_warp_granularity_bytes=0\nregister_estimate_block_granularity_bytes=0\n# Specification core clock. The memory service tick is a modeling assumption.\ncore_frequency_mhz=1300\nmemory_frequency_mhz=1000\ndram_bandwidth_gbps=3200\ndram_size_bytes=144000000000\ndram_latency_cycles=300\n# Fabric/LLC represented by the shared device cache.\ndevice_cache_write_miss=allocate\ndevice_cache_bytes=33554432\ncache_line_bytes=128\ndevice_cache_latency_cycles=100\n# Estimated 6.4 TB/s device bandwidth at 1.3 GHz. Write budgets are independent assumptions.\ndevice_cache_bytes_per_cycle=4923\ndevice_cache_write_bytes_per_cycle=1024\ncache_queue_depth=1024\nlocal_cache_write_miss=allocate\n# Treat the estimated 1.5 MiB as per CE and share 2.79 TB/s across ten CEs.\nlocal_cache_bytes=1572864\nlocal_cache_latency_cycles=30\nlocal_cache_bytes_per_cycle=215\nlocal_cache_write_bytes_per_cycle=128\nlocal_cache_queue_depth=128\nshared_latency_cycles=8\nshared_bytes_per_cycle=128\nshared_queue_depth=64\n# Modeled TSM read service bytes per lane for indexed vector and fragment loads.\ntsm_read_bytes_per_lane=4\nload_store_batch_bytes=128\nload_store_width_bytes=128\nload_store_tail_cycles=4\n# Aggregate FP32 add peak scenario at equal FADD/FMA result throughput.\nvector_width_elements_per_cycle=128\nvector_tail_cycles=4\n# FP32 math resource assumptions. Division uses the SIMD pool at an effective rate.\nsfu_width_elements_per_cycle=16\nsfu_tail_cycles=4\nfp32_div_width_elements_per_cycle=4\nfp32_div_tail_cycles=4\n# Warp exchange and CTA release costs after all predecessors are ready.\nshuffle_issue_interval_cycles=1\nshuffle_result_latency_cycles=5\ncta_barrier_result_latency_cycles=1\ncopy_setup_cycles=16\ncopy_bytes_per_cycle=64\ncopy_command_interval_cycles=1\ncopy_destination=shared_write_port\n# One aggregate warp instruction per CU cycle matches the FP16 peak if BF16 has the same rate.\ntc02_mma_issue_interval_cycles=1\ntc02_mma_result_latency_cycles=16\ntc02_mma_operand_read_cycles=1\n# FP8 m16n16k32 estimates. One fragment/cycle corresponds to twice the BF16 FLOP rate.\ntc02_fp8_issue_interval_cycles=1\ntc02_fp8_result_latency_cycles=16\ntc02_fp8_operand_read_cycles=1\n",
+    "sha256": "6cd246a3bbe7c82c62bb4c6be656af2ce538c6b89ec1cd17c3b041791c3e6c9a"
+  },
+  "cache": {
+    "Local cache 0": {
+      "request": 34816,
+      "hit": 0,
+      "downstream": 16512,
+      "downstream_read": 16512,
+      "downstream_write": 0
+    },
+    "Local cache 1": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 2": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 3": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 4": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 5": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 6": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 7": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 8": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Local cache 9": {
+      "request": 0,
+      "hit": 0,
+      "downstream": 0,
+      "downstream_read": 0,
+      "downstream_write": 0
+    },
+    "Device cache": {
+      "request": 16512,
+      "hit": 0,
+      "downstream": 16512,
+      "downstream_read": 16512,
+      "downstream_write": 0
+    }
+  },
+  "completion_cycle": 1656
+}

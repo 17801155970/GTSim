@@ -1,0 +1,8129 @@
+[
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-0e23561a3e51"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-26c9864eb385"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-25a5df2a806b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-64e0aed755a0"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-05d204c3a770"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-0b60d76b6d33"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-0aecebf70069"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-5304b95677e9"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-1b58916a9640"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-29fa4f92164c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-9c6ed4cca9ac"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-ed009566cd83"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-35c3d88b8781"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-58e3f0869164"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-c538a1d29cb6"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-c86726429c65"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-7acb9338d509"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-0a9cc3d7880e"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-f2094008c17f"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-23b2e9739d34"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-98c6e22475c7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-6bd93064ebc8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-6434cbfffb84"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-9fce3be02c29"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-15589a3e1e26"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-05a0951abd98"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-cebf6c1d5ac9"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-0b7d7ac28a1e"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-e727e745662b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-8eb2ca4001d8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-6dd2da07724f"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-791d0ba1bf7b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-c4fd2b44b266"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-10c8f77b9534"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-229aeda5ea4d"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-a12836b706f0"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-23c8777aaa34"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-af7289d81e40"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-45a06ddc5da2"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-ee17f24ceb37"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-2c228b2b743a"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-efd90b9b6699"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-7d12f4ae06a7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-4fbdeaf1935b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-dcaecf1bb2ac"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-168ebd266db5"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-fdf70393ef94"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-2e94f483db15"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-5e12135df5fe"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-b870d9d9b3fc"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-eb4f0812046c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-6d5cc3902ff4"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-6abba4d0900c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-cf4a5a7b1089"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-9b88f25400ad"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-e1fe3d1deb81"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-443fa2335c26"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-005a4d92d046"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-716db6f610cb"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-68253ff523af"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-5e42102381bb"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-c492db4eced7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-4d1d5265cbb7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-43fde2decb47"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-7a6f85895125"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-d843e3bdc461"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-e073bc01368c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-4b991e8d3da3"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-24f2d6b871c8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-c71a6d1c8929"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-2af8479f9dab"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-6bb210ecbd38"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-ec95627805a5"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-eedb0115b8e8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-387ae2a6ac3e"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-51b7f783f5c9"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-04cb693e55fd"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-f0f6ca8b2b03"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-baccefc86b47"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-69ece0ef702d"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-7f0d2eda954d"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-90e012843c03"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-d24c3d94a641"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-60fb216fe494"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-62067c8853f1"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-3976f0b5e982"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-3655752a6869"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-b12f6f502a46"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-5d5dfae0ce48"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-8befbfb0f1af"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-e1f63f73b376"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-beb100b9ae36"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-c4c562987ad8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-a7161da2e3c7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-1a2c655dc8b8"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-43de4ae32eb6"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-7e326a27f0ce"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-528a280782fc"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-d7759ff971c2"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-d52a673ee592"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-8c06bf0aa366"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-e7da47579c03"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-baed687eb006"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-addb16ca457f"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 1,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-e3053905ff4a"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-f01854258ae3"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-10327ac6d5c7"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-84ed99d10e4a"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-a118f6286ba2"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-c3a4e4527477"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-cedd152c87ef"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-67bc5eac3a28"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-5e8bcf4518d3"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-e26aad40816b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-156738e2d7a6"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-1fa49d68556c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-77a9ac0d756c"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-0c917ac171bd"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-a7aab2952b0f"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 4,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-4864221ae1a9"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-d26f52eabae1"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-77d46a2a71dd"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 0
+    },
+    "id": "tsm-mix-memory-2b32594f6498"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-fc67a8aedec0"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-35280a4e5065"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 2
+    },
+    "id": "tsm-mix-memory-cb6819df14d4"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-8ff186fd6648"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-fdb925899a96"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 4
+    },
+    "id": "tsm-mix-memory-24b782143fb2"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-411ad5808a0b"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-141207a34ae4"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 6
+    },
+    "id": "tsm-mix-memory-b2030d88aaf0"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-6ef4b221f8c6"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-28ecec32d621"
+  },
+  {
+    "mode": "tsm-mix",
+    "binary": "memory",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "width": 16,
+      "read_warps": 8
+    },
+    "id": "tsm-mix-memory-d79eda350873"
+  },
+  {
+    "mode": "tsm-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 4
+    },
+    "id": "tsm-chain-memory-f0524d8dc0a9"
+  },
+  {
+    "mode": "tsm-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 4
+    },
+    "id": "tsm-chain-memory-bd431f7eb876"
+  },
+  {
+    "mode": "tsm-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 4
+    },
+    "id": "tsm-chain-memory-ec013ffb8112"
+  },
+  {
+    "mode": "shuffle-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256
+    },
+    "id": "shuffle-chain-memory-c6ab1ccae721"
+  },
+  {
+    "mode": "shuffle-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024
+    },
+    "id": "shuffle-chain-memory-180f16c8924c"
+  },
+  {
+    "mode": "shuffle-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096
+    },
+    "id": "shuffle-chain-memory-00f57d54f61d"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256
+    },
+    "id": "barrier-memory-51a7ebf191a4"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024
+    },
+    "id": "barrier-memory-e27f975aa762"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096
+    },
+    "id": "barrier-memory-49862f24626d"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 128,
+      "steps": 256
+    },
+    "id": "barrier-memory-699097e13733"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 128,
+      "steps": 1024
+    },
+    "id": "barrier-memory-13ef6f49881d"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 128,
+      "steps": 4096
+    },
+    "id": "barrier-memory-743e749f4593"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256
+    },
+    "id": "barrier-memory-07b63896b2eb"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024
+    },
+    "id": "barrier-memory-d09b4cdd1500"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096
+    },
+    "id": "barrier-memory-afde05391ad8"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 512,
+      "steps": 256
+    },
+    "id": "barrier-memory-059875fcd1e4"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 512,
+      "steps": 1024
+    },
+    "id": "barrier-memory-0119e536af20"
+  },
+  {
+    "mode": "barrier",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 512,
+      "steps": 4096
+    },
+    "id": "barrier-memory-2a8f5ff6e08f"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 16
+    },
+    "id": "global-chain-memory-42985e5db93d"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 16
+    },
+    "id": "global-chain-memory-1fbaf0ab8119"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 16
+    },
+    "id": "global-chain-memory-d9a6e9570f85"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 32
+    },
+    "id": "global-chain-memory-f94ef05d203b"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 32
+    },
+    "id": "global-chain-memory-26a72a9258aa"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 32
+    },
+    "id": "global-chain-memory-7d35118b1ad8"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 64
+    },
+    "id": "global-chain-memory-e11d73fde7e5"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 64
+    },
+    "id": "global-chain-memory-b98a6b63f3cc"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 64
+    },
+    "id": "global-chain-memory-d476f247e76f"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 96
+    },
+    "id": "global-chain-memory-b5b7857bd972"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 96
+    },
+    "id": "global-chain-memory-8f70ad92dd3d"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 96
+    },
+    "id": "global-chain-memory-61357140c89f"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 128
+    },
+    "id": "global-chain-memory-fe588dafb6d8"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 128
+    },
+    "id": "global-chain-memory-8f2af09f4da6"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 128
+    },
+    "id": "global-chain-memory-2fde84fc138e"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 256
+    },
+    "id": "global-chain-memory-1669728799dd"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 256
+    },
+    "id": "global-chain-memory-ca93758b00fd"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 256
+    },
+    "id": "global-chain-memory-fda249bd59e1"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 512
+    },
+    "id": "global-chain-memory-e0958d936254"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 512
+    },
+    "id": "global-chain-memory-ff9aa66d3a1d"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 512
+    },
+    "id": "global-chain-memory-873f07f444e4"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 1024
+    },
+    "id": "global-chain-memory-ac1dd8d90f1b"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 1024
+    },
+    "id": "global-chain-memory-fbc5fa92ed1e"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 1024
+    },
+    "id": "global-chain-memory-89a2acf3e5c1"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 1536
+    },
+    "id": "global-chain-memory-d6ac7e279a83"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 1536
+    },
+    "id": "global-chain-memory-e83866f294a1"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 1536
+    },
+    "id": "global-chain-memory-e5b1a5b07bf1"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 2048
+    },
+    "id": "global-chain-memory-67856d9f907e"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 2048
+    },
+    "id": "global-chain-memory-3091344a8c6c"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 2048
+    },
+    "id": "global-chain-memory-854e2b37b3e7"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 4096
+    },
+    "id": "global-chain-memory-86efb130cc84"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 4096
+    },
+    "id": "global-chain-memory-9bc9a58e2001"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 4096
+    },
+    "id": "global-chain-memory-e7a87d11e4cb"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 16384
+    },
+    "id": "global-chain-memory-51d8921bb06e"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 16384
+    },
+    "id": "global-chain-memory-8c46dacab5cd"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 16384
+    },
+    "id": "global-chain-memory-14a87f78eafb"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 32768
+    },
+    "id": "global-chain-memory-c23abb27ad0b"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 32768
+    },
+    "id": "global-chain-memory-6290987c6ea0"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 32768
+    },
+    "id": "global-chain-memory-b652c6d8eabc"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 65536
+    },
+    "id": "global-chain-memory-fe1b8e46249f"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 65536
+    },
+    "id": "global-chain-memory-81faea180c7b"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 65536
+    },
+    "id": "global-chain-memory-f1bfd2b2e8e6"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "workset_kib": 131072
+    },
+    "id": "global-chain-memory-bb5149387061"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "workset_kib": 131072
+    },
+    "id": "global-chain-memory-03ed01d36626"
+  },
+  {
+    "mode": "global-chain",
+    "binary": "memory",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "workset_kib": 131072
+    },
+    "id": "global-chain-memory-2f5c3032870e"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector16-4cd3b29f92b7"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector16-704e0c7b8de3"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector16-ec29d537732e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-ff53e742de78"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-f93e4c23bc14"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-63f9311e6586"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-729e489f97d8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-71ce0397cfb0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-698f8c6c12c0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-6d6839446d55"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-7c646e8b20d1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-cb6bc978d3e7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-f4c9de256288"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-cb02b32b584e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-6135dda01909"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-79f81e455700"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-ad2aa431d431"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-1b5e3342056e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-1e7ed4458a36"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-f982e1ec8b7b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-e7c0fbf8e9e7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-b52471adc7e0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-2361a1f86ba8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-06535a9e5bb1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-8ff58731ba69"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-37dad2a2e589"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-1dd602be0f71"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-11198a01b048"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-0f3a0280db4d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-af3d1875cdf2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-5bf2806f721d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-2b1b29690ec4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-86fba0c73da9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-943bd1b1bc52"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-954c664565dd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-3ddf8a15507d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-1bed586fdbd1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-38c0b7cc2aec"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-c58be4e3a5cc"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-98b00640a7a1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-f3941f71dd63"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-ae9ef35b1ad1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-740c8a4c13eb"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-844235923f95"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-d0b7ebbc302f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-0d403cbadece"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-40def3dc30f1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-07d437cc39da"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-5b501971b1a3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-7e0fe093ea28"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-2b5aa6c0263e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-a5a4f3e0122e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-4c33741ec07a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-d1888b133daa"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-ae09575ce3d5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-f2f59d60e114"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-de30b92985aa"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-a370bb1c8dea"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-78e6f64a9b75"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-7362223c96ca"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-3b3524fe9bbe"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-3012fa4a002f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-833c7c997a30"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-f209c98e255e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-4b3427be99fc"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-f55c7a8c0c8b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-0c90ab71f079"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-d9b621f3c235"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-1f1b53faa452"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-94ffd30db2ce"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-6e7adb0067d7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-2419a306a8a5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-b5a9eb240d7d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-f4093f7fe617"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-c584c18e3ac0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-a667df391717"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-64b5864867a0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-fbff587792d8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-ba07e89612cb"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-ba4fc3710337"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-40047cb75913"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-1358ce4668dd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-63bc2cf8cf4b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-4fe8d55d2f9d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-670fd6dcd019"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-f9dbad2232a5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector16-20ac912927f0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-95c1bfcdb427"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-ada6e57b15d0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector16-f61bc1077b85"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-08ab83f56ff4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-238f674300c5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector16-2b46fb2e8f0f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-4d3e4fdfebcf"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-3c6bb3e2c45f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector16-b3dd47ebb434"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-1bce546b2c17"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-d65aa393aaad"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector16-39942044e13b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-3c315bf4282b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-2339089af41e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector16-c3acc01b4225"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-7b416a5e78b1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-1d2b944b2f7e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector16-6252d4d0b126"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-0f909623b5e7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-e5c66148ca0c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector16-9716d3ef9a4b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-de7a904e2919"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-3c1a7a1fca70"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector16-875e9a9520cb"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector32-d94116515762"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector32-9b6472cb4134"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector32-992ab079c142"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-666eba0fc694"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-ed246fb49670"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-8baa699a3880"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-aba0f4a08de8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-4da891956b6a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-69339c6dc1c6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-b3ba63ecf717"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-e79fa7f3fbc2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-ad45cf2d73f4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-74055876b310"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-022941eff9a5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-a6a435e0dfb3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-469aa650687c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-fa5bd1bb4712"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-7c2b84ccc844"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-fb0065b9a4ad"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-85ac08ca799b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-6b3deb34ee6d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-b90e06ae703d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-214109262350"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-dc75babcabf4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-e91cea01692b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-7d3837f70729"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-731b8b44932d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-af7e8901dd32"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-5896fb3137d7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-5f721b38356b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-8e95abf1d27c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-837ca8cd4c99"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-9f2f08906864"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-62ac8a97a820"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-e679decf119b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-9747066284f3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-c0fe68f57ea7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-9bced48a817d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-1358b135a0d8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-87864b85a2b6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-14353d4375f3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-baaba291510e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-1440253a95a3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-4a666c89d869"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-2033db7f1a19"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-5dbcd6d4a2e8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-a9908b0df41f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-0d3796c3973a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-ad926e34b91e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-bca96444c259"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-7e378f2df7b2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-f91c7ff1f561"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-24de5070b127"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-05d6a753aa1e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-6db93dbfd535"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-9ab78292a699"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-661e97996b91"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-6c149165f9ab"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-2e981885d067"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-d4c466b0b0f7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-6b4305d08e4c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-fb8921e260e0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-08ab2d8cf692"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-a6d1533b151f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-1e5c52db7368"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-f35e0173818c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-016901ef7bdd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-9ee70991c48b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-fb1b53faeb74"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-31f2dd00bad2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-260170f22463"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-fb070e7f149b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-2463fadceb4a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-e190f65c40d9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-b96e2ecc318f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-c788902ecf18"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-6ec2a34ff7e9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-4fb9094541fd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-10d7b8d5a843"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-d4ca9591040f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-d47af99a5ff7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-36a7269796dd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-e8ebbb0cc09d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-0d36dd7af7ae"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-4b87a1d60627"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-f6776aa29a95"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector32-80527ca58cdf"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-09eeac410c07"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-e71e4716dea3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector32-21cacd48073c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-32b79f431a0e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-e32776552a1d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector32-2eeb3279ff65"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-9e7050f0e089"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-bf9ed6e9078d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector32-4fb8054844c3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-c09d6fbf4b14"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-7964e813239d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector32-9c04d1271832"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-34f61a75de8f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-ddb70b676c8c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector32-fa13d4093b37"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-838485428246"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-619d0ea37b43"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector32-dbc5709894a3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-48f886416639"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-90bea3c19624"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector32-03ecff5e0700"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-f242f258f852"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-17a7c5f526f2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector32",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector32-997ab563e0db"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector64-cc8b4714897b"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector64-439cf8b356f9"
+  },
+  {
+    "mode": "vector-chain",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-chain-vector64-3c3f2661b329"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-e1a89b893663"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-8030cd8e53e1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-143446391f7f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-40f44e6a69d9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-509b7f6c57e6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-442c0cefde0d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-198bded980e6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-7033421077d8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-e63d9e7febd2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-1f2838d856ed"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-47c720d43669"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-01ab20acd0e4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-a8c926fe4ec1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-0dbe7b8b8464"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-7f6e9c818f3d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-32e56fc9dc02"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-04fcc09659c4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-c184041641ab"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-47521ea9d548"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-c024ad9477c4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-2ab7dcedfa57"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-08c40e6d22e4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-21c725f9b86c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-14e31e0ab495"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-4daf93ec6652"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-b5028d47f071"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-81fb1adca0ae"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-4598f2ef801f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-833202ef6b38"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-4dcfd4fd1ac6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-261ed5270d6d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-e8a0358ff8c1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-917ae3f4ffb1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-2c063c0f2d7c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-cc4c562f779b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-1cfde83d005e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-fd898933166f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-f47643337ba8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-787c2f8ef05b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-92ea44947664"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-9370dd032b2b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-259080e04898"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-158aee036b2a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-6e364912aa5b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-712ddf7b4af6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-60fa72fe0b33"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-ea326bc6a82e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-d8e9b0debe8b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-2abe34f8581a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-77bc07f563e2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-d420f7e831f9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-8b774331254a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-57f03c58bc66"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-9041f7187149"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-bf6330ec9632"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-6a8e5d07ca65"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-0a0f7abe69b9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-1302b20627b4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-06dc3434bfc5"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-e5cae3456ed6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-abfa82d16d4b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-1fa1e27534e3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-67324ed1a93f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-8de15935c0d3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-32df7c75f551"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-b82883958b1d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-18c27bc34437"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-f4296b25a8e7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-eff3e71588da"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-7e2826a5ea15"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-10823a686486"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-efb976414bba"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-252ce6de996a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-d164231ff0b8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-4610997d07ea"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-98f6f6d71bf2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-cbe5531d25e1"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-cd4340a86459"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-ae36347c1204"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-1f6837abc7cc"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-95f69d6965ef"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-2b85fa25955d"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-e31e59bea062"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 0
+    },
+    "id": "vector-vector64-1eecc795537c"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-8b35148da691"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-2c76c2cda58e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 1
+    },
+    "id": "vector-vector64-fc734c8fa473"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-014fd70bc3dd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-74278866c951"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1,
+      "op": 2
+    },
+    "id": "vector-vector64-bbf025d4dd4f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-98a95baf75b9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-650066837f03"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0
+    },
+    "id": "vector-vector64-bd12c82eef1b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-d8755398b417"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-e4050e1c102f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 1
+    },
+    "id": "vector-vector64-110758611273"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-826e2f33045f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-3142e844dd25"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 2
+    },
+    "id": "vector-vector64-7240650530d9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-e3545cba348f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-81bff9b0ccc3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 0
+    },
+    "id": "vector-vector64-a3e3a4d47a3b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-7a21ce217387"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-c94640cbd00e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 1
+    },
+    "id": "vector-vector64-48fd531e23a2"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-6a2845e990c9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-b9598f88bc63"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector64",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16,
+      "op": 2
+    },
+    "id": "vector-vector64-ac015e36fcf9"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 63
+    },
+    "id": "vector-vector16-8c43c8183d68"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 63
+    },
+    "id": "vector-vector16-235f2104cb00"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 63
+    },
+    "id": "vector-vector16-ae5e562b0f76"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 64
+    },
+    "id": "vector-vector16-00c639fe28fe"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 64
+    },
+    "id": "vector-vector16-8af349fe8670"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 64
+    },
+    "id": "vector-vector16-2887d6b22893"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 65
+    },
+    "id": "vector-vector16-2702833a360a"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 65
+    },
+    "id": "vector-vector16-fb3bcd07f449"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 65
+    },
+    "id": "vector-vector16-f0fcee10012b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 127
+    },
+    "id": "vector-vector16-d20156f49155"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 127
+    },
+    "id": "vector-vector16-815a5099d064"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 127
+    },
+    "id": "vector-vector16-42ebc35264a6"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 128
+    },
+    "id": "vector-vector16-fe1ea48acad3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 128
+    },
+    "id": "vector-vector16-499a458e0942"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 128
+    },
+    "id": "vector-vector16-de64e6268f9e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 129
+    },
+    "id": "vector-vector16-4689ddf3cca7"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 129
+    },
+    "id": "vector-vector16-3c3fbb928163"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 129
+    },
+    "id": "vector-vector16-2ad28de7ccbd"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 199
+    },
+    "id": "vector-vector16-a104ba1fe150"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 199
+    },
+    "id": "vector-vector16-ff120eda228b"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 199
+    },
+    "id": "vector-vector16-d9fecc28c1af"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 200
+    },
+    "id": "vector-vector16-9de2a9a8f2ef"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 200
+    },
+    "id": "vector-vector16-aa17260068c0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 200
+    },
+    "id": "vector-vector16-9118b4700316"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 255
+    },
+    "id": "vector-vector16-5eb4aa92b9e0"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 255
+    },
+    "id": "vector-vector16-00f901e745b4"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 255
+    },
+    "id": "vector-vector16-5bb847315c74"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 256
+    },
+    "id": "vector-vector16-62c1096f183e"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 256
+    },
+    "id": "vector-vector16-b46e96c766c3"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 256
+    },
+    "id": "vector-vector16-e17e35f187ab"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 257
+    },
+    "id": "vector-vector16-75b2a854f1f8"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 257
+    },
+    "id": "vector-vector16-9fec2d0d44ac"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 257
+    },
+    "id": "vector-vector16-7e483971df55"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 300
+    },
+    "id": "vector-vector16-dbf112d92231"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 300
+    },
+    "id": "vector-vector16-6b8408258447"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 300
+    },
+    "id": "vector-vector16-164d65af409f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 511
+    },
+    "id": "vector-vector16-0c125fc94f61"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 511
+    },
+    "id": "vector-vector16-25154158436f"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 511
+    },
+    "id": "vector-vector16-9b24dbb1d970"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4,
+      "op": 0,
+      "active": 512
+    },
+    "id": "vector-vector16-189ebdee8657"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4,
+      "op": 0,
+      "active": 512
+    },
+    "id": "vector-vector16-89e4339b2acf"
+  },
+  {
+    "mode": "vector",
+    "binary": "vector16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4,
+      "op": 0,
+      "active": 512
+    },
+    "id": "vector-vector16-6d6ac46e3ce6"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-chain-cube16-b56b979b9dc1"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-chain-cube16-ca750358c27f"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-chain-cube16-6b2e442b9fda"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube16-32531b6376a1"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube16-84cdaf4aee64"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube16-8e9600d6c782"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube16-152460bff105"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube16-b329e21d6156"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube16-bea34d38eb80"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube16-7645f7fc87b6"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube16-23e4c68a39cb"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube16-1f2862774cdb"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube16-3f7727fbd0ed"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube16-5bbdc1e4e78a"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube16-94a61d1a1499"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube16-2e0e11820e74"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube16-1fbf697ef3bc"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube16-aa2d38a000b5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube16-21a88efa13db"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube16-4f7999c69d9e"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube16-fabfb4bb7548"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube16-e6baf21b8c82"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube16-798d79444c42"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube16-70b38c2b02e1"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube16-5ff9eb5e1085"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube16-165ef4bd71fb"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube16-fe8dd36c4cb5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube16-49a3d7e31bd0"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube16-1889b22e6ef7"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube16-e834d634a807"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube16-94363babc7c0"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube16-f2832a6e9386"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube16-2417c7d1c79a"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube16-7dd6a1012ab5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube16-f816d80b61e2"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube16-0d1224770e21"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube16-5735714ee80b"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube16-123e025b915d"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube16-0a100304536d"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-chain-cubebf16-fd8b8ddb8844"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-chain-cubebf16-b8d261273fbc"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-chain-cubebf16-739fb65b9d80"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-2734f843f1a1"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-9c53623c2807"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-c843267d9472"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-3cb4298329c9"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-00914b819416"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-9f16f7fbd893"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-de7eb2d24aae"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-332cf2983927"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-87448d38c083"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-47b768d11097"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-c03f3b4bad84"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-0ca122d5d681"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-385f727d724d"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-65ae8d6c2c24"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-7873aaef1a09"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-de317de35dd7"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-05159865ccf5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-394720f2ebb1"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-4a38021e2322"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-0bf02d671e81"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-35cfc04ac245"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-c2b1b0258d15"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-d08ed549c1b2"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-e03b3fcf402b"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-cdd4928a8f40"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-87705ae29333"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-198e45da57ef"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-207885ec7fba"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-628a3f896b7c"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cubebf16-8b8005aea4e5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-6c72b00b8ddb"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-a9bd974754b3"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cubebf16-ef3f4c18ff39"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-85dedb11d97a"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-13166f2faaf4"
+  },
+  {
+    "mode": "cube",
+    "binary": "cubebf16",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cubebf16-069ed98fc916"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-chain-cube8-6d92a940f9eb"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-chain-cube8-455166031673"
+  },
+  {
+    "mode": "cube-chain",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 32,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-chain-cube8-cf159104b6f9"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube8-36770bb200e5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube8-a6fba879b356"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube8-83fc9b9967a4"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube8-f67b2503c0eb"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube8-fbf38b2b42d1"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube8-cabf4a6c8aac"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube8-4818bec73353"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube8-d4110cc0d881"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 1,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube8-a254eb6a33e9"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube8-aad6de942a7a"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube8-88447cb7fc1b"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube8-0091a4753e5a"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube8-bdff348b0ed5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube8-1d1bfdfa7e23"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube8-3494484f5644"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube8-ef7c6a2174e8"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube8-5a731ce2aeb4"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 39,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube8-a4f8eaec6fc0"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube8-455cd78a9c8e"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube8-33a1c0a7e780"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube8-1bad1a8a4f49"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube8-828c603e15e7"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube8-beb4e5997a76"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube8-ca9285eea24c"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube8-cd8fc25cae1d"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube8-b79c31670227"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 312,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube8-397161f6c722"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 1
+    },
+    "id": "cube-cube8-1cbd9cd493a8"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 1
+    },
+    "id": "cube-cube8-ac83f0431992"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 1
+    },
+    "id": "cube-cube8-2dedee051314"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 4
+    },
+    "id": "cube-cube8-bd72595d82c5"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 4
+    },
+    "id": "cube-cube8-4cff8b6c7d80"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 4
+    },
+    "id": "cube-cube8-c77ecc0ea264"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 256,
+      "slots": 16
+    },
+    "id": "cube-cube8-4ecec09a9f0f"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 1024,
+      "slots": 16
+    },
+    "id": "cube-cube8-8ef10972e429"
+  },
+  {
+    "mode": "cube",
+    "binary": "cube8",
+    "params": {
+      "blocks": 624,
+      "threads": 256,
+      "steps": 4096,
+      "slots": 16
+    },
+    "id": "cube-cube8-62c70251bbb7"
+  }
+]

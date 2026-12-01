@@ -1,0 +1,96 @@
+{
+  "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "source_url": "https://codeload.github.com/wang-chonghao/GTSim/tar.gz/e2b6a3a102d91629fae4215011dd17058785e79b",
+  "files": {
+    "CMakeLists.txt": "1248177a8509d557846075f52775f4813c0134d5ce282a7c45d48beaf1d60686",
+    "configs/h100/device.cfg": "c5264bf0f20a041793f61f897984897620d1fd7fd3256dd2a9e896547b4e5aae",
+    "configs/h100/references.json": "c4c2a8b7ee3be4f592b8cf48771600e3cbf75897d310c5db94eea7e9c381a048",
+    "configs/h100/release-snapshot.yaml": "0a2d0fc89ec673d2bf65ab35fb1acaf9ce7ca9c5afa4639bf26a68ebcf0232bb",
+    "configs/ppu15/device.cfg": "7f39e88b08674c6295a5a4f36fb8186281d2c3dabd1700c3d4d0aa39574733ea",
+    "include/admission.h": "6c2ad510064229d62c8531791d6bc7881215f69b3203add53fffe5cc2b5c6c55",
+    "include/architecture.h": "30ad8c24c0a75c52d95aa097bbcd3d3a7be64721a1f723c0dc44bc727dfefa9f",
+    "include/dag_node.h": "c2cbf14e30eee1f1f121f923912dfce494fc82d8e9385bbecf3dac8dc51c567d",
+    "include/device_profile.h": "d1c19fabbe9ddfa9ca8dc094345dfec23810a8d4a761265762c5d42ddfa4de80",
+    "include/gpu.h": "d6f33883fb95c0d37d297e17667acc3b16575791ac4f509d5326518bee9660d3",
+    "include/memory.h": "e576a4f36a6e7c99a5d4568a8f82600097af5058b72e55a5078f33265a7be72f",
+    "include/memory_retry.h": "2d8ae33744e34e52ace2ed86013175d458a1d6f246754d916a91cacb7d6b4d0d",
+    "include/noc.h": "94b7fdbedfde5ed70d373202738694926724b56790f5b676e94f8b0d7f7e0380",
+    "include/pipeline.h": "6091e1cdc291dc569b79dc7da5fd45c5ab706b29ceed9fb520f766a055917cf3",
+    "include/ppu15_isa.h": "aa3a9ac8fafee1101e203590a16c2998cdf073e0f354599552c51069f16272fb",
+    "include/scheduler.h": "ea91769c0ddaf57e04aee0d70cf9b6c1e57f6b94bfec565e336c8b5777abe6f2",
+    "include/shared_bandwidth.h": "fd5ca717c237534111fe5904efd50325b06ea113a21f5f2c2b1221ff65c37884",
+    "include/simulator.h": "6bd3c3131e4ffce26381249abffc2e67708f214846cc05dc518b40a23adbde19",
+    "include/sm.h": "9fcb3754ee233873a900a1964e212b373a7cc9602f47084a3b651566a4ab84b5",
+    "include/subpartition.h": "9483a92c23322b719bc4cb2209151fe204b89230eb481dc56947ada36cc91b2c",
+    "include/tma.h": "bf19dd87fa7ec6dfed341328548a477e8c1d4356fc0599b07ba395ce5257a673",
+    "include/tmem.h": "9378ddf18ecf4eefb3e7f0dbd2aec174793d1142fa864b2116b603d1a9240160",
+    "scripts/benchmark_adaptor.py": "6261500ad2d4a31c37296cbfcab7ef3090b0ace963d403ca00ab9f19aa77c14e",
+    "scripts/check_workload_profile.py": "15c15afdf70eeb4b76054950537801b93a9be7921ea6df152070a95721eb69a7",
+    "scripts/gtsim_cache.py": "954b8b816eb72eb84ae3b4bf8823ca52b6a724320ecba835a6cc3d196a9b11bf",
+    "scripts/gtsim_launches.py": "e1f0b980f522ae826d08d642130265c0b884ca412381fa904db08d213aa06cae",
+    "scripts/gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b",
+    "scripts/gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+    "scripts/gtsim_replay.py": "663199774332291d4c65668a3395e85e82c44c38ecddbd653a2f110428db2703",
+    "scripts/gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+    "scripts/gtsim_tilelang.py": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+    "scripts/run_reference.py": "6bf02509f09ffbb7b20e5c164a2fe3d8760a43800f3eace69316050316ea6d26",
+    "scripts/run_validation.py": "45e8621bb2736cd70da1282abb2c9340325c099ca63addda8ede424f8be30f28",
+    "src/architecture.cpp": "479051e3487944742b0dfab6d51326ae2cce3151b043ad87a44b5cea38d68862",
+    "src/device_profile.cpp": "60fd3312589bff84b40061503d6b2b70112a8be02a7a29fad731b8d3c8a05265",
+    "src/gpu.cpp": "755f78a864fa75e80b84ecc8a17a3a9c97f868086b9a567b4a805c7c161c982d",
+    "src/placement.cpp": "3242f96fce33027ef5c27d2f798f04233aba7bcc13f1baa9a186fee70f96524c",
+    "src/scheduler.cpp": "fdf9d1a326240fc9e362caf529210c92029455c1753b29192292dba7cf2c6313",
+    "src/simulator.cpp": "d9e3c75146bbf19fab5294e70e1298f704e7d035c14ba6caccb55d9dd1c376fc",
+    "src/sm.cpp": "44bee37f8792fc39fb1d95330619d7a7988de8c7645887a735b84e75b2a83f57",
+    "src/subpartition.cpp": "a89e49cbc9baa0f199ad10b9c04f54d3e660e1df406dafd603e46ee0c7359d54",
+    "workloads/fa3/fa3_h100.cpp": "e381f5bd9cbfc66c11e7b3f3ab70643bbdaa8671c0be00104c0bb9ddd97564cf",
+    "workloads/gemm/gemm_h100.cpp": "5a3213f095ed4370fb6720dc38fd939f21549d04a60e7e930ec2f30d3b61fe11",
+    "workloads/gemm/gemm_h100.h": "13471a37071ff2dfe721c37a90e5ee42abade0c11137d755f5656ea5bff873db",
+    "workloads/gemm/gemm_ppu15.cpp": "4a08a5d64139ecc8ce46ac375e004a23c2281f6fb7b23a14c9dcdc374bd42921",
+    "workloads/gemm/gemm_ppu15.h": "a2d21863eb6bbf8d108af6c40a3db8742356575ca996f7a0da26b1002ab700a7",
+    "workloads/gemm/main.cpp": "e0705f70a5e68c73768fc9b5814bcb7e745c35b683fe0b894bf2e10c0802d3e6",
+    "workloads/tilelang/main.cpp": "58502cac2bc975abaecd299783758c3687cb45442355abef6c36c507f974f9d6"
+  },
+  "simulator_sha256": "593cc11ffa83103782220a296750e8f8dd9214a455eee2d784248c34d548c57c",
+  "variant_id": "e2b6a3a-llc1000000-host-optimized",
+  "label": "e2b6a3a + LLC 100万（隔离加速实验）",
+  "overrides": {
+    "include/memory.h": "e576a4f36a6e7c99a5d4568a8f82600097af5058b72e55a5078f33265a7be72f",
+    "include/shared_bandwidth.h": "fd5ca717c237534111fe5904efd50325b06ea113a21f5f2c2b1221ff65c37884",
+    "configs/ppu15/device.cfg": "7f39e88b08674c6295a5a4f36fb8186281d2c3dabd1700c3d4d0aa39574733ea"
+  },
+  "override_directory": "llc-unbounded-source",
+  "patch_sha256": "d377d69cfc91ae82797e0a45b9b0801288d3f7eb3399ee2ba2c1a004f0ef928f",
+  "experiment": {
+    "baseline": "/home/wch/work/ppu/gemm-speed-e2b6a3a/report.json",
+    "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+    "change": {
+      "cache_inflight_requests": {
+        "before": 1024,
+        "after": 1000000
+      }
+    },
+    "scope_note": "This key also sets the LLC atomic operation slot limit. All other queue, bandwidth and latency parameters remain unchanged.",
+    "progress_offsets": [
+      1024,
+      1008,
+      1104
+    ],
+    "binary_variant": "isolated_atomic_and_fabric_host_optimization",
+    "expected_binary_sha256": "593cc11ffa83103782220a296750e8f8dd9214a455eee2d784248c34d548c57c",
+    "optimization_diff_sha256": "7264ee4cf3ade386ae88ac5202b2b046a9a71c7e543a1bff5b2abe9c54b2ebd0",
+    "validation": {
+      "ctest_passed": 48,
+      "pressure_differential_cases": 15,
+      "gemm_caps": [
+        1024,
+        1000000
+      ],
+      "atomic_randomized_cases": 24,
+      "atomic_event_sha256": "ef811c8fd2af4a093e27349b9cce57a73c994c88e5c6b3e88b8163bc7a6a4bc0",
+      "fabric_randomized_cases": 24,
+      "fabric_event_sha256": "1ea290655693053e00d8db0e12636dc561a39f971c41bd7552004e52f77755bd"
+    },
+    "fabric_optimization_diff_sha256": "8f9aa5620fe1c65840aacdbfc7f3a2f6a38fd20486baf6767b6c9a4ac1a4b77d"
+  }
+}

@@ -1,0 +1,132 @@
+[
+  {
+    "name": "mHC post",
+    "benchmark": "example_mhc_post",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "shape": "n=4096, h=2560, hc=4",
+    "measured_us": 87.98673516949147,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "mhc_post"
+    ],
+    "errors": [
+      "gtsim_tilelang: unsupported intrinsic tl.ptx_cp_async"
+    ]
+  },
+  {
+    "name": "mHC pre",
+    "benchmark": "example_mhc_pre",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
+    "measured_us": 518.538955128204,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "mhc_pre_gemm",
+      "mhc_pre_fuse"
+    ],
+    "errors": [
+      "gtsim_tilelang: unsupported kernel parameter: expected a supported global pointer, got custom[tfloat32]",
+      "gtsim_tilelang: unsupported value call tirx.rsqrt (float32) at IR#527"
+    ]
+  },
+  {
+    "name": "MHA BHSD",
+    "benchmark": "example_mha_fwd_bhsd",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
+    "measured_us": 10.892614785992036,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "mha_fwd_bhsd"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected bfloat16 intrinsic pointer"
+    ]
+  },
+  {
+    "name": "MHA BSHD",
+    "benchmark": "example_mha_fwd_bshd",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "shape": "B=1, H=32, S=256, D=128, causal=false",
+    "measured_us": 41.617348314607106,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "mha_fwd_bshd"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected bfloat16 intrinsic pointer"
+    ]
+  },
+  {
+    "name": "MHA inference PPU",
+    "benchmark": "example_mha_inference",
+    "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+    "measured_us": 208.92875502007973,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "mha_inference_ppu"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected one device PrimFunc"
+    ]
+  },
+  {
+    "name": "routed MoE",
+    "benchmark": "example_fusedmoe_tilelang",
+    "source": "examples/fusedmoe/regression_example_fusedmoe.py",
+    "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+    "measured_us": 175.63316285311902,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "moe_routed"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected one device PrimFunc"
+    ]
+  },
+  {
+    "name": "split-K GEMM",
+    "benchmark": "example_tilelang_gemm_splitk",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "measured_us": 1314.4883043478249,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "gemm_splitk"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected bfloat16 intrinsic pointer"
+    ]
+  },
+  {
+    "name": "split-K GEMM vector atomic",
+    "benchmark": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "measured_us": 1310.4007681159424,
+    "simulated_us": null,
+    "error_percent": null,
+    "status": "blocked_before_complete_DAG",
+    "kernels": [
+      "gemm_splitk_vec"
+    ],
+    "errors": [
+      "gtsim_tilelang: expected bfloat16 intrinsic pointer"
+    ]
+  }
+]

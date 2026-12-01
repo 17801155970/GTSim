@@ -1,0 +1,36 @@
+cd BW/test_dram_climb
+
+CARD=7 \
+WORKING_SET_MIB=1024 \
+PASSES=8 \
+ACU_PASSES=1 \
+BLOCKS_PER_SM_LIST="1" \
+WARPS_PER_BLOCK_LIST="1 2 4 8 16 32" \
+ILP_LIST="1 2 4 8 12 16 24 32" \
+CACHE_POLICIES="cg" \
+bash ./run_outstanding_full.sh
+
+PROFILE_ALL=1 默认为开启。每个参数点都会保留：
+- 完整 .acurep
+- 完整 acu_raw.csv
+- ACU stdout/stderr
+- 普通运行日志
+- 实际执行命令
+- 全程 ppu-smi dmon -s pucv 原始日志
+- 精确的 RUN_START/RUN_END/ACU_START/ACU_END 时间标记
+- 源代码、脚本快照及 SHA256
+- 总表 summary.csv
+- 便于比较的 acu_key_metrics.csv
+
+建议先冒烟测试：
+CARD=7 \
+WORKING_SET_MIB=256 \
+PASSES=2 \
+PROFILE_ALL=0 \
+WARPS_PER_BLOCK_LIST="1 4" \
+ILP_LIST="1 8" \
+bash ./run_outstanding_full.sh
+分析时，acu_key_metrics.csv 中：
+candidate_warp_loads_per_sm
+= ILP × warps_per_block × blocks_per_sm
+把它作为横轴，观察带宽何时停止增长，同时查看 memory_throttle、memory_dependency、寄存器数和实际 occupancy。这个拐点是“有效 outstanding 容量”的估计，不是直接的硬件队列读数。

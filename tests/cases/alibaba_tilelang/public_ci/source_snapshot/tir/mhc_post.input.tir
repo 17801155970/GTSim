@@ -1,0 +1,41 @@
+# from tvm.script import tirx as T
+
+@T.prim_func
+def mhc_post_tilelang(a: T.handle, b: T.handle, c: T.handle, d: T.handle, x: T.handle):
+    num_tokens = T.int32()
+    a_1 = T.match_buffer(a, (num_tokens, 4, 4), strides=(16, 4, 1))
+    b_1 = T.match_buffer(b, (num_tokens, 4, 2560), "bfloat16", strides=(10240, 2560, 1))
+    c_1 = T.match_buffer(c, (num_tokens, 4), strides=(4, 1))
+    d_1 = T.match_buffer(d, (num_tokens, 2560), "bfloat16", strides=(2560, 1))
+    x_1 = T.match_buffer(x, (num_tokens, 4, 2560), "bfloat16", strides=(10240, 2560, 1))
+    # with T.sblock("root"):
+    for bx in T.thread_binding(num_tokens, thread="blockIdx.x"):
+        tx: T.int32 = T.launch_thread_idx(0)
+        ty: T.int32 = T.launch_thread_idx(1)
+        tz: T.int32 = T.launch_thread_idx(2)
+        with T.sblock("tilelang_root"):
+            T.reads()
+            T.writes()
+            T.sblock_attr({"tl.launch_threads": [128, 1, 1]})
+            x_shared = T.sblock_alloc_buffer((4, 512), "bfloat16", scope="shared.dyn")
+            b_shared = T.sblock_alloc_buffer((4, 512), "bfloat16", scope="shared.dyn")
+            d_shared = T.sblock_alloc_buffer((512,), "bfloat16", scope="shared.dyn")
+            x_local = T.sblock_alloc_buffer((4, 512), scope="local.fragment")
+            b_local = T.sblock_alloc_buffer((4, 512), scope="local.fragment")
+            d_local = T.sblock_alloc_buffer((512,), scope="local.fragment")
+            a_local = T.sblock_alloc_buffer((4, 4), scope="local.fragment")
+            c_local = T.sblock_alloc_buffer((4,), scope="local.fragment")
+            T.copy(T.region(a_1[bx, 0, 0], 1, 1, 4, 4), T.region(a_local[0, 0], 2, 4, 4))
+            T.copy(T.region(c_1[bx, 0], 1, 1, 4), T.region(c_local[0], 2, 4))
+            for i0_h in T.serial(5, annotations={"num_stages": 2}):
+                T.copy(T.region(b_1[bx, 0, i0_h * 512], 1, 1, 4, 512), T.region(b_shared[0, 0], 2, 4, 512))
+                T.copy(T.region(d_1[bx, i0_h * 512], 1, 1, 512), T.region(d_shared[0], 2, 512))
+                T.copy(T.region(b_shared[0, 0], 1, 4, 512), T.region(b_local[0, 0], 2, 4, 512))
+                T.copy(T.region(d_shared[0], 1, 512), T.region(d_local[0], 2, 512))
+                for i_hco in T.parallel(4):
+                    for i1_h in T.parallel(512):
+                        x_local[i_hco, i1_h] = c_local[i_hco] * d_local[i1_h]
+                        for i_hci in range(4):
+                            x_local[i_hco, i1_h] = x_local[i_hco, i1_h] + a_local[i_hci, i_hco] * b_local[i_hci, i1_h]
+                T.copy(T.region(x_local[0, 0], 1, 4, 512), T.region(x_shared[0, 0], 2, 4, 512))
+                T.copy(T.region(x_shared[0, 0], 1, 4, 512), T.region(x_1[bx, 0, i0_h * 512], 2, 1, 4, 512))

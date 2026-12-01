@@ -1,0 +1,120 @@
+[
+  {
+    "name": "direct",
+    "launch": [
+      2,
+      2,
+      0
+    ],
+    "register_peak_bytes_per_thread": 4,
+    "nodes": {
+      "vector_load": 4,
+      "store": 4
+    },
+    "cycles": "Total cycles: 597",
+    "edges": [
+      {
+        "op": "vector_load",
+        "deps": []
+      },
+      {
+        "op": "store",
+        "deps": [
+          [
+            "D",
+            0
+          ],
+          [
+            "I",
+            0
+          ]
+        ]
+      },
+      {
+        "op": "vector_load",
+        "deps": []
+      },
+      {
+        "op": "store",
+        "deps": [
+          [
+            "D",
+            2
+          ],
+          [
+            "I",
+            2
+          ]
+        ]
+      },
+      {
+        "op": "vector_load",
+        "deps": []
+      }
+    ]
+  },
+  {
+    "name": "bind",
+    "launch": [
+      2,
+      2,
+      0
+    ],
+    "register_peak_bytes_per_thread": 4,
+    "nodes": {
+      "vector_load": 4,
+      "move": 4,
+      "store": 4
+    },
+    "cycles": "Total cycles: 603",
+    "edges": [
+      {
+        "op": "vector_load",
+        "deps": []
+      },
+      {
+        "op": "move",
+        "deps": [
+          [
+            "D",
+            0
+          ],
+          [
+            "I",
+            0
+          ]
+        ]
+      },
+      {
+        "op": "vector_load",
+        "deps": []
+      },
+      {
+        "op": "move",
+        "deps": [
+          [
+            "D",
+            2
+          ],
+          [
+            "I",
+            2
+          ]
+        ]
+      },
+      {
+        "op": "store",
+        "deps": [
+          [
+            "D",
+            1
+          ],
+          [
+            "I",
+            1
+          ]
+        ]
+      }
+    ]
+  }
+]

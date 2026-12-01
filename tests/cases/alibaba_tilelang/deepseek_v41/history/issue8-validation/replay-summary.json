@@ -1,0 +1,56 @@
+[
+  {
+    "name": "act_fp4_qdq",
+    "cycles": 1391,
+    "nodes": 1012,
+    "tir_sha256": "6b019b808fb4f117481210d76f6c2eac4e0db2007dc408eb4169e3cb0e6802b1"
+  },
+  {
+    "name": "act_fp8",
+    "cycles": 1316,
+    "nodes": 884,
+    "tir_sha256": "8deb4d2284e277216c4d72677fc1feb46fac18af12f7ec50b07a250a266152c9"
+  },
+  {
+    "name": "gemm_fp4",
+    "cycles": 39626,
+    "nodes": 2310,
+    "tir_sha256": "fb48f67ed3ebe30ba171b3aa021eb3c5c97f4d6af56ecba1342b84c1f8198492"
+  },
+  {
+    "name": "gemm_fp8",
+    "cycles": 15249,
+    "nodes": 1560,
+    "tir_sha256": "f11232f12441dcac2b118de1a1426d6d08dfea6089badcdd5483586d02dfc69f"
+  },
+  {
+    "name": "mhc_dynamic",
+    "cycles": 4917,
+    "nodes": 692,
+    "tir_sha256": "de5b47d15ecc5f896afccfe3132f3dc981c08d70680bc4559412add680aeda15"
+  },
+  {
+    "name": "mhc_sinkhorn",
+    "cycles": 4917,
+    "nodes": 692,
+    "tir_sha256": "5d4049dc25a3d32a8aa5d7bae794cf0a1fa4b3131770fe42935fd36b26b10e67"
+  },
+  {
+    "name": "sparse_window",
+    "cycles": 439244,
+    "nodes": 26938,
+    "tir_sha256": "04cda73002fd790d40e30bec2adbd1f5cb62b41ec7d64e443c190f0a5741b27a"
+  },
+  {
+    "name": "aiu_on",
+    "cycles": 4153,
+    "nodes": 810,
+    "tir_sha256": "9fbfe1b2d25d635a9c0ea19190f76dbff4a5c3bf8c994c8efdb4bc701bfaadac"
+  },
+  {
+    "name": "aiu_off",
+    "cycles": 8664,
+    "nodes": 954,
+    "tir_sha256": "569d2341c5f7e3b9719152f8a85ade6cd0a45ea3d78e82debdbfb1e1aef7a8cb"
+  }
+]

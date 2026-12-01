@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "kernel": "moe_forward_tilelang_routed_kernel_1",
+  "target": "ppu_15",
+  "grid": [
+    40,
+    8,
+    1
+  ],
+  "threads_per_block": 256,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/moe_routed__part1.json.gz",
+  "tir_sha256": "355c57129f455fd82348425a7eb8ff7d0b72972690e6f9a6e78c632364fffb18",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "expected a directly bound scalar operand"
+}

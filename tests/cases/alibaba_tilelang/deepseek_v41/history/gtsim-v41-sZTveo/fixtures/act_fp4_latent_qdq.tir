@@ -1,0 +1,53 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def fp4_quant_kernel__kernel(S: T.handle("float8_e4m3", "global"), X: T.handle("bfloat16", "global"), Y: T.handle("bfloat16", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 2048, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "blockIdx.y": 8, "threadIdx.x": 128, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [1]})
+        Y_1 = T.decl_buffer((4096,), "bfloat16", data=Y)
+        S_1 = T.decl_buffer((256,), "float8_e4m3", data=S)
+        X_1 = T.decl_buffer((4096,), "bfloat16", data=X)
+        bx = T.launch_thread("blockIdx.x", 1)
+        buf_dyn_shmem = T.alloc_buffer((2048,), "uint8", scope="shared.dyn")
+        x_shared: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        y_shared: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        x_local = T.alloc_buffer((4,), "bfloat16", scope="local")
+        amax_local_pack = T.alloc_buffer((1,), "float32x2", scope="local")
+        amax_local = T.alloc_buffer((1,), scope="local")
+        s_local = T.alloc_buffer((1,), scope="local")
+        y_local = T.alloc_buffer((4,), "bfloat16", scope="local")
+        by = T.launch_thread("blockIdx.y", 8)
+        tx = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        x_shared_1 = T.decl_buffer((1024,), "bfloat16", data=x_shared, scope="shared.dyn")
+        x_shared_1[tx * 4:tx * 4 + 4] = X_1[tx // 4 * 128 + by * 16 + tx % 4 * 4:tx // 4 * 128 + by * 16 + tx % 4 * 4 + 4]
+        T.ptx_commit_group()
+        y_shared_1 = T.decl_buffer((512,), "bfloat16", data=y_shared, scope="shared.dyn")
+        x_local_1 = T.decl_buffer((4,), "bfloat16", data=x_local.data, scope="local")
+        x_local_2 = T.decl_buffer((4,), "bfloat16", data=x_local.data, scope="local")
+        amax_local_1 = T.decl_buffer((1,), data=amax_local.data, scope="local")
+        amax_local_2 = T.decl_buffer((1,), data=amax_local.data, scope="local")
+        s_local_1 = T.decl_buffer((1,), data=s_local.data, scope="local")
+        y_local_1 = T.decl_buffer((4,), "bfloat16", data=y_local.data, scope="local")
+        x_local_3 = T.decl_buffer((4,), "bfloat16", data=x_local.data, scope="local")
+        s_local_2 = T.decl_buffer((1,), data=s_local.data, scope="local")
+        s_local_3 = T.decl_buffer((1,), data=s_local.data, scope="local")
+        y_local_2 = T.decl_buffer((4,), "bfloat16", data=y_local.data, scope="local")
+        T.ptx_wait_group(0)
+        T.tvm_storage_sync("shared")
+        x_local_1[0:4] = x_shared_1[tx * 4:tx * 4 + 4]
+        amax_local_pack[0] = T.Broadcast(T.float32(0.0), 2)
+        for rv in T.unroll(2):
+            amax_local_pack[0] = T.max2(amax_local_pack[0], T.abs2(T.Cast("float32x2", x_local_2[rv * 2:rv * 2 + 2])))
+        amax_local_1[0] = T.max(T.Shuffle([amax_local_pack[0]], [0]), T.max(T.Shuffle([amax_local_pack[0]], [1]), T.float32(0.0) - T.Shuffle([amax_local_pack[0]], [1])))
+        amax_local_1[0] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", amax_local_1[0])
+        amax_local_2[0] = T.max(amax_local_2[0], T.float32(0.01171875))
+        s_local_1[0] = T.Cast("float32", T.Cast("float8_e4m3", amax_local_2[0] / T.float32(6.0)))
+        y_local_1[0:4] = T.Cast("bfloat16x4", T.Cast("float32x4", T.Cast("float4_e2m1fnx4", T.clamp(T.Cast("float32x4", x_local_3[0:4]) / T.Broadcast(s_local_2[0], 4), T.Broadcast(T.float32(-6.0), 4), T.Broadcast(T.float32(6.0), 4)))) * T.Broadcast(s_local_2[0], 4))
+        if tx % 4 == 0:
+            S_1[tx // 4 * 8 + by] = T.Cast("float8_e4m3", s_local_3[0])
+        y_shared_1[tx * 4:tx * 4 + 4] = y_local_2[0:4]
+        Y_1[tx // 4 * 128 + by * 16 + tx % 4 * 4:tx // 4 * 128 + by * 16 + tx % 4 * 4 + 4] = y_shared_1[tx * 4:tx * 4 + 4]

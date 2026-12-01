@@ -1,0 +1,22 @@
+{
+  "id": "mhc_dynamic",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "mixes [1,24]  /  hc 4  /  20 iterations",
+  "measured_us": null,
+  "simulated_us": 3.7776923076923077,
+  "note": "历史小 shape 仿真样例；不等于公开 CI 的实测 shape。来源与改动见 snapshot.json 的 source_files / fixture_provenance。",
+  "kernels": [
+    {
+      "name": "mhc_dynamic",
+      "kernel": "hc_split_sinkhorn_kernel__kernel",
+      "status": "passed",
+      "tir": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.tir.json.gz",
+      "inputs": {
+        "n": 1
+      },
+      "report": "alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.run.json",
+      "profile_root": "alibaba_tilelang/deepseek_v41/cases/mhc_dynamic/profiles"
+    }
+  ]
+}

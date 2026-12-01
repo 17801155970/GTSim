@@ -1,0 +1,69 @@
+[
+  {
+    "label": "before",
+    "grid": [
+      2048,
+      1,
+      1
+    ],
+    "scope": "original-shape CTA 0 only",
+    "nodes": 1262,
+    "register_peak": 164,
+    "counts": {
+      "fill": 30,
+      "vector_load": 140,
+      "add": 223,
+      "div": 25,
+      "rsqrt": 3,
+      "mul": 134,
+      "shared_store": 130,
+      "sync": 9,
+      "shared_load": 195,
+      "sub": 3,
+      "exp": 3,
+      "store": 34,
+      "max": 3,
+      "shuffle_xor": 42,
+      "cast": 128,
+      "commit": 16,
+      "wait": 16,
+      "clear": 32,
+      "move": 64,
+      "cast_bf16": 32
+    },
+    "cycles": 36466
+  },
+  {
+    "label": "after",
+    "grid": [
+      2048,
+      1,
+      1
+    ],
+    "scope": "original-shape CTA 0 only",
+    "nodes": 1198,
+    "register_peak": 164,
+    "counts": {
+      "fill": 30,
+      "vector_load": 140,
+      "add": 223,
+      "div": 25,
+      "rsqrt": 3,
+      "mul": 134,
+      "shared_store": 130,
+      "sync": 9,
+      "shared_load": 195,
+      "sub": 3,
+      "exp": 3,
+      "store": 34,
+      "max": 3,
+      "shuffle_xor": 42,
+      "cast": 128,
+      "commit": 16,
+      "wait": 16,
+      "clear": 32,
+      "cast_bf16": 32
+    },
+    "cycles": 36274
+  }
+]

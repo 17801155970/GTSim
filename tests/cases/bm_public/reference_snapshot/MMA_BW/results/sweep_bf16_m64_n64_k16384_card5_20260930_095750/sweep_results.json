@@ -1,0 +1,36 @@
+{
+  "device": 5,
+  "device_name": "ZW-M890P",
+  "dtype": "bf16",
+  "m": 64,
+  "n": 64,
+  "k": 16384,
+  "warmup_sec": 2.0,
+  "measure_target_sec": 0.5,
+  "layouts": [
+    "rr"
+  ],
+  "results": [
+    {
+      "batch": 4096,
+      "layout": "rr",
+      "a_stride": [
+        1048576,
+        16384,
+        1
+      ],
+      "b_stride": [
+        1048576,
+        64,
+        1
+      ],
+      "avg_ms": 7.763998178335337,
+      "tflops": 70.80833885587953,
+      "minimum_effective_gbs": 2217.082387272107,
+      "working_set_mib": 16416.0,
+      "warmup_launches": 233,
+      "measure_iters": 65,
+      "checksum": -349063.875
+    }
+  ]
+}

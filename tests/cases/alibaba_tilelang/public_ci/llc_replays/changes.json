@@ -1,0 +1,140 @@
+[
+  {
+    "kernel": "mhc_post",
+    "before_us": 311.46076923076924,
+    "after_us": 124.03307692307692,
+    "trace_rows": 3547,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 10017,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 262144,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 27041,
+        "ingress_full": 0
+      }
+    }
+  },
+  {
+    "kernel": "mhc_pre_gemm",
+    "before_us": 393.0976923076923,
+    "after_us": 393.1469230769231,
+    "trace_rows": 130379,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 2716,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  {
+    "kernel": "mhc_pre_fuse",
+    "before_us": 190.98384615384614,
+    "after_us": 148.58153846153846,
+    "trace_rows": 1198,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 2935,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 154880,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  {
+    "kernel": "mha_bhsd",
+    "before_us": 24.506153846153847,
+    "after_us": 22.803076923076922,
+    "trace_rows": 8390,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 2048,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  {
+    "kernel": "mha_bshd",
+    "before_us": 51.98076923076923,
+    "after_us": 51.98076923076923,
+    "trace_rows": 10456,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 1024,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  {
+    "kernel": "mha_inference_main",
+    "before_us": 180.7153846153846,
+    "after_us": 179.11,
+    "trace_rows": 22002,
+    "llc": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 1248,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 0,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  }
+]

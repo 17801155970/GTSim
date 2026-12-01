@@ -1,0 +1,18 @@
+{
+  "name": "mhc_post",
+  "returncode": 0,
+  "seconds": 1098.3220104830107,
+  "command": [
+    "/usr/bin/python3",
+    "/home/wch/work/ppu/speed-validation-20261130/repo/scripts/gtsim_tilelang.py",
+    "/home/wch/work/ppu/public-perf-review-20261130/tir/mhc_post.json.gz",
+    "--inputs",
+    "/home/wch/work/ppu/public-perf-review-20261130/tir/mhc_post.inputs.json",
+    "--sim",
+    "/home/wch/work/ppu/speed-validation-20261130/build/gtsim_ir",
+    "--jobs",
+    "16",
+    "--report",
+    "/home/wch/work/ppu/speed-validation-20261130/results/mhc_post.json"
+  ]
+}

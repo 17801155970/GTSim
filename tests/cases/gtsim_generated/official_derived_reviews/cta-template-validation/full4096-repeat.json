@@ -1,0 +1,127 @@
+{
+  "status": "built",
+  "returncode": 0,
+  "jobs": 1,
+  "adaptor_sha256": "77b3422bf38354f5b75a22c7529630aca7679b17480d31e1f499cadfa5375889",
+  "adaptor_modules": {
+    "gtsim_tilelang.py": "77b3422bf38354f5b75a22c7529630aca7679b17480d31e1f499cadfa5375889",
+    "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+    "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+    "gtsim_cache.py": "580fb0339b09520187bea748c7721cf3305cf4adbc8f84611a1d0a012581d5ee",
+    "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b",
+    "gtsim_templates.py": "9edd3663476b3a41e1e8018c902d070cae70c0c70373ade3389a4e5ef4be0970"
+  },
+  "wall_seconds": {
+    "ir_and_inputs_read": 0.003125188173726201,
+    "ir_prepare": 0.005659861024469137,
+    "cache_lookup_validate": 9.171199053525925e-07,
+    "dag_build_and_serialize": 9.550033529987559,
+    "artifact_hash_and_metadata": 0.026242488995194435,
+    "cache_publish": 9.168870747089386e-07,
+    "dag_export": 0.05717390705831349,
+    "total_before_report_write": 9.681768109090626
+  },
+  "kernel": "matmul_kernel",
+  "target": "ppu_15",
+  "grid": [
+    32,
+    32,
+    4
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk.json.gz",
+  "tir_sha256": "7b0c6c43a56088a448536c743514d3b559d2e41e9a53bf0e2af35b49e02614b7",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "compile_metadata": null,
+  "cta_template": {
+    "enabled": true,
+    "fallback_reason": null,
+    "byte_shifts": {
+      "0": [
+        0,
+        1048576,
+        2048
+      ],
+      "1": [
+        256,
+        0,
+        8388608
+      ],
+      "2": [
+        512,
+        2097152,
+        0
+      ]
+    },
+    "logical_blocks": 4096
+  },
+  "performance": {
+    "host": {
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "jobs": 1,
+      "cpu_count": 8,
+      "affinity_cpus": 8,
+      "visible_cgroup_cpu_max": null,
+      "temporary_directory": "/tmp",
+      "peak_rss_source": "getrusage_process_lifetime",
+      "timing_note": "worker sums overlap; result wait includes worker execution and IPC; process peaks are not simultaneous"
+    },
+    "adaptor": {
+      "ctas": [
+        {
+          "block": 0,
+          "worker_pid": 2593611,
+          "wall_seconds": 9.410645158961415,
+          "cpu_seconds": 10.2529933,
+          "peak_rss_bytes": 68886528
+        }
+      ],
+      "worker_cpu_seconds_sum": 10.2529933,
+      "cta_build_seconds_sum": 9.410645158961415,
+      "worker_peak_rss_bytes": {
+        "2593611": 68886528
+      },
+      "template_nodes": 8896,
+      "template_blocks_built": 1,
+      "edges": 176603136,
+      "group_delivery_seconds": 9.414093747036532,
+      "serialization_write_and_pool_close_seconds": 0.13593978295102715,
+      "parent_peak_rss_bytes": 70590464,
+      "dsl_bytes": 4274491,
+      "nodes": 36438016,
+      "cta_count": 4096
+    }
+  },
+  "dag_cache": {
+    "key": "6586ff44fd59236e7db5a5d67a98290668707fc2c8c6a2f7d994824ca78765bb",
+    "hit": false,
+    "enabled": false
+  },
+  "nodes": {
+    "clear": 524288,
+    "sync": 262144,
+    "vector_load": 4194304,
+    "shared_store": 4194304,
+    "tsm_fragment_load": 8388608,
+    "mma_fp16": 16777216,
+    "atomic_add": 2097152
+  },
+  "dag": {
+    "sha256": "584a55b23d061546f85ca25f2bf7e48bda46f8757c60edb8bd6d5ecd0f51438e",
+    "bytes": 4274491,
+    "dsl_version": 8,
+    "path": "/mnt/e/ppu/cta-template-validation/full4096-repeat.dag",
+    "retained": true
+  }
+}

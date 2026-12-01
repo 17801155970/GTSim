@@ -1,0 +1,54 @@
+{
+  "commit": "e2b6a3a102d91629fae4215011dd17058785e79b",
+  "phase": "complete",
+  "shape": [
+    4096,
+    4096,
+    4096
+  ],
+  "grid": [
+    32,
+    32,
+    4
+  ],
+  "node_count": 36438016,
+  "dag": "/home/wch/work/ppu/latest-traces-bd9c9db/cache/55d69205d8fbb0cbb3be97e11f5ee90f431f328655c42f56e25e996b9c4aeda6/workload.dag",
+  "dag_bytes": 18670272414,
+  "started_utc_epoch": 1796042104.892119,
+  "dag_sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+  "binary_sha256": "e3f8d750439b4fe78d9d66df9eaf631007c408550cf3bdb3482023f7e32a6df5",
+  "config_sha256": "2714207d9836fc9f12542515842630b0d21ba5b2db2e8fa641a44211818ec7eb",
+  "pid": 1128292,
+  "command": [
+    "/home/wch/work/ppu/gemm-speed-e2b6a3a/build/gtsim_ir",
+    "--timeline",
+    "/home/wch/work/ppu/gemm-speed-e2b6a3a/gemm_splitk.tsv",
+    "--timeline-blocks",
+    "0",
+    "--perf-report",
+    "/home/wch/work/ppu/gemm-speed-e2b6a3a/native-perf.json"
+  ],
+  "native_started_utc_epoch": 1796042142.7400224,
+  "exit_code": 0,
+  "native_wall_seconds": 7529.394730172993,
+  "finished_utc_epoch": 1796049672.133132,
+  "perf": {
+    "schema": 1,
+    "wall_seconds": {
+      "profile_and_dsl_parse": 441.999323386,
+      "initialization": 246.202872972,
+      "simulation_loop": 6747.99638961,
+      "console_output": 36.732241999,
+      "trace_output": 1.028988077
+    },
+    "peak_rss_bytes": 72432349184,
+    "memory_retries": {
+      "eligible": 7254640092754,
+      "attempted": 334508970,
+      "accepted": 18068707,
+      "capacity_skipped": 7254305583784,
+      "issue_limit_skipped": 0,
+      "max_queue_peak_pending": 24576
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "original_grid": [
+    32,
+    32,
+    4
+  ],
+  "selected_ctas": 64,
+  "nodes": 569344,
+  "bytes": 280785646,
+  "seconds": 89.70388795016333,
+  "source": "/mnt/e/ppu/public-perf-review-20261130/tir/gemm_splitk.json.gz"
+}

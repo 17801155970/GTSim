@@ -1,0 +1,59 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def hc_split_sinkhorn_kernel__kernel(comb: T.handle("float32", "global"), hc_base: T.handle("float32", "global"), hc_scale: T.handle("float32", "global"), mixes: T.handle("float32", "global"), post: T.handle("float32", "global"), pre: T.handle("float32", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 96, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "threadIdx.x": 64, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [1, 2, 3]})
+        comb_1 = T.decl_buffer((16,), data=comb)
+        post_1 = T.decl_buffer((4,), data=post)
+        hc_base_1 = T.decl_buffer((24,), data=hc_base)
+        hc_scale_1 = T.decl_buffer((3,), data=hc_scale)
+        pre_1 = T.decl_buffer((4,), data=pre)
+        mixes_1 = T.decl_buffer((24,), data=mixes)
+        bx = T.launch_thread("blockIdx.x", 1)
+        mixes_shared = T.alloc_buffer((24,), scope="shared.dyn")
+        comb_frag = T.alloc_buffer((1,), scope="local")
+        row_max = T.alloc_buffer((1,), scope="local")
+        row_sum = T.alloc_buffer((1,), scope="local")
+        col_sum = T.alloc_buffer((1,), scope="local")
+        tx = T.launch_thread("threadIdx.x", 64)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        mixes_shared_1 = T.decl_buffer((24,), data=mixes_shared.data, scope="shared.dyn")
+        comb_frag_1 = T.decl_buffer((1,), data=comb_frag.data, scope="local")
+        row_sum_1 = T.decl_buffer((1,), data=row_sum.data, scope="local")
+        col_sum_1 = T.decl_buffer((1,), data=col_sum.data, scope="local")
+        row_max_1 = T.decl_buffer((1,), data=row_max.data, scope="local")
+        if tx < 24:
+            mixes_shared_1[tx] = mixes_1[tx]
+        if tx < 4:
+            pre_1[tx] = T.sigmoid(mixes_shared_1[tx] * hc_scale_1[0] + hc_base_1[tx]) + T.float32(9.9999999999999995e-07)
+        T.tvm_storage_sync("shared.dyn")
+        if tx < 4:
+            post_1[tx] = T.float32(2.0) * T.sigmoid(mixes_shared_1[tx + 4] * hc_scale_1[1] + hc_base_1[tx + 4])
+        comb_frag_1[0] = mixes_shared_1[tx % 16 + 8] * hc_scale_1[2] + hc_base_1[tx % 16 + 8]
+        row_max_1[0] = T.float32("-inf")
+        row_max_1[0] = T.max(row_max_1[0], comb_frag_1[0])
+        row_max_1[0] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", row_max_1[0])
+        comb_frag_1[0] = T.exp(comb_frag_1[0] - row_max_1[0])
+        row_sum_1[0] = T.float32(0.0)
+        row_sum_1[0] = row_sum_1[0] + comb_frag_1[0]
+        row_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", row_sum_1[0])
+        comb_frag_1[0] = comb_frag_1[0] / row_sum_1[0] + T.float32(9.9999999999999995e-07)
+        col_sum_1[0] = T.float32(0.0)
+        col_sum_1[0] = col_sum_1[0] + comb_frag_1[0]
+        col_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 16, 4, 0>::run", col_sum_1[0])
+        comb_frag_1[0] = comb_frag_1[0] / (col_sum_1[0] + T.float32(9.9999999999999995e-07))
+        for _ in range(19):
+            row_sum_1[0] = T.float32(0.0)
+            row_sum_1[0] = row_sum_1[0] + comb_frag_1[0]
+            row_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", row_sum_1[0])
+            comb_frag_1[0] = comb_frag_1[0] / (row_sum_1[0] + T.float32(9.9999999999999995e-07))
+            col_sum_1[0] = T.float32(0.0)
+            col_sum_1[0] = col_sum_1[0] + comb_frag_1[0]
+            col_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 16, 4, 0>::run", col_sum_1[0])
+            comb_frag_1[0] = comb_frag_1[0] / (col_sum_1[0] + T.float32(9.9999999999999995e-07))
+        if tx // 16 == 0:
+            comb_1[tx % 16] = comb_frag_1[0]

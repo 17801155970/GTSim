@@ -1,0 +1,7 @@
+instruction,syntax
+ex2,"ex2.f32 d, a;
+
+ex2.atype d, a;
+ex2.btype d, a;
+.atype = { .f16,  .f16x2 };
+.btype = { .bf16, .bf16x2 };"

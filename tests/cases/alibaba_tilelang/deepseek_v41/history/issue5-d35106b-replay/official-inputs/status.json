@@ -1,0 +1,7 @@
+{
+  "official_bf16_on": "ok",
+  "official_bf16_off": "ok",
+  "official_fp16_default": "ok",
+  "official_mha": "ok",
+  "official_mha_causal": "ok"
+}

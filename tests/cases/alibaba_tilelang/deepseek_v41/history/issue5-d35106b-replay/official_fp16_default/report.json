@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 1,
+  "kernel": "matmul_kernel",
+  "target": "ppu_15",
+  "grid": [
+    8,
+    8,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/issue5-d35106b-replay/official-inputs/official_fp16_default.json.gz",
+  "tir_sha256": "911b60ccefb8cb66cc617b4196a9f83ff9be3af079764f7182922a48d92af1bb",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "expected bfloat16 intrinsic pointer"
+}

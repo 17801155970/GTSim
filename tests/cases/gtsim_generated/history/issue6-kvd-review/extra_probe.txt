@@ -1,0 +1,5 @@
+TSM 8x16B last_done=16
+TSM 8x128B last_done=16
+TSM 1x128B last_done=9
+READ depth=1 accepted=100 finished=0 pending=100 downstream=1600
+STORE depth=1 capacity=128 accepted=100 finished=99 writeback_generated=12672 writeback_completed=0

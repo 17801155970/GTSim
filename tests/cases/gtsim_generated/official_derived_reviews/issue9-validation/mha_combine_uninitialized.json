@@ -1,0 +1,28 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 1,
+  "adaptor_sha256": "0d2beea5ba77571766e9fb53c1287f50515c4786ea476a3a3b6f8acb0f830fbf",
+  "kernel": "flashattn_mha_inference_kernel_1",
+  "target": "ppu_15",
+  "grid": [
+    1,
+    32,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/mnt/e/ppu/public-perf-review-20261130/tir/mha_inference_ppu.json.gz",
+  "tir_sha256": "6e407244cf970ef986dbad2fa2b860b436df949d78a6a042c0bc36f3661a7dc5",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "uninitialized local operand (('local', 3799, 7), 1)"
+}

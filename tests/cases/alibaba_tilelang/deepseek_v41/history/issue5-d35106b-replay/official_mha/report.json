@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 1,
+  "kernel": "main_kernel",
+  "target": "ppu_15",
+  "grid": [
+    1,
+    1,
+    1
+  ],
+  "threads_per_block": 256,
+  "tir_path": "/mnt/e/ppu/issue5-d35106b-replay/official-inputs/official_mha.json.gz",
+  "tir_sha256": "6ca049b0eccd9062e19a2a8788baff7962fb2bc4716c90b04afb7c78149a97a3",
+  "inputs": null,
+  "inputs_sha256": null,
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "diagnostic": "expected AIU loads with explicit commit/wait"
+}

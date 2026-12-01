@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "built",
+  "key": "f66f3727e2a0d228fd3590e93df32ee784ca850544be7a9e914c5aa4ce59b43d",
+  "identity": {
+    "tir_sha256": "0738836ce996c58337c7e3124dd2ff997ca811316019af7044e2e799fb497b73",
+    "inputs_sha256": null,
+    "kernel": "kernel_kernel",
+    "target": "ppu_15",
+    "dsl_version": 6,
+    "modules": {
+      "gtsim_tilelang.py": "925665acda5d00e27b357c4f6990375d814bf3688030ac8d346b1aaa8b0c6867",
+      "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+      "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+      "gtsim_cache.py": "0464e8920e977ada59fcd75286253ab3adea664785f310d98b01c0660620431f",
+      "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+    },
+    "register_policy": "auto",
+    "register_override": null,
+    "backend_report": null,
+    "compile_metadata": null
+  },
+  "dag": {
+    "sha256": "a43d39c6b6d1c887a8d95e041f7240108ed214aeca064ca539fb30680f2cb930",
+    "bytes": 1416
+  },
+  "build": {
+    "nodes": {
+      "vector_load": 4,
+      "store": 4
+    },
+    "grid": [
+      2,
+      1,
+      1
+    ],
+    "threads_per_block": 64,
+    "register_peak_bytes_per_thread": 4,
+    "compile_metadata": null
+  }
+}

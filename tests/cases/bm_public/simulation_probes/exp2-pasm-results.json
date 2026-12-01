@@ -1,0 +1,18 @@
+[
+  {
+    "iterations": 1,
+    "nodes": 49152,
+    "cycles": 31789,
+    "exp2_elements": 262144,
+    "rate": 8.246374532070842,
+    "error": ""
+  },
+  {
+    "iterations": 2,
+    "nodes": 98304,
+    "cycles": 63559,
+    "exp2_elements": 524288,
+    "rate": 8.248839660787615,
+    "error": ""
+  }
+]

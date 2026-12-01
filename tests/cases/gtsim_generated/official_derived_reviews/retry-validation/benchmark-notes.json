@@ -1,0 +1,13 @@
+{
+  "baseline_revision": "bd9c9db",
+  "splitk64_before": {
+    "status": "timeout",
+    "limit_seconds": 600,
+    "trace_enabled": true,
+    "overlapping_diagnostics": true,
+    "use_for_exact_speedup": false
+  },
+  "splitk64_diagnostic_output_matches_final": true,
+  "full_original_grid_run": false,
+  "cta_template_work_saved_at": "E:\\ppu\\issue10-template-wip"
+}

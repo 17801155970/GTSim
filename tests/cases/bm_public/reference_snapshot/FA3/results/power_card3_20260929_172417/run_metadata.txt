@@ -1,0 +1,9 @@
+run_dir=/bmcp_lvm_fs/xxy/BM/FA3/results/power_card3_20260929_172417
+device=3
+start_time=2026-09-29 17:24:17 +0800
+88c3962d6beb63c1a051346ec0a99d3971db66013798124960ddabd21de084c7  test_flash_attention_fa3.py
+ae3a9fe5a5e5bc8186d38467f6a81a7641a1be5ce6bb811cf15fb1c77fddeb77  config/power.json
+command=python3 test_flash_attention_fa3.py --device 3 --warmup 10 --iters 10 --min-runtime-sec 2 --max-iters 200000
+python_end_time=2026-09-29 17:25:04 +0800
+monitor_end_time=2026-09-29 17:25:09 +0800
+python_exit_status=0

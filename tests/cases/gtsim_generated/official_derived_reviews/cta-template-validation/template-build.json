@@ -1,0 +1,13 @@
+{
+  "seconds": 2.1553473689127713,
+  "peak_rss_bytes": 61988864,
+  "bytes": 4274486,
+  "nodes": 569344,
+  "register_peak": 640,
+  "original_grid": [
+    32,
+    32,
+    4
+  ],
+  "selected_ctas": 64
+}

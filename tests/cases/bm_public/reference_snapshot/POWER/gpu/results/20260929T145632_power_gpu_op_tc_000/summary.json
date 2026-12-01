@@ -1,0 +1,1356 @@
+{
+  "case": {
+    "case_id": "power_gpu_op_tc_000",
+    "title": "Tensor Core GEMM power versus time duty cycle",
+    "category": "core",
+    "description": "",
+    "duration_s": 90,
+    "gpus": [
+      0
+    ],
+    "workload": {
+      "type": "command",
+      "executable": "./build/workloads/tensor_core_burn",
+      "command": [],
+      "args": [
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "{duty_cycle}",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    "telemetry": {
+      "sampler": "mock_nvml",
+      "interval_ms": 500,
+      "metrics": [
+        "timestamp_s",
+        "gpu_index",
+        "power_watts",
+        "utilization_gpu_pct",
+        "sm_clock_mhz"
+      ]
+    },
+    "tags": [],
+    "feature_name": "AI Core / Tensor Core",
+    "case_name": "Tensor Core GEMM power versus time duty cycle",
+    "platform": {
+      "targets": [
+        "NVIDIA H100",
+        "NVIDIA B200"
+      ],
+      "gpus": [
+        0
+      ]
+    },
+    "preconditions": [
+      "Tensor Core GEMM workload is built on the target H100/B200 server.",
+      "Matrix shapes and data types are recorded with the result."
+    ],
+    "parameters": {
+      "warmup_sec": 30,
+      "steady_sec": 60,
+      "sweep": {
+        "duty_cycle": [
+          {
+            "label": "0pct",
+            "value": "0.0"
+          },
+          {
+            "label": "10pct",
+            "value": "0.1"
+          },
+          {
+            "label": "20pct",
+            "value": "0.2"
+          },
+          {
+            "label": "30pct",
+            "value": "0.3"
+          },
+          {
+            "label": "40pct",
+            "value": "0.4"
+          },
+          {
+            "label": "50pct",
+            "value": "0.5"
+          },
+          {
+            "label": "60pct",
+            "value": "0.6"
+          },
+          {
+            "label": "70pct",
+            "value": "0.7"
+          },
+          {
+            "label": "80pct",
+            "value": "0.8"
+          },
+          {
+            "label": "90pct",
+            "value": "0.9"
+          },
+          {
+            "label": "100pct",
+            "value": "1.0"
+          }
+        ],
+        "op": "tensor_core_gemm"
+      }
+    },
+    "expected": {
+      "summary": "Sweep Tensor Core GEMM duty cycle from 0% to 100% in 10% steps.",
+      "key_metrics": [
+        "avg_power_watts_by_duty_cycle",
+        "tensor_active_pct",
+        "synthetic_mnk_controls_mma_count",
+        "requested_synthetic_tile_ops",
+        "distributed_synthetic_ops_per_block",
+        "synthetic_mma_ops_per_loop",
+        "synthetic_mma_ops_cap_applied",
+        "memory_traffic_minimized"
+      ],
+      "pass_criteria": [
+        "Power increases with higher duty cycle unless capped by clocks or thermals.",
+        "All duty-cycle points produce complete telemetry."
+      ]
+    },
+    "notes": [
+      "cutlass_tile_burn is a CUTLASS/CuTe MMA atom synthetic burn.",
+      "M/N/K are synthetic operation-count parameters, not real GEMM matrix dimensions.",
+      "No real A/B global matrices are loaded.",
+      "No shared-memory A/B tiles are used.",
+      "For M=32, N=16, K=64 and atom tile 16x8x16, requested_synthetic_tile_ops should be 16.",
+      "If synthetic_mma_ops_cap_applied=true, increase --mma-iters-per-loop to allow more requested synthetic MMA atoms per active loop.",
+      "active_sm_fraction is fixed at 100%; spatial coverage is covered by power_gpu_op_tc_001.",
+      "Sparse and dense-zero modes are not part of this duty-cycle case.",
+      "Dry-run records command generation only."
+    ],
+    "clock_control": {
+      "enabled": false,
+      "mode": "none"
+    }
+  },
+  "status": "failed",
+  "dry_run": false,
+  "return_code": 1,
+  "workload_command": [
+    "./build/workloads/tensor_core_burn",
+    "--device",
+    "0",
+    "--dtype",
+    "bf16",
+    "--engine",
+    "cutlass_tile_burn",
+    "--m",
+    "32",
+    "--n",
+    "16",
+    "--k",
+    "64",
+    "--synthetic-m",
+    "32",
+    "--synthetic-n",
+    "16",
+    "--synthetic-k",
+    "64",
+    "--synthetic-mma-ops-per-loop",
+    "256",
+    "--cutlass-tile-m",
+    "16",
+    "--cutlass-tile-n",
+    "8",
+    "--cutlass-tile-k",
+    "16",
+    "--duty-cycle",
+    "0.0",
+    "--active-sm-fraction",
+    "1.0",
+    "--period-ms",
+    "500",
+    "--blocks-per-sm",
+    "6",
+    "--mma-iters-per-loop",
+    "256",
+    "--atomic-period",
+    "8192",
+    "--sparsity-mode",
+    "none",
+    "--warmup-sec",
+    "30",
+    "--steady-sec",
+    "60"
+  ],
+  "workload_cwd": "/bmcp_lvm_fs/xxy/BM/gpu",
+  "workload_env": {},
+  "workload_results": [
+    {
+      "phase": "runner_sweep_point",
+      "label": "000_duty_cycle-0pct",
+      "point": {
+        "duty_cycle": "0.0",
+        "duty_cycle_label": "0pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "000_duty_cycle-0pct",
+      "point": {
+        "duty_cycle": "0.0",
+        "duty_cycle_label": "0pct"
+      },
+      "timestamp_ns": 1790664992321003209
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "000_duty_cycle-0pct",
+      "point": {
+        "duty_cycle": "0.0",
+        "duty_cycle_label": "0pct"
+      },
+      "timestamp_ns": 1790664993085711686,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "001_duty_cycle-10pct",
+      "point": {
+        "duty_cycle": "0.1",
+        "duty_cycle_label": "10pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "001_duty_cycle-10pct",
+      "point": {
+        "duty_cycle": "0.1",
+        "duty_cycle_label": "10pct"
+      },
+      "timestamp_ns": 1790664993085752828
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "001_duty_cycle-10pct",
+      "point": {
+        "duty_cycle": "0.1",
+        "duty_cycle_label": "10pct"
+      },
+      "timestamp_ns": 1790664993850399773,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "002_duty_cycle-20pct",
+      "point": {
+        "duty_cycle": "0.2",
+        "duty_cycle_label": "20pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "002_duty_cycle-20pct",
+      "point": {
+        "duty_cycle": "0.2",
+        "duty_cycle_label": "20pct"
+      },
+      "timestamp_ns": 1790664993850435894
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "002_duty_cycle-20pct",
+      "point": {
+        "duty_cycle": "0.2",
+        "duty_cycle_label": "20pct"
+      },
+      "timestamp_ns": 1790664994615183142,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "003_duty_cycle-30pct",
+      "point": {
+        "duty_cycle": "0.3",
+        "duty_cycle_label": "30pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "003_duty_cycle-30pct",
+      "point": {
+        "duty_cycle": "0.3",
+        "duty_cycle_label": "30pct"
+      },
+      "timestamp_ns": 1790664994615224023
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "003_duty_cycle-30pct",
+      "point": {
+        "duty_cycle": "0.3",
+        "duty_cycle_label": "30pct"
+      },
+      "timestamp_ns": 1790664995379908250,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "004_duty_cycle-40pct",
+      "point": {
+        "duty_cycle": "0.4",
+        "duty_cycle_label": "40pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "004_duty_cycle-40pct",
+      "point": {
+        "duty_cycle": "0.4",
+        "duty_cycle_label": "40pct"
+      },
+      "timestamp_ns": 1790664995379943561
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "004_duty_cycle-40pct",
+      "point": {
+        "duty_cycle": "0.4",
+        "duty_cycle_label": "40pct"
+      },
+      "timestamp_ns": 1790664996144599546,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "005_duty_cycle-50pct",
+      "point": {
+        "duty_cycle": "0.5",
+        "duty_cycle_label": "50pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "005_duty_cycle-50pct",
+      "point": {
+        "duty_cycle": "0.5",
+        "duty_cycle_label": "50pct"
+      },
+      "timestamp_ns": 1790664996144633357
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "005_duty_cycle-50pct",
+      "point": {
+        "duty_cycle": "0.5",
+        "duty_cycle_label": "50pct"
+      },
+      "timestamp_ns": 1790664996909290933,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "006_duty_cycle-60pct",
+      "point": {
+        "duty_cycle": "0.6",
+        "duty_cycle_label": "60pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "006_duty_cycle-60pct",
+      "point": {
+        "duty_cycle": "0.6",
+        "duty_cycle_label": "60pct"
+      },
+      "timestamp_ns": 1790664996909324034
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "006_duty_cycle-60pct",
+      "point": {
+        "duty_cycle": "0.6",
+        "duty_cycle_label": "60pct"
+      },
+      "timestamp_ns": 1790664997673992140,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "007_duty_cycle-70pct",
+      "point": {
+        "duty_cycle": "0.7",
+        "duty_cycle_label": "70pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "007_duty_cycle-70pct",
+      "point": {
+        "duty_cycle": "0.7",
+        "duty_cycle_label": "70pct"
+      },
+      "timestamp_ns": 1790664997674029171
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "007_duty_cycle-70pct",
+      "point": {
+        "duty_cycle": "0.7",
+        "duty_cycle_label": "70pct"
+      },
+      "timestamp_ns": 1790664998438661556,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "008_duty_cycle-80pct",
+      "point": {
+        "duty_cycle": "0.8",
+        "duty_cycle_label": "80pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "008_duty_cycle-80pct",
+      "point": {
+        "duty_cycle": "0.8",
+        "duty_cycle_label": "80pct"
+      },
+      "timestamp_ns": 1790664998438695247
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "008_duty_cycle-80pct",
+      "point": {
+        "duty_cycle": "0.8",
+        "duty_cycle_label": "80pct"
+      },
+      "timestamp_ns": 1790664999253479418,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "009_duty_cycle-90pct",
+      "point": {
+        "duty_cycle": "0.9",
+        "duty_cycle_label": "90pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "009_duty_cycle-90pct",
+      "point": {
+        "duty_cycle": "0.9",
+        "duty_cycle_label": "90pct"
+      },
+      "timestamp_ns": 1790664999253515410
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "009_duty_cycle-90pct",
+      "point": {
+        "duty_cycle": "0.9",
+        "duty_cycle_label": "90pct"
+      },
+      "timestamp_ns": 1790665000068314342,
+      "return_code": 1
+    },
+    {
+      "phase": "runner_sweep_point",
+      "label": "010_duty_cycle-100pct",
+      "point": {
+        "duty_cycle": "1.0",
+        "duty_cycle_label": "100pct"
+      }
+    },
+    {
+      "phase": "runner_sweep_point_start",
+      "label": "010_duty_cycle-100pct",
+      "point": {
+        "duty_cycle": "1.0",
+        "duty_cycle_label": "100pct"
+      },
+      "timestamp_ns": 1790665000068350823
+    },
+    {
+      "phase": "runner_sweep_point_end",
+      "label": "010_duty_cycle-100pct",
+      "point": {
+        "duty_cycle": "1.0",
+        "duty_cycle_label": "100pct"
+      },
+      "timestamp_ns": 1790665000883166196,
+      "return_code": 1
+    }
+  ],
+  "workload_summary": {
+    "phase": "runner_sweep_point_end",
+    "label": "010_duty_cycle-100pct",
+    "point": {
+      "duty_cycle": "1.0",
+      "duty_cycle_label": "100pct"
+    },
+    "timestamp_ns": 1790665000883166196,
+    "return_code": 1
+  },
+  "sweep_plan": [
+    {
+      "label": "000_duty_cycle-0pct",
+      "point": {
+        "duty_cycle": "0.0",
+        "duty_cycle_label": "0pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.0",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "001_duty_cycle-10pct",
+      "point": {
+        "duty_cycle": "0.1",
+        "duty_cycle_label": "10pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.1",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "002_duty_cycle-20pct",
+      "point": {
+        "duty_cycle": "0.2",
+        "duty_cycle_label": "20pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.2",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "003_duty_cycle-30pct",
+      "point": {
+        "duty_cycle": "0.3",
+        "duty_cycle_label": "30pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.3",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "004_duty_cycle-40pct",
+      "point": {
+        "duty_cycle": "0.4",
+        "duty_cycle_label": "40pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.4",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "005_duty_cycle-50pct",
+      "point": {
+        "duty_cycle": "0.5",
+        "duty_cycle_label": "50pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.5",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "006_duty_cycle-60pct",
+      "point": {
+        "duty_cycle": "0.6",
+        "duty_cycle_label": "60pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.6",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "007_duty_cycle-70pct",
+      "point": {
+        "duty_cycle": "0.7",
+        "duty_cycle_label": "70pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.7",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "008_duty_cycle-80pct",
+      "point": {
+        "duty_cycle": "0.8",
+        "duty_cycle_label": "80pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.8",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "009_duty_cycle-90pct",
+      "point": {
+        "duty_cycle": "0.9",
+        "duty_cycle_label": "90pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "0.9",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    },
+    {
+      "label": "010_duty_cycle-100pct",
+      "point": {
+        "duty_cycle": "1.0",
+        "duty_cycle_label": "100pct"
+      },
+      "command": [
+        "./build/workloads/tensor_core_burn",
+        "--device",
+        "0",
+        "--dtype",
+        "bf16",
+        "--engine",
+        "cutlass_tile_burn",
+        "--m",
+        "32",
+        "--n",
+        "16",
+        "--k",
+        "64",
+        "--synthetic-m",
+        "32",
+        "--synthetic-n",
+        "16",
+        "--synthetic-k",
+        "64",
+        "--synthetic-mma-ops-per-loop",
+        "256",
+        "--cutlass-tile-m",
+        "16",
+        "--cutlass-tile-n",
+        "8",
+        "--cutlass-tile-k",
+        "16",
+        "--duty-cycle",
+        "1.0",
+        "--active-sm-fraction",
+        "1.0",
+        "--period-ms",
+        "500",
+        "--blocks-per-sm",
+        "6",
+        "--mma-iters-per-loop",
+        "256",
+        "--atomic-period",
+        "8192",
+        "--sparsity-mode",
+        "none",
+        "--warmup-sec",
+        "30",
+        "--steady-sec",
+        "60"
+      ]
+    }
+  ],
+  "sweep_power_stats": [
+    {
+      "label": "000_duty_cycle-0pct",
+      "point": {
+        "duty_cycle": "0.0",
+        "duty_cycle_label": "0pct"
+      },
+      "start_timestamp_ns": 1790664992321003209,
+      "end_timestamp_ns": 1790664993085711686,
+      "steady_start_timestamp_ns": 1790664992321003209,
+      "steady_end_timestamp_ns": 1790664993085711686,
+      "steady_window_fallback_used": true,
+      "sample_count": 1,
+      "power": {
+        "avg_w": 439.04,
+        "p95_w": 439.04,
+        "max_w": 439.04
+      }
+    },
+    {
+      "label": "001_duty_cycle-10pct",
+      "point": {
+        "duty_cycle": "0.1",
+        "duty_cycle_label": "10pct"
+      },
+      "start_timestamp_ns": 1790664993085752828,
+      "end_timestamp_ns": 1790664993850399773,
+      "steady_start_timestamp_ns": 1790664993085752828,
+      "steady_end_timestamp_ns": 1790664993850399773,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 401.98,
+        "p95_w": 411.46599999999995,
+        "max_w": 412.52
+      }
+    },
+    {
+      "label": "002_duty_cycle-20pct",
+      "point": {
+        "duty_cycle": "0.2",
+        "duty_cycle_label": "20pct"
+      },
+      "start_timestamp_ns": 1790664993850435894,
+      "end_timestamp_ns": 1790664994615183142,
+      "steady_start_timestamp_ns": 1790664993850435894,
+      "steady_end_timestamp_ns": 1790664994615183142,
+      "steady_window_fallback_used": true,
+      "sample_count": 1,
+      "power": {
+        "avg_w": 378.84,
+        "p95_w": 378.84,
+        "max_w": 378.84
+      }
+    },
+    {
+      "label": "003_duty_cycle-30pct",
+      "point": {
+        "duty_cycle": "0.3",
+        "duty_cycle_label": "30pct"
+      },
+      "start_timestamp_ns": 1790664994615224023,
+      "end_timestamp_ns": 1790664995379908250,
+      "steady_start_timestamp_ns": 1790664994615224023,
+      "steady_end_timestamp_ns": 1790664995379908250,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 367.895,
+        "p95_w": 369.48350000000005,
+        "max_w": 369.66
+      }
+    },
+    {
+      "label": "004_duty_cycle-40pct",
+      "point": {
+        "duty_cycle": "0.4",
+        "duty_cycle_label": "40pct"
+      },
+      "start_timestamp_ns": 1790664995379943561,
+      "end_timestamp_ns": 1790664996144599546,
+      "steady_start_timestamp_ns": 1790664995379943561,
+      "steady_end_timestamp_ns": 1790664996144599546,
+      "steady_window_fallback_used": true,
+      "sample_count": 1,
+      "power": {
+        "avg_w": 361.2,
+        "p95_w": 361.2,
+        "max_w": 361.2
+      }
+    },
+    {
+      "label": "005_duty_cycle-50pct",
+      "point": {
+        "duty_cycle": "0.5",
+        "duty_cycle_label": "50pct"
+      },
+      "start_timestamp_ns": 1790664996144633357,
+      "end_timestamp_ns": 1790664996909290933,
+      "steady_start_timestamp_ns": 1790664996144633357,
+      "steady_end_timestamp_ns": 1790664996909290933,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 357.69500000000005,
+        "p95_w": 357.9515,
+        "max_w": 357.98
+      }
+    },
+    {
+      "label": "006_duty_cycle-60pct",
+      "point": {
+        "duty_cycle": "0.6",
+        "duty_cycle_label": "60pct"
+      },
+      "start_timestamp_ns": 1790664996909324034,
+      "end_timestamp_ns": 1790664997673992140,
+      "steady_start_timestamp_ns": 1790664996909324034,
+      "steady_end_timestamp_ns": 1790664997673992140,
+      "steady_window_fallback_used": true,
+      "sample_count": 1,
+      "power": {
+        "avg_w": 355.39,
+        "p95_w": 355.39,
+        "max_w": 355.39
+      }
+    },
+    {
+      "label": "007_duty_cycle-70pct",
+      "point": {
+        "duty_cycle": "0.7",
+        "duty_cycle_label": "70pct"
+      },
+      "start_timestamp_ns": 1790664997674029171,
+      "end_timestamp_ns": 1790664998438661556,
+      "steady_start_timestamp_ns": 1790664997674029171,
+      "steady_end_timestamp_ns": 1790664998438661556,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 355.0,
+        "p95_w": 355.99,
+        "max_w": 356.1
+      }
+    },
+    {
+      "label": "008_duty_cycle-80pct",
+      "point": {
+        "duty_cycle": "0.8",
+        "duty_cycle_label": "80pct"
+      },
+      "start_timestamp_ns": 1790664998438695247,
+      "end_timestamp_ns": 1790664999253479418,
+      "steady_start_timestamp_ns": 1790664998438695247,
+      "steady_end_timestamp_ns": 1790664999253479418,
+      "steady_window_fallback_used": true,
+      "sample_count": 1,
+      "power": {
+        "avg_w": 355.41,
+        "p95_w": 355.41,
+        "max_w": 355.41
+      }
+    },
+    {
+      "label": "009_duty_cycle-90pct",
+      "point": {
+        "duty_cycle": "0.9",
+        "duty_cycle_label": "90pct"
+      },
+      "start_timestamp_ns": 1790664999253515410,
+      "end_timestamp_ns": 1790665000068314342,
+      "steady_start_timestamp_ns": 1790664999253515410,
+      "steady_end_timestamp_ns": 1790665000068314342,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 354.28,
+        "p95_w": 354.98199999999997,
+        "max_w": 355.06
+      }
+    },
+    {
+      "label": "010_duty_cycle-100pct",
+      "point": {
+        "duty_cycle": "1.0",
+        "duty_cycle_label": "100pct"
+      },
+      "start_timestamp_ns": 1790665000068350823,
+      "end_timestamp_ns": 1790665000883166196,
+      "steady_start_timestamp_ns": 1790665000068350823,
+      "steady_end_timestamp_ns": 1790665000883166196,
+      "steady_window_fallback_used": true,
+      "sample_count": 2,
+      "power": {
+        "avg_w": 353.475,
+        "p95_w": 353.69550000000004,
+        "max_w": 353.72
+      }
+    }
+  ],
+  "telemetry": {
+    "sampler": "nvml",
+    "interval_ms": 500,
+    "metrics": [
+      "timestamp_s",
+      "gpu_index",
+      "power_watts",
+      "utilization_gpu_pct",
+      "sm_clock_mhz"
+    ],
+    "sample_count": 18,
+    "power": {
+      "avg_w": 375.7605555555556,
+      "p95_w": 447.15799999999996,
+      "max_w": 493.16
+    }
+  },
+  "artifacts": {
+    "case": "case.yaml",
+    "summary": "summary.json",
+    "telemetry": "telemetry.csv",
+    "stdout": "stdout.log",
+    "stderr": "stderr.log"
+  }
+}

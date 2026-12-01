@@ -1,0 +1,1012 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "example_mhc_post",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_mhc_post/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "example_mhc_pre",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_mhc_pre/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "example_mha_fwd_bhsd",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_mha_fwd_bhsd/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "example_mha_fwd_bshd",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_mha_fwd_bshd/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "example_mha_inference",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_mha_inference/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "部分完成"
+    },
+    {
+      "id": "example_fusedmoe_tilelang",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_fusedmoe_tilelang/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "缺少完整结果"
+    },
+    {
+      "id": "example_tilelang_gemm_splitk",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+      "manifest": "alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk_vectorize_atomicadd/case.json",
+      "source_category": "alibaba_official_ci",
+      "status": "完整仿真"
+    },
+    {
+      "id": "act_fp8",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/act_fp8/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "act_fp8_qdq",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/act_fp8_qdq/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "act_fp8_hidden",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/act_fp8_hidden/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "act_fp4_qdq",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/act_fp4_qdq/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "act_fp4_latent_qdq",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/act_fp4_latent_qdq/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "gemm_fp8",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/gemm_fp8/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "gemm_fp4",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/gemm_fp4/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "gemm_fp4_expert",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/gemm_fp4_expert/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "sparse_window",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/sparse_window/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "sparse_compressed",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/sparse_compressed/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "sparse_dynamic",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/sparse_dynamic/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "mhc_sinkhorn",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/mhc_sinkhorn/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "mhc_dynamic",
+      "manifest": "alibaba_tilelang/deepseek_v41/cases/mhc_dynamic/case.json",
+      "source_category": "official_kernel_custom_shape",
+      "status": "passed"
+    },
+    {
+      "id": "aiu_on",
+      "manifest": "ppu_benchmark/paired/cases/aiu_on/case.json",
+      "source_category": "generated_paired_tilelang",
+      "status": "passed"
+    },
+    {
+      "id": "aiu_off",
+      "manifest": "ppu_benchmark/paired/cases/aiu_off/case.json",
+      "source_category": "generated_paired_tilelang",
+      "status": "passed"
+    },
+    {
+      "id": "probe_run_023",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.log.gz"
+    },
+    {
+      "id": "probe_run_024",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-bind-fix/direct.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.log.gz"
+    },
+    {
+      "id": "probe_run_025",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.log.gz"
+    },
+    {
+      "id": "probe_run_026",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-bind-fix/direct.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.log.gz"
+    },
+    {
+      "id": "probe_run_027",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-review/bind.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-review/bind.log.gz"
+    },
+    {
+      "id": "probe_run_028",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-bind-fix/direct.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/bind.log.gz"
+    },
+    {
+      "id": "probe_run_029",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mha_fwd_bhsd.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_030",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mha_fwd_bshd.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_031",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mha_inference_ppu__part0.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_032",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_post.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_post.log.gz"
+    },
+    {
+      "id": "probe_run_033",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_pre_fuse.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_pre_fuse.json"
+    },
+    {
+      "id": "probe_run_034",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_pre_gemm.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-validation/mhc_pre_gemm.log.gz"
+    },
+    {
+      "id": "probe_run_035",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/expanded64.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_036",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/full4096-repeat.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/cta-template-validation/full4096-repeat.log.gz"
+    },
+    {
+      "id": "probe_run_037",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/full4096-repeat.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/cta-template-validation/full4096-repeat.log.gz"
+    },
+    {
+      "id": "probe_run_038",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/installed.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/cta-template-validation/installed.log.gz"
+    },
+    {
+      "id": "probe_run_039",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/template4.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_040",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/template64.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_041",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/copy.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue10-validation/copy.log.gz"
+    },
+    {
+      "id": "probe_run_042",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/copy.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_043",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/mha-after.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/mha_fwd_bhsd.log.gz"
+    },
+    {
+      "id": "probe_run_044",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/mha-after.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/mha_fwd_bhsd.log.gz"
+    },
+    {
+      "id": "probe_run_045",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/mha-after.dag.gz",
+      "evidence": "gtsim_generated/official_derived_reviews/issue9-bind-fix/mha_fwd_bhsd.log.gz"
+    },
+    {
+      "id": "probe_run_046",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/copy.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_047",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/mha-after.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_048",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/issue10-validation/mha-after.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_049",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/retry-validation/splitk-first4.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_050",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/cta-template-validation/expanded64.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_051",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/official_derived_reviews/runtime-speed-validation/template256.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_052",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/gtsim-v41-sZTveo/mhc_dynamic.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_053",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/gtsim-v41-sZTveo/sparse_compressed.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_054",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/gtsim-v41-sZTveo/sparse_dynamic.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_055",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/gtsim-v41-sZTveo/sparse_window.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_056",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/act_fp4_qdq/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_057",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/act_fp8/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_058",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_off/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_059",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_on/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_060",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/gemm_fp4/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_061",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/gemm_fp8/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_062",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/mhc_dynamic/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_063",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/mhc_sinkhorn/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_064",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_off/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_065",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_on/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_066",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_off/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_067",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/aiu_on/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_068",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "alibaba_tilelang/deepseek_v41/history/issue5-d35106b-replay/sparse_window/kernel.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_069",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/add-1.dag.gz",
+      "evidence": "bm_public/simulation_probes/add-1.log.gz"
+    },
+    {
+      "id": "probe_run_070",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/add-4.dag.gz",
+      "evidence": "bm_public/simulation_probes/add-4.log.gz"
+    },
+    {
+      "id": "probe_run_071",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/bm-mma-shape.dag.gz",
+      "evidence": "bm_public/simulation_probes/bm-mma-shape.log.gz"
+    },
+    {
+      "id": "probe_run_072",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/cache-128.dag.gz",
+      "evidence": "bm_public/simulation_probes/cache-128.log.gz"
+    },
+    {
+      "id": "probe_run_073",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/cache-192.dag.gz",
+      "evidence": "bm_public/simulation_probes/cache-192.log.gz"
+    },
+    {
+      "id": "probe_run_074",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/cache-64.dag.gz",
+      "evidence": "bm_public/simulation_probes/cache-64.log.gz"
+    },
+    {
+      "id": "probe_run_075",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/div-1.dag.gz",
+      "evidence": "bm_public/simulation_probes/div-1.log.gz"
+    },
+    {
+      "id": "probe_run_076",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/div-4.dag.gz",
+      "evidence": "bm_public/simulation_probes/div-4.log.gz"
+    },
+    {
+      "id": "probe_run_077",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/exp2-1.dag.gz",
+      "evidence": "bm_public/simulation_probes/exp2-1.log.gz"
+    },
+    {
+      "id": "probe_run_078",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/exp2-4.dag.gz",
+      "evidence": "bm_public/simulation_probes/exp2-4.log.gz"
+    },
+    {
+      "id": "probe_run_079",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/exp2-pasm-1.dag.gz",
+      "evidence": "bm_public/simulation_probes/exp2-pasm-1.log.gz"
+    },
+    {
+      "id": "probe_run_080",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/exp2-pasm-2.dag.gz",
+      "evidence": "bm_public/simulation_probes/exp2-pasm-2.log.gz"
+    },
+    {
+      "id": "probe_run_081",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/mul-1.dag.gz",
+      "evidence": "bm_public/simulation_probes/add-1.log.gz"
+    },
+    {
+      "id": "probe_run_082",
+      "source_category": "bm_derived_probe",
+      "status": "has_run_evidence",
+      "dag": "bm_public/simulation_probes/mul-4.dag.gz",
+      "evidence": "bm_public/simulation_probes/add-4.log.gz"
+    },
+    {
+      "id": "probe_run_083",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/cold_read.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/cold_read.log.gz"
+    },
+    {
+      "id": "probe_run_084",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/store_read.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/store_read.log.gz"
+    },
+    {
+      "id": "probe_run_085",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/cold16.dag.gz",
+      "evidence": "bm_public/simulation_probes/kvd-effective-validation/cold_read.log.gz"
+    },
+    {
+      "id": "probe_run_086",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/cross_boundary.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/cross_boundary.log.gz"
+    },
+    {
+      "id": "probe_run_087",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_0.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/mixed_0.log.gz"
+    },
+    {
+      "id": "probe_run_088",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_1.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/mixed_1.log.gz"
+    },
+    {
+      "id": "probe_run_089",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_2.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/mixed_2.log.gz"
+    },
+    {
+      "id": "probe_run_090",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_3.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/mixed_3.log.gz"
+    },
+    {
+      "id": "probe_run_091",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/neighbor16.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/neighbor16.log.gz"
+    },
+    {
+      "id": "probe_run_092",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/partial16_32.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/effective/partial16_32.log.gz"
+    },
+    {
+      "id": "probe_run_093",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/store_read16.dag.gz",
+      "evidence": "bm_public/simulation_probes/kvd-effective-validation/store_read.log.gz"
+    },
+    {
+      "id": "probe_run_094",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/extra/placement-balanced.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/extra/placement-balanced.log.gz"
+    },
+    {
+      "id": "probe_run_095",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/extra/placement.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/extra/placement.log.gz"
+    },
+    {
+      "id": "probe_run_096",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/cold16.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/cold16.log.gz"
+    },
+    {
+      "id": "probe_run_097",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/cross_boundary.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/cross_boundary.log.gz"
+    },
+    {
+      "id": "probe_run_098",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_0.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/mixed_0.log.gz"
+    },
+    {
+      "id": "probe_run_099",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_1.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/mixed_1.log.gz"
+    },
+    {
+      "id": "probe_run_100",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_2.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/mixed_2.log.gz"
+    },
+    {
+      "id": "probe_run_101",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/mixed_3.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/mixed_3.log.gz"
+    },
+    {
+      "id": "probe_run_102",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/neighbor16.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/neighbor16.log.gz"
+    },
+    {
+      "id": "probe_run_103",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/partial16_32.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/partial16_32.log.gz"
+    },
+    {
+      "id": "probe_run_104",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/effective/store_read16.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/effective/store_read16.log.gz"
+    },
+    {
+      "id": "probe_run_105",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/extra/placement-balanced.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/placement/placement-balanced.log.gz"
+    },
+    {
+      "id": "probe_run_106",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue6-kvd-review/extra/placement.dag.gz",
+      "evidence": "gtsim_generated/history/issue6-kvd-review/flow-review/placement/placement.log.gz"
+    },
+    {
+      "id": "probe_run_107",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/add_bfloat16.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/add_bfloat16.log.gz"
+    },
+    {
+      "id": "probe_run_108",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/add_float16.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/add_bfloat16.log.gz"
+    },
+    {
+      "id": "probe_run_109",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/add_float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/add_bfloat16.log.gz"
+    },
+    {
+      "id": "probe_run_110",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/add_float64.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/add_float64.log.gz"
+    },
+    {
+      "id": "probe_run_111",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/add_int64.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/add_bfloat16.log.gz"
+    },
+    {
+      "id": "probe_run_112",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/exp_float16.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/exp_float16.log.gz"
+    },
+    {
+      "id": "probe_run_113",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/exp_float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/exp_float32.log.gz"
+    },
+    {
+      "id": "probe_run_114",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/fma_fp32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/fma_fp32.log.gz"
+    },
+    {
+      "id": "probe_run_115",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/fork_join.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/fork_join.log.gz"
+    },
+    {
+      "id": "probe_run_116",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/same_fu.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/same_fu.log.gz"
+    },
+    {
+      "id": "probe_run_117",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/serial.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/serial.log.gz"
+    },
+    {
+      "id": "probe_run_118",
+      "source_category": "historical_regression_input",
+      "status": "input_only_execution_unconfirmed",
+      "dag": "gtsim_generated/history/issue7-review/shfl-plateau.dag.gz",
+      "evidence": null
+    },
+    {
+      "id": "probe_run_119",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/tsm_bidir.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/tsm_bidir.log.gz"
+    },
+    {
+      "id": "probe_run_120",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/tsm_bulk_128B.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/tsm_bulk_128B.log.gz"
+    },
+    {
+      "id": "probe_run_121",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/tsm_split_8x16B.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/tsm_split_8x16B.log.gz"
+    },
+    {
+      "id": "probe_run_122",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_123",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_124",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.log.gz"
+    },
+    {
+      "id": "probe_run_125",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.log.gz"
+    },
+    {
+      "id": "probe_run_126",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/cast_new_cost.log.gz"
+    },
+    {
+      "id": "probe_run_127",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/cube_updated_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_128",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/cube_updated_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_129",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/publish-probe/cube_updated_mma.log.gz"
+    },
+    {
+      "id": "probe_run_130",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/baseline_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_131",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/baseline_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_132",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/baseline_mma.log.gz"
+    },
+    {
+      "id": "probe_run_133",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/cast_new_and_legacy.log.gz"
+    },
+    {
+      "id": "probe_run_134",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/cast_new_cost.log.gz"
+    },
+    {
+      "id": "probe_run_135",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/cube_updated_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_136",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/cube_updated_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_137",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/cube_updated_mma.log.gz"
+    },
+    {
+      "id": "probe_run_138",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/revision1/invalid_add_output.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision1/invalid_add_output.log.gz"
+    },
+    {
+      "id": "probe_run_139",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/baseline_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_140",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/baseline_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_141",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/baseline_mma.log.gz"
+    },
+    {
+      "id": "probe_run_142",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/cast_new_and_legacy.log.gz"
+    },
+    {
+      "id": "probe_run_143",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/cast_new_and_legacy.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/cast_new_cost.log.gz"
+    },
+    {
+      "id": "probe_run_144",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_matrix_tile.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/cube_updated_matrix_tile.log.gz"
+    },
+    {
+      "id": "probe_run_145",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.bfloat16.float32.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/cube_updated_mma.bfloat16.float32.log.gz"
+    },
+    {
+      "id": "probe_run_146",
+      "source_category": "historical_regression_input",
+      "status": "has_run_evidence",
+      "dag": "gtsim_generated/history/issue7-review/publish-probe/baseline_mma.dag.gz",
+      "evidence": "gtsim_generated/history/issue7-review/revision2/cube_updated_mma.log.gz"
+    }
+  ],
+  "note": "执行证据不代表测试通过；无原始内网实测数据。case.json 可用于构图复跑，历史脚本仅归档。"
+}

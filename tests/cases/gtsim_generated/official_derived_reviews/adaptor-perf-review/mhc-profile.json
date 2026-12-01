@@ -1,0 +1,32 @@
+{
+  "tir": "E:\\ppu\\public-perf-review-20261130\\tir\\mhc_post.json.gz",
+  "block": 0,
+  "python": "3.14.0a5 (tags/v3.14.0a5:3ae9101, Feb 11 2025, 17:36:54) [MSC v.1942 64 bit (AMD64)]",
+  "profiled": true,
+  "register_estimation": true,
+  "load_seconds": 0.004155999980866909,
+  "build_seconds": 2.274851500056684,
+  "serialize_seconds": 0.02082099998369813,
+  "pickle_seconds": 0.013492099940776825,
+  "unpickle_seconds": 0.01537490007467568,
+  "pickle_bytes": 608903,
+  "dsl_bytes": 594599,
+  "nodes": 3547,
+  "edges": 12688,
+  "counts": {
+    "vector_load": 60,
+    "shared_store": 120,
+    "commit": 40,
+    "sync": 27,
+    "cp_async": 20,
+    "wait": 40,
+    "shared_load": 140,
+    "cast": 100,
+    "mul": 1600,
+    "add": 1280,
+    "cast_bf16": 80,
+    "store": 40
+  },
+  "register_peak": 212,
+  "dsl_sha256": "47aed849edbdd77a763815a2284ec126c4304a0df5df538a4a2dbafa8325fdff"
+}

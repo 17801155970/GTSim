@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 1,
+  "adaptor_sha256": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+  "adaptor_modules": {
+    "gtsim_tilelang.py": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+    "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+    "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+    "gtsim_cache.py": "954b8b816eb72eb84ae3b4bf8823ca52b6a724320ecba835a6cc3d196a9b11bf",
+    "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+  },
+  "wall_seconds": {
+    "ir_and_inputs_read": 0.011358827003277838,
+    "ir_prepare": 0.0016155680059455335,
+    "cache_lookup_validate": 3.6996789276599884e-07,
+    "total_before_report_write": 0.045923280995339155
+  },
+  "kernel": "moe_forward_tilelang_routed_kernel_1",
+  "target": "ppu_15",
+  "grid": [
+    40,
+    8,
+    1
+  ],
+  "threads_per_block": 256,
+  "tir_path": "/home/wch/work/ppu/public-perf-review-20261130/tir/moe_routed.json.gz",
+  "tir_sha256": "a9224821fa4e1da483bc413e30a75b3ce8543beac2c0a088d867923a907e19ce",
+  "inputs": {},
+  "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "compile_metadata": null,
+  "dag_cache": {
+    "key": "bcb275e59923755f761fe25723e5710cc9c7c23240aa6c9559c3cd8094daa172",
+    "hit": false,
+    "enabled": false
+  },
+  "diagnostic": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+  "rechecked_for": "LLC-1000000 refresh; archived official TIR and inputs, e2b6a3a adaptor"
+}

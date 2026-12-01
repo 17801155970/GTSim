@@ -1,0 +1,45 @@
+limit=7 done=0 cycle=1
+limit=7 done=1 cycle=156
+limit=7 done=2 cycle=310
+limit=7 done=3 cycle=1280
+RESULT limit=7 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=17 done=0 cycle=1
+limit=17 done=1 cycle=3
+limit=17 done=2 cycle=54
+limit=17 done=3 cycle=513
+RESULT limit=17 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=32 done=0 cycle=1
+limit=32 done=1 cycle=3
+limit=32 done=2 cycle=5
+limit=32 done=3 cycle=260
+RESULT limit=32 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=48 done=0 cycle=1
+limit=48 done=1 cycle=3
+limit=48 done=2 cycle=5
+limit=48 done=3 cycle=207
+RESULT limit=48 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=60 done=0 cycle=1
+limit=60 done=1 cycle=3
+limit=60 done=2 cycle=5
+limit=60 done=3 cycle=160
+RESULT limit=60 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=64 done=0 cycle=1
+limit=64 done=1 cycle=3
+limit=64 done=2 cycle=5
+limit=64 done=3 cycle=158
+RESULT limit=64 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=96 done=0 cycle=1
+limit=96 done=1 cycle=3
+limit=96 done=2 cycle=5
+limit=96 done=3 cycle=109
+RESULT limit=96 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=127 done=0 cycle=1
+limit=127 done=1 cycle=3
+limit=127 done=2 cycle=5
+limit=127 done=3 cycle=109
+RESULT limit=127 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160
+limit=256 done=0 cycle=1
+limit=256 done=1 cycle=3
+limit=256 done=2 cycle=5
+limit=256 done=3 cycle=7
+RESULT limit=256 done=4 outstanding=0 wb_current=0 wb_sent=160 wb_done=160

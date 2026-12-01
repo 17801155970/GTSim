@@ -1,0 +1,353 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def flashattn_mha_inference_kernel(K: T.handle("float16", "global"), Output_partial: T.handle("float16", "global"), Q: T.handle("float16", "global"), V: T.handle("float16", "global"), glse: T.handle("float16", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 98304, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "blockIdx.y": 32, "blockIdx.z": 4, "threadIdx.x": 128, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "blockIdx.z", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [0, 2, 3], "tl.smem_alignment_map": {"K_shared": 128, "Q_shared": 128, "V_shared": 128}})
+        Output_partial_1 = T.decl_buffer((2097152,), "float16", data=Output_partial)
+        glse_1 = T.decl_buffer((16384,), "float16", data=glse)
+        V_1 = T.decl_buffer((8388608,), "float16", data=V)
+        K_1 = T.decl_buffer((8388608,), "float16", data=K)
+        Q_1 = T.decl_buffer((524288,), "float16", data=Q)
+        mid = T.launch_thread("blockIdx.x", 1)
+        buf_dyn_shmem = T.alloc_buffer((98304,), "uint8", scope="shared.dyn")
+        O_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        Q_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        K_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 32768)
+        V_shared: T.handle("float16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 65536)
+        acc_o = T.alloc_buffer((128,), scope="local")
+        logsum = T.alloc_buffer((4,), scope="local")
+        scores_max = T.alloc_buffer((4,), scope="local")
+        acc_s = T.alloc_buffer((64,), scope="local")
+        scores_max_prev = T.alloc_buffer((4,), scope="local")
+        scores_scale = T.alloc_buffer((4,), scope="local")
+        scores_sum = T.alloc_buffer((4,), scope="local")
+        acc_s_cast = T.alloc_buffer((64,), "float16", scope="local")
+        scores_max_clear = T.alloc_buffer((4,), scope="local")
+        scores_max_clear_1 = T.alloc_buffer((4,), scope="local")
+        scores_max_clear_2 = T.alloc_buffer((4,), scope="local")
+        by = T.launch_thread("blockIdx.y", 32)
+        sid = T.launch_thread("blockIdx.z", 4)
+        thread_binding = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        O_shared_1 = T.decl_buffer((16384,), "float16", data=O_shared, scope="shared.dyn")
+        acc_o_1 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        scores_max_1 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        logsum_1 = T.decl_buffer((4,), data=logsum.data, scope="local")
+        Q_shared_1 = T.decl_buffer((16384,), "float16", data=Q_shared, scope="shared.dyn")
+        acc_o_2 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        logsum_2 = T.decl_buffer((4,), data=logsum.data, scope="local")
+        scores_max_2 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        K_shared_1 = T.decl_buffer((16384,), "float16", data=K_shared, scope="shared.dyn")
+        V_shared_1 = T.decl_buffer((16384,), "float16", data=V_shared, scope="shared.dyn")
+        K_shared_2 = T.decl_buffer((16384,), "float16", data=K_shared, scope="shared.dyn")
+        V_shared_2 = T.decl_buffer((16384,), "float16", data=V_shared, scope="shared.dyn")
+        acc_s_1 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        K_shared_3 = T.decl_buffer((16384,), "float16", data=K_shared, scope="shared.dyn")
+        scores_max_prev_1 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_3 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_4 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_2 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_5 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_6 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_prev_2 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_scale_1 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_max_prev_3 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_7 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_3 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_8 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_sum_1 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_4 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        logsum_3 = T.decl_buffer((4,), data=logsum.data, scope="local")
+        scores_scale_2 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_sum_2 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_cast_1 = T.decl_buffer((64,), "float16", data=acc_s_cast.data, scope="local")
+        acc_s_5 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        acc_o_3 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        scores_scale_3 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        V_shared_3 = T.decl_buffer((16384,), "float16", data=V_shared, scope="shared.dyn")
+        acc_s_6 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_prev_4 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_9 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_10 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_7 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_11 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_12 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_prev_5 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_scale_4 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_max_prev_6 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_13 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_8 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_14 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_sum_3 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_9 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        logsum_4 = T.decl_buffer((4,), data=logsum.data, scope="local")
+        scores_scale_5 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_sum_4 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_cast_2 = T.decl_buffer((64,), "float16", data=acc_s_cast.data, scope="local")
+        acc_s_10 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        acc_o_4 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        scores_scale_6 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        acc_s_11 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_prev_7 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_15 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_16 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_12 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_17 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_18 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_max_prev_8 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_scale_7 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_max_prev_9 = T.decl_buffer((4,), data=scores_max_prev.data, scope="local")
+        scores_max_19 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        acc_s_13 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        scores_max_20 = T.decl_buffer((4,), data=scores_max.data, scope="local")
+        scores_sum_5 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_14 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        logsum_5 = T.decl_buffer((4,), data=logsum.data, scope="local")
+        scores_scale_8 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        scores_sum_6 = T.decl_buffer((4,), data=scores_sum.data, scope="local")
+        acc_s_cast_3 = T.decl_buffer((64,), "float16", data=acc_s_cast.data, scope="local")
+        acc_s_15 = T.decl_buffer((64,), data=acc_s.data, scope="local")
+        acc_o_5 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        scores_scale_9 = T.decl_buffer((4,), data=scores_scale.data, scope="local")
+        for i in T.unroll(16):
+            Q_shared_1[thread_binding % 16 // 8 * 8192 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 8192 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = Q_1[i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8:i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 8]
+        for i in T.unroll(32):
+            acc_o_2[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        logsum_2[0:4] = T.Broadcast(T.float32(0.0), 4)
+        scores_max_2[0:4] = T.Broadcast(T.infinity("float32") * T.float32(-1.0), 4)
+        for i in T.unroll(8):
+            K_shared_1[thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = K_1[sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8:sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 8]
+        T.ptx_commit_group()
+        for i in T.unroll(8):
+            V_shared_1[thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = V_1[sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8:sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 8]
+        T.ptx_commit_group()
+        for i in T.unroll(8):
+            K_shared_2[thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8192:thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8192 + 8] = K_1[sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 262144:sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 262144 + 8]
+        T.ptx_commit_group()
+        for i in T.unroll(8):
+            V_shared_2[thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8192:thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8192 + 8] = V_1[sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 262144:sid * 2097152 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 262144 + 8]
+        T.ptx_commit_group()
+        for k in T.serial(6, annotations={"tl_pipelined_num_stages": 2}):
+            for i in T.unroll(16):
+                acc_s_1[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+            T.ptx_wait_group(3)
+            T.tvm_storage_sync("shared")
+            with T.attr(0, "lexical_alloc_scope", 1):
+                A_local = T.alloc_buffer((16,), "float16", scope="local")
+                B_local = T.alloc_buffer((32,), "float16", scope="local")
+                for ki in range(8):
+                    for i in range(2):
+                        T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), Q_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 32 * 2048 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), A_local.data, i * 8, 8, 2), 0, T.bool(False))
+                    for i in range(4):
+                        T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), K_shared, k % 2 * 8192 + ki // 4 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                    for i, j in T.grid(2, 4):
+                        T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", A_local.data, i * 8, B_local.data, j * 8, acc_s.data, i * 32 + j * 8, T.bool(False))
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(8):
+                K_shared_3[k % 2 * 8192 + thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:k % 2 * 8192 + thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = K_1[sid * 2097152 + k * 262144 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 524288:sid * 2097152 + k * 262144 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 524288 + 8]
+            T.ptx_commit_group()
+            scores_max_prev_1[0:4] = scores_max_3[0:4]
+            scores_max_4[0:4] = T.Broadcast(T.infinity("float32") * T.float32(-1.0), 4)
+            for i in T.unroll(4):
+                scores_max_clear[i] = T.float32("-inf")
+                for rv in T.unroll(16):
+                    scores_max_clear[i] = T.max(scores_max_clear[i], acc_s_2[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8])
+                scores_max_clear[i] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", scores_max_clear[i])
+                scores_max_5[i] = T.max(scores_max_5[i], scores_max_clear[i])
+            scores_max_6[0:4] = T.max(scores_max_6[0:4], scores_max_prev_2[0:4])
+            scores_scale_1[0:4] = T.exp2(scores_max_prev_3[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4) - scores_max_7[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4))
+            for i in T.unroll(32):
+                acc_s_3[i * 2:i * 2 + 2] = T.exp2(acc_s_3[i * 2:i * 2 + 2] * T.Broadcast(T.float32(0.1275174307460247), 2) - T.Broadcast(scores_max_8[i // 16 * 2 + i % 2] * T.float32(0.1275174307460247), 2))
+            for i in T.unroll(4):
+                scores_sum_1[i] = T.float32(0.0)
+                for rv in T.unroll(16):
+                    scores_sum_1[i] = scores_sum_1[i] + acc_s_4[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8]
+                scores_sum_1[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", scores_sum_1[i])
+            logsum_3[0:4] = logsum_3[0:4] * scores_scale_2[0:4] + scores_sum_2[0:4]
+            for i in T.unroll(16):
+                acc_s_cast_1[i * 4:i * 4 + 4] = T.Cast("float16x4", acc_s_5[i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4:i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4 + 4])
+            for i in T.unroll(64):
+                acc_o_3[i * 2:i * 2 + 2] = acc_o_3[i * 2:i * 2 + 2] * T.Broadcast(scores_scale_3[i // 32 * 2 + i % 2], 2)
+            T.ptx_wait_group(3)
+            T.tvm_storage_sync("shared")
+            with T.attr(0, "lexical_alloc_scope", 1):
+                B_local = T.alloc_buffer((64,), "float16", scope="local")
+                for ki in range(4):
+                    for i in range(8):
+                        T.tix_ldmatrix_swzl(T.bool(True), 4, T.tvm_access_ptr(T.type_annotation("float16"), V_shared, k % 2 * 8192 + i // 4 * 4096 + ki * 1024 + i % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(False))
+                    for i, j in T.grid(2, 8):
+                        T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", acc_s_cast.data, ki * 16 + i * 8, B_local.data, j * 8, acc_o.data, i * 64 + j * 8, T.bool(False))
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(8):
+                V_shared_3[k % 2 * 8192 + thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8:k % 2 * 8192 + thread_binding % 16 // 8 * 4096 + i * 512 + thread_binding // 16 * 64 + (thread_binding // 64 + thread_binding % 8 // 4) % 2 * 32 + (thread_binding % 64 // 32 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 32 // 16 + thread_binding % 2) % 2 * 8 + 8] = V_1[sid * 2097152 + k * 262144 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 524288:sid * 2097152 + k * 262144 + i * 32768 + thread_binding // 16 * 4096 + by * 128 + thread_binding % 16 * 8 + 524288 + 8]
+            T.ptx_commit_group()
+        for i in T.unroll(16):
+            acc_s_6[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        T.ptx_wait_group(3)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            A_local = T.alloc_buffer((16,), "float16", scope="local")
+            B_local = T.alloc_buffer((32,), "float16", scope="local")
+            for ki in range(8):
+                for i in range(2):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), Q_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 32 * 2048 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), A_local.data, i * 8, 8, 2), 0, T.bool(False))
+                for i in range(4):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), K_shared, ki // 4 * 4096 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                for i, j in T.grid(2, 4):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", A_local.data, i * 8, B_local.data, j * 8, acc_s.data, i * 32 + j * 8, T.bool(False))
+        scores_max_prev_4[0:4] = scores_max_9[0:4]
+        scores_max_10[0:4] = T.Broadcast(T.infinity("float32") * T.float32(-1.0), 4)
+        for i in T.unroll(4):
+            scores_max_clear_1[i] = T.float32("-inf")
+            for rv in T.unroll(16):
+                scores_max_clear_1[i] = T.max(scores_max_clear_1[i], acc_s_7[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8])
+            scores_max_clear_1[i] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", scores_max_clear_1[i])
+            scores_max_11[i] = T.max(scores_max_11[i], scores_max_clear_1[i])
+        scores_max_12[0:4] = T.max(scores_max_12[0:4], scores_max_prev_5[0:4])
+        scores_scale_4[0:4] = T.exp2(scores_max_prev_6[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4) - scores_max_13[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4))
+        for i in T.unroll(32):
+            acc_s_8[i * 2:i * 2 + 2] = T.exp2(acc_s_8[i * 2:i * 2 + 2] * T.Broadcast(T.float32(0.1275174307460247), 2) - T.Broadcast(scores_max_14[i // 16 * 2 + i % 2] * T.float32(0.1275174307460247), 2))
+        for i in T.unroll(4):
+            scores_sum_3[i] = T.float32(0.0)
+            for rv in T.unroll(16):
+                scores_sum_3[i] = scores_sum_3[i] + acc_s_9[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8]
+            scores_sum_3[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", scores_sum_3[i])
+        logsum_4[0:4] = logsum_4[0:4] * scores_scale_5[0:4] + scores_sum_4[0:4]
+        for i in T.unroll(16):
+            acc_s_cast_2[i * 4:i * 4 + 4] = T.Cast("float16x4", acc_s_10[i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4:i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4 + 4])
+        for i in T.unroll(64):
+            acc_o_4[i * 2:i * 2 + 2] = acc_o_4[i * 2:i * 2 + 2] * T.Broadcast(scores_scale_6[i // 32 * 2 + i % 2], 2)
+        T.ptx_wait_group(2)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((64,), "float16", scope="local")
+            for ki in range(4):
+                for i in range(8):
+                    T.tix_ldmatrix_swzl(T.bool(True), 4, T.tvm_access_ptr(T.type_annotation("float16"), V_shared, i // 4 * 4096 + ki * 1024 + i % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(False))
+                for i, j in T.grid(2, 8):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", acc_s_cast.data, ki * 16 + i * 8, B_local.data, j * 8, acc_o.data, i * 64 + j * 8, T.bool(False))
+        for i in T.unroll(16):
+            acc_s_11[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        T.ptx_wait_group(1)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            A_local = T.alloc_buffer((16,), "float16", scope="local")
+            B_local = T.alloc_buffer((32,), "float16", scope="local")
+            for ki in range(8):
+                for i in range(2):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), Q_shared, ki // 4 * 8192 + T.ppu_to_uniform_b32(thread_binding) // 32 * 2048 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), A_local.data, i * 8, 8, 2), 0, T.bool(False))
+                for i in range(4):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("float16"), K_shared, ki // 4 * 4096 + i * 1024 + ki % 4 * 16 + 8192, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                for i, j in T.grid(2, 4):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", A_local.data, i * 8, B_local.data, j * 8, acc_s.data, i * 32 + j * 8, T.bool(False))
+        scores_max_prev_7[0:4] = scores_max_15[0:4]
+        scores_max_16[0:4] = T.Broadcast(T.infinity("float32") * T.float32(-1.0), 4)
+        for i in T.unroll(4):
+            scores_max_clear_2[i] = T.float32("-inf")
+            for rv in T.unroll(16):
+                scores_max_clear_2[i] = T.max(scores_max_clear_2[i], acc_s_12[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8])
+            scores_max_clear_2[i] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", scores_max_clear_2[i])
+            scores_max_17[i] = T.max(scores_max_17[i], scores_max_clear_2[i])
+        scores_max_18[0:4] = T.max(scores_max_18[0:4], scores_max_prev_8[0:4])
+        scores_scale_7[0:4] = T.exp2(scores_max_prev_9[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4) - scores_max_19[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4))
+        for i in T.unroll(32):
+            acc_s_13[i * 2:i * 2 + 2] = T.exp2(acc_s_13[i * 2:i * 2 + 2] * T.Broadcast(T.float32(0.1275174307460247), 2) - T.Broadcast(scores_max_20[i // 16 * 2 + i % 2] * T.float32(0.1275174307460247), 2))
+        for i in T.unroll(4):
+            scores_sum_5[i] = T.float32(0.0)
+            for rv in T.unroll(16):
+                scores_sum_5[i] = scores_sum_5[i] + acc_s_14[i // 2 * 32 + rv % 8 * 4 + i % 2 * 2 + rv // 8]
+            scores_sum_5[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", scores_sum_5[i])
+        logsum_5[0:4] = logsum_5[0:4] * scores_scale_8[0:4] + scores_sum_6[0:4]
+        for i in T.unroll(16):
+            acc_s_cast_3[i * 4:i * 4 + 4] = T.Cast("float16x4", acc_s_15[i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4:i % 4 // 2 * 32 + i // 4 * 8 + i % 2 * 4 + 4])
+        for i in T.unroll(64):
+            acc_o_5[i * 2:i * 2 + 2] = acc_o_5[i * 2:i * 2 + 2] * T.Broadcast(scores_scale_9[i // 32 * 2 + i % 2], 2)
+        T.ptx_wait_group(0)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((64,), "float16", scope="local")
+            for ki in range(4):
+                for i in range(8):
+                    T.tix_ldmatrix_swzl(T.bool(True), 4, T.tvm_access_ptr(T.type_annotation("float16"), V_shared, i // 4 * 4096 + ki * 1024 + i % 4 * 16 + 8192, 8, 1), T.tvm_access_ptr(T.type_annotation("float16"), B_local.data, i * 8, 8, 2), 0, T.bool(False))
+                for i, j in T.grid(2, 8):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "fp16", "fp16", "fp32", acc_s_cast.data, ki * 16 + i * 8, B_local.data, j * 8, acc_o.data, i * 64 + j * 8, T.bool(False))
+        for i in T.unroll(64):
+            acc_o_1[i * 2:i * 2 + 2] = acc_o_1[i * 2:i * 2 + 2] / T.Broadcast(logsum_1[i // 32 * 2 + i % 2], 2)
+        logsum_1[0:4] = T.log2(logsum_1[0:4]) + scores_max_1[0:4] * T.Broadcast(T.float32(0.1275174307460247), 4)
+        if thread_binding % 4 == 0:
+            for i in T.unroll(4):
+                glse_1[by * 512 + sid * 128 + thread_binding // 32 * 32 + i * 8 + thread_binding % 32 // 4] = T.Cast("float16", logsum_1[i])
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(64):
+            T.attr(0, "lexical_alloc_scope", 1)
+            O_shared_local_cast = T.alloc_buffer((2,), "float16", scope="local")
+            O_shared_local_cast[0:2] = T.Cast("float16x2", acc_o_1[i * 2:i * 2 + 2])
+            O_shared_1[thread_binding // 32 * 4096 + i // 32 * 2048 + i % 2 * 1024 + thread_binding % 32 // 4 * 128 + i % 32 // 2 * 8 + thread_binding % 4 * 2:thread_binding // 32 * 4096 + i // 32 * 2048 + i % 2 * 1024 + thread_binding % 32 // 4 * 128 + i % 32 // 2 * 8 + thread_binding % 4 * 2 + 2] = O_shared_local_cast[0:2]
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            Output_partial_1[i * 131072 + thread_binding // 16 * 16384 + by * 512 + sid * 128 + thread_binding % 16 * 8:i * 131072 + thread_binding // 16 * 16384 + by * 512 + sid * 128 + thread_binding % 16 * 8 + 8] = O_shared_1[i * 1024 + thread_binding * 8:i * 1024 + thread_binding * 8 + 8]
+
+    @T.prim_func
+    def flashattn_mha_inference_kernel_1(Output: T.handle("float16", "global"), Output_partial: T.handle("float16", "global"), glse: T.handle("float16", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 32768, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "blockIdx.y": 32, "blockIdx.z": 1, "threadIdx.x": 128, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "blockIdx.z", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [1, 2], "tl.smem_alignment_map": {"K_shared": 128, "Q_shared": 128, "V_shared": 128}})
+        Output_1 = T.decl_buffer((524288,), "float16", data=Output)
+        Output_partial_1 = T.decl_buffer((2097152,), "float16", data=Output_partial)
+        glse_1 = T.decl_buffer((16384,), "float16", data=glse)
+        bx = T.launch_thread("blockIdx.x", 1)
+        lse_logsum_local = T.alloc_buffer((1,), scope="local")
+        o_accum_local = T.alloc_buffer((128,), scope="local")
+        lse_local = T.alloc_buffer((4,), "float16", scope="local")
+        lse_max_local_clear_pack = T.alloc_buffer((1,), "float32x2", scope="local")
+        lse_max_local_clear = T.alloc_buffer((1,), scope="local")
+        lse_max_local = T.alloc_buffer((1,), scope="local")
+        lse_local_split = T.alloc_buffer((1,), scope="local")
+        po_local = T.alloc_buffer((128,), "float16", scope="local")
+        scale_local = T.alloc_buffer((1,), scope="local")
+        o_shared = T.alloc_buffer((16384,), "float16", scope="shared.dyn")
+        by = T.launch_thread("blockIdx.y", 32)
+        bz = T.launch_thread("blockIdx.z", 1)
+        tx = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        o_accum_local_1 = T.decl_buffer((128,), data=o_accum_local.data, scope="local")
+        o_shared_1 = T.decl_buffer((16384,), "float16", data=o_shared.data, scope="shared.dyn")
+        lse_local_1 = T.decl_buffer((4,), "float16", data=lse_local.data, scope="local")
+        lse_local_split_1 = T.decl_buffer((1,), data=lse_local_split.data, scope="local")
+        lse_logsum_local_1 = T.decl_buffer((1,), data=lse_logsum_local.data, scope="local")
+        lse_max_local_1 = T.decl_buffer((1,), data=lse_max_local.data, scope="local")
+        lse_logsum_local_1[0] = T.float32(0.0)
+        for i in T.unroll(32):
+            o_accum_local_1[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        for i in T.unroll(4):
+            lse_local_1[i] = glse_1[by * 512 + i * 128 + tx]
+        lse_max_local_clear_pack[0] = T.Broadcast(T.float32("-inf"), 2)
+        for rv in T.unroll(2):
+            lse_max_local_clear_pack[0] = T.max2(lse_max_local_clear_pack[0], T.Cast("float32x2", lse_local_1[rv * 2:rv * 2 + 2]))
+        lse_max_local_clear[0] = T.max(T.Shuffle([lse_max_local_clear_pack[0]], [0]), T.Shuffle([lse_max_local_clear_pack[0]], [1]))
+        lse_max_local_1[0] = T.max(lse_max_local_1[0], lse_max_local_clear[0])
+        for k in range(4):
+            lse_local_split_1[0] = T.Cast("float32", lse_local_1[k])
+            lse_logsum_local_1[0] = lse_logsum_local_1[0] + T.exp2(lse_local_split_1[0] - lse_max_local_1[0])
+        lse_logsum_local_1[0] = T.log2(lse_logsum_local_1[0]) + lse_max_local_1[0]
+        for k in range(4):
+            po_local_1 = T.decl_buffer((128,), "float16", data=po_local.data, scope="local")
+            scale_local_1 = T.decl_buffer((1,), data=scale_local.data, scope="local")
+            for i in T.unroll(16):
+                po_local_1[i * 8:i * 8 + 8] = Output_partial_1[tx * 16384 + by * 512 + k * 128 + i * 8:tx * 16384 + by * 512 + k * 128 + i * 8 + 8]
+            lse_local_split_1[0] = T.Cast("float32", lse_local_1[k])
+            scale_local_1[0] = T.exp2(lse_local_split_1[0] - lse_logsum_local_1[0])
+            for i in T.unroll(32):
+                o_accum_local_1[i * 4:i * 4 + 4] = o_accum_local_1[i * 4:i * 4 + 4] + T.Cast("float32x4", po_local_1[i * 4:i * 4 + 4]) * T.Broadcast(scale_local_1[0], 4)
+        for i in T.unroll(16):
+            T.attr(0, "lexical_alloc_scope", 1)
+            o_shared_local_cast_1 = T.alloc_buffer((8,), "float16", scope="local")
+            for vec in range(2):
+                o_shared_local_cast_1[vec * 4:vec * 4 + 4] = T.Cast("float16x4", o_accum_local_1[i * 8 + vec * 4:i * 8 + vec * 4 + 4])
+            o_shared_1[tx * 128 + i * 8:tx * 128 + i * 8 + 8] = o_shared_local_cast_1[0:8]
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            Output_1[i * 32768 + tx // 16 * 4096 + by * 128 + tx % 16 * 8:i * 32768 + tx // 16 * 4096 + by * 128 + tx % 16 * 8 + 8] = o_shared_1[i * 1024 + tx * 8:i * 1024 + tx * 8 + 8]

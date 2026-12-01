@@ -1,0 +1,14 @@
+{
+  "archived_files": 3340,
+  "stored_bytes": 264330931,
+  "source_bytes": 3003468147,
+  "case_entries": 147,
+  "excluded_counts": {
+    "package_or_lock": 7,
+    "binary_or_ui_asset": 1303,
+    "historical_html": 5
+  },
+  "original_files_removed": false,
+  "physical_archived_files": 2338,
+  "deduplicated_representations": 1002
+}

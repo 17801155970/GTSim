@@ -1,0 +1,66 @@
+[
+  {
+    "name": "mhc_post",
+    "functions": [
+      "mhc_post_tilelang_kernel"
+    ]
+  },
+  {
+    "name": "mhc_pre_gemm",
+    "functions": [
+      "mhc_pre_gemm_sqrsum_tilelang_kernel"
+    ]
+  },
+  {
+    "name": "mhc_pre_fuse",
+    "functions": [
+      "mhc_pre_big_fuse_tilelang_kernel"
+    ]
+  },
+  {
+    "name": "mha_fwd_bhsd",
+    "functions": [
+      "main_kernel"
+    ]
+  },
+  {
+    "name": "moe_routed",
+    "functions": [
+      "moe_forward_tilelang_routed_kernel",
+      "moe_forward_tilelang_routed_kernel_1"
+    ],
+    "split_diagnostics": [
+      "moe_routed__part0",
+      "moe_routed__part1"
+    ]
+  },
+  {
+    "name": "mha_inference_ppu",
+    "functions": [
+      "flashattn_mha_inference_kernel",
+      "flashattn_mha_inference_kernel_1"
+    ],
+    "split_diagnostics": [
+      "mha_inference_ppu__part0",
+      "mha_inference_ppu__part1"
+    ]
+  },
+  {
+    "name": "mha_fwd_bshd",
+    "functions": [
+      "main_kernel"
+    ]
+  },
+  {
+    "name": "gemm_splitk",
+    "functions": [
+      "matmul_kernel"
+    ]
+  },
+  {
+    "name": "gemm_splitk_vec",
+    "functions": [
+      "matmul_kernel"
+    ]
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 2,
+  "diagnostic": "unsupported kernel parameter: expected a supported global pointer, got custom[tfloat32]"
+}

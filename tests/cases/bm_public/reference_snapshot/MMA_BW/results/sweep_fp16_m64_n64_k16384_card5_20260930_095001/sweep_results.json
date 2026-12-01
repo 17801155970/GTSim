@@ -1,0 +1,42 @@
+{
+  "device": 5,
+  "device_name": "ZW-M890P",
+  "dtype": "fp16",
+  "m": 64,
+  "n": 64,
+  "k": 16384,
+  "warmup_sec": 2.0,
+  "measure_target_sec": 0.5,
+  "results": [
+    {
+      "batch": 1024,
+      "avg_ms": 2.022755364174785,
+      "tflops": 67.94640415059307,
+      "minimum_effective_gbs": 2127.47224909999,
+      "working_set_mib": 4104.0,
+      "warmup_launches": 900,
+      "measure_iters": 247,
+      "checksum": 154548.25
+    },
+    {
+      "batch": 2048,
+      "avg_ms": 3.9051265716552734,
+      "tflops": 70.3889878856057,
+      "minimum_effective_gbs": 2203.9520742990558,
+      "working_set_mib": 8208.0,
+      "warmup_launches": 535,
+      "measure_iters": 128,
+      "checksum": -9775.6875
+    },
+    {
+      "batch": 4096,
+      "avg_ms": 7.7728243314302885,
+      "tflops": 70.72793497532172,
+      "minimum_effective_gbs": 2214.5648585412623,
+      "working_set_mib": 16416.0,
+      "warmup_launches": 262,
+      "measure_iters": 65,
+      "checksum": 114498.28125
+    }
+  ]
+}

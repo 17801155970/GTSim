@@ -1,0 +1,84 @@
+{
+  "shape": [
+    4096,
+    4096,
+    4096
+  ],
+  "node_counts": [
+    36438016,
+    36438016,
+    36438016
+  ],
+  "dag_sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+  "before": {
+    "limit": 1024,
+    "cycles": 9639762,
+    "predicted_us": 7415.201538461539,
+    "llc_flow": {
+      "inflight": {
+        "limit": 1024,
+        "peak": 1024,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 73728,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 9089696,
+        "writeback": 0,
+        "ingress_full": 0
+      }
+    }
+  },
+  "after": {
+    "limit": 1000000,
+    "cycles": 2008750,
+    "predicted_us": 1545.1923076923076,
+    "llc_flow": {
+      "inflight": {
+        "limit": 1000000,
+        "peak": 912583,
+        "current": 0
+      },
+      "writeback_bytes": {
+        "limit": 262144,
+        "peak": 262144,
+        "current": 0
+      },
+      "blocked_cycles": {
+        "inflight_full": 0,
+        "writeback": 246574,
+        "ingress_full": 0
+      }
+    }
+  },
+  "hardware_us": 1314.488304347825,
+  "prediction_reduction_percent": 79.16182992899617,
+  "ratio_to_hardware_before": 5.641131620520993,
+  "ratio_to_hardware_after": 1.1755086010133386,
+  "native_wall_seconds": 2480.433892339992,
+  "perf": {
+    "schema": 1,
+    "wall_seconds": {
+      "profile_and_dsl_parse": 441.869667566,
+      "initialization": 247.849946427,
+      "simulation_loop": 1699.15841417,
+      "console_output": 36.414957543,
+      "trace_output": 1.038320095
+    },
+    "peak_rss_bytes": 72213565440,
+    "memory_retries": {
+      "eligible": 3194211,
+      "attempted": 2213855,
+      "accepted": 883672,
+      "capacity_skipped": 980356,
+      "issue_limit_skipped": 0,
+      "max_queue_peak_pending": 34
+    }
+  },
+  "trace_rows": 8896,
+  "trace_sha256": "599bef474152127761292512a5009eedb1db490e094953ac35428fa6bc0d13d7",
+  "note": "Only cache_inflight_requests changed in hardware configuration; this also changes atomic slot capacity. After uses isolated, differentially validated host optimization, not the stock binary."
+}
