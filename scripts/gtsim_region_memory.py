@@ -244,6 +244,7 @@ class Stage:
     keys: tuple
     credits: int
     action: object
+    remaining: int = 1
 
 
 @dataclass
@@ -284,11 +285,14 @@ class Hierarchy:
         )
         self.limits = {level: values["effective"] for level, values in p.memory_limits().items()}
         self.used = Counter()
-        self.pending = deque()
-        if getattr(simulator, "admission_strategy", "indexed") == "indexed":
-            from gtsim_region_admission import AdmissionQueue
+        from gtsim_region_admission import AdmissionQueue, ScanAdmissionQueue
 
-            self.pending = AdmissionQueue(self)
+        queue = (
+            AdmissionQueue
+            if getattr(simulator, "admission_strategy", "indexed") == "indexed"
+            else ScanAdmissionQueue
+        )
+        self.pending = queue(self)
         self.locks = []
         self.allocation_locks = defaultdict(list)
         self.write_locks = defaultdict(list)
@@ -374,7 +378,8 @@ class Hierarchy:
                 self.pending.changed(request.keys)
             self.stats["admission_chunks"] += 1
             request.action()
-            return
+            request.remaining -= 1
+            return request.remaining > 0
         if not request.locked:
             request.locked = True
             self.locks.append(request)
@@ -383,56 +388,58 @@ class Hierarchy:
                 self.write_locks[request.allocation].append(request)
         self.execute(request)
 
-    def visit(self, request, level, ranges, action, callback):
+    def visit(self, request, level, ranges, action, callback, repeat=1):
         """Finite credits split only this visited level, not the entire route.
 
         Cache/writeback capacity batching is handled at fill time, without
         replaying HBM/NoC latency for a host-side geometry batch.
         """
         key = self.key(level, request.cta.cu)
-        chunks = iter(split_bytes(ranges, self.limits[level] * request.quantum))
+        window = self.limits[level] * request.quantum
+        first = next(iter(split_bytes(ranges, window)))
+        first_credits = (byte_count(first) + request.quantum - 1) // request.quantum
+        outstanding = repeat
 
-        def advance():
-            chunk = next(chunks, None)
-            if chunk is None:
-                callback()
-                return
-            credits = (byte_count(chunk) + request.quantum - 1) // request.quantum
+        def start():
+            # One compact admission cursor represents all pending repetitions.
+            # Only hardware-admitted visits acquire callbacks/cache state; each
+            # probes the real cache at its own admission time. No host batch
+            # size limits how many independent reads may overlap.
+            chunks = iter(split_bytes(ranges, window))
 
-            def release():
-                self.used[key] -= credits
-                if hasattr(self.pending, "changed"):
-                    self.pending.changed((key,))
-                advance()
+            def serve(chunk, credits):
+                def release():
+                    self.used[key] -= credits
+                    if hasattr(self.pending, "changed"):
+                        self.pending.changed((key,))
+                    advance()
+                    self.pump()
+
+                action(chunk, release)
+
+            def advance():
+                nonlocal outstanding
+                chunk = next(chunks, None)
+                if chunk is None:
+                    outstanding -= 1
+                    if not outstanding:
+                        callback()
+                    return
+                credits = (byte_count(chunk) + request.quantum - 1) // request.quantum
+                self.pending.append(Stage((key,), credits, lambda: serve(chunk, credits)))
                 self.pump()
 
-            self.pending.append(Stage((key,), credits, lambda: action(chunk, release)))
-            self.pump()
+            serve(next(chunks), first_credits)
 
-        advance()
+        self.pending.append(Stage((key,), first_credits, start, remaining=repeat))
+        self.pump()
 
     def pump(self):
         if self.pumping:
             return
         self.pumping = True
         try:
-            if hasattr(self.pending, "pump"):
-                self.pending.pump()
-                return
-            progressed = True
-            while progressed:
-                progressed = False
-                for _ in range(len(self.pending)):
-                    request = self.pending.popleft()
-                    keys = request.keys
-                    if (
-                        any(self.used[k] + request.credits > self.limits[k[0]] for k in keys)
-                        or self.blocker(request) is not None
-                    ):
-                        self.pending.append(request)
-                        continue
-                    self.admit_request(request)
-                    progressed = True
+            self.pending.pump()
         finally:
             self.pumping = False
 
@@ -548,9 +555,9 @@ class Hierarchy:
         finally:
             self.filling = False
 
-    def read(self, request, levels, ranges, callback):
+    def read(self, request, levels, ranges, callback, repeat=1):
         if self.await_writeback(
-            request.allocation, ranges, lambda: self.read(request, levels, ranges, callback)
+            request.allocation, ranges, lambda: self.read(request, levels, ranges, callback, repeat)
         ):
             return
         size = byte_count(ranges)
@@ -575,7 +582,7 @@ class Hierarchy:
             else:
                 self.service(request, level, size, complete)
 
-        self.visit(request, level, ranges, admitted, callback)
+        self.visit(request, level, ranges, admitted, callback, repeat)
 
     def write(self, request, levels, ranges, callback):
         if self.await_writeback(
@@ -609,7 +616,7 @@ class Hierarchy:
         levels = self.levels(request)
         finished = lambda: self.finish_request(request)
         if access == "read":
-            self.read(request, levels, request.chunk, finished)
+            self.read(request, levels, request.chunk, finished, repeat=request.repetitions)
         elif access == "write":
             self.write(request, levels, request.chunk, finished)
         else:
@@ -631,8 +638,9 @@ class Hierarchy:
             self.read(request, ("LLC",), request.chunk, arithmetic)
 
     def finish_request(self, request):
-        self.stats["completed_bytes"] += byte_count(request.ranges)
-        request.repetitions -= 1
+        completed = request.repetitions if request.operation["access"] == "read" else 1
+        self.stats["completed_bytes"] += byte_count(request.ranges) * completed
+        request.repetitions -= completed
         if request.repetitions:
             self.execute(request)
             return

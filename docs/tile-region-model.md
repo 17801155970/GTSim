@@ -12,11 +12,13 @@
 不声称与旧模型逐周期等价，实卡精度尚未校准。非均匀控制域由实际整数输入和区间分区
 生成 tile 模板；缺少必要输入或无法证明的语义仍明确报错。
 
-本轮覆盖验收：官方归档中已有细粒度成功记录的 **19/19 个内核**通过完整 grid 的直接 tile
+`b7a2fff` 的覆盖验收：官方归档中已有细粒度成功记录的 **19/19 个内核**通过完整 grid 的直接 tile
 构建/依赖校验；另有 **9 个扩展用例**完整运行 tile 仿真，并对照 fine adaptor 的逻辑搬运量、
 TSM 字节与 MMA 数量。详见 [本轮覆盖记录](benchmarks/issue11-tile-coverage-results.json)
 及 [ISSUE 11 §16](issue/011-tile-region-roofline-model.md#16-覆盖扩展与本轮修复2026-12-01)。
 前者不是 19 个内核的完整仿真；复杂异步控制域构建仍可能耗费数分钟，需要继续优化。
+后续聚合语义修复与 **56/56** 回归结果见 [ISSUE 11 §18](issue/011-tile-region-roofline-model.md#18-聚合语义修复与等价表达验证2026-12-01)；
+该轮没有重新执行上述 19 个大内核审计。
 
 此前复审修复和完整运行记录见 [ISSUE 11 §14](issue/011-tile-region-roofline-model.md#14-复审修复记录2026-12-01)
 与 [机器可读验证](benchmarks/issue11-review-results.json)：完整 4096³ split-K 预测约 1090.994 μs，
@@ -124,6 +126,14 @@ add→exp→mul 时稳态 VALU 是 add 和 mul 的服务之和。
 消费者只在该块前驱完成后就绪。因此部分命中可以与其他块的 miss 重叠，不能对整个搬运区域
 无条件套用 `max(计算, 搬运)`。模板内输出通过 `operation_ready/operation_complete` 可追踪，
 跨区域仍保留最终 `complete` 边界。尚未证明分区的访问继续使用保守聚合。
+
+循环聚合前检查各迭代真实读写范围的 RAW/WAR/WAW；目的地址互不重复本身不能证明独立。
+跨元素递推保留有序语句及依赖，固定目的地址的均匀单链才可使用 recurrence 摘要。
+barrier、commit、wait 及含 workspace 同步的规约保留执行次数和控制状态。
+
+memory 的 `repeat` 只计重数，不为独立读添加完成依赖。重复读按实际缓存额度并发访问，
+每次入队后重新查询缓存；未入队重数使用一个 FIFO 游标，活动状态由硬件额度约束。
+重复写与 atomic 的重叠地址顺序仍保留；父操作等待全部访问完成，不复用首轮命中结果或提前发布结果。
 
 `recurrence: first_result` 从配置推导首块结果路径的无竞争延迟，作为后续块的最小间隔。
 因此增加递推块数不会凭空达到 FU 峰值。`recurrence_cycles` 可表达另有依据的间隔，

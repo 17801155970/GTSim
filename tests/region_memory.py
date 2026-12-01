@@ -47,7 +47,14 @@ class MemoryTests(unittest.TestCase):
         for size in (4, 132, 256):
             for access in ("read", "write", "atomic_add"):
                 with self.subTest(size=size, access=access):
-                    reference = simulate(memory_program(size, access=access, repeat=4))
+                    explicit = memory_program(size, access=access, repeat=4)
+                    if access == "read":
+                        explicit["phases"][0]["iterations"] = 1
+                        operation = explicit["templates"][0]["operations"][0]
+                        explicit["templates"][0]["operations"] = [
+                            dict(operation, id=f"read{i}") for i in range(4)
+                        ]
+                    reference = simulate(explicit)
                     document = memory_program(size, access=access, repeat=1)
                     document["templates"][0]["operations"][0]["repeat"] = 4
                     repeated = simulate(document)
@@ -62,6 +69,121 @@ class MemoryTests(unittest.TestCase):
                         repeated["memory_stats"]["source_requests"],
                         reference["memory_stats"]["source_requests"],
                     )
+
+    def test_independent_read_repetitions_match_expansion_under_cache_limits(self):
+        from gtsim_region_model import Program
+        from gtsim_region_runtime import Simulator
+
+        for path in ("kvd", "l2"):
+            for limit in (1, 3, 1000000):
+                for warm in (0, 32, 128):
+                    for mixed in (False, "dependent", "address-locks"):
+                        with self.subTest(path=path, limit=limit, warm=warm, mixed=mixed):
+                            hw = profile()
+                            for prefix in ("kvd", "local_cache", "cache"):
+                                for suffix in ("queue_depth", "inflight_requests"):
+                                    hw.values[prefix + "_" + suffix] = str(limit)
+                            doc = memory_program(256, repeat=1)
+                            ops = doc["templates"][0]["operations"]
+                            ops[0].update(ranges=[[0, 32], [64, 96]], path=path, repeat=7, request_bytes=32)
+                            if mixed:
+                                ops.extend(
+                                    [
+                                        dict(ops[0], id="overlap", ranges=[[16, 80]], repeat=3),
+                                        dict(ops[0], id="disjoint", ranges=[[128, 160]], repeat=2),
+                                        dict(
+                                            ops[0],
+                                            id="write",
+                                            access="write",
+                                            repeat=1,
+                                            depends=(
+                                                ["access", "overlap", "disjoint"]
+                                                if mixed == "dependent"
+                                                else []
+                                            ),
+                                        ),
+                                        dict(
+                                            ops[0],
+                                            id="atomic",
+                                            access="atomic_add",
+                                            path="l2",
+                                            repeat=2,
+                                            depends=["write"],
+                                        ),
+                                    ]
+                                )
+                                doc["phases"][0]["regions"][0]["writes"] = ["data"]
+                            explicit = copy.deepcopy(doc)
+                            expanded, replacements = [], {}
+                            for op in explicit["templates"][0]["operations"]:
+                                dependencies = [p for d in op.get("depends", []) for p in replacements[d]]
+                                names = []
+                                for i in range(op.get("repeat", 1)):
+                                    name = f"{op['id']}:{i}"
+                                    expanded.append(dict(op, id=name, repeat=1, depends=dependencies))
+                                    names.append(name)
+                                    if op["access"] != "read":
+                                        dependencies = [name]
+                                replacements[op["id"]] = names
+                            explicit["templates"][0]["operations"] = expanded
+                            reports = []
+                            for program, strategy in ((doc, "indexed"), (doc, "scan"), (explicit, "indexed")):
+                                sim = Simulator(Program(program, hw), admission_strategy=strategy)
+                                if warm:
+                                    sim.memory.cache("KVD" if path == "kvd" else "L2", 0).fill(
+                                        "data", [(0, warm)]
+                                    )
+                                reports.append(sim.run())
+                            variants = ["scan", "expanded"]
+                            if NATIVE:
+                                from gtsim_region_native import cache_factory
+
+                                sim = Simulator(Program(doc, hw), cache_factory=cache_factory(NATIVE))
+                                if warm:
+                                    sim.memory.cache("KVD" if path == "kvd" else "L2", 0).fill(
+                                        "data", [(0, warm)]
+                                    )
+                                reports.append(sim.run())
+                                variants.append("native")
+                            for variant, result in zip(variants, reports[1:]):
+                                self.assertAlmostEqual(
+                                    result["cycles"], reports[0]["cycles"], places=6, msg=variant
+                                )
+                                self.assertEqual(
+                                    result["accounting"]["work"], reports[0]["accounting"]["work"]
+                                )
+                                for key, value in reports[0]["memory_stats"].items():
+                                    if (
+                                        key.startswith("bytes:")
+                                        or key.endswith((":hit_bytes", ":miss_bytes"))
+                                        or key
+                                        in (
+                                            "source_requests",
+                                            "submitted_bytes",
+                                            "completed_bytes",
+                                            "atomic_updates",
+                                        )
+                                    ):
+                                        self.assertEqual(result["memory_stats"].get(key), value, key)
+                                for key, value in reports[0]["physical_service_cycles"].items():
+                                    self.assertAlmostEqual(
+                                        result["physical_service_cycles"][key], value, places=6
+                                    )
+
+    def test_pending_read_repetitions_use_one_capacity_cursor(self):
+        from gtsim_region_model import Program
+        from gtsim_region_runtime import Simulator
+
+        for count in (1000, 1000000):
+            doc = memory_program(4, repeat=1)
+            doc["templates"][0]["operations"][0]["repeat"] = count
+            sim = Simulator(Program(doc, profile(kvd_queue_depth=2, kvd_inflight_requests=2)))
+            sim.memory.cache("KVD", 0).fill("data", [(0, 4)])
+            sim.settle()
+            self.assertEqual(len(sim.jobs), 2)
+            self.assertEqual(sim.memory.pending.count, 1)
+            self.assertEqual(sim.memory.used["KVD", 0], 2)
+            self.assertEqual(sim.memory.stats["source_requests"], count)
 
     def test_hit_paths_do_not_reserve_unvisited_cache_credits(self):
         from gtsim_region_model import Program

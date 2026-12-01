@@ -821,6 +821,7 @@ class Extractor:
             "write to read-only parameter",
         )
         require(request_bytes is not None, "global request geometry is required")
+        terminals = []
         for index, (repeat, ranges) in enumerate(layers):
             result = self.add_operation(
                 operations,
@@ -839,7 +840,13 @@ class Extractor:
                     else 0
                 ),
             )
-            depends = [result]
+            terminals.append(result)
+            if write:
+                depends = [result]
+        if not write and len(terminals) > 1:
+            return self.add_operation(
+                operations, "delay", terminals, cycles=0, source="independent read ranges complete"
+            )
         return result
 
     def expression(self, ref, contexts, operations, reads):
@@ -1223,18 +1230,27 @@ class Extractor:
             request_bytes=self.access_widths[dest] * min(32, self.width),
             executed_bytes=len(contexts) * self.access_widths[dest],
         )
-        # Repeated stores to a lane-private location indicate recurrence/alias.
-        # Do not turn such a loop into an independent vector tile.
-        recurrence = (
-            len(environments) > 1
-            and self.views[dest]["allocation"].startswith("buffer")
-            and (byte_count(self.views[dest]["ranges"]) != len(contexts) * width * ELEMENT_BITS[dtype] // 8)
-        )
+        # Unique destinations rule out WAW, but not cross-element RAW/WAR.
+        # Prove per-iteration footprints before folding a statement domain.
+        samples = None
+        recurrence = False
+        if len(environments) > 1:
+            written = {dest} | self.expression_writes
+            read_allocations = {self.views[v]["allocation"] for v in reads | self.address_reads}
+            possible_alias = (
+                self.expression_barrier
+                or byte_count(self.views[dest]["ranges"]) != len(contexts) * self.access_widths[dest]
+                or bool(self.expression_writes)
+                or any(self.views[v]["allocation"] in read_allocations for v in written)
+            )
+            if possible_alias:
+                samples = self.capture_stores(ref, environments)
+                recurrence = not self.independent_stores(samples)
         if recurrence and (
             self.capture is not None
             or any(op["kind"] != "vector" for op in operations)
             or any(op["elements"] % len(environments) for op in operations)
-            or not self.uniform_recurrence(ref, environments, operations)
+            or not self.uniform_recurrence(samples, operations)
         ):
             # A nonuniform or memory-carrying recurrence remains a sequence of
             # aggregate statements. It is never labelled independent streaming.
@@ -1285,29 +1301,69 @@ class Extractor:
         self.temporary_bytes[emitted] = (sum(temporaries) + len(environments) - 1) // len(environments)
         self.prove_chunks(emitted, ref, environments, self.emit_store)
 
-    def uniform_recurrence(self, ref, environments, aggregate):
-        """Prove equal iteration DAGs before using a repeated recurrence cost.
-
-        Divisible element counts alone do not prove this: predicates can select
-        different work in different iterations. Capture each bounded statement
-        without emitting nodes or changing the dependency frontier.
-        """
-        expected = [dict(op, elements=op["elements"] // len(environments)) for op in aggregate]
+    def capture_stores(self, ref, environments):
+        """Inspect statement domains without modifying dependency/value state."""
+        previous_capture = self.capture
         previous_controls = self.active_controls
         previous_reads = self.address_reads
         previous_writes, previous_barrier = self.expression_writes, self.expression_barrier
+        samples = []
         try:
             for env in environments:
                 self.capture = []
                 self.emit_store(ref, [env])
-                if len(self.capture) != 1 or self.capture[0]["operations"] != expected:
-                    return False
-            return True
+                samples.append(self.capture)
+            return samples
         finally:
-            self.capture = None
+            self.capture = previous_capture
             self.active_controls = previous_controls
             self.address_reads = previous_reads
             self.expression_writes, self.expression_barrier = previous_writes, previous_barrier
+
+    def independent_stores(self, samples):
+        frontier = Dependencies()
+        translations = defaultdict(set)
+        written = {self.views[v]["allocation"] for group in samples for r in group for v in r["writes"]}
+        for index, group in enumerate(samples):
+            for region in group:
+                if region["barrier"]:
+                    return False
+                for write, names in ((False, region["reads"]), (True, region["writes"])):
+                    for name in names:
+                        view = self.views[name]
+                        allocation = view["allocation"]
+                        if allocation not in written:
+                            continue
+                        translations[allocation].add(tuple(view.get("shift", ZERO)))
+                        if len(translations[allocation]) > 1:
+                            # Different symbolic translations need a stronger
+                            # proof; retain the explicit statement boundaries.
+                            return False
+                        spans = [Span((allocation,), lo, hi) for lo, hi in view["ranges"]]
+                        if any(
+                            parent != index
+                            for _, parent in frontier.access(
+                                spans, index, write=write, release="D", normalized=True
+                            )
+                        ):
+                            return False
+        return True
+
+    def uniform_recurrence(self, samples, aggregate):
+        """Only a fixed destination and equal pure-vector DAG form one chain."""
+        if any(len(group) != 1 for group in samples):
+            return False
+        expected = [dict(op, elements=op["elements"] // len(samples)) for op in aggregate]
+        destination = None
+        for (region,) in samples:
+            if region["barrier"] or region["operations"] != expected:
+                return False
+            writes = sorted(region["writes"])
+            if destination is None:
+                destination = writes
+            elif writes != destination:
+                return False
+        return True
 
     def intrinsic(self, ref, environments):
         ir = self.ir
@@ -1624,6 +1680,8 @@ class Extractor:
             self.emit(ref, operations, reads, writes, barrier=True)
             return
         elif name in ("tirx.ptx_commit_group", "tirx.ptx_wait_group"):
+            if self.in_parameter_loop:
+                raise SpecializationRequired("async control requires concrete loop state", axes=(3,))
             participants = {ctx["tid"] // 32 for ctx in contexts}
             if name == "tirx.ptx_commit_group":
                 require(not args, "invalid commit arguments")
@@ -1664,7 +1722,9 @@ class Extractor:
 
     def emit(self, ref, operations, reads, writes, barrier=False, asynchronous=False, extra=()):
         if self.capture is not None:
-            self.capture.append(dict(operations=operations, reads=sorted(reads), writes=sorted(writes)))
+            self.capture.append(
+                dict(operations=operations, reads=sorted(reads), writes=sorted(writes), barrier=barrier)
+            )
             return "capture"
         if self.current is None:
             self.new_phase(1)
@@ -1767,6 +1827,12 @@ class Extractor:
         ir = self.ir
         kind, d = ir.kind(ref), ir.data(ref)
         if kind in ("tirx.BufferStore", "tirx.Evaluate"):
+            if kind == "tirx.Evaluate" and ir.call(d["value"])[0] in (
+                "tirx.tvm_storage_sync",
+                "tirx.ptx_commit_group",
+                "tirx.ptx_wait_group",
+            ):
+                return None  # Control events are ordered iterations, not payload geometry.
             return ref, [env]
         if kind == "tirx.For":
             require(not d.get("step") or self.constant(d["step"], env) == 1, "unsupported loop step")

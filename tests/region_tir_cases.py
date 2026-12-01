@@ -303,7 +303,7 @@ def cached_elementwise(ctas=1):
     )
 
 
-def masked_async_copy(partial_wait=False):
+def masked_async_copy(partial_wait=False, empty_commits=0, unroll_commits=False):
     ir = DeviceTIR(64)
     shared = ir.buffer("shared", 64, "shared.dyn")
     attrs = ir.ir.data(ir.ir.data(ir.fn["attrs"])["__dict__"])
@@ -324,11 +324,17 @@ def masked_async_copy(partial_wait=False):
         value=ir.call("tl.ptx_cp_async", [destination, source, ir.integer(1), predicate], "int32"),
     )
     commit = ir.node("tirx.Evaluate", value=ir.call("tirx.ptx_commit_group", [], "int32"))
-    wait = ir.node("tirx.Evaluate", value=ir.call("tirx.ptx_wait_group", [ir.integer(0)], "int32"))
+    keep = max(0, empty_commits - 1)
+    wait = ir.node("tirx.Evaluate", value=ir.call("tirx.ptx_wait_group", [ir.integer(keep)], "int32"))
     if partial_wait:
         guard = ir.node("tirx.LT", a=ir.thread, b=ir.integer(32), dtype="bool")
         wait = ir.node("tirx.IfThenElse", condition=guard, then_case=wait, else_case=0)
-    return ir.finish([copy, commit, wait, ir.barrier()])
+    extra = (
+        [commit] * empty_commits
+        if unroll_commits
+        else [ir.loop(ir.variable("group"), empty_commits, commit)] if empty_commits else []
+    )
+    return ir.finish([copy, commit, *extra, wait, ir.barrier()])
 
 
 def cached_cube():

@@ -76,6 +76,8 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_tir.py $<TARGET_FILE:gtsim_ir> $<TARGET_FILE:gtsim_region_cache>)
     add_test(NAME tile_region_coverage
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_coverage.py)
+    add_test(NAME tile_region_semantics
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_semantics.py)
     add_test(NAME tilelang_cta_templates
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/cta_templates.py $<TARGET_FILE:gtsim_ir>)
     add_test(NAME memory_retry_fidelity

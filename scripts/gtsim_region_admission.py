@@ -8,6 +8,40 @@ from collections import defaultdict
 import heapq
 
 
+class ScanAdmissionQueue:
+    """Simple FIFO oracle, including a repeated stage's original position."""
+
+    def __init__(self, memory):
+        self.memory = memory
+        self.entries = []
+
+    def __bool__(self):
+        return bool(self.entries)
+
+    def append(self, request):
+        self.entries.append(request)
+
+    def pump(self):
+        memory = self.memory
+        while True:
+            index = next(
+                (
+                    i
+                    for i, request in enumerate(self.entries)
+                    if all(
+                        memory.used[key] + request.credits <= memory.limits[key[0]] for key in request.keys
+                    )
+                    and memory.blocker(request) is None
+                ),
+                None,
+            )
+            if index is None:
+                return
+            request = self.entries.pop(index)
+            if memory.admit_request(request):
+                self.entries.insert(index, request)
+
+
 class AdmissionQueue:
     def __init__(self, memory):
         self.memory = memory
@@ -81,4 +115,8 @@ class AdmissionQueue:
                 self.lock_waiters[id(owner)].append((ticket, request))
                 continue
             self.count -= 1
-            memory.admit_request(request)
+            if memory.admit_request(request):
+                # A lazy repeated stage retains its place in the original
+                # order. Capacity, not cursor expansion, determines readiness.
+                self.count += 1
+                heapq.heappush(self.ready, (ticket, request))
