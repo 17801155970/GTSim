@@ -1,0 +1,47 @@
+# from tvm.script import tirx as T
+
+@T.prim_func
+def mhc_pre_gemm_sqrsum_tilelang(x: T.handle, fn: T.handle, out: T.handle, sqrsum: T.handle):
+    num_tokens = T.int32()
+    x_1 = T.match_buffer(x, (num_tokens, 16384), "bfloat16", strides=(16384, 1))
+    fn_1 = T.match_buffer(fn, (24, 16384), "custom[tfloat32]", strides=(16384, 1))
+    out_1 = T.match_buffer(out, (num_tokens, 24), strides=(24, 1))
+    sqrsum_1 = T.match_buffer(sqrsum, (num_tokens,), strides=(1,))
+    # with T.sblock("root"):
+    for bx in T.thread_binding((num_tokens + 32 - 1) // 32, thread="blockIdx.x"):
+        tx: T.int32 = T.launch_thread_idx(0)
+        ty: T.int32 = T.launch_thread_idx(1)
+        tz: T.int32 = T.launch_thread_idx(2)
+        with T.sblock("tilelang_root"):
+            T.reads()
+            T.writes()
+            x_smem_16 = T.handle("bfloat16", "shared.dyn")
+            T.sblock_attr({"layout_map": {x_smem_16: metadata["tl.Layout"][0]}})
+            out_frag = T.sblock_alloc_buffer((32, 32), scope="local.fragment")
+            sqrsum_part = T.sblock_alloc_buffer((32, 4), scope="local.fragment")
+            x_smem_16_1 = T.sblock_alloc_buffer((32, 256), "bfloat16", data=x_smem_16, scope="shared.dyn")
+            fn_smem = T.sblock_alloc_buffer((32, 256), "custom[tfloat32]", scope="shared.dyn")
+            x_frag_16 = T.sblock_alloc_buffer((32, 256), "bfloat16", scope="local.fragment")
+            x_frag = T.sblock_alloc_buffer((32, 256), "custom[tfloat32]", scope="local.fragment")
+            sqrsum_l = T.sblock_alloc_buffer((32,), scope="local.fragment")
+            T.fill(T.region(out_frag[0, 0], 2, 32, 32), 0)
+            T.fill(T.region(sqrsum_part[0, 0], 2, 32, 4), 0)
+            for pz in T.serial(64, annotations={"num_stages": 2}):
+                T.copy(T.region(x_1[bx * 32, pz * 256], 1, 32, 256), T.region(x_smem_16_1[0, 0], 2, 32, 256))
+                T.copy(T.region(fn_1[0, pz * 256], 1, 32, 256), T.region(fn_smem[0, 0], 2, 32, 256))
+                T.copy(T.region(x_smem_16_1[0, 0], 1, 32, 256), T.region(x_frag_16[0, 0], 2, 32, 256))
+                T.copy(T.region(x_frag_16[0, 0], 1, 32, 256), T.region(x_frag[0, 0], 2, 32, 256))
+                for jj in range(64):
+                    for i in T.parallel(32):
+                        for j in T.parallel(4):
+                            sqrsum_part[i, j] = sqrsum_part[i, j] + T.Cast("float32", x_frag[i, jj * 4 + j] * x_frag[i, jj * 4 + j])
+                T.gemm(T.region(x_frag[0, 0], 1, 32, 256), T.region(fn_smem[0, 0], 1, 32, 256), T.region(out_frag[0, 0], 3, 32, 32), T.bool(False), T.bool(True), 32, 32, 256, 0, T.bool(False), 0, 0, 0)
+            T.reduce(T.region(sqrsum_part[0, 0], 1, 32, 4), T.region(sqrsum_l[0], 2, 32), "sum", 1, T.bool(True))
+            for i in T.parallel(32):
+                sqrsum_1[bx * 32 + i] = sqrsum_l[i]
+            for i in T.parallel(32):
+                for j in T.parallel(32):
+                    if j < 24:
+                        out_1[bx * 32 + i, j] = out_frag[i, j]
+
+# Metadata omitted. Use show_meta=True in script() method to show it.

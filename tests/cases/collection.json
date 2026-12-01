@@ -1,6 +1,5 @@
 {
   "archived_files": 3340,
-  "stored_bytes": 264330931,
   "source_bytes": 3003468147,
   "case_entries": 147,
   "excluded_counts": {
@@ -10,5 +9,12 @@
   },
   "original_files_removed": false,
   "physical_archived_files": 2338,
-  "deduplicated_representations": 1002
+  "deduplicated_representations": 1002,
+  "layout_version": 2,
+  "named_case_bundles": 23,
+  "bundled_copies": 253,
+  "history_root": "_archive",
+  "stored_bytes_before_bundling": 264330931,
+  "stored_bytes": 304907118,
+  "supplemental_source_files": 1
 }

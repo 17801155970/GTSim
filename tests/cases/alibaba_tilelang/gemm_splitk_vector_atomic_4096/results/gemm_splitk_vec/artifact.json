@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "status": "built",
+  "key": "55d69205d8fbb0cbb3be97e11f5ee90f431f328655c42f56e25e996b9c4aeda6",
+  "identity": {
+    "tir_sha256": "7b0c6c43a56088a448536c743514d3b559d2e41e9a53bf0e2af35b49e02614b7",
+    "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "inputs": {},
+    "kernel": "matmul_kernel",
+    "target": "ppu_15",
+    "dsl_version": 6,
+    "modules": {
+      "gtsim_tilelang.py": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+      "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+      "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+      "gtsim_cache.py": "954b8b816eb72eb84ae3b4bf8823ca52b6a724320ecba835a6cc3d196a9b11bf",
+      "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+    },
+    "register_policy": "auto",
+    "register_override": null,
+    "backend_report": null,
+    "compile_metadata": null
+  },
+  "dag": {
+    "sha256": "bae6bfd0d11d3fa32264f700312a246bf8f0a86fba5106a1c99e20dbec3d3da4",
+    "bytes": 18670272414
+  },
+  "build": {
+    "nodes": {
+      "clear": 524288,
+      "sync": 262144,
+      "vector_load": 4194304,
+      "shared_store": 4194304,
+      "tsm_fragment_load": 8388608,
+      "mma_fp16": 16777216,
+      "atomic_add": 2097152
+    },
+    "grid": [
+      32,
+      32,
+      4
+    ],
+    "threads_per_block": 128,
+    "register_peak_bytes_per_thread": 640,
+    "parameter_dtypes": {
+      "A": "float16",
+      "B": "float16",
+      "C": "float32"
+    },
+    "tir_path": "/home/wch/work/ppu/public-perf-review-20261130/tir/gemm_splitk.json.gz",
+    "compile_metadata": null
+  },
+  "metadata_sha256": "b000b4b7947669ce52ac0a2e3a74478b8fd7f0e2fa24cd6f82db0d67e8025ddd"
+}

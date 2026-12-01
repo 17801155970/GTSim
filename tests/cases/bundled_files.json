@@ -1,0 +1,1773 @@
+[
+  {
+    "path": "alibaba_tilelang/mhc_post/ir/mhc_post.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_post.json.gz",
+    "unpack_gzip": false,
+    "sha256": "a34ad0de32e61080934f418cc647b1f6610eaa8c1ec05d9f5b8244c47f418c48",
+    "bytes": 11225
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/results/mhc_post/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_post.json",
+    "unpack_gzip": false,
+    "sha256": "41ae8d57986d2a79e81c734a16cdb4ab1f658408dc96778dd80202fb1112e8ce",
+    "bytes": 75233
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/configs/mhc_post/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mhc_post/mhc_post/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/source/example_mhc_post.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/deepseek_mhc/example_mhc_post.py",
+    "unpack_gzip": false,
+    "sha256": "7a1613b1922d5ea5f817ac1d6d258d9a48ff616a0936e3b0541eeabcdef7e266",
+    "bytes": 4367
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/ir/mhc_post.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_post.tir",
+    "unpack_gzip": false,
+    "sha256": "421e64cd606f70d32b3392d871f197e5f74bfd163864c472310fea69ea570ffe",
+    "bytes": 13644
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/ir/mhc_post.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_post.input.tir",
+    "unpack_gzip": false,
+    "sha256": "06f55b2db75863e43355c803cbe22c6b10bb7ff25314f01059cf02dcae00dcbe",
+    "bytes": 2727
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/results/mhc_post/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_post.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "0e8f7fd9dacca5aeaeff2a95a223684af240d77af7d0d4d4caa819d3c8fd1299",
+    "bytes": 53539
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/results/mhc_post/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_post.log.gz",
+    "unpack_gzip": false,
+    "sha256": "848da613a5b948dd8032ff6f9de339fda02306c21d8e8204e60c04a9e969fe8e",
+    "bytes": 5325
+  },
+  {
+    "path": "alibaba_tilelang/mhc_post/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_gemm.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_gemm.json.gz",
+    "unpack_gzip": false,
+    "sha256": "db964c62a74fdadc285c746339c1389dbfadd092bbceeeb99ae72a1d3a31dcc8",
+    "bytes": 15110
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/results/mhc_pre_gemm/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_pre_gemm.json",
+    "unpack_gzip": false,
+    "sha256": "7aeac7e97d352465714d14009e6cd28bbe2d354b0ae1ac450ef566cbb9167606",
+    "bytes": 78250
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/configs/mhc_pre_gemm/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mhc_pre/mhc_pre_gemm/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/source/example_mhc_pre.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/deepseek_mhc/example_mhc_pre.py",
+    "unpack_gzip": false,
+    "sha256": "54a4c20aa9f6a45349c8d9cafbbd696b529592c989b240625aaed5fb31a1a40c",
+    "bytes": 17176
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_gemm.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_gemm.tir",
+    "unpack_gzip": false,
+    "sha256": "6e26c65348b852021727a6d4d75c540db7569c60646eda97b40f705d1aa697e9",
+    "bytes": 16602
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_gemm.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_gemm.input.tir",
+    "unpack_gzip": false,
+    "sha256": "871253b981d7122d605b5a8a8cf9541781dd8ecd2b605117ae6374f60ff0fcb8",
+    "bytes": 3077
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/results/mhc_pre_gemm/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_pre_gemm.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "cad1718e6488efa197ea7795bd96cc7e072721dee9e139a99980c7b557c6a0f4",
+    "bytes": 2317269
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/results/mhc_pre_gemm/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_pre_gemm.log.gz",
+    "unpack_gzip": false,
+    "sha256": "e45e8ed1094201ae23110f70a495797f5d4778b37aefa6b17ba6eeb6bfe5da42",
+    "bytes": 4719
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_fuse.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_fuse.json.gz",
+    "unpack_gzip": false,
+    "sha256": "7c62dc86f48af55acc506e05dbaeae40f7f9763c1681d0cd897763a26b8a8c9e",
+    "bytes": 12367
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/results/mhc_pre_fuse/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_pre_fuse.json",
+    "unpack_gzip": false,
+    "sha256": "be87911b630f930f871fde636e0e67f2a9fc5b548f0c2699d52daab51271fe9a",
+    "bytes": 78296
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/configs/mhc_pre_fuse/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mhc_pre/mhc_pre_fuse/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/source/example_mhc_pre.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/deepseek_mhc/example_mhc_pre.py",
+    "unpack_gzip": false,
+    "sha256": "54a4c20aa9f6a45349c8d9cafbbd696b529592c989b240625aaed5fb31a1a40c",
+    "bytes": 17176
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_fuse.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_fuse.tir",
+    "unpack_gzip": false,
+    "sha256": "2b585805b07db5452f184e80764024ab6fba9eb6f6d1c29807a0dcad70068d27",
+    "bytes": 14010
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/ir/mhc_pre_fuse.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mhc_pre_fuse.input.tir",
+    "unpack_gzip": false,
+    "sha256": "566e8ec044bd464be678f92ba539f6a82632266e6287b9a6cda2ae1c2602e418",
+    "bytes": 5552
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/results/mhc_pre_fuse/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mhc_pre_fuse.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "5e7f6a9a79d4d7c4df2750bee877059506c5d9dc7ee315eb52fddfedb5547732",
+    "bytes": 23654
+  },
+  {
+    "path": "alibaba_tilelang/mhc_pre/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/ir/mha_bhsd.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bhsd.json.gz",
+    "unpack_gzip": false,
+    "sha256": "17ecc837586e2b006295dad3421356ef35710b5f31825ce919aed3c445c2844b",
+    "bytes": 15862
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/results/mha_bhsd/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_bhsd.json",
+    "unpack_gzip": false,
+    "sha256": "c53f69a81fb370fe5bc22d63089fa010054cd856e2e3eeea85d02553c06ee52b",
+    "bytes": 76700
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/configs/mha_bhsd/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mha_fwd_bhsd/mha_bhsd/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/source/example_mha_fwd_bhsd.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/flash_attention/example_mha_fwd_bhsd.py",
+    "unpack_gzip": false,
+    "sha256": "4f1b481983db1e55a06c11814f90655e391e0364e44843c06acfa1631a9b1c48",
+    "bytes": 7707
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/ir/mha_bhsd.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bhsd.tir",
+    "unpack_gzip": false,
+    "sha256": "24a3668bd83ac56c3c1333dcd4a4d7ed6e7d88817b4049ab2b715265ab2dc7c1",
+    "bytes": 18404
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/ir/mha_bhsd.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bhsd.input.tir",
+    "unpack_gzip": false,
+    "sha256": "4543c9576a0c366c0e0fdd46e52cbfcdd7f41c055f2d106af009c475e6341267",
+    "bytes": 5314
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/results/mha_bhsd/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_bhsd.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "54f138e4cf91e3bd9be443716eba8e61c30037c8299f01c0e894d3d65e8bb58f",
+    "bytes": 147320
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bhsd/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/ir/mha_bshd.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bshd.json.gz",
+    "unpack_gzip": false,
+    "sha256": "a8886c0a25f17dd2441cc454c5aa2104224cd0fc4d0daf34ee25f817ffffc963",
+    "bytes": 17480
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/results/mha_bshd/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_bshd.json",
+    "unpack_gzip": false,
+    "sha256": "e883b02af1664cea27dcabda1369c3ea3e49ed3058f0644596fac9285da5f8e4",
+    "bytes": 76877
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/configs/mha_bshd/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mha_fwd_bshd/mha_bshd/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/source/example_mha_fwd_bshd.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/flash_attention/example_mha_fwd_bshd.py",
+    "unpack_gzip": false,
+    "sha256": "da68e2b91198f6edfa1192c1858638f1e0c384f18c3909a7b2b68c7fb25e68c1",
+    "bytes": 7180
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/ir/mha_bshd.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bshd.tir",
+    "unpack_gzip": false,
+    "sha256": "3c40de0962eadd483c6828c440edc0a5b61cc79fc390648c061764152410b424",
+    "bytes": 19918
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/ir/mha_bshd.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_fwd_bshd.input.tir",
+    "unpack_gzip": false,
+    "sha256": "ea4d4451993d4a8667434346dd4514c5f1648ecdb2f5e8a459b8033109727e18",
+    "bytes": 5378
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/results/mha_bshd/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_bshd.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "7287d5439e60606f65c9d70b77aacc749c75907f7eaec8b67de85020dbf51238",
+    "bytes": 182852
+  },
+  {
+    "path": "alibaba_tilelang/mha_fwd_bshd/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_main.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.json.gz",
+    "unpack_gzip": false,
+    "sha256": "80e3acf7dd27d0b47759e35909f06b10e31e72daf7c69e62c0b7f3b514649203",
+    "bytes": 28683
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/results/mha_inference_main/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_inference_main.json",
+    "unpack_gzip": false,
+    "sha256": "a8088a6addac1ce47dc76d8e98e07ea39d9ed801982c3d74c5f294c57f1a2f2b",
+    "bytes": 77703
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/configs/mha_inference_main/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_mha_inference/mha_inference_main/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/source/example_mha_inference.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/ppu/flash_decoding/example_mha_inference.py",
+    "unpack_gzip": false,
+    "sha256": "c0ed31582ade8d0d3a085f2476400f57a0beb358fd1ba9e8cbfc9b115c5bb000",
+    "bytes": 12755
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_main.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.tir",
+    "unpack_gzip": false,
+    "sha256": "c608d052848c88c35c49adebdadd9266096433980089fcc59f360f3b51eb1526",
+    "bytes": 33455
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_main.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.input.tir",
+    "unpack_gzip": false,
+    "sha256": "f9a09704fdca6d3a56c4024be7cad157f3335972d223ab952062407284f6ef08",
+    "bytes": 8892
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/results/mha_inference_main/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_inference_main.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "fa90aa976c21a830b0e553e19d527949e8362d159661e26b1df55b21125048ea",
+    "bytes": 406027
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_combine.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.json.gz",
+    "unpack_gzip": false,
+    "sha256": "80e3acf7dd27d0b47759e35909f06b10e31e72daf7c69e62c0b7f3b514649203",
+    "bytes": 28683
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/results/mha_inference_combine/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/mha_inference_combine.json",
+    "unpack_gzip": false,
+    "sha256": "36942c51da55b50388d2d4e8d1be280900f2307b8214360f860e729cdda4d6c5",
+    "bytes": 1854
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/source/example_mha_inference.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/ppu/flash_decoding/example_mha_inference.py",
+    "unpack_gzip": false,
+    "sha256": "c0ed31582ade8d0d3a085f2476400f57a0beb358fd1ba9e8cbfc9b115c5bb000",
+    "bytes": 12755
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_combine.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.tir",
+    "unpack_gzip": false,
+    "sha256": "c608d052848c88c35c49adebdadd9266096433980089fcc59f360f3b51eb1526",
+    "bytes": 33455
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/ir/mha_inference_combine.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/mha_inference_ppu.input.tir",
+    "unpack_gzip": false,
+    "sha256": "f9a09704fdca6d3a56c4024be7cad157f3335972d223ab952062407284f6ef08",
+    "bytes": 8892
+  },
+  {
+    "path": "alibaba_tilelang/mha_inference/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part0.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.json.gz",
+    "unpack_gzip": false,
+    "sha256": "98a028990857c9373e1225cc1ba9abc34462d238f97198a6a1b670fb7dc507a1",
+    "bytes": 23525
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/results/moe_part0/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/moe_part0.json",
+    "unpack_gzip": false,
+    "sha256": "6c2b76b2740c7a5e62e1535ee8951cc03389c92fe9c7e015a99dc28a9cccb99d",
+    "bytes": 1904
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/source/example_fusedmoe_tilelang.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/fusedmoe/example_fusedmoe_tilelang.py",
+    "unpack_gzip": false,
+    "sha256": "bad743a348a3ab0627ebf570ba0dc62597dd1155f6ad3993b2b85195cecb8cfe",
+    "bytes": 25714
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part0.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.tir",
+    "unpack_gzip": false,
+    "sha256": "c91f5554711c8485a060634e12743eeab5596421c7bc7186cd93a2cf60455eca",
+    "bytes": 31627
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part0.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.input.tir",
+    "unpack_gzip": false,
+    "sha256": "19bb19b288169468571bbe7ba5f784d39b79516e1a880ab960004154a0b670ef",
+    "bytes": 6903
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part1.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.json.gz",
+    "unpack_gzip": false,
+    "sha256": "98a028990857c9373e1225cc1ba9abc34462d238f97198a6a1b670fb7dc507a1",
+    "bytes": 23525
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/results/moe_part1/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/moe_part1.json",
+    "unpack_gzip": false,
+    "sha256": "7b81b2b7e9cf90a6787b2296d2e395da684e10e2ae4a7bd9f8fd3d74eba563a6",
+    "bytes": 1906
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/source/example_fusedmoe_tilelang.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/fusedmoe/example_fusedmoe_tilelang.py",
+    "unpack_gzip": false,
+    "sha256": "bad743a348a3ab0627ebf570ba0dc62597dd1155f6ad3993b2b85195cecb8cfe",
+    "bytes": 25714
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part1.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.tir",
+    "unpack_gzip": false,
+    "sha256": "c91f5554711c8485a060634e12743eeab5596421c7bc7186cd93a2cf60455eca",
+    "bytes": 31627
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/ir/moe_part1.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/moe_routed.input.tir",
+    "unpack_gzip": false,
+    "sha256": "19bb19b288169468571bbe7ba5f784d39b79516e1a880ab960004154a0b670ef",
+    "bytes": 6903
+  },
+  {
+    "path": "alibaba_tilelang/fusedmoe_tilelang/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/ir/gemm_splitk.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk.json.gz",
+    "unpack_gzip": false,
+    "sha256": "e1d5c96ca90d12d34eef1ef01f429b18bb47a5e0f6cbbe420841be8f9fa73aa9",
+    "bytes": 5490
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/results/gemm_splitk/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk.json",
+    "unpack_gzip": false,
+    "sha256": "ef35b8ad167e4b18edef290dd49b1767212e38fdcb7573af9ce31d5fdb8e3ddf",
+    "bytes": 73443
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/configs/gemm_splitk/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk/gemm_splitk/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/source/example_tilelang_gemm_splitk.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/gemm_splitk/example_tilelang_gemm_splitk.py",
+    "unpack_gzip": false,
+    "sha256": "b8286362586d789f3d70943c9f0f41691d23b16855caeacc2004f597ae37baa9",
+    "bytes": 1994
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/ir/gemm_splitk.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk.tir",
+    "unpack_gzip": false,
+    "sha256": "80231c83e397725fe5b322939f4b052169c73e1e740ea295788572d20c1b721d",
+    "bytes": 4984
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/ir/gemm_splitk.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk.input.tir",
+    "unpack_gzip": false,
+    "sha256": "05be3baf8f6794651df5a2543c4c6429d83b5db198e3c18488fdbb350232cca0",
+    "bytes": 1923
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/results/gemm_splitk/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "14e14524e37e86f967902f6ea8c4ed2eee1a27072e53fd43a86943f7c6356284",
+    "bytes": 172820
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/results/gemm_splitk/artifact.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk-artifact.json",
+    "unpack_gzip": false,
+    "sha256": "7d94ece9c5bac210f6147b0d7ed730df7c0c6baf8d9f54442cdd76bed1a3fdea",
+    "bytes": 1801
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_4096/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/ir/gemm_splitk_vec.json.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk_vec.json.gz",
+    "unpack_gzip": false,
+    "sha256": "3fa1472ef6d30a94c8066ef7f586a57c2669442cbf3bc98380b267a2d3fef138",
+    "bytes": 5509
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/results/gemm_splitk_vec/report.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk_vec.json",
+    "unpack_gzip": false,
+    "sha256": "b8d1cfdec717661e715e8cf19b77629230c2cb001b57c20352d48fe0bd49f5aa",
+    "bytes": 73455
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/configs/gemm_splitk_vec/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk_vectorize_atomicadd/gemm_splitk_vec/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "c5ef4d1f3f52c7016aad86e9a0c695dc931be3b46470233143fd7b869b1eaf81",
+    "bytes": 9927
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/source/example_tilelang_gemm_splitk_vectorize_atomicadd.py",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/sources/gemm_splitk/example_tilelang_gemm_splitk_vectorize_atomicadd.py",
+    "unpack_gzip": false,
+    "sha256": "1f09f7cdf842b952d758065dccc0df1926961ff20d6d3c728361e3f4e5ba16b7",
+    "bytes": 1926
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/ir/gemm_splitk_vec.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk_vec.tir",
+    "unpack_gzip": false,
+    "sha256": "8cac8b73ab3e482e70fc6647c3f52db3865d502aabedc4702863677863dd040b",
+    "bytes": 4987
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/ir/gemm_splitk_vec.input.tir",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/tir/gemm_splitk_vec.input.tir",
+    "unpack_gzip": false,
+    "sha256": "75717554964b596ceea1548d4764ded7b49c0365e588d318ca4be0e9183bd2ac",
+    "bytes": 1828
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/results/gemm_splitk_vec/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "14e14524e37e86f967902f6ea8c4ed2eee1a27072e53fd43a86943f7c6356284",
+    "bytes": 172820
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/results/gemm_splitk_vec/artifact.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/results/gemm_splitk-artifact.json",
+    "unpack_gzip": false,
+    "sha256": "7d94ece9c5bac210f6147b0d7ed730df7c0c6baf8d9f54442cdd76bed1a3fdea",
+    "bytes": 1801
+  },
+  {
+    "path": "alibaba_tilelang/gemm_splitk_vector_atomic_4096/provenance/publisher.json",
+    "archive": "_archive/alibaba_tilelang/public_ci/source_snapshot/publisher_metadata.json",
+    "unpack_gzip": false,
+    "sha256": "5554922f0fe1c67fd2fb00b97cc701b3759d561f6661842a7c3678b11f42be2e",
+    "bytes": 928
+  },
+  {
+    "path": "deepseek_v41/act_fp8/ir/act_fp8.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "8deb4d2284e277216c4d72677fc1feb46fac18af12f7ec50b07a250a266152c9",
+    "bytes": 5413
+  },
+  {
+    "path": "deepseek_v41/act_fp8/results/act_fp8/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8.run.json",
+    "unpack_gzip": false,
+    "sha256": "9fdf99a991ccdf5c6d41d791a0a6044e635631c32e34b1f7523daff795e00a3b",
+    "bytes": 65341
+  },
+  {
+    "path": "deepseek_v41/act_fp8/configs/act_fp8/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/act_fp8/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/act_fp8/results/act_fp8/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "7be62f44ee5f4cedfa2c08a541292e38ab6e3bbf1fd145e7d6bb2664fdd32c55",
+    "bytes": 18463
+  },
+  {
+    "path": "deepseek_v41/act_fp8/results/act_fp8/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "c2320cc3aeff543082206c0150ba923f906caf005433437023d890e9bf1c3f3c",
+    "bytes": 151
+  },
+  {
+    "path": "deepseek_v41/act_fp8/results/act_fp8/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8.log.gz",
+    "unpack_gzip": false,
+    "sha256": "64a065556a7994ba2f5fe865901e48bb1e65f42efa0da8f385946e2ea016f280",
+    "bytes": 2875
+  },
+  {
+    "path": "deepseek_v41/act_fp8/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/act_fp8/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/act_fp8/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/act_fp8/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/act_fp8/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/act_fp8/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/ir/act_fp8_qdq.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_qdq.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "392b07e370109a0eff86ce1a6fbcc34828fd0af92055f24b184ea3642e47f3e6",
+    "bytes": 5382
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/results/act_fp8_qdq/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_qdq.run.json",
+    "unpack_gzip": false,
+    "sha256": "3aae5422254df6e81104df2d8e123a5352de6cf58348a9ee70f012c6ba18a41e",
+    "bytes": 66054
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/configs/act_fp8_qdq/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/act_fp8_qdq/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/results/act_fp8_qdq/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_qdq.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "fcf3246e15a1527a939c2e0030cf4f5fb79902a83d4f9075d529f67624451968",
+    "bytes": 20641
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/results/act_fp8_qdq/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_qdq.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "21d3fc5e007e9fb7e83d43b96c2b8340d37b4331f1eb2f6fb40fb073671a3406",
+    "bytes": 150
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/results/act_fp8_qdq/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_qdq.log.gz",
+    "unpack_gzip": false,
+    "sha256": "a49aaba84a2a2c2abcf473c6764920caa4be6f6ba2ab96d4d90a14186c1f2deb",
+    "bytes": 2902
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/act_fp8_qdq/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/ir/act_fp8_hidden.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "141d575a1479f12ffc59c53e75b11cb5a900f69b51dd1fcd72a730340ae1b499",
+    "bytes": 5421
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/results/act_fp8_hidden/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.run.json",
+    "unpack_gzip": false,
+    "sha256": "5577be93c9b1f9c658ca744fe7d6e44397d3cf74252532c995304fafdb53678c",
+    "bytes": 67027
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/configs/act_fp8_hidden/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/act_fp8_hidden/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/results/act_fp8_hidden/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "02683b8b3ff4eeab7bd837c4eb4c284dd860a5462c2faa6899b3fc9393191428",
+    "bytes": 749104
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/results/act_fp8_hidden/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "7a076b69e3b509a53cbb6d5f528d7689b19f6194f7ef3d5c3c8b4886a1028fea",
+    "bytes": 2191
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/results/act_fp8_hidden/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp8_hidden.log.gz",
+    "unpack_gzip": false,
+    "sha256": "29d198b2a18e98e5e56f39343b89cf9b6431bfd2c1a08728fc2bc0f49e604f45",
+    "bytes": 3177
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/act_fp8_hidden/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/ir/act_fp4_qdq.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_qdq.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "6b019b808fb4f117481210d76f6c2eac4e0db2007dc408eb4169e3cb0e6802b1",
+    "bytes": 5844
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/results/act_fp4_qdq/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_qdq.run.json",
+    "unpack_gzip": false,
+    "sha256": "69cfb5d8db064e1638298dd9a0069e85332eb882e43574952e85ce34c6819725",
+    "bytes": 66106
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/configs/act_fp4_qdq/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/act_fp4_qdq/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/results/act_fp4_qdq/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_qdq.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "b6062255e56e242796bb61cda917daed293a69a50691170de15d64e13bbbe2d3",
+    "bytes": 21622
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/results/act_fp4_qdq/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_qdq.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "49dbf70264b1df191eb247d07ded75749f7bac6db653bfa82fcaa24f4eda1d18",
+    "bytes": 149
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/results/act_fp4_qdq/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_qdq.log.gz",
+    "unpack_gzip": false,
+    "sha256": "fbf789853fcb90e227ff2f36e864e94a785c684e093330d0ba540b565872908c",
+    "bytes": 2926
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/act_fp4_qdq/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/ir/act_fp4_latent_qdq.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_latent_qdq.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "94fcb50cecd2742ea0f0fe0b89d893db0a4254a9094a59bb876ac832e23e54ab",
+    "bytes": 5372
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/results/act_fp4_latent_qdq/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_latent_qdq.run.json",
+    "unpack_gzip": false,
+    "sha256": "cc1cb61b6f6397709aaedb8e4a259d84448778b0ccd18515f5ce9fb44a9e0158",
+    "bytes": 63137
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/configs/act_fp4_latent_qdq/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/act_fp4_latent_qdq/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/results/act_fp4_latent_qdq/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_latent_qdq.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "b814393cfacefe0f5d9990474068472da7a41859465f999b6d4e4ffb1a44d1b5",
+    "bytes": 19357
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/results/act_fp4_latent_qdq/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_latent_qdq.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "99daeeae255e026767a0d0f422cacb172a61e20779daa7e289959e1433aa6cc6",
+    "bytes": 186
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/results/act_fp4_latent_qdq/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/act_fp4_latent_qdq.log.gz",
+    "unpack_gzip": false,
+    "sha256": "c371f92def8ea3931094735b8d736e3ed41cb8b4e564ca27343cdcb1785726c4",
+    "bytes": 2840
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/act_fp4_latent_qdq/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/ir/gemm_fp8.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp8.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "f11232f12441dcac2b118de1a1426d6d08dfea6089badcdd5483586d02dfc69f",
+    "bytes": 15451
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/results/gemm_fp8/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp8.run.json",
+    "unpack_gzip": false,
+    "sha256": "523553684fc8713b9e255ab367ace49c116623e5b3b1680f7c3d5195662a170d",
+    "bytes": 59882
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/configs/gemm_fp8/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/gemm_fp8/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/results/gemm_fp8/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp8.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "b9eba3ffa59c6b16e3941055deaaa8d21f9432e778bdea0678af3fa26fe73fb4",
+    "bytes": 28547
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/results/gemm_fp8/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp8.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "f24619ec4a9fd9b109545b003e3d5d4379b0ebc5cc1904bf87d5b065367de5a2",
+    "bytes": 117
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/results/gemm_fp8/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp8.log.gz",
+    "unpack_gzip": false,
+    "sha256": "a30d927b62ee4be395e050d9303ce51ca6e7148ac00e816ba0c858523d65046e",
+    "bytes": 2687
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/gemm_fp8/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/ir/gemm_fp4.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "fb48f67ed3ebe30ba171b3aa021eb3c5c97f4d6af56ecba1342b84c1f8198492",
+    "bytes": 16984
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/results/gemm_fp4/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.run.json",
+    "unpack_gzip": false,
+    "sha256": "2586aa00a1cc888ae443a1ece1e8062ad615fbdf4d13ae6f228e0950876d1010",
+    "bytes": 60594
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/configs/gemm_fp4/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/gemm_fp4/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/results/gemm_fp4/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "d563688066837bbbfc6369b440c19892cc0ff10ec60f1e04a1214705ab658768",
+    "bytes": 41263
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/results/gemm_fp4/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "c2cf25172201f64cb52e627d8b83f0ad57ca18d19aee85919f596322fac56b48",
+    "bytes": 120
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/results/gemm_fp4/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4.log.gz",
+    "unpack_gzip": false,
+    "sha256": "643b8fde177eea6e7579ff6bafbdb9d705f31bfa097ad932b40aaa2ad6c39bfe",
+    "bytes": 2713
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/ir/gemm_fp4_expert.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4_expert.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "0af1ad86213bad1663f383a4746a65ded473a24848450ebe0015cf00c9b32a33",
+    "bytes": 17363
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/results/gemm_fp4_expert/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4_expert.run.json",
+    "unpack_gzip": false,
+    "sha256": "e165f9eee3b6ccaf8f5918c66b2a7d2db16f3be9a023e456572b37ba9d298bbd",
+    "bytes": 61960
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/configs/gemm_fp4_expert/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/gemm_fp4_expert/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/results/gemm_fp4_expert/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4_expert.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "ba55eb320f630b22a99dd01b96f449796a563a3997bea61369a236348162c45a",
+    "bytes": 27606019
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/results/gemm_fp4_expert/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4_expert.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "282d835c0d9b8ad670c958cf96eb24e35a391c8d9224920362b014ec92c360fa",
+    "bytes": 307
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/results/gemm_fp4_expert/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/gemm_fp4_expert.log.gz",
+    "unpack_gzip": false,
+    "sha256": "9d21c3caf8b03fd5b469a77e0feffa051bc91d46da4eef261d64ad69672e13e9",
+    "bytes": 3578
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/gemm_fp4_expert/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/sparse_window/ir/sparse_window.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_window.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "04cda73002fd790d40e30bec2adbd1f5cb62b41ec7d64e443c190f0a5741b27a",
+    "bytes": 13440
+  },
+  {
+    "path": "deepseek_v41/sparse_window/results/sparse_window/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_window.run.json",
+    "unpack_gzip": false,
+    "sha256": "717a373415486eb58e1dd839e85704acabf1a9c7d5117e7aa1600d7b05b65f60",
+    "bytes": 65129
+  },
+  {
+    "path": "deepseek_v41/sparse_window/configs/sparse_window/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/sparse_window/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/sparse_window/results/sparse_window/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_window.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "17a8c0dcfef5a117f147936b7f379016193ea60a24eda86ed71d53d4dfdb0900",
+    "bytes": 522227
+  },
+  {
+    "path": "deepseek_v41/sparse_window/results/sparse_window/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_window.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "d6177b8e365e5d0d4a00cdc6f678729475bd0dbc3f19a1ea759550bec68a915d",
+    "bytes": 122
+  },
+  {
+    "path": "deepseek_v41/sparse_window/results/sparse_window/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_window.log.gz",
+    "unpack_gzip": false,
+    "sha256": "250ec538ec44f086b3581133d79a617654573dc74c059ff52b58ab74149530fd",
+    "bytes": 3201
+  },
+  {
+    "path": "deepseek_v41/sparse_window/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/sparse_window/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/sparse_window/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/sparse_window/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/sparse_window/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/sparse_window/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/ir/sparse_compressed.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_compressed.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "d5d66dcac8404101efe4f2ae37867e2b94ffe7045a559ac66755a919d897b614",
+    "bytes": 13450
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/results/sparse_compressed/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_compressed.run.json",
+    "unpack_gzip": false,
+    "sha256": "820de7c877d9e91c2165abfad4152eb0c682e4486d6262cf08de6335060c02e0",
+    "bytes": 70733
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/configs/sparse_compressed/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/sparse_compressed/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/results/sparse_compressed/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_compressed.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "f544d3688a2991f2cd77c42ce26111ecae2e3b57cb13c62b5d54d97691979152",
+    "bytes": 2409344
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/results/sparse_compressed/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_compressed.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "f599d646714ead0bea4e3528adbad786eccca5f562ff6169c3d4c98b028f7212",
+    "bytes": 123
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/results/sparse_compressed/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_compressed.log.gz",
+    "unpack_gzip": false,
+    "sha256": "b939a5bd5038dd931eaba12a595a716018ffb608dffe186688861728d0257475",
+    "bytes": 3303
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/sparse_compressed/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/ir/sparse_dynamic.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_dynamic.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "cc3aa3ef29c86231584b32b0bdf2eb8bbb2691062097e5fb4cbe2ae326a52cce",
+    "bytes": 14613
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/results/sparse_dynamic/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_dynamic.run.json",
+    "unpack_gzip": false,
+    "sha256": "84c29e12c85bfd4c3cc80b325c55ed42842dada4c95bc1dbabfb3e20bb0cef08",
+    "bytes": 66282
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/configs/sparse_dynamic/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/sparse_dynamic/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/results/sparse_dynamic/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_dynamic.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "21d6a3025fc475e09df9da99d1eb74692db3a5a438b2680a0256d7a38eec6c91",
+    "bytes": 518561
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/results/sparse_dynamic/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_dynamic.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "f85ad6327fca7accb99886c6f135c54d4b688aa32dfafd3d7f10e3d4aa436269",
+    "bytes": 123
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/results/sparse_dynamic/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/sparse_dynamic.log.gz",
+    "unpack_gzip": false,
+    "sha256": "442fb23d04d85078914a3bdd91dc078c2fdb11ffe08f0dbf3e8c0807982477c9",
+    "bytes": 3233
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/sparse_dynamic/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/ir/mhc_sinkhorn.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_sinkhorn.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "5d4049dc25a3d32a8aa5d7bae794cf0a1fa4b3131770fe42935fd36b26b10e67",
+    "bytes": 5055
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/results/mhc_sinkhorn/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_sinkhorn.run.json",
+    "unpack_gzip": false,
+    "sha256": "af93397180ec28316c37549467349cbf88fba22d3a3db18b14a572414c4b2aaf",
+    "bytes": 60365
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/configs/mhc_sinkhorn/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/mhc_sinkhorn/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/results/mhc_sinkhorn/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_sinkhorn.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "38246883b082014efc551f3f55d4d8c97f93def82bd4725af3c7a025529c8428",
+    "bytes": 11994
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/results/mhc_sinkhorn/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_sinkhorn.residency.tsv.gz.original.gz",
+    "unpack_gzip": false,
+    "sha256": "881e6acf73ddc79608b00393966725643e11158810f139f70e1aa0f6e4bb8d5e",
+    "bytes": 143
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/results/mhc_sinkhorn/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_sinkhorn.log.gz.original.gz",
+    "unpack_gzip": false,
+    "sha256": "d330344da74ab6399cb79c32bb69143c18af1765135f31cfb088aa45eceec2e4",
+    "bytes": 2502
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/mhc_sinkhorn/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/ir/mhc_dynamic.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "de5b47d15ecc5f896afccfe3132f3dc981c08d70680bc4559412add680aeda15",
+    "bytes": 5543
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/results/mhc_dynamic/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.run.json",
+    "unpack_gzip": false,
+    "sha256": "75884ef30287a05684b396e8e3140bcedd476ee869fd4d5c32c2467fd3ab09cb",
+    "bytes": 60438
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/configs/mhc_dynamic/ppu15/device.cfg",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/cases/mhc_dynamic/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/results/mhc_dynamic/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "a24470646582eb57e94ea5bbdb163c656be01c99e00ba0dcc16bc4409fb8c8ab",
+    "bytes": 12009
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/results/mhc_dynamic/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "338898e8ef79630357d3dab4023aee7fa9ddc09f74dd7918ee0c5d36fe3c8b2d",
+    "bytes": 116
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/results/mhc_dynamic/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/mhc_dynamic.log.gz",
+    "unpack_gzip": false,
+    "sha256": "22d3d90b15d62d7ebf26cc050474c820a1db2a395f86556caf601f0f25ba5604",
+    "bytes": 2630
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/source/kernel.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/kernel.py",
+    "unpack_gzip": false,
+    "sha256": "1236c3507019ed176f5dba5e04bcea58867cf654818c6cf138ed4845398c2455",
+    "bytes": 23790
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/source/config.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/inference-config.json",
+    "unpack_gzip": false,
+    "sha256": "2e84f45cf1dac8c7fcbb200e96667d4b913275690668ed496f24c7747207a809",
+    "bytes": 1982
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/source/LICENSE",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/LICENSE",
+    "unpack_gzip": false,
+    "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+    "bytes": 1084
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/source/provenance.json",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/third_party/deepseek_v41/provenance.json",
+    "unpack_gzip": false,
+    "sha256": "78a163799a204bc15d760bcd7796f3cfed0feeb14816b6a278941d5cacf6085c",
+    "bytes": 644
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/provenance/historical_run.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/snapshot.json",
+    "unpack_gzip": false,
+    "sha256": "b41a80ab20953402e73c1deb0456b464806c3b8bcb464dcbaac70ab369404910",
+    "bytes": 24484
+  },
+  {
+    "path": "deepseek_v41/mhc_dynamic/provenance/export_history.py",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines/probe-static.py",
+    "unpack_gzip": false,
+    "sha256": "6d2701b172aa516633bc6b8b5347dd695a294de48d418aec8a99520c5ba4f62d",
+    "bytes": 6385
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/ir/aiu_on.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_on.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "9fbfe1b2d25d635a9c0ea19190f76dbff4a5c3bf8c994c8efdb4bc701bfaadac",
+    "bytes": 6619
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/results/aiu_on/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_on.run.json",
+    "unpack_gzip": false,
+    "sha256": "f4fbb148b04fef853d5bd2386b16fb7b9de6cea76af2c810daa95299983e2b33",
+    "bytes": 58698
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/configs/aiu_on/ppu15/device.cfg",
+    "archive": "_archive/ppu_benchmark/paired/cases/aiu_on/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/results/aiu_on/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_on.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "decd56a8959ca81b98d3160015434a787846303b039f2ad34176f02fdf2cef88",
+    "bytes": 16696
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/results/aiu_on/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_on.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "525e02a698a9ae23fc557cf6f61390b7a62e186a93f88826364e8349a439eacc",
+    "bytes": 132
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/results/aiu_on/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_on.log.gz",
+    "unpack_gzip": false,
+    "sha256": "22d16e8e4a1b94bf0ccbac6e81ebf7f501022bcf816f67acd3a710894551c0a5",
+    "bytes": 2510
+  },
+  {
+    "path": "ppu_benchmark/aiu_on/source/paired.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/paired.py",
+    "unpack_gzip": false,
+    "sha256": "b04ab284c2943bb5760ebc1099be58032fafa5855498c33050586eb745b9c4de",
+    "bytes": 5571
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/ir/aiu_off.json.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.tir.json.gz",
+    "unpack_gzip": false,
+    "sha256": "569d2341c5f7e3b9719152f8a85ade6cd0a45ea3d78e82debdbfb1e1aef7a8cb",
+    "bytes": 7525
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/results/aiu_off/report.json",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.run.json",
+    "unpack_gzip": false,
+    "sha256": "fb2c5eb0b1117f2d3058dd8118882c805ff54822b9c6394f2dcbabced9505e58",
+    "bytes": 58771
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/configs/aiu_off/ppu15/device.cfg",
+    "archive": "_archive/ppu_benchmark/paired/cases/aiu_off/profiles/ppu15/device.cfg",
+    "unpack_gzip": false,
+    "sha256": "b2075587d1be2be0dbbf87f2f25e91787163425b6ad9687730e80a0ef6da1fd3",
+    "bytes": 8141
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/results/aiu_off/timeline.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "7c39b0e9b55122125a4420c375f81ff7487cec5cd7109ac6334b36422ed43f52",
+    "bytes": 19043
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/results/aiu_off/residency.tsv.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.residency.tsv.gz",
+    "unpack_gzip": false,
+    "sha256": "888e2d78d1a76dcc5ab0fe5a2a80bd2e1979c97a3c1420dd303c16b1dcb50eeb",
+    "bytes": 133
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/results/aiu_off/run.log.gz",
+    "archive": "_archive/alibaba_tilelang/deepseek_v41/history/deepseek-v41-pipelines-20261128/replay/aiu_off.log.gz",
+    "unpack_gzip": false,
+    "sha256": "4f50f99665c245d9130f4224a156d07334a3934aed67e547c846b3f3ea08edf6",
+    "bytes": 2556
+  },
+  {
+    "path": "ppu_benchmark/aiu_off/source/paired.py",
+    "archive": "_archive/ppu_benchmark/suite_snapshot/paired.py",
+    "unpack_gzip": false,
+    "sha256": "b04ab284c2943bb5760ebc1099be58032fafa5855498c33050586eb745b9c4de",
+    "bytes": 5571
+  }
+]

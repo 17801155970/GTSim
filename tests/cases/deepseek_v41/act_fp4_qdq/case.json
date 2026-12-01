@@ -1,0 +1,30 @@
+{
+  "id": "act_fp4_qdq",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "X [32,128]  /  group 32",
+  "measured_us": null,
+  "simulated_us": 1.0684615384615384,
+  "note": "DeepSeek 官方 kernel 的历史测试 shape；没有配对实卡时间。source/kernel.py 是固定版本上游实现；归档 TIR 是本次复跑入口。历史导出脚本保留原路径，仅用于来源核查。",
+  "kernels": [
+    {
+      "name": "act_fp4_qdq",
+      "kernel": "fp4_quant_kernel__kernel",
+      "status": "passed",
+      "tir": "ir/act_fp4_qdq.json.gz",
+      "report": "results/act_fp4_qdq/report.json",
+      "profile_root": "configs/act_fp4_qdq",
+      "inputs_file": "inputs/act_fp4_qdq.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/act_fp4_qdq/timeline.tsv.gz",
+        "residency.tsv.gz": "results/act_fp4_qdq/residency.tsv.gz",
+        "run.log.gz": "results/act_fp4_qdq/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/kernel.py"
+  ]
+}

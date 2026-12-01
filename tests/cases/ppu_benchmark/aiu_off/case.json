@@ -1,0 +1,31 @@
+{
+  "id": "aiu_off",
+  "source_category": "generated_paired_tilelang",
+  "status": "passed",
+  "shape": "(M,N,K) = (128,64,96)",
+  "measured_us": null,
+  "simulated_us": 6.647692307692307,
+  "note": "保留历史 AIU fixture 及其结果。source/paired.py 是关联的内网 paired 测试源码，但尚未证明它能重新导出逐字节相同的历史 TIR（函数名也不同）；不能声称当前目录已完成源码到该 TIR 的同产物验证。",
+  "kernels": [
+    {
+      "name": "aiu_off",
+      "kernel": "matmul_kernel",
+      "status": "passed",
+      "tir": "ir/aiu_off.json.gz",
+      "report": "results/aiu_off/report.json",
+      "profile_root": "configs/aiu_off",
+      "inputs_file": "inputs/aiu_off.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/aiu_off/timeline.tsv.gz",
+        "residency.tsv.gz": "results/aiu_off/residency.tsv.gz",
+        "run.log.gz": "results/aiu_off/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/paired.py"
+  ],
+  "source_relationship": "related_benchmark_source_not_verified_as_exact_fixture_exporter"
+}

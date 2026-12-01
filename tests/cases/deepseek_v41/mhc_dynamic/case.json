@@ -1,0 +1,30 @@
+{
+  "id": "mhc_dynamic",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "mixes [1,24]  /  hc 4  /  20 iterations",
+  "measured_us": null,
+  "simulated_us": 3.7776923076923077,
+  "note": "DeepSeek 官方 kernel 的历史测试 shape；没有配对实卡时间。source/kernel.py 是固定版本上游实现；归档 TIR 是本次复跑入口。历史导出脚本保留原路径，仅用于来源核查。",
+  "kernels": [
+    {
+      "name": "mhc_dynamic",
+      "kernel": "hc_split_sinkhorn_kernel__kernel",
+      "status": "passed",
+      "tir": "ir/mhc_dynamic.json.gz",
+      "report": "results/mhc_dynamic/report.json",
+      "profile_root": "configs/mhc_dynamic",
+      "inputs_file": "inputs/mhc_dynamic.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/mhc_dynamic/timeline.tsv.gz",
+        "residency.tsv.gz": "results/mhc_dynamic/residency.tsv.gz",
+        "run.log.gz": "results/mhc_dynamic/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/kernel.py"
+  ]
+}

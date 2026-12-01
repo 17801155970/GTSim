@@ -1,0 +1,33 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "mhc_pre_gemm",
+      "source": "source/example_mhc_pre.py",
+      "function": "mhc_pre_gemm_sqrsum_tilelang",
+      "kwargs": {
+        "hc_mult3": 24,
+        "hc_hidden_size": 16384
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    },
+    {
+      "kernel": "mhc_pre_fuse",
+      "source": "source/example_mhc_pre.py",
+      "function": "mhc_pre_big_fuse_tilelang",
+      "kwargs": {
+        "hidden_size": 4096,
+        "rms_eps": 1e-06,
+        "hc_pre_eps": 1e-06,
+        "hc_sinkhorn_eps": 1e-06,
+        "hc_post_mult_value": 1.0,
+        "sinkhorn_repeat": 10,
+        "n_splits": 1,
+        "hc_mult": 4
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    }
+  ]
+}

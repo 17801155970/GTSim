@@ -1,0 +1,109 @@
+# from tvm.script import tirx as T
+
+@T.prim_func
+def flashattn_mha_inference(Q_handle: T.handle, K_handle: T.handle, V_handle: T.handle, Output_handle: T.handle):
+    Q = T.match_buffer(Q_handle, (1, 128, 32, 128), "float16", strides=(524288, 4096, 128, 1))
+    K = T.match_buffer(K_handle, (1, 2048, 32, 128), "float16", strides=(8388608, 4096, 128, 1))
+    V = T.match_buffer(V_handle, (1, 2048, 32, 128), "float16", strides=(8388608, 4096, 128, 1))
+    Output = T.match_buffer(Output_handle, (1, 128, 32, 128), "float16", strides=(524288, 4096, 128, 1))
+    # with T.sblock("root"):
+    glse = T.sblock_alloc_buffer((1, 32, 4, 128), "float16")
+    Output_partial = T.sblock_alloc_buffer((1, 128, 32, 4, 128), "float16")
+    for mid in T.thread_binding(1, thread="blockIdx.x"):
+        for by in T.thread_binding(32, thread="blockIdx.y"):
+            for sid in T.thread_binding(4, thread="blockIdx.z"):
+                tx: T.int32 = T.launch_thread_idx(0)
+                ty: T.int32 = T.launch_thread_idx(1)
+                tz: T.int32 = T.launch_thread_idx(2)
+                with T.sblock("tilelang_root"):
+                    T.reads()
+                    T.writes()
+                    T.sblock_attr({"tl.launch_threads": [128, 1, 1]})
+                    Q_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                    K_shared = T.sblock_alloc_buffer((64, 128), "float16", scope="shared.dyn")
+                    V_shared = T.sblock_alloc_buffer((64, 128), "float16", scope="shared.dyn")
+                    O_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                    acc_s = T.sblock_alloc_buffer((128, 64), scope="local.fragment")
+                    acc_s_cast = T.sblock_alloc_buffer((128, 64), "float16", scope="local.fragment")
+                    acc_o = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                    scores_max = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    scores_max_prev = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    scores_scale = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    scores_sum = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    logsum = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    hid: T.int32 = by % 32
+                    bid: T.int32 = by // 32
+                    T.copy(T.region(Q[bid, mid * 128, hid, 0], 1, 1, 128, 1, 128), T.region(Q_shared[0, 0], 2, 128, 128), disable_tma=T.bool(True))
+                    T.fill(T.region(acc_o[0, 0], 2, 128, 128), 0)
+                    T.fill(T.region(logsum[0], 2, 128), 0)
+                    T.fill(T.region(scores_max[0], 2, 128), T.infinity("float32") * T.float32(-1.0))
+                    for k in T.serial(8, annotations={"num_stages": 2}):
+                        T.copy(T.region(K[bid, 512 * sid + k * 64, hid, 0], 1, 1, 64, 1, 128), T.region(K_shared[0, 0], 2, 64, 128))
+                        T.fill(T.region(acc_s[0, 0], 2, 128, 64), 0)
+                        T.gemm(T.region(Q_shared[0, 0], 1, 128, 128), T.region(K_shared[0, 0], 1, 64, 128), T.region(acc_s[0, 0], 3, 128, 64), T.bool(False), T.bool(True), 128, 64, 128, 1, T.bool(False), 0, 0, 0)
+                        T.copy(T.region(scores_max[0], 1, 128), T.region(scores_max_prev[0], 2, 128))
+                        T.fill(T.region(scores_max[0], 2, 128), T.infinity("float32") * T.float32(-1.0))
+                        T.reduce(T.region(acc_s[0, 0], 1, 128, 64), T.region(scores_max[0], 2, 128), "max", 1, T.bool(False))
+                        for i in T.parallel(128):
+                            scores_max[i] = T.max(scores_max[i], scores_max_prev[i])
+                        for i in T.parallel(128):
+                            scores_scale[i] = T.exp2(scores_max_prev[i] * T.float32(0.1275174307460247) - scores_max[i] * T.float32(0.1275174307460247))
+                        for i in T.parallel(128):
+                            for j in T.parallel(64):
+                                acc_s[i, j] = T.exp2(acc_s[i, j] * T.float32(0.1275174307460247) - scores_max[i] * T.float32(0.1275174307460247))
+                        T.reduce(T.region(acc_s[0, 0], 1, 128, 64), T.region(scores_sum[0], 2, 128), "sum", 1, T.bool(True))
+                        for i in T.parallel(128):
+                            logsum[i] = logsum[i] * scores_scale[i] + scores_sum[i]
+                        T.copy(T.region(acc_s[0, 0], 1, 128, 64), T.region(acc_s_cast[0, 0], 2, 128, 64))
+                        for i in T.parallel(128):
+                            for j in T.parallel(128):
+                                acc_o[i, j] = acc_o[i, j] * scores_scale[i]
+                        T.copy(T.region(V[bid, 512 * sid + k * 64, hid, 0], 1, 1, 64, 1, 128), T.region(V_shared[0, 0], 2, 64, 128))
+                        T.gemm(T.region(acc_s_cast[0, 0], 1, 128, 64), T.region(V_shared[0, 0], 1, 64, 128), T.region(acc_o[0, 0], 3, 128, 128), T.bool(False), T.bool(False), 128, 128, 64, 1, T.bool(False), 0, 0, 0)
+                    for i in T.parallel(128):
+                        for j in T.parallel(128):
+                            acc_o[i, j] = acc_o[i, j] / logsum[i]
+                    for i in T.parallel(128):
+                        logsum[i] = T.log2(logsum[i]) + scores_max[i] * T.float32(0.1275174307460247)
+                    T.copy(T.region(logsum[0], 1, 128), T.region(glse[bid, hid, sid, mid * 128], 2, 1, 1, 1, 128))
+                    T.copy(T.region(acc_o[0, 0], 1, 128, 128), T.region(O_shared[0, 0], 2, 128, 128))
+                    T.copy(T.region(O_shared[0, 0], 1, 128, 128), T.region(Output_partial[bid, mid * 128, hid, sid, 0], 2, 1, 128, 1, 1, 128), disable_tma=T.bool(True))
+    for bx in T.thread_binding(1, thread="blockIdx.x"):
+        for by in T.thread_binding(32, thread="blockIdx.y"):
+            for bz in T.thread_binding(1, thread="blockIdx.z"):
+                tx: T.int32 = T.launch_thread_idx(0)
+                ty: T.int32 = T.launch_thread_idx(1)
+                tz: T.int32 = T.launch_thread_idx(2)
+                with T.sblock("tilelang_root"):
+                    T.reads()
+                    T.writes()
+                    T.sblock_attr({"tl.launch_threads": [128, 1, 1]})
+                    po_local = T.sblock_alloc_buffer((128, 128), "float16", scope="local.fragment")
+                    o_accum_local = T.sblock_alloc_buffer((128, 128), scope="local.fragment")
+                    o_shared = T.sblock_alloc_buffer((128, 128), "float16", scope="shared.dyn")
+                    lse_local = T.sblock_alloc_buffer((4, 128), "float16", scope="local.fragment")
+                    lse_local_split = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    lse_logsum_local = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    lse_max_local = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    scale_local = T.sblock_alloc_buffer((128,), scope="local.fragment")
+                    T.fill(T.region(lse_logsum_local[0], 2, 128), 0)
+                    T.fill(T.region(o_accum_local[0, 0], 2, 128, 128), 0)
+                    T.copy(T.region(glse[bz, by, 0, bx * 128], 1, 1, 1, 4, 128), T.region(lse_local[0, 0], 2, 4, 128))
+                    T.reduce(T.region(lse_local[0, 0], 1, 4, 128), T.region(lse_max_local[0], 2, 128), "max", 0, T.bool(False))
+                    for k in range(4):
+                        T.copy(T.region(lse_local[k, 0], 1, 1, 128), T.region(lse_local_split[0], 2, 128))
+                        for i in T.parallel(128):
+                            lse_logsum_local[i] = lse_logsum_local[i] + T.exp2(lse_local_split[i] - lse_max_local[i])
+                    for i in T.parallel(128):
+                        lse_logsum_local[i] = T.log2(lse_logsum_local[i]) + lse_max_local[i]
+                    for k in T.serial(4, annotations={"num_stages": 2}):
+                        T.copy(T.region(Output_partial[bz, bx * 128, by, k, 0], 1, 1, 128, 1, 1, 128), T.region(po_local[0, 0], 2, 128, 128))
+                        for i in T.parallel(128):
+                            lse_local_split[i] = T.Cast("float32", lse_local[k, i])
+                        for i in T.parallel(128):
+                            scale_local[i] = T.exp2(lse_local_split[i] - lse_logsum_local[i])
+                        for i in T.parallel(128):
+                            for j in T.parallel(128):
+                                o_accum_local[i, j] = o_accum_local[i, j] + T.Cast("float32", po_local[i, j]) * scale_local[i]
+                    T.copy(T.region(o_accum_local[0, 0], 1, 128, 128), T.region(o_shared[0, 0], 2, 128, 128))
+                    T.copy(T.region(o_shared[0, 0], 1, 128, 128), T.region(Output[bz, bx * 128, by, 0], 2, 1, 128, 1, 128), disable_tma=T.bool(True))

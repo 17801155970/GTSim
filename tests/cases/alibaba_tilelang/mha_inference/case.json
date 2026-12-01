@@ -1,0 +1,54 @@
+{
+  "id": "example_mha_inference",
+  "source_category": "alibaba_official_ci",
+  "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+  "status": "部分完成",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 208.92875502007973,
+  "simulated_us": null,
+  "note": "combine 被未初始化读取阻断：官方源代码对 lse_max_local 执行 reduce_max(clear=False)，没有先初始化该累加器。只展示已完成主核；不与实测两核总时间计算误差。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+  "kernels": [
+    {
+      "name": "mha_inference_main",
+      "status": "passed",
+      "report": "results/mha_inference_main/report.json",
+      "kernel": "flashattn_mha_inference_kernel",
+      "tir": "ir/mha_inference_main.json.gz",
+      "simulated_us": 179.11,
+      "diagnostic": null,
+      "grid": [
+        1,
+        32,
+        4
+      ],
+      "profile_root": "configs/mha_inference_main",
+      "inputs_file": "inputs/mha_inference_main.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/mha_inference_main/timeline.tsv.gz"
+      }
+    },
+    {
+      "name": "mha_inference_combine",
+      "status": "failed",
+      "report": "results/mha_inference_combine/report.json",
+      "kernel": "flashattn_mha_inference_kernel_1",
+      "tir": "ir/mha_inference_combine.json.gz",
+      "simulated_us": null,
+      "diagnostic": "uninitialized local operand in ('local', 3799) [0,4)",
+      "grid": [
+        1,
+        32,
+        1
+      ],
+      "inputs_file": "inputs/mha_inference_combine.json",
+      "artifacts": {}
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/example_mha_inference.py"
+  ]
+}

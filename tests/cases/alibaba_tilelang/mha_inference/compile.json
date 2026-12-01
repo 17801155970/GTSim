@@ -1,0 +1,39 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "mha_inference_main",
+      "source": "source/example_mha_inference.py",
+      "function": "flashattn",
+      "kwargs": {
+        "batch": 1,
+        "heads": 32,
+        "seqlen_q": 128,
+        "seqlen_kv": 2048,
+        "dim": 128,
+        "is_causal": false,
+        "block_M": 128,
+        "block_N": 64
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    },
+    {
+      "kernel": "mha_inference_combine",
+      "source": "source/example_mha_inference.py",
+      "function": "flashattn",
+      "kwargs": {
+        "batch": 1,
+        "heads": 32,
+        "seqlen_q": 128,
+        "seqlen_kv": 2048,
+        "dim": 128,
+        "is_causal": false,
+        "block_M": 128,
+        "block_N": 64
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    }
+  ]
+}

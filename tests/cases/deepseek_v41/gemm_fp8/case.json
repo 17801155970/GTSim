@@ -1,0 +1,30 @@
+{
+  "id": "gemm_fp8",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "(M,N,K) = (32,128,128)",
+  "measured_us": null,
+  "simulated_us": 11.707692307692307,
+  "note": "DeepSeek 官方 kernel 的历史测试 shape；没有配对实卡时间。source/kernel.py 是固定版本上游实现；归档 TIR 是本次复跑入口。历史导出脚本保留原路径，仅用于来源核查。",
+  "kernels": [
+    {
+      "name": "gemm_fp8",
+      "kernel": "fp8_gemm_kernel__kernel",
+      "status": "passed",
+      "tir": "ir/gemm_fp8.json.gz",
+      "report": "results/gemm_fp8/report.json",
+      "profile_root": "configs/gemm_fp8",
+      "inputs_file": "inputs/gemm_fp8.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/gemm_fp8/timeline.tsv.gz",
+        "residency.tsv.gz": "results/gemm_fp8/residency.tsv.gz",
+        "run.log.gz": "results/gemm_fp8/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/kernel.py"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "example_mhc_pre",
+  "source_category": "alibaba_official_ci",
+  "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
+  "status": "完整仿真",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/deepseek_mhc/regression_example_mhc.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 518.538955128204,
+  "simulated_us": 541.7284615384615,
+  "note": "完整 grid 参与仿真；多 kernel 按执行顺序累加，每个 kernel 冷启动。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+  "kernels": [
+    {
+      "name": "mhc_pre_gemm",
+      "status": "passed",
+      "report": "results/mhc_pre_gemm/report.json",
+      "kernel": "mhc_pre_gemm_sqrsum_tilelang_kernel",
+      "tir": "ir/mhc_pre_gemm.json.gz",
+      "simulated_us": 393.1469230769231,
+      "diagnostic": null,
+      "grid": [
+        64,
+        1,
+        1
+      ],
+      "profile_root": "configs/mhc_pre_gemm",
+      "inputs_file": "inputs/mhc_pre_gemm.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/mhc_pre_gemm/timeline.tsv.gz",
+        "run.log.gz": "results/mhc_pre_gemm/run.log.gz"
+      }
+    },
+    {
+      "name": "mhc_pre_fuse",
+      "status": "passed",
+      "report": "results/mhc_pre_fuse/report.json",
+      "kernel": "mhc_pre_big_fuse_tilelang_kernel",
+      "tir": "ir/mhc_pre_fuse.json.gz",
+      "simulated_us": 148.58153846153846,
+      "diagnostic": null,
+      "grid": [
+        2048,
+        1,
+        1
+      ],
+      "profile_root": "configs/mhc_pre_fuse",
+      "inputs_file": "inputs/mhc_pre_fuse.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/mhc_pre_fuse/timeline.tsv.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/example_mhc_pre.py"
+  ]
+}

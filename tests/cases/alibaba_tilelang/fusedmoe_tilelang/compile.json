@@ -1,0 +1,45 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "moe_part0",
+      "source": "source/example_fusedmoe_tilelang.py",
+      "function": "moe_forward_tilelang_routed",
+      "kwargs": {
+        "dhidden": 1024,
+        "dexpert": 256,
+        "n_routed_experts": 8,
+        "dtype": "float16",
+        "group_sum": 4096,
+        "group_count": 8,
+        "block_token": 128,
+        "block_dhidden": 128,
+        "block_dexpert": 128,
+        "threads": 256,
+        "num_stages": 1
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    },
+    {
+      "kernel": "moe_part1",
+      "source": "source/example_fusedmoe_tilelang.py",
+      "function": "moe_forward_tilelang_routed",
+      "kwargs": {
+        "dhidden": 1024,
+        "dexpert": 256,
+        "n_routed_experts": 8,
+        "dtype": "float16",
+        "group_sum": 4096,
+        "group_count": 8,
+        "block_token": 128,
+        "block_dhidden": 128,
+        "block_dexpert": 128,
+        "threads": 256,
+        "num_stages": 1
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    }
+  ]
+}

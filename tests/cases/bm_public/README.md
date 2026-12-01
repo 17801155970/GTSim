@@ -1,5 +1,6 @@
-# bm_public
+# BM 公开资料与仿真探针
 
-reference_snapshot 是上游参考快照，不代表全部执行过。simulation_probes 是我们基于 BM 数据建立的仿真探针，不能默认实现与 BM 完全相同。
+- [BM 资料快照](../_archive/bm_public/reference_snapshot/README.md)
+- [仿真探针及结果](../_archive/bm_public/simulation_probes/)
 
-具体文件来源和哈希见根目录 files.json；用例状态见 index.json。
+这些历史探针不是自动经过实现对齐的 paired 硬件对照。各 DAG 的证据位置见根目录 index.json。

@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "returncode": 1,
+  "jobs": 1,
+  "adaptor_sha256": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+  "adaptor_modules": {
+    "gtsim_tilelang.py": "0fe8f194c95676916ebac05cfc9d9b8e46c3f407b15473a08019ff167f78c845",
+    "gtsim_ranges.py": "f2dec730d856ef21cca4fd50059e1271bcc296b3ad0b2f020dfc5018d8d80e02",
+    "gtsim_scalar.py": "d26277f11bbd61408324345e5aaad4aa0bf076a321ffb25c56bdb150dc5f1c5f",
+    "gtsim_cache.py": "954b8b816eb72eb84ae3b4bf8823ca52b6a724320ecba835a6cc3d196a9b11bf",
+    "gtsim_perf.py": "6335a7675e3b9622c17d1d2ada5f76776896664a8f271cf11f9f13d7f1f18f2b"
+  },
+  "wall_seconds": {
+    "ir_and_inputs_read": 0.014004809956531972,
+    "ir_prepare": 0.0016483290237374604,
+    "cache_lookup_validate": 3.399909473955631e-07,
+    "total_before_report_write": 0.07440064399270341
+  },
+  "kernel": "flashattn_mha_inference_kernel_1",
+  "target": "ppu_15",
+  "grid": [
+    1,
+    32,
+    1
+  ],
+  "threads_per_block": 128,
+  "tir_path": "/home/wch/work/ppu/public-perf-review-20261130/tir/mha_inference_ppu.json.gz",
+  "tir_sha256": "6e407244cf970ef986dbad2fa2b860b436df949d78a6a042c0bc36f3661a7dc5",
+  "inputs": {},
+  "inputs_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+  "resources": {
+    "register_bytes": null,
+    "source": "unknown",
+    "granularity": 0,
+    "spill_state": "unknown"
+  },
+  "backend_report": null,
+  "register_policy": "auto",
+  "integer_tensor_summary": {},
+  "compile_metadata": null,
+  "dag_cache": {
+    "key": "bfa60e7120c89a40c775acb68a6e90ff0ce7e285a63ca7f4956745b261179c0e",
+    "hit": false,
+    "enabled": false
+  },
+  "diagnostic": "uninitialized local operand in ('local', 3799) [0,4)",
+  "rechecked_for": "LLC-1000000 refresh; archived official TIR and inputs, e2b6a3a adaptor"
+}

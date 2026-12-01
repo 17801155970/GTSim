@@ -1,0 +1,16 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "mhc_post",
+      "source": "source/example_mhc_post.py",
+      "function": "mhc_post_tilelang",
+      "kwargs": {
+        "hc": 4,
+        "hidden": 2560
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    }
+  ]
+}

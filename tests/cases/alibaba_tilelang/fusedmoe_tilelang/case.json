@@ -1,0 +1,60 @@
+{
+  "id": "example_fusedmoe_tilelang",
+  "source_category": "alibaba_official_ci",
+  "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+  "status": "缺少完整结果",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/fusedmoe/regression_example_fusedmoe.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 175.63316285311902,
+  "simulated_us": null,
+  "note": "缺少实测路由数组 group_sizes、group_offset、group_padded_offsets、group_idx_for_bx，无法复现相同访存和任务划分。未用人工路由替代。",
+  "kernels": [
+    {
+      "name": "moe_part0",
+      "status": "failed",
+      "report": "results/moe_part0/report.json",
+      "kernel": "moe_forward_tilelang_routed_kernel",
+      "tir": "ir/moe_part0.json.gz",
+      "simulated_us": null,
+      "diagnostic": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "grid": [
+        40,
+        2,
+        1
+      ],
+      "inputs_file": "inputs/moe_part0.json",
+      "artifacts": {}
+    },
+    {
+      "name": "moe_part1",
+      "status": "failed",
+      "report": "results/moe_part1/report.json",
+      "kernel": "moe_forward_tilelang_routed_kernel_1",
+      "tir": "ir/moe_part1.json.gz",
+      "simulated_us": null,
+      "diagnostic": "cannot resolve conditional memory access: missing integer tensor data for group_idx_for_bx; pass --inputs",
+      "grid": [
+        40,
+        8,
+        1
+      ],
+      "inputs_file": "inputs/moe_part1.json",
+      "artifacts": {}
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/example_fusedmoe_tilelang.py",
+    "source/example_fusedmoe_torch.py"
+  ],
+  "supplemental_sources": [
+    {
+      "path": "source/example_fusedmoe_torch.py",
+      "url": "https://raw.githubusercontent.com/t-head/tilelang-for-sail/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/fusedmoe/example_fusedmoe_torch.py",
+      "sha256": "d645dae73ef36408f57b56444ee35e14f39435805214a6950b92e99486aeb229",
+      "purpose": "Same-revision local import dependency; added during case organization, not a new simulation result."
+    }
+  ]
+}

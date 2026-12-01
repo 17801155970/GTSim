@@ -1,0 +1,169 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def mhc_pre_big_fuse_tilelang_kernel(comb_mix: T.handle("float32", "global"), gemm_out_mul: T.handle("float32", "global"), gemm_out_sqrsum: T.handle("float32", "global"), hc_base: T.handle("float32", "global"), hc_scale: T.handle("float32", "global"), layer_input: T.handle("bfloat16", "global"), post_mix: T.handle("float32", "global"), residual: T.handle("bfloat16", "global"), num_tokens: T.int32):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 16496, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": num_tokens, "threadIdx.x": 96, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [1, 2, 3, 4, 7]})
+        T.attr(T.bool(True), "tl.assume", "Buffer shape should be greater than or equal to 0: shape `num_tokens` from buffer `gemm_out_mul`, `gemm_out_sqrsum`, `residual`, `post_mix`, `comb_mix`, `layer_input`")
+        layer_input_1 = T.decl_buffer((num_tokens * 4096,), "bfloat16", data=layer_input)
+        residual_1 = T.decl_buffer((num_tokens * 16384,), "bfloat16", data=residual)
+        comb_mix_1 = T.decl_buffer((num_tokens * 16,), data=comb_mix)
+        hc_base_1 = T.decl_buffer((24,), data=hc_base)
+        hc_scale_1 = T.decl_buffer((3,), data=hc_scale)
+        post_mix_1 = T.decl_buffer((num_tokens * 4,), data=post_mix)
+        gemm_out_mul_1 = T.decl_buffer((num_tokens * 24,), data=gemm_out_mul)
+        gemm_out_sqrsum_1 = T.decl_buffer((num_tokens,), data=gemm_out_sqrsum)
+        bx = T.launch_thread("blockIdx.x", num_tokens)
+        buf_dyn_shmem = T.alloc_buffer((16496,), "uint8", scope="shared.dyn")
+        mixes_shared: T.handle("float32", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        xs: T.handle("float32", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 96)
+        pre_mix_shared: T.handle("float32", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 16480)
+        mixes = T.alloc_buffer((1,), scope="local")
+        rms = T.alloc_buffer((1,), scope="local")
+        cm = T.alloc_buffer((1,), scope="local")
+        row_max = T.alloc_buffer((1,), scope="local")
+        row_sum = T.alloc_buffer((1,), scope="local")
+        col_sum = T.alloc_buffer((1,), scope="local")
+        xl = T.alloc_buffer((32,), scope="local")
+        ol = T.alloc_buffer((8,), scope="local")
+        tx = T.launch_thread("threadIdx.x", 96)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        mixes_shared_1 = T.decl_buffer((24,), data=mixes_shared, scope="shared.dyn")
+        pre_mix_shared_1 = T.decl_buffer((4,), data=pre_mix_shared, scope="shared.dyn")
+        xs_1 = T.decl_buffer((4096,), data=xs, scope="shared.dyn")
+        ol_1 = T.decl_buffer((8,), data=ol.data, scope="local")
+        mixes_1 = T.decl_buffer((1,), data=mixes.data, scope="local")
+        rms_1 = T.decl_buffer((1,), data=rms.data, scope="local")
+        cm_1 = T.decl_buffer((1,), data=cm.data, scope="local")
+        row_max_1 = T.decl_buffer((1,), data=row_max.data, scope="local")
+        row_sum_1 = T.decl_buffer((1,), data=row_sum.data, scope="local")
+        col_sum_1 = T.decl_buffer((1,), data=col_sum.data, scope="local")
+        xl_1 = T.decl_buffer((32,), data=xl.data, scope="local")
+        ol_2 = T.decl_buffer((8,), data=ol.data, scope="local")
+        ol_3 = T.decl_buffer((8,), data=ol.data, scope="local")
+        xl_2 = T.decl_buffer((32,), data=xl.data, scope="local")
+        ol_4 = T.decl_buffer((8,), data=ol.data, scope="local")
+        xl_3 = T.decl_buffer((32,), data=xl.data, scope="local")
+        ol_5 = T.decl_buffer((8,), data=ol.data, scope="local")
+        ol_6 = T.decl_buffer((8,), data=ol.data, scope="local")
+        xl_4 = T.decl_buffer((32,), data=xl.data, scope="local")
+        ol_7 = T.decl_buffer((8,), data=ol.data, scope="local")
+        xl_5 = T.decl_buffer((32,), data=xl.data, scope="local")
+        ol_8 = T.decl_buffer((8,), data=ol.data, scope="local")
+        ol_9 = T.decl_buffer((8,), data=ol.data, scope="local")
+        xl_6 = T.decl_buffer((32,), data=xl.data, scope="local")
+        mixes_1[0] = T.float32(0.0)
+        rms_1[0] = T.float32(0.0)
+        rms_1[0] = rms_1[0] + gemm_out_sqrsum_1[T.Cast("int64", bx)]
+        rms_1[0] = T.rsqrt(rms_1[0] / T.float32(16384.0) + T.float32(9.9999999999999995e-07))
+        mixes_1[0] = T.float32(0.0)
+        gemm_out_mul_2 = T.Buffer((num_tokens * 24,), data=gemm_out_mul)
+        mixes_1[0] = mixes_1[0] + gemm_out_mul_2[T.Cast("int64", bx) * T.int64(24) + T.Cast("int64", tx) % T.int64(24)]
+        mixes_1[0] = mixes_1[0] * rms_1[0]
+        if tx // 24 == 0:
+            mixes_shared_1[tx % 24] = mixes_1[0]
+        T.tvm_storage_sync("shared.dyn")
+        if T.ppu_to_uniform_b32(tx // 32) < 1:
+            if tx < 4:
+                post_mix_1[T.Cast("int64", bx) * T.int64(4) + T.Cast("int64", tx)] = T.sigmoid(mixes_shared_1[tx + 4] * hc_scale_1[1] + hc_base_1[tx + 4])
+            cm_1[0] = mixes_shared_1[tx % 16 + 8] * hc_scale_1[2] + hc_base_1[tx % 16 + 8]
+            row_max_1[0] = T.float32("-inf")
+            row_max_1[0] = T.max(row_max_1[0], cm_1[0])
+            row_max_1[0] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", row_max_1[0])
+            cm_1[0] = T.exp(cm_1[0] - row_max_1[0])
+            row_sum_1[0] = T.float32(0.0)
+            row_sum_1[0] = row_sum_1[0] + cm_1[0]
+            row_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", row_sum_1[0])
+            cm_1[0] = cm_1[0] / row_sum_1[0] + T.float32(9.9999999999999995e-07)
+            col_sum_1[0] = T.float32(0.0)
+            col_sum_1[0] = col_sum_1[0] + cm_1[0]
+            col_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 16, 4, 0>::run", col_sum_1[0])
+            cm_1[0] = cm_1[0] / (col_sum_1[0] + T.float32(9.9999999999999995e-07))
+            for _ in range(9):
+                row_sum_1[0] = T.float32(0.0)
+                row_sum_1[0] = row_sum_1[0] + cm_1[0]
+                row_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", row_sum_1[0])
+                cm_1[0] = cm_1[0] / (row_sum_1[0] + T.float32(9.9999999999999995e-07))
+                col_sum_1[0] = T.float32(0.0)
+                col_sum_1[0] = col_sum_1[0] + cm_1[0]
+                col_sum_1[0] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 16, 4, 0>::run", col_sum_1[0])
+                cm_1[0] = cm_1[0] / (col_sum_1[0] + T.float32(9.9999999999999995e-07))
+            if tx // 16 == 0:
+                comb_mix_1[T.Cast("int64", bx) * T.int64(16) + T.Cast("int64", tx) % T.int64(16)] = cm_1[0]
+        else:
+            if tx < 36:
+                pre_mix_shared_1[tx - 32] = T.sigmoid(mixes_shared_1[tx - 32] * hc_scale_1[0] + hc_base_1[tx - 32]) + T.float32(9.9999999999999995e-07)
+            residual_2 = T.Buffer((num_tokens * 16384,), "bfloat16", data=residual)
+            for i in T.unroll(8):
+                T.attr(0, "lexical_alloc_scope", 1)
+                residual_local_cast_1 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                xs_local_cast = T.alloc_buffer((4,), scope="local")
+                residual_local_cast_1[0:4] = residual_2[T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512):T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512) + T.int64(4)]
+                xs_local_cast[0:4] = T.Cast("float32x4", residual_local_cast_1[0:4])
+                xs_1[i * 256 + tx * 4 - 128:i * 256 + tx * 4 - 128 + 4] = xs_local_cast[0:4]
+            T.ptx_commit_group()
+            for i in T.unroll(8):
+                T.attr(0, "lexical_alloc_scope", 1)
+                residual_local_cast_3 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                xs_local_cast_2 = T.alloc_buffer((4,), scope="local")
+                residual_local_cast_3[0:4] = residual_2[T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512) + T.int64(512):T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512) + T.int64(512) + T.int64(4)]
+                xs_local_cast_2[0:4] = T.Cast("float32x4", residual_local_cast_3[0:4])
+                xs_1[i * 256 + tx * 4 + 1920:i * 256 + tx * 4 + 1920 + 4] = xs_local_cast_2[0:4]
+            T.ptx_commit_group()
+            for i0_h in T.serial(6, annotations={"tl_pipelined_num_stages": 2}):
+                T.ptx_wait_group(1)
+                T.tvm_storage_sync("shared", 3, 64)
+                for i in T.unroll(8):
+                    xl_1[i * 4:i * 4 + 4] = xs_1[i0_h % 2 * 2048 + i * 256 + tx * 4 - 128:i0_h % 2 * 2048 + i * 256 + tx * 4 - 128 + 4]
+                for i in T.unroll(8):
+                    T.attr(0, "lexical_alloc_scope", 1)
+                    residual_local_cast_5 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                    xs_local_cast_4 = T.alloc_buffer((4,), scope="local")
+                    residual_local_cast_5[0:4] = residual_2[T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + T.Cast("int64", i0_h) * T.int64(512) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512) + T.int64(1024):T.Cast("int64", bx) * T.int64(16384) + T.Cast("int64", i) // T.int64(2) * T.int64(4096) + T.Cast("int64", i0_h) * T.int64(512) + (T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(384)) % T.int64(512) + T.int64(1024) + T.int64(4)]
+                    xs_local_cast_4[0:4] = T.Cast("float32x4", residual_local_cast_5[0:4])
+                    xs_1[i0_h % 2 * 2048 + i * 256 + tx * 4 - 128:i0_h % 2 * 2048 + i * 256 + tx * 4 - 128 + 4] = xs_local_cast_4[0:4]
+                T.ptx_commit_group()
+                for i in T.unroll(2):
+                    ol_2[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+                for i_hc in range(4):
+                    pre: T.float32 = pre_mix_shared_1[i_hc]
+                    for i in T.unroll(2):
+                        ol_3[i * 4:i * 4 + 4] = ol_3[i * 4:i * 4 + 4] + T.Broadcast(pre, 4) * xl_2[i_hc * 8 + i * 4:i_hc * 8 + i * 4 + 4]
+                for i in T.unroll(2):
+                    T.attr(0, "lexical_alloc_scope", 1)
+                    layer_input_local_cast_6 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                    layer_input_local_cast_6[0:4] = T.Cast("bfloat16x4", ol_4[i * 4:i * 4 + 4])
+                    layer_input_1[T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i0_h) * T.int64(512) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) - T.int64(128):T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i0_h) * T.int64(512) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) - T.int64(128) + T.int64(4)] = layer_input_local_cast_6[0:4]
+            T.ptx_wait_group(1)
+            T.tvm_storage_sync("shared", 3, 64)
+            for i in T.unroll(8):
+                xl_3[i * 4:i * 4 + 4] = xs_1[i * 256 + tx * 4 - 128:i * 256 + tx * 4 - 128 + 4]
+            for i in T.unroll(2):
+                ol_5[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+            for i_hc in range(4):
+                pre: T.float32 = pre_mix_shared_1[i_hc]
+                for i in T.unroll(2):
+                    ol_6[i * 4:i * 4 + 4] = ol_6[i * 4:i * 4 + 4] + T.Broadcast(pre, 4) * xl_4[i_hc * 8 + i * 4:i_hc * 8 + i * 4 + 4]
+            for i in T.unroll(2):
+                T.attr(0, "lexical_alloc_scope", 1)
+                layer_input_local_cast_7 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                layer_input_local_cast_7[0:4] = T.Cast("bfloat16x4", ol_7[i * 4:i * 4 + 4])
+                layer_input_1[T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(2944):T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(2944) + T.int64(4)] = layer_input_local_cast_7[0:4]
+            T.ptx_wait_group(0)
+            T.tvm_storage_sync("shared", 3, 64)
+            for i in T.unroll(8):
+                xl_5[i * 4:i * 4 + 4] = xs_1[i * 256 + tx * 4 + 1920:i * 256 + tx * 4 + 1920 + 4]
+            for i in T.unroll(2):
+                ol_8[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+            for i_hc in range(4):
+                pre: T.float32 = pre_mix_shared_1[i_hc]
+                for i in T.unroll(2):
+                    ol_9[i * 4:i * 4 + 4] = ol_9[i * 4:i * 4 + 4] + T.Broadcast(pre, 4) * xl_6[i_hc * 8 + i * 4:i_hc * 8 + i * 4 + 4]
+            for i in T.unroll(2):
+                T.attr(0, "lexical_alloc_scope", 1)
+                layer_input_local_cast_8 = T.alloc_buffer((4,), "bfloat16", scope="local")
+                layer_input_local_cast_8[0:4] = T.Cast("bfloat16x4", ol_1[i * 4:i * 4 + 4])
+                layer_input_1[T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(3456):T.Cast("int64", bx) * T.int64(4096) + T.Cast("int64", i) * T.int64(256) + T.Cast("int64", tx) * T.int64(4) + T.int64(3456) + T.int64(4)] = layer_input_local_cast_8[0:4]

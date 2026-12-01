@@ -1,0 +1,135 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def mhc_pre_gemm_sqrsum_tilelang_kernel(fn: T.handle("custom[tfloat32]", "global"), out: T.handle("float32", "global"), sqrsum: T.handle("float32", "global"), x: T.handle("bfloat16", "global"), num_tokens: T.int32):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 98304, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": (num_tokens + 31) // 32, "threadIdx.x": 128, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [0, 3]})
+        T.attr(T.bool(True), "tl.assume", "Buffer shape should be greater than or equal to 0: shape `num_tokens` from buffer `x`, `out`, `sqrsum`")
+        out_1 = T.decl_buffer((num_tokens * 24,), data=out)
+        sqrsum_1 = T.decl_buffer((num_tokens,), data=sqrsum)
+        x_1 = T.decl_buffer((num_tokens * 16384,), "bfloat16", data=x)
+        bx = T.launch_thread("blockIdx.x", (num_tokens + 31) // 32)
+        buf_dyn_shmem = T.alloc_buffer((98304,), "uint8", scope="shared.dyn")
+        x_smem_16: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        fn_smem: T.handle("custom[tfloat32]", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 32768)
+        out_frag = T.alloc_buffer((8,), scope="local")
+        sqrsum_part = T.alloc_buffer((2,), scope="local")
+        x_frag_16 = T.alloc_buffer((128,), "bfloat16", scope="local")
+        x_frag = T.alloc_buffer((128,), "custom[tfloat32]", scope="local")
+        sqrsum_l = T.alloc_buffer((2,), scope="local")
+        thread_binding = T.launch_thread("threadIdx.x", 128)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        out_frag_1 = T.decl_buffer((8,), data=out_frag.data, scope="local")
+        sqrsum_part_1 = T.decl_buffer((2,), data=sqrsum_part.data, scope="local")
+        sqrsum_l_1 = T.decl_buffer((2,), data=sqrsum_l.data, scope="local")
+        out_frag_2 = T.decl_buffer((8,), data=out_frag.data, scope="local")
+        sqrsum_part_2 = T.decl_buffer((2,), data=sqrsum_part.data, scope="local")
+        x_smem_16_1 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_smem_16_2 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_frag_16_1 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        x_smem_16_3 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_smem_16_4 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_frag_1 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        x_frag_16_2 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        sqrsum_part_3 = T.decl_buffer((2,), data=sqrsum_part.data, scope="local")
+        x_frag_2 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        x_frag_16_3 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        x_smem_16_5 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_frag_3 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        x_frag_16_4 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        sqrsum_part_4 = T.decl_buffer((2,), data=sqrsum_part.data, scope="local")
+        x_frag_4 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        x_frag_16_5 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        x_smem_16_6 = T.decl_buffer((16384,), "bfloat16", data=x_smem_16, scope="shared.dyn")
+        x_frag_5 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        x_frag_16_6 = T.decl_buffer((128,), "bfloat16", data=x_frag_16.data, scope="local")
+        sqrsum_part_5 = T.decl_buffer((2,), data=sqrsum_part.data, scope="local")
+        x_frag_6 = T.decl_buffer((128,), "custom[tfloat32]", data=x_frag.data, scope="local")
+        for i in T.unroll(2):
+            out_frag_2[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        sqrsum_part_2[0:2] = T.Broadcast(T.float32(0.0), 2)
+        x_2 = T.Buffer((num_tokens * 16384,), "bfloat16", data=x)
+        for i in T.unroll(8):
+            x_smem_16_1[thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8:thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(bx * 32 + i * 4 + thread_binding // 32 < num_tokens, x_2[T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8):T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8) + T.int64(8)], T.Broadcast(T.bfloat16(0.0), 8))
+        T.ptx_commit_group()
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            T.ptx_cp_async(T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, thread_binding % 64 // 8 * 1024 + i * 64 + thread_binding // 64 * 32 + (thread_binding % 8 // 4 + i % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + i % 2) % 2 * 8 + (thread_binding // 64 + thread_binding % 2) % 2 * 4, 1, 2), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn, i * 32768 + thread_binding // 64 * 16384 + thread_binding % 64 * 4, 1, 1), 4, i < 12 and i < 12)
+        T.ptx_commit_group()
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(8):
+            x_smem_16_2[thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8 + 8192:thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8 + 8192 + 8] = T.if_then_else(bx * 32 + i * 4 + thread_binding // 32 < num_tokens, x_2[T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8) + T.int64(256):T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8) + T.int64(256) + T.int64(8)], T.Broadcast(T.bfloat16(0.0), 8))
+        T.ptx_commit_group()
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            T.ptx_cp_async(T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, thread_binding % 64 // 8 * 1024 + i * 64 + thread_binding // 64 * 32 + (thread_binding % 8 // 4 + i % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + i % 2) % 2 * 8 + (thread_binding // 64 + thread_binding % 2) % 2 * 4 + 8192, 1, 2), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn, i * 32768 + thread_binding // 64 * 16384 + thread_binding % 64 * 4 + 256, 1, 1), 4, i < 12 and i < 12)
+        T.ptx_commit_group()
+        for pz in T.serial(62, annotations={"tl_pipelined_num_stages": 2}):
+            T.ptx_wait_group(3)
+            T.tvm_storage_sync("shared")
+            for i in T.unroll(128):
+                x_frag_16_1[i] = x_smem_16_3[pz % 2 * 8192 + i // 32 * 2048 + thread_binding % 64 // 32 * 1024 + i % 2 * 512 + thread_binding % 32 // 4 * 64 + (i % 32 // 16 + thread_binding % 32 // 16) % 2 * 32 + (i % 16 // 8 + thread_binding % 16 // 8) % 2 * 16 + (i % 8 // 4 + thread_binding % 8 // 4) % 2 * 8 + i % 4 // 2 * 4 + thread_binding % 4]
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(8):
+                x_smem_16_4[pz % 2 * 8192 + thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8:pz % 2 * 8192 + thread_binding % 32 // 8 * 2048 + i * 256 + thread_binding // 32 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 64 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 64 // 32 + thread_binding % 2) % 2 * 8 + 8] = T.if_then_else(bx * 32 + i * 4 + thread_binding // 32 < num_tokens, x_2[T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", pz) * T.int64(256) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8) + T.int64(512):T.Cast("int64", bx) * T.int64(524288) + T.Cast("int64", i) * T.int64(65536) + T.Cast("int64", thread_binding) // T.int64(32) * T.int64(16384) + T.Cast("int64", pz) * T.int64(256) + T.Cast("int64", thread_binding) % T.int64(32) * T.int64(8) + T.int64(512) + T.int64(8)], T.Broadcast(T.bfloat16(0.0), 8))
+            T.ptx_commit_group()
+            for i in T.unroll(32):
+                x_frag_1[i * 4:i * 4 + 4] = T.Cast("custom[tfloat32]x4", x_frag_16_2[i * 4:i * 4 + 4])
+            for jj in range(64):
+                sqrsum_part_3[0:2] = sqrsum_part_3[0:2] + T.Cast("float32x2", x_frag_2[jj * 2:jj * 2 + 2] * x_frag_2[jj * 2:jj * 2 + 2])
+            T.ptx_wait_group(3)
+            T.tvm_storage_sync("shared")
+            with T.attr(0, "lexical_alloc_scope", 1):
+                B_local = T.alloc_buffer((4,), "custom[tfloat32]", scope="local")
+                for ki in range(32):
+                    T.ptx_ldmatrix(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, pz % 2 * 8192 + ki // 4 * 1024 + thread_binding // 64 * 512 + thread_binding % 32 // 16 * 256 + thread_binding % 8 * 32 + (thread_binding % 8 // 4 + ki % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + ki % 2) % 2 * 8 + (thread_binding % 16 // 8 + thread_binding % 2) % 2 * 4, 8, 1), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), B_local.data, 0, 8, 2))
+                    T.ptx_mma("float32", "m16n16k8", "row", "col", "tf32", "tf32", "fp32", x_frag.data, ki * 4, B_local.data, 0, out_frag.data, 0, T.bool(False))
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(16):
+                T.ptx_cp_async(T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, pz % 2 * 8192 + thread_binding % 64 // 8 * 1024 + i * 64 + thread_binding // 64 * 32 + (thread_binding % 8 // 4 + i % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + i % 2) % 2 * 8 + (thread_binding // 64 + thread_binding % 2) % 2 * 4, 1, 2), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn, i * 32768 + thread_binding // 64 * 16384 + pz * 256 + thread_binding % 64 * 4 + 512, 1, 1), 4, i < 12 and i < 12)
+            T.ptx_commit_group()
+        T.ptx_wait_group(3)
+        T.tvm_storage_sync("shared")
+        for i in T.unroll(128):
+            x_frag_16_3[i] = x_smem_16_5[i // 32 * 2048 + thread_binding % 64 // 32 * 1024 + i % 2 * 512 + thread_binding % 32 // 4 * 64 + (i % 32 // 16 + thread_binding % 32 // 16) % 2 * 32 + (i % 16 // 8 + thread_binding % 16 // 8) % 2 * 16 + (i % 8 // 4 + thread_binding % 8 // 4) % 2 * 8 + i % 4 // 2 * 4 + thread_binding % 4]
+        for i in T.unroll(32):
+            x_frag_3[i * 4:i * 4 + 4] = T.Cast("custom[tfloat32]x4", x_frag_16_4[i * 4:i * 4 + 4])
+        for jj in range(64):
+            sqrsum_part_4[0:2] = sqrsum_part_4[0:2] + T.Cast("float32x2", x_frag_4[jj * 2:jj * 2 + 2] * x_frag_4[jj * 2:jj * 2 + 2])
+        T.ptx_wait_group(2)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((4,), "custom[tfloat32]", scope="local")
+            for ki in range(32):
+                T.ptx_ldmatrix(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, ki // 4 * 1024 + thread_binding // 64 * 512 + thread_binding % 32 // 16 * 256 + thread_binding % 8 * 32 + (thread_binding % 8 // 4 + ki % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + ki % 2) % 2 * 8 + (thread_binding % 16 // 8 + thread_binding % 2) % 2 * 4, 8, 1), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), B_local.data, 0, 8, 2))
+                T.ptx_mma("float32", "m16n16k8", "row", "col", "tf32", "tf32", "fp32", x_frag.data, ki * 4, B_local.data, 0, out_frag.data, 0, T.bool(False))
+        T.ptx_wait_group(1)
+        T.tvm_storage_sync("shared")
+        for i in T.unroll(128):
+            x_frag_16_5[i] = x_smem_16_6[i // 32 * 2048 + thread_binding % 64 // 32 * 1024 + i % 2 * 512 + thread_binding % 32 // 4 * 64 + (i % 32 // 16 + thread_binding % 32 // 16) % 2 * 32 + (i % 16 // 8 + thread_binding % 16 // 8) % 2 * 16 + (i % 8 // 4 + thread_binding % 8 // 4) % 2 * 8 + i % 4 // 2 * 4 + thread_binding % 4 + 8192]
+        for i in T.unroll(32):
+            x_frag_5[i * 4:i * 4 + 4] = T.Cast("custom[tfloat32]x4", x_frag_16_6[i * 4:i * 4 + 4])
+        for jj in range(64):
+            sqrsum_part_5[0:2] = sqrsum_part_5[0:2] + T.Cast("float32x2", x_frag_6[jj * 2:jj * 2 + 2] * x_frag_6[jj * 2:jj * 2 + 2])
+        T.ptx_wait_group(0)
+        T.tvm_storage_sync("shared")
+        with T.attr(0, "lexical_alloc_scope", 1):
+            B_local = T.alloc_buffer((4,), "custom[tfloat32]", scope="local")
+            for ki in range(32):
+                T.ptx_ldmatrix(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), fn_smem, ki // 4 * 1024 + thread_binding // 64 * 512 + thread_binding % 32 // 16 * 256 + thread_binding % 8 * 32 + (thread_binding % 8 // 4 + ki % 4 // 2) % 2 * 16 + (thread_binding % 4 // 2 + ki % 2) % 2 * 8 + (thread_binding % 16 // 8 + thread_binding % 2) % 2 * 4 + 8192, 8, 1), T.tvm_access_ptr(T.type_annotation("custom[tfloat32]"), B_local.data, 0, 8, 2))
+                T.ptx_mma("float32", "m16n16k8", "row", "col", "tf32", "tf32", "fp32", x_frag.data, ki * 4, B_local.data, 0, out_frag.data, 0, T.bool(False))
+        for i in T.unroll(2):
+            sqrsum_l_1[i] = T.float32(0.0)
+            sqrsum_l_1[i] = sqrsum_l_1[i] + sqrsum_part_1[i]
+            sqrsum_l_1[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", sqrsum_l_1[i])
+        if thread_binding % 4 * 2 + thread_binding // 64 == 0:
+            for i in T.unroll(2):
+                if bx * 32 + thread_binding % 64 // 32 * 16 + i * 8 + thread_binding % 32 // 4 < num_tokens:
+                    sqrsum_1[T.Cast("int64", bx) * T.int64(32) + T.Cast("int64", thread_binding) % T.int64(64) // T.int64(32) * T.int64(16) + T.Cast("int64", i) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4)] = sqrsum_l_1[i]
+        for i in T.unroll(4):
+            if thread_binding // 64 * 2 + i // 2 < 3:
+                if bx * 32 + thread_binding % 64 // 32 * 16 + i % 2 * 8 + thread_binding % 32 // 4 < num_tokens:
+                    out_1[T.Cast("int64", bx) * T.int64(768) + T.Cast("int64", thread_binding) % T.int64(64) // T.int64(32) * T.int64(384) + T.Cast("int64", i) % T.int64(2) * T.int64(192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(24) + T.Cast("int64", thread_binding) // T.int64(64) * T.int64(16) + T.Cast("int64", i) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2):T.Cast("int64", bx) * T.int64(768) + T.Cast("int64", thread_binding) % T.int64(64) // T.int64(32) * T.int64(384) + T.Cast("int64", i) % T.int64(2) * T.int64(192) + T.Cast("int64", thread_binding) % T.int64(32) // T.int64(4) * T.int64(24) + T.Cast("int64", thread_binding) // T.int64(64) * T.int64(16) + T.Cast("int64", i) // T.int64(2) * T.int64(8) + T.Cast("int64", thread_binding) % T.int64(4) * T.int64(2) + T.int64(2)] = out_frag_1[i * 2:i * 2 + 2]

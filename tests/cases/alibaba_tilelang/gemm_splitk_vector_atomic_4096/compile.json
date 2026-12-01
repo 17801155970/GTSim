@@ -1,0 +1,22 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "gemm_splitk_vec",
+      "source": "source/example_tilelang_gemm_splitk_vectorize_atomicadd.py",
+      "function": "matmul",
+      "kwargs": {
+        "block_M": 128,
+        "block_N": 128,
+        "block_K": 32,
+        "split_k": 4
+      },
+      "target": "ppu_15",
+      "const_shape_override": [
+        4096,
+        4096,
+        4096
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "act_fp8_hidden",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "X [32,5120]  /  group 32",
+  "measured_us": null,
+  "simulated_us": 3.2715384615384617,
+  "note": "DeepSeek 官方 kernel 的历史测试 shape；没有配对实卡时间。source/kernel.py 是固定版本上游实现；归档 TIR 是本次复跑入口。历史导出脚本保留原路径，仅用于来源核查。",
+  "kernels": [
+    {
+      "name": "act_fp8_hidden",
+      "kernel": "act_quant_kernel__kernel",
+      "status": "passed",
+      "tir": "ir/act_fp8_hidden.json.gz",
+      "report": "results/act_fp8_hidden/report.json",
+      "profile_root": "configs/act_fp8_hidden",
+      "inputs_file": "inputs/act_fp8_hidden.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/act_fp8_hidden/timeline.tsv.gz",
+        "residency.tsv.gz": "results/act_fp8_hidden/residency.tsv.gz",
+        "run.log.gz": "results/act_fp8_hidden/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/kernel.py"
+  ]
+}

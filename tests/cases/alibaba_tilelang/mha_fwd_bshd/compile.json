@@ -1,0 +1,23 @@
+{
+  "description": "历史 TIR 导出时使用的参数；不是运行结果。",
+  "exports": [
+    {
+      "kernel": "mha_bshd",
+      "source": "source/example_mha_fwd_bshd.py",
+      "function": "flashattn",
+      "kwargs": {
+        "batch": 1,
+        "heads": 32,
+        "seq_len": 256,
+        "dim": 128,
+        "is_causal": false,
+        "block_M": 128,
+        "block_N": 128,
+        "num_stages": 1,
+        "threads": 128
+      },
+      "target": "ppu_15",
+      "const_shape_override": null
+    }
+  ]
+}

@@ -1,29 +1,31 @@
-# 用例索引
+# 用例入口
 
-| 用例 | 来源 | 状态 | 清单 |
-|---|---|---|---|
-| example_mhc_post | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_mhc_post/case.json) |
-| example_mhc_pre | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_mhc_pre/case.json) |
-| example_mha_fwd_bhsd | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_mha_fwd_bhsd/case.json) |
-| example_mha_fwd_bshd | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_mha_fwd_bshd/case.json) |
-| example_mha_inference | alibaba_official_ci | 部分完成 | [case.json](alibaba_tilelang/public_ci/cases/example_mha_inference/case.json) |
-| example_fusedmoe_tilelang | alibaba_official_ci | 缺少完整结果 | [case.json](alibaba_tilelang/public_ci/cases/example_fusedmoe_tilelang/case.json) |
-| example_tilelang_gemm_splitk | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk/case.json) |
-| example_tilelang_gemm_splitk_vectorize_atomicadd | alibaba_official_ci | 完整仿真 | [case.json](alibaba_tilelang/public_ci/cases/example_tilelang_gemm_splitk_vectorize_atomicadd/case.json) |
-| act_fp8 | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/act_fp8/case.json) |
-| act_fp8_qdq | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/act_fp8_qdq/case.json) |
-| act_fp8_hidden | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/act_fp8_hidden/case.json) |
-| act_fp4_qdq | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/act_fp4_qdq/case.json) |
-| act_fp4_latent_qdq | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/act_fp4_latent_qdq/case.json) |
-| gemm_fp8 | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/gemm_fp8/case.json) |
-| gemm_fp4 | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/gemm_fp4/case.json) |
-| gemm_fp4_expert | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/gemm_fp4_expert/case.json) |
-| sparse_window | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/sparse_window/case.json) |
-| sparse_compressed | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/sparse_compressed/case.json) |
-| sparse_dynamic | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/sparse_dynamic/case.json) |
-| mhc_sinkhorn | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/mhc_sinkhorn/case.json) |
-| mhc_dynamic | official_kernel_custom_shape | passed | [case.json](alibaba_tilelang/deepseek_v41/cases/mhc_dynamic/case.json) |
-| aiu_on | generated_paired_tilelang | passed | [case.json](ppu_benchmark/paired/cases/aiu_on/case.json) |
-| aiu_off | generated_paired_tilelang | passed | [case.json](ppu_benchmark/paired/cases/aiu_off/case.json) |
+点击用例名进入完整目录说明；源码、输入、参数和结果在同一目录。
 
-其余 124 条历史 DAG/探针记录在 index.json，按 evidence 字段定位运行证据；不默认视为通过。
+| 用例 | Shape | 状态 |
+|---|---|---|
+| [example_mhc_post](alibaba_tilelang/mhc_post/README.md) | n=4096, h=2560, hc=4 | 完整仿真 |
+| [example_mhc_pre](alibaba_tilelang/mhc_pre/README.md) | n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1 | 完整仿真 |
+| [example_mha_fwd_bhsd](alibaba_tilelang/mha_fwd_bhsd/README.md) | B=1, H=32, Q=256, KV=256, D=64, causal=false | 完整仿真 |
+| [example_mha_fwd_bshd](alibaba_tilelang/mha_fwd_bshd/README.md) | B=1, H=32, S=256, D=128, causal=false | 完整仿真 |
+| [example_mha_inference](alibaba_tilelang/mha_inference/README.md) | B=1, H=32, Q=128, KV=2048, D=128, causal=false | 部分完成 |
+| [example_fusedmoe_tilelang](alibaba_tilelang/fusedmoe_tilelang/README.md) | tokens=1024, hidden=1024, expert=256, experts=8, topk=4 | 缺少完整结果 |
+| [example_tilelang_gemm_splitk](alibaba_tilelang/gemm_splitk_4096/README.md) | M=N=K=4096, split_k=4, block=128x128x32 | 完整仿真 |
+| [example_tilelang_gemm_splitk_vectorize_atomicadd](alibaba_tilelang/gemm_splitk_vector_atomic_4096/README.md) | M=N=K=4096, split_k=4, block=128x128x32 | 完整仿真 |
+| [act_fp8](deepseek_v41/act_fp8/README.md) | X [32,128]  /  group 32 | passed |
+| [act_fp8_qdq](deepseek_v41/act_fp8_qdq/README.md) | X [32,128]  /  group 32 | passed |
+| [act_fp8_hidden](deepseek_v41/act_fp8_hidden/README.md) | X [32,5120]  /  group 32 | passed |
+| [act_fp4_qdq](deepseek_v41/act_fp4_qdq/README.md) | X [32,128]  /  group 32 | passed |
+| [act_fp4_latent_qdq](deepseek_v41/act_fp4_latent_qdq/README.md) | X [32,128]  /  group 16 | passed |
+| [gemm_fp8](deepseek_v41/gemm_fp8/README.md) | (M,N,K) = (32,128,128) | passed |
+| [gemm_fp4](deepseek_v41/gemm_fp4/README.md) | (M,N,K) = (32,128,128) | passed |
+| [gemm_fp4_expert](deepseek_v41/gemm_fp4_expert/README.md) | (M,N,K) = (32,2304,5120) | passed |
+| [sparse_window](deepseek_v41/sparse_window/README.md) | Q [1,1,64,512]  /  KV [1,1024,512]  /  topk 128 | passed |
+| [sparse_compressed](deepseek_v41/sparse_compressed/README.md) | Q [1,1,64,512]  /  KV [1,1024,512]  /  topk 640 | passed |
+| [sparse_dynamic](deepseek_v41/sparse_dynamic/README.md) | Q [1,1,64,512]  /  KV [1,1024,512]  /  topk 70 | passed |
+| [mhc_sinkhorn](deepseek_v41/mhc_sinkhorn/README.md) | mixes [1,24]  /  hc 4  /  20 iterations | passed |
+| [mhc_dynamic](deepseek_v41/mhc_dynamic/README.md) | mixes [1,24]  /  hc 4  /  20 iterations | passed |
+| [aiu_on](ppu_benchmark/aiu_on/README.md) | (M,N,K) = (128,64,96) | passed |
+| [aiu_off](ppu_benchmark/aiu_off/README.md) | (M,N,K) = (128,64,96) | passed |
+
+其余 124 条历史探针的输入和证据见 index.json，文件位于 `_archive/`。

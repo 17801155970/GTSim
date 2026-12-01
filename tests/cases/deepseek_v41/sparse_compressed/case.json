@@ -1,0 +1,30 @@
+{
+  "id": "sparse_compressed",
+  "source_category": "official_kernel_custom_shape",
+  "status": "passed",
+  "shape": "Q [1,1,64,512]  /  KV [1,1024,512]  /  topk 640",
+  "measured_us": null,
+  "simulated_us": 515.7838461538462,
+  "note": "DeepSeek 官方 kernel 的历史测试 shape；没有配对实卡时间。source/kernel.py 是固定版本上游实现；归档 TIR 是本次复跑入口。历史导出脚本保留原路径，仅用于来源核查。",
+  "kernels": [
+    {
+      "name": "sparse_compressed",
+      "kernel": "sparse_attn_kernel__kernel",
+      "status": "passed",
+      "tir": "ir/sparse_compressed.json.gz",
+      "report": "results/sparse_compressed/report.json",
+      "profile_root": "configs/sparse_compressed",
+      "inputs_file": "inputs/sparse_compressed.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/sparse_compressed/timeline.tsv.gz",
+        "residency.tsv.gz": "results/sparse_compressed/residency.tsv.gz",
+        "run.log.gz": "results/sparse_compressed/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/kernel.py"
+  ]
+}

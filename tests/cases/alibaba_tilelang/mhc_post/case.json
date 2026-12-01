@@ -1,0 +1,39 @@
+{
+  "id": "example_mhc_post",
+  "source_category": "alibaba_official_ci",
+  "shape": "n=4096, h=2560, hc=4",
+  "status": "完整仿真",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/deepseek_mhc/regression_example_mhc.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 87.98673516949147,
+  "simulated_us": 124.03307692307692,
+  "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。",
+  "kernels": [
+    {
+      "name": "mhc_post",
+      "status": "passed",
+      "report": "results/mhc_post/report.json",
+      "kernel": "mhc_post_tilelang_kernel",
+      "tir": "ir/mhc_post.json.gz",
+      "simulated_us": 124.03307692307692,
+      "diagnostic": null,
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "profile_root": "configs/mhc_post",
+      "inputs_file": "inputs/mhc_post.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/mhc_post/timeline.tsv.gz",
+        "run.log.gz": "results/mhc_post/run.log.gz"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/example_mhc_post.py"
+  ]
+}

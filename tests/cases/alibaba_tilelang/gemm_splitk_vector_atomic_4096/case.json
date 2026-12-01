@@ -1,0 +1,39 @@
+{
+  "id": "example_tilelang_gemm_splitk_vectorize_atomicadd",
+  "source_category": "alibaba_official_ci",
+  "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+  "status": "完整仿真",
+  "source_url": "https://github.com/t-head/tilelang-for-sail/blob/cd65f13dbffffef1d72fed6620c74886cb1ab877/examples/gemm_splitk/regression_example_gemm_splitk.py",
+  "measurement_source": "https://github.com/t-head/tilelang-for-sail/actions/runs/44973887360",
+  "source_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+  "measured_us": 1310.4007681159424,
+  "simulated_us": 1545.1923076923076,
+  "note": "完整 grid 参与仿真。 本次仅将 LLC 并发上限由 1024 放宽至 1,000,000（也放宽原子操作槽位），其余模型参数不变；采用通过一致性验证的隔离加速副本。100 万是敏感性实验值，不是实测硬件容量。 两种实现导出的完整 DAG 已通过哈希核对，字节一致；共用这次完整 grid 的仿真结果与 CTA 0 流水，实测耗时分别保留。vector atomic 用例未另跑一次仿真。",
+  "kernels": [
+    {
+      "name": "gemm_splitk_vec",
+      "status": "passed",
+      "report": "results/gemm_splitk_vec/report.json",
+      "kernel": "matmul_kernel",
+      "tir": "ir/gemm_splitk_vec.json.gz",
+      "simulated_us": 1545.1923076923076,
+      "diagnostic": null,
+      "grid": [
+        32,
+        32,
+        4
+      ],
+      "profile_root": "configs/gemm_splitk_vec",
+      "inputs_file": "inputs/gemm_splitk_vec.json",
+      "artifacts": {
+        "timeline.tsv.gz": "results/gemm_splitk_vec/timeline.tsv.gz",
+        "artifact.json": "results/gemm_splitk_vec/artifact.json"
+      }
+    }
+  ],
+  "schema": 2,
+  "path_base": "case_directory",
+  "sources": [
+    "source/example_tilelang_gemm_splitk_vectorize_atomicadd.py"
+  ]
+}
