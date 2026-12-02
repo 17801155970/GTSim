@@ -173,11 +173,11 @@ document.querySelectorAll('a[href^="#op"]').forEach(a=>a.onclick=e=>{e.preventDe
 outtext=outtext.replace(r'#op\\d',r'#op\d')
 verified=json.loads((A/"evidence/bundles.json").read_bytes())
 slide_dir=A/"evidence/slide"
-slide_html="<section class=card><h2>PPT 的 13 个 DeepInfer 算子</h2><p>寻优前与寻优后均取本轮同一 semantic bundle 和输入的完整 tile 回放。时间单位为 µs。</p><table><tr><th>算子</th><th>原始调度</th><th>最佳复跑</th><th>已完成候选</th></tr>"
-for path in sorted(slide_dir.glob("*.json")):
-    receipt=json.loads(path.read_bytes())
-    times=receipt["us"]
-    slide_html+=f'<tr><td>{E(receipt["case"])}</td><td>{num(times["source"])}</td><td>{num(min(times.values()) if len(times)>1 else None)}</td><td>{E(", ".join(times))}</td></tr>'
+paired=json.loads((A/"evidence/upstream-compare.json").read_bytes())
+assert len(paired["rows"])==13
+slide_html=f'<section class=card><h2>PPT 的 13 个 DeepInfer 算子</h2><p>同输入、完整 grid、PPU1.5 basic，单位 µs。左列取 wang-chonghao/GTSim 的 feature/tile-region-model（{paired["upstream"][:7]}），右列取 tile_1203（{paired["optimized"][:7]}）候选中最短的回放。相同表示在该模型和显示精度下未观察到加速。</p><table><tr><th>算子</th><th>寻优前 · 上游</th><th>寻优后 · tile_1203</th><th>差值 µs</th></tr>'
+for row in paired["rows"]:
+    slide_html+=f'<tr><td>{E(row["case"])}</td><td>{row["before"]:.4f}</td><td>{row["after"]:.4f}</td><td>{row["before"]-row["after"]:+.4f}</td></tr>'
 slide_html+="</table></section>"
 audit=slide_html+"<section class='card'><h2>前端与数值验证范围</h2><p>以下检查从当前分支的 semantic bundle 编译 region，核对绑定及 launch。成功编译只覆盖结构验证。前向、反向、decode、MoE 的独立数值对照见下列回执；冻结 region 及低精度阶段模型尚缺完整的 TileLang 端到端数值对拍。</p><table><tr><th>bundle</th><th>factory</th><th>grid / 前端诊断</th></tr>"+''.join(f'<tr><td>{E(k)}</td><td>{E(v["factory"])}</td><td>{E(str(v.get("grid",v.get("error"))))}</td></tr>' for k,v in verified.items())+"</table></section>"
 complete=[r for r in results if r["us"] is not None]
@@ -185,6 +185,7 @@ faster=sum(r["us"]<next(iter(r["candidates"].values()))-1e-8 for r in complete i
 outtext=outtext.replace("</header>",f"<p>本轮已有 {len(complete)}/34 项包含完整组成部分的计时，其中 {faster} 项优于本轮首个候选。原表提供 {sum(v[1] is not None for v in history.values())} 项寻优前 tile 耗时。</p></header>",1)
 outtext=outtext.replace('<section class="card"><h2>代码、',audit+'<section class="card"><h2>代码、')
 out.write_text(outtext,encoding="utf8")
+
 
 
 
