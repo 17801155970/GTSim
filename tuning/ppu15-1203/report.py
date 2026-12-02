@@ -65,15 +65,20 @@ for i,(c,r) in enumerate(zip(cs,results,strict=True)):
  if hist:groups.append(dict(title="历史报告 · tile 服务区间",series=hist))
  for title,key in (("本轮起点","control"),("本轮选用","selected")):
     if r[key]:groups.append(dict(title=title+(" · 分阶段串行估计" if proxy else " · 完整 grid 内的 CTA 0"),series=r[key]))
+ if r["control"] and r["selected"]:
+    comparison=[]
+    for label,key in (("起点","control"),("选用","selected")):
+        comparison.extend(dict(chart,name=label+" · "+chart["name"]) for chart in r[key])
+    groups=groups[:int(bool(hist))]+[dict(title="本轮同轴对照 · "+("串行阶段" if proxy else "完整 grid 的 CTA 0"),series=comparison)]
  data.append(dict(groups=groups))
- notes=("本轮等待完整回执。" if best is None else "")+("旧报告缺少本项流水。" if not hist else "")+(" 输入路由与硬件采样可能不同。按类别串行累加冷访问和计算服务，缺少原始低精度内核的逐元素验证。" if proxy else "")
+ notes=("本轮回放超过 20 分钟，已跳过；当前没有可用的全算子候选时间。" if best is None else "")+("旧报告缺少本项流水。" if not hist else "")+(" 输入路由与硬件采样可能不同。按类别串行累加冷访问和计算服务，缺少原始低精度内核的逐元素验证。" if proxy else "")
  if i in (4,23):notes+=" 采用初始化最大值后的 combine，主核与 combine 分别冷启动后求和。"
  if i in (12,24):notes+=" 两个输入形状分别回放后求和。"
  if i in (7,22,23,24):notes+=" 共用重建模型，未逐入口证明机器码行为一致。"
  if i<=1:notes+=" 调整循环中可并行推进的迭代数。mHC pre 的 GEMM 与 fuse 分开计时。"
  if i in (2,3):notes+=" 从当前分支 semantic bundle 编译四种 CTA panel，核对 64 个 CTA 和工作量。图中的相同物理 CTA 编号可能对应不同逻辑块。"
  if i==5:notes+=" 对专家尾块按 16 行粒度裁剪填充；两个投影各自执行，并保留路由与门控。"
- if i in (6,7):notes+=" 四路 K 分片仍以 FP32 原子加写回，候选修改循环窗口。"
+ if i in (6,7):notes+=" 四路 K 分片以 FP32 原子加写回，本轮比较 BK=128、256。归档版窗口实验超过 20 分钟，已跳过。"
  if i in (8,9,10,12,21,24):notes+=" 在同一组输出 tile 上枚举 panel=0、8、4；mask、KV 块集合和 softmax 次序固定。"
  if i in (11,22):notes+=" 每组有效查询头只有 4 行，候选把计算 tile 从 64 行收窄到 16 行，保留 mask 和全部 KV。"
  if 13<=i<=20:notes+=" 将独立 LSE 读取移至 QK 之前。保留 dQ 原子累加、dK/dV 写回和每个反向主核的完整网格。"
@@ -92,6 +97,34 @@ for i,(c,r) in enumerate(zip(cs,results,strict=True)):
  lanes=sorted(before.keys()|after.keys(),key=lambda k:-max(before[k],after[k]))[:4]
  notes+=" 本轮起点与选用方案各资源的采样忙时（µs，跨子核求和）："+"，".join(f"{k} {num(before[k])} → {num(after[k])}" for k in lanes)+"。"
  details.append(f'<section class="op" hidden id="op{i}"><h2>{E(name)}</h2><p>{E(c["shape"])} · {mode}</p><p>实机 {num(hw)} µs　历史 tile {num(old)} µs　本轮选用 {num(best)} µs</p><p>选用 {E(r["best"])}，相对本轮起点减少 {num(gain)} µs。{notes}</p><p>'+ '　'.join(f'{E(k)} = {num(v)} µs' for k,v in r["candidates"].items())+'</p><div class="plots"></div></section>')
+desc={
+'mha_order.py':'从归档 MHA BHSD TIR 与绑定生成 region。逐个检查 64 个 CTA 的 Q/K/V/O 字节区间、输出唯一写入和坐标双射。只改变 swizzle，支持 basic 与 legacy 两套口径。',
+'attention_forward.py':'按布局、头分组、序列前缀和稀疏掩码生成各 CTA 的精确访问区间。保留 QK、online softmax、FP16 概率片段和 PV；ForwardGrid 组合完整网格并检查输出字节连续覆盖。',
+'backward.py':'重建八种反向主核。根据 head 分组、窗口和 dQ 物理布局生成五次 GEMM、LSE/Delta 读取与梯度写回；实验只把独立的 LSE 读取提前。检查 dQ 原子更新、dK/dV 分组写回和覆盖范围。',
+'bf16.py':'重建 M=1、N=49152、K=7168 的 BF16 NT。计算 tile 补齐到 16 行，仅写回有效行；变化 BN、BK，并校验完整 B、重复读取的 A 和有效输出字节。',
+'bf16_pipeline.py':'将相邻两个 K 块显式放入独立 TSM 槽，允许下一次搬运与本次 Cube 计算重叠。检查所有 K 地址区间、槽位复用、累加次序和总工作量。',
+'catalog.json':'固定报告中 34 个条目的显示名称、形状、源码位置和历史硬件测量，用于逐项对齐。',
+'check_backward.py':'构造全尺寸 FP16 输入，按候选 DSL 的 dQ 物理范围、分组 dK/dV 布局及原子语义写回，与独立稠密参考计算对照。覆盖八种 backward 主核。',
+'check_decode.py':'固定 8192 个 KV、32 个查询头、8 个 KV 头和非平凡 mask，比较 block_H=64 与 16 的 FP16 输出，记录最大绝对差与不一致元素数。',
+'check_forward.py':'按候选 DSL 实际 Q/K/V 范围取数，执行分块 softmax 和 PV，将写回范围映射到输出，再与稠密掩码参考比较；覆盖 GQA、Sink、变长和两种稀疏 shape。',
+'check_moe.py':'以同一路由核对两种尾块策略与按专家分别计算的 NumPy 参考。比较上投影中间值及完整下投影输出，保留 FP16 中间舍入和 SiLU。',
+'decode.py':'重建无 split 的 GQA decode。完整扫描 8192 个 KV，保留 mask、两次 GEMM 与在线归一化，仅收缩多余的查询头计算行。',
+'forward-validation.json':'保存六个前向验证用例的输出元素数和最大绝对差，可追溯到 check_forward.py。',
+'backward-validation.json':'按八个 backward 用例分别保存 dQ、dK、dV 的元素数和最大绝对差，可追溯到 check_backward.py。',
+'moe-bindings.json':'固定每个专家的有效行数、实际偏移、补齐偏移以及 40 个 bx 的专家映射；保存的数据足以重放控制流。',
+'moe.py':'按绑定分别重建路由上投影和下投影，保留 gate、up、SiLU、路由权重与有效行写回。在固定 128 行和有效行向上补齐至 16 两种策略下重放。',
+'pack_reports.py':'归档完整计时回执，核对 cycles 与 1300 MHz 下 µs 的关系，对纯重排候选核对模型工作量，压缩后再读取验证。',
+'quantized.py':'为三组 prefill、三组 decode 和 MXFP4 构造显式服务模型。按行数类别、up/down、gather、unpack、scale 和核心计算计时。跨阶段串行、冷流量和低精度吞吐代理是模型假设。',
+'rebuild_combine.py':'校验归档内容哈希后修复四路 LSE 归约的最终写入。原 TIR 对从未初始化的目标取 max；补丁直接写入已经从负无穷初始化并归约完成的最大值。',
+'receipts.json.gz':'完整计时回执集合，保存各候选可用的 cycles、µs、资源服务量、内存统计或逐阶段明细；不包含所有候选的完整逐事件 trace。',
+'replay.py':'按 case.json 的真实入口、TIR、inputs 运行 basic tile 模型，禁止自动回退；对 MHA BSHD 检查 launch 坐标覆盖后枚举 panel。',
+'report.py':'按原报告的顺序汇总 34 项。多子核需要全部完成才求和，对每项从已测候选选最快值，并将该轮结果追加或更新到寻优日志。',
+'routing.py':'以 seed=42 为每个 token 生成互异的 top-k 专家，统计行数，按源码规则生成 group offsets、padded offsets 和整数控制张量。',
+'sparse_gemm.py':'用固定的三维块掩码为每个输出 CTA 构造实际 K 块序列，保留掩码读、A/B 读、Cube、写回；数值验证直接读取 DSL 地址范围。',
+'splitk.py':'重建完整 4096 CTA 和四个 K 分片。BK 变化只改变搬运分块；内部仍按 K=32 的顺序累加，输出保留 FP32 atomic_add。',
+'window.py':'仅缩小已有 phase 的迭代窗口，保留原始操作和依赖边。分别生成新 region 与计时回执。',
+'SKILL.md':'仓内可复用的操作说明，完整工作流及本轮例子见技能章节。'}
+
 def section_files():
  items=[]
  for p in sorted([*A.rglob("*"),*(R/"skills").glob("*/SKILL.md")]):
@@ -99,16 +132,16 @@ def section_files():
     name=p.relative_to(R).as_posix()
     if p.suffix==".py":
         source=p.read_text(encoding="utf-8-sig")
-        info=ast.get_docstring(ast.parse(source)) or "实验执行与计时回执生成"
+        info=desc.get(p.name) or ast.get_docstring(ast.parse(source)) or "实验执行与计时回执生成"
         body="<pre>"+E(source)+"</pre>"
     elif p.suffix==".md":
-        info="完整技能说明"
+        info="完整技能说明" if p.name=="SKILL.md" else "实验入口、回执位置与报告复现步骤"
         body="<pre>"+E(p.read_text(encoding="utf-8-sig"))+"</pre>"
     elif p.name.endswith(".gz"):
         info="冻结的 region DSL 输入，用于完整网格回放。" if p.parent.name=="inputs" else "34 项候选耗时及其控制、选用方案的流水区间。"
         body=""
     else:
-        info="固定输入与算子目录" if p.parent==A else "数值对照结果"
+        info=desc.get(p.name,"PPT 算子逐候选计时、工作量和输入 bundle 哈希" if p.parent.name=="slide" else "结构或数值验证回执")
         body="<pre>"+E(p.read_text(encoding="utf-8-sig"))+"</pre>"
     items.append(f'<details><summary>{E(name)}</summary><p>{E(info)}</p>{body}</details>')
  return ''.join(items)
@@ -139,9 +172,22 @@ document.querySelectorAll('a[href^="#op"]').forEach(a=>a.onclick=e=>{e.preventDe
 </script></html>"""
 outtext=outtext.replace(r'#op\\d',r'#op\d')
 verified=json.loads((A/"evidence/bundles.json").read_bytes())
-audit="<section class='card'><h2>前端与数值验证范围</h2><p>以下检查从当前分支的 semantic bundle 编译 region，核对绑定及 launch。成功编译只覆盖结构验证。前向、反向、decode、MoE 的独立数值对照见下列回执；冻结 region 及低精度阶段模型尚缺完整的 TileLang 端到端数值对拍。</p><table><tr><th>bundle</th><th>factory</th><th>grid / 前端诊断</th></tr>"+''.join(f'<tr><td>{E(k)}</td><td>{E(v["factory"])}</td><td>{E(str(v.get("grid",v.get("error"))))}</td></tr>' for k,v in verified.items())+"</table></section>"
+slide_dir=A/"evidence/slide"
+slide_html="<section class=card><h2>PPT 的 13 个 DeepInfer 算子</h2><p>寻优前与寻优后均取本轮同一 semantic bundle 和输入的完整 tile 回放。时间单位为 µs。</p><table><tr><th>算子</th><th>原始调度</th><th>最佳复跑</th><th>已完成候选</th></tr>"
+for path in sorted(slide_dir.glob("*.json")):
+    receipt=json.loads(path.read_bytes())
+    times=receipt["us"]
+    slide_html+=f'<tr><td>{E(receipt["case"])}</td><td>{num(times["source"])}</td><td>{num(min(times.values()) if len(times)>1 else None)}</td><td>{E(", ".join(times))}</td></tr>'
+slide_html+="</table></section>"
+audit=slide_html+"<section class='card'><h2>前端与数值验证范围</h2><p>以下检查从当前分支的 semantic bundle 编译 region，核对绑定及 launch。成功编译只覆盖结构验证。前向、反向、decode、MoE 的独立数值对照见下列回执；冻结 region 及低精度阶段模型尚缺完整的 TileLang 端到端数值对拍。</p><table><tr><th>bundle</th><th>factory</th><th>grid / 前端诊断</th></tr>"+''.join(f'<tr><td>{E(k)}</td><td>{E(v["factory"])}</td><td>{E(str(v.get("grid",v.get("error"))))}</td></tr>' for k,v in verified.items())+"</table></section>"
+complete=[r for r in results if r["us"] is not None]
+faster=sum(r["us"]<next(iter(r["candidates"].values()))-1e-8 for r in complete if next(iter(r["candidates"].values())) is not None)
+outtext=outtext.replace("</header>",f"<p>本轮已有 {len(complete)}/34 项包含完整组成部分的计时，其中 {faster} 项优于本轮首个候选。原表提供 {sum(v[1] is not None for v in history.values())} 项寻优前 tile 耗时。</p></header>",1)
 outtext=outtext.replace('<section class="card"><h2>代码、',audit+'<section class="card"><h2>代码、')
 out.write_text(outtext,encoding="utf8")
+
+
+
 
 
 

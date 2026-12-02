@@ -1,0 +1,28 @@
+{
+  "case": "sparse_dynamic",
+  "grid": [
+    1,
+    1,
+    1
+  ],
+  "ctas": 1,
+  "sha256": "67d29ae8ea5cdb27271bf93b096cdc77e4d7cef32f797b5bd8d3895921c7c5d1",
+  "work": {
+    "useful_elements": 368192,
+    "executed_elements": 382528,
+    "useful_flops": 16904832,
+    "executed_flops": 16904832,
+    "requested_bytes:read": 122392,
+    "logical_bytes:read": 122392,
+    "bytes:TSM": 1277952,
+    "fragments": 2048,
+    "requested_bytes:write": 65536,
+    "logical_bytes:write": 65536
+  },
+  "us": {
+    "source": 24.386656923076927,
+    "panel-4": 24.386656923076927,
+    "window-2": 24.386656923076927,
+    "early-load": 24.386656923076927
+  }
+}

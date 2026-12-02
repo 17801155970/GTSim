@@ -310,5 +310,94 @@
     "ctas": 128,
     "schema": "gtsim.region.v2",
     "validated": true
+  },
+  "mha_bwd_bshd": {
+    "factory": "flashattn_bwd",
+    "kwargs": {
+      "batch": 1,
+      "heads": 16,
+      "seq_len": 512,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 64,
+      "block_N": 64
+    },
+    "source": "compiler:examples/flash_attention/example_mha_bwd_bshd.py",
+    "bundle_sha256": "7e713f6e79ae6e80103ae3293936d163c80fb1ab58483930fefabc98a4dafab5",
+    "grid": [
+      16,
+      8,
+      1
+    ],
+    "ctas": 128,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "gqa_decode": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "groups": 8,
+      "seqlen_kv": 8192,
+      "dim": 128,
+      "block_N": 128,
+      "block_H": 64,
+      "num_split": 1,
+      "num_stages": 0,
+      "threads": 128
+    },
+    "source": "compiler:examples/flash_decoding/example_gqa_decode.py",
+    "bundle_sha256": "c9c4a5db8d41b00c60613e01b8dc4d39706f2b407dbdefe2258d18a4e6419995",
+    "grid": [
+      1,
+      8,
+      1
+    ],
+    "ctas": 8,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "gqa_decode_ppu": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "groups": 8,
+      "seqlen_kv": 8192,
+      "dim": 128,
+      "block_N": 128,
+      "block_H": 64,
+      "num_split": 1,
+      "num_stages": 0,
+      "threads": 128
+    },
+    "source": "compiler:examples/ppu/flash_decoding/example_gqa_decode.py",
+    "bundle_sha256": "1494c782aaa5ce9d2e90878ffbc83f226c58cabf4ff800733e1f7910d4021c40",
+    "grid": [
+      1,
+      8,
+      1
+    ],
+    "ctas": 8,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "mha_inference_generic": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seqlen_q": 128,
+      "seqlen_kv": 2048,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 64
+    },
+    "source": "compiler:examples/flash_decoding/example_mha_inference.py",
+    "bundle_sha256": "09800de26992a0dc1e9a0b8e6f14d6b3b72739f7aa0516caab3f94ead79b0f2c",
+    "validated": false,
+    "error": "multi-kernel bundle requires --kernel: flashattn_mha_inference_kernel, flashattn_mha_inference_kernel_1"
   }
 }

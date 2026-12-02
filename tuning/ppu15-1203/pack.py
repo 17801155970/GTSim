@@ -44,7 +44,7 @@ rows=[
     [frozen("bh0"),frozen("bh32")],[frozen("bs0"),frozen("bs32")],
     [frozen("main","comb0"),frozen("main","comb1")],
     [candidate("trim-"+str(k),[(f"moe/trim-{k}-down-{j}",f"moe/moe-{2*k+j}") for j in (0,1)]) for k in (0,1)],
-    [frozen("split0"),frozen("split2"),frozen("bk128"),frozen("bk256")]]
+    [frozen("bk128"),frozen("bk256")]]
 rows.append(rows[-1])
 for index,layout in ((2,"bhsd"),(3,"bshd")):
     rows[index]=[frozen(f"semantic-{layout}-{p}") for p in (0,4,16,32)]
@@ -67,6 +67,7 @@ for case, options in zip(catalog,rows):
     best=min(complete,key=lambda c:c["us"]) if complete else options[0]
     result.append(dict(name=case["name"],best=best["name"],us=best["us"],candidates={c["name"]:c["us"] for c in options},control=options[0]["charts"],selected=best["charts"]))
 (HERE/"evidence/results.json.gz").write_bytes(gzip.compress(json.dumps(result,separators=(",",":")).encode(),mtime=0))
+
 
 
 
