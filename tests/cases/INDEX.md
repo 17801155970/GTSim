@@ -2,6 +2,10 @@
 
 点击用例名进入完整目录说明；源码、输入、参数和结果在同一目录。
 
+DeepSeek 的 [重要算子与官方 shape 清单](deepseek_v41/OFFICIAL_SHAPES.md) 单独列出模型维度、现有覆盖和待补项。下表仍是已有产物索引；清单中的待补项不标为已运行。
+
+新增 [DeepSeek 内网实卡测试入口](deepseek_v41/hardware/README.md) 包含85个具体shape的独立用例，清单见 [hardware/index.json](deepseek_v41/hardware/index.json)。尚未在PPU执行，不混入下面的历史仿真结果。
+
 | 用例 | Shape | 状态 |
 |---|---|---|
 | [example_mhc_post](alibaba_tilelang/mhc_post/README.md) | n=4096, h=2560, hc=4 | 完整仿真 |

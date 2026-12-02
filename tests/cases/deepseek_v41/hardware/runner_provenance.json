@@ -1,0 +1,9 @@
+{
+  "origin": "https://github.com/wang-chonghao/PPU-benchmark",
+  "description": "Imported existing DeepSeek hardware runner; locally extended. Upstream model source is separately pinned in source/provenance.json.",
+  "imported_files": {
+    "deepseek_v41.py": "f68ac49f39aa4e801ed97ce252924d2ddfaf8ac6889e8c8200fee2c2957bb978",
+    "deepseek_v41_data.py": "7214ce2d6ee193b8f01d47b74b185ce97a52ff0947f8e9fbae5111b91f1520ce",
+    "test_deepseek_v41.py": "3d06ae4d724ec0fb0a3a574d993b8573ccef17c2d194cc451b46588216cff2f2"
+  }
+}

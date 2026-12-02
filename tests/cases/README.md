@@ -37,7 +37,8 @@ TileLang 源码经编译导出 TIR，再由 adaptor 构建 GTSim DAG 并仿真�
 ## 常用入口
 
 - [4096³ split-K GEMM](alibaba_tilelang/gemm_splitk_4096/README.md)：`split_k=4`。源码默认 `main()` 的 1024³ 演示不是本次性能测试；本次采用 `run_regression_perf()` 的 4096³ 配置。
-- [DeepSeek V4.1](deepseek_v41/README.md)：源码由 DeepSeek 发布，编译器使用阿里 PPU 分支。测试 shape 不冒充官方 CI 实测 shape。
+- [DeepSeek V4.1](deepseek_v41/README.md)：源码由 DeepSeek 发布，编译器使用阿里 PPU 分支。[重要算子与官方 shape](deepseek_v41/OFFICIAL_SHAPES.md) 区分发布版固定维度、场景变量和待补项；现有13个历史测试不代表完整模型覆盖，测试 shape 不冒充官方 CI 实测 shape。
+- [DeepSeek V4.1 内网实卡测试](deepseek_v41/hardware/README.md)：85个具体shape测试点，逐例源码关联、case.json和run.py；含校验、计时、可选ACU。与历史GTSim replay入口分开，等待内网PPU验证。
 - [BM 公开测试与探针](bm_public/README.md)：参考资料与仿真探针保留在归档中，不能默认视为实现完全一致的 paired 比较。
 - [完整索引](INDEX.md)：23 个具名用例。其余 124 条历史探针见 `index.json` 的 `dag` / `evidence` 字段。
 

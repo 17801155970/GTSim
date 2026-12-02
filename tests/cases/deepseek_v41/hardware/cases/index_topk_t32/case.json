@@ -1,0 +1,45 @@
+{
+  "schema": "deepseek-hardware-case-v1",
+  "id": "index_topk_t32",
+  "status": "ready_for_intranet_validation",
+  "spec": {
+    "name": "index_topk_t32",
+    "family": "pytorch_model",
+    "shapes": {
+      "T": 32,
+      "D": 5120
+    },
+    "options": {
+      "op": "index_topk"
+    },
+    "group": "index",
+    "source_symbol": "Indexer.forward (topk/sort)",
+    "backend": "pytorch_model",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required",
+    "logical_shapes": {
+      "scores": [
+        32,
+        4096
+      ],
+      "indices": [
+        32,
+        512
+      ]
+    }
+  },
+  "source_files": [
+    "../../source/config.json",
+    "../../source/provenance.json",
+    "../../source/model.py"
+  ],
+  "runner": "../../deepseek_v41.py",
+  "input_generation": {
+    "seed": 7,
+    "kind": "synthetic",
+    "saved_as": "tensors.pt"
+  },
+  "hardware_validation": "not_run_here_no_PPU",
+  "measured_us": null,
+  "simulation_artifact": "no_TileLang_TIR"
+}

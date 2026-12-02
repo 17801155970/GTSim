@@ -1,0 +1,50 @@
+{
+  "schema": "deepseek-hardware-case-v1",
+  "id": "index_score_t256",
+  "status": "ready_for_intranet_validation",
+  "spec": {
+    "name": "index_score_t256",
+    "family": "pytorch_model",
+    "shapes": {
+      "T": 256,
+      "D": 5120
+    },
+    "options": {
+      "op": "index_score"
+    },
+    "group": "index",
+    "source_symbol": "Indexer.forward (einsum/ReLU/weighted head sum)",
+    "backend": "pytorch_model",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required",
+    "logical_shapes": {
+      "q": [
+        256,
+        32,
+        128
+      ],
+      "k": [
+        4096,
+        128
+      ],
+      "output": [
+        256,
+        4096
+      ]
+    }
+  },
+  "source_files": [
+    "../../source/config.json",
+    "../../source/provenance.json",
+    "../../source/model.py"
+  ],
+  "runner": "../../deepseek_v41.py",
+  "input_generation": {
+    "seed": 7,
+    "kind": "synthetic",
+    "saved_as": "tensors.pt"
+  },
+  "hardware_validation": "not_run_here_no_PPU",
+  "measured_us": null,
+  "simulation_artifact": "no_TileLang_TIR"
+}

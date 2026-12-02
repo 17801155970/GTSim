@@ -1,0 +1,46 @@
+{
+  "schema": "deepseek-hardware-case-v1",
+  "id": "attn_prefill_b1_s128_l128_r1",
+  "status": "ready_for_intranet_validation",
+  "spec": {
+    "name": "attn_prefill_b1_s128_l128_r1",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 256,
+      "h": 64,
+      "d": 512,
+      "topk": 256
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "prefill",
+      "context_length": 128,
+      "ratio": 1,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "source_files": [
+    "../../source/config.json",
+    "../../source/provenance.json",
+    "../../source/kernel.py"
+  ],
+  "runner": "../../deepseek_v41.py",
+  "input_generation": {
+    "seed": 7,
+    "kind": "synthetic",
+    "saved_as": "tensors.pt"
+  },
+  "hardware_validation": "not_run_here_no_PPU",
+  "measured_us": null,
+  "simulation_artifact": "exported_at_run_time"
+}
