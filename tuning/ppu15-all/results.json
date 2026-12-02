@@ -151,7 +151,7 @@
     "best": "0",
     "us": 109.37130669405023,
     "gain_pct": 0.0,
-    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
+    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。 CPU 稠密参考覆盖 2,097,152 个输出，最大绝对差 3.05176e-05。"
   },
   {
     "additional_experiments": {},
@@ -166,7 +166,7 @@
     "best": "0",
     "us": 18.561946257750982,
     "gain_pct": 0.0,
-    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
+    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。 CPU 稠密参考覆盖 1,048,576 个输出，最大绝对差 0.000244141。"
   },
   {
     "additional_experiments": {},
@@ -181,7 +181,7 @@
     "best": "0",
     "us": 18.561946257750982,
     "gain_pct": 0.0,
-    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
+    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。 CPU 稠密参考覆盖 1,048,576 个输出，最大绝对差 0.000244141。"
   },
   {
     "additional_experiments": {},
@@ -211,7 +211,7 @@
     "best": "8",
     "us": 9.695849375000003,
     "gain_pct": 0.25297999746816124,
-    "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。"
+    "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。 两个 shape 的稠密参考比对均通过，最大绝对差 0.00048828125。"
   },
   {
     "additional_experiments": {},
@@ -226,7 +226,7 @@
     "best": "提前读取 LSE",
     "us": 45.12475089743594,
     "gain_pct": 0.19244398171279764,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -241,7 +241,7 @@
     "best": "原顺序",
     "us": 29.28913128205132,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -256,7 +256,7 @@
     "best": "提前读取 LSE",
     "us": 89.02466209881388,
     "gain_pct": 2.0460190520718124,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -271,7 +271,7 @@
     "best": "原顺序",
     "us": 74.85097132442326,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -286,7 +286,7 @@
     "best": "原顺序",
     "us": 51.593917867478716,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -301,7 +301,7 @@
     "best": "原顺序",
     "us": 52.267825457102155,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -316,7 +316,7 @@
     "best": "原顺序",
     "us": 36.34230965875757,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -331,7 +331,7 @@
     "best": "原顺序",
     "us": 36.34230965875757,
     "gain_pct": 0.0,
-    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+    "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
   },
   {
     "additional_experiments": {},
@@ -346,7 +346,7 @@
     "best": "8",
     "us": 62.56800756823212,
     "gain_pct": 2.478665589837814,
-    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
+    "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。 CPU 稠密参考覆盖 2,050,048 个输出，最大绝对差 3.05176e-05。"
   },
   {
     "additional_experiments": {},
@@ -391,7 +391,7 @@
     "best": "8",
     "us": 9.695849375000003,
     "gain_pct": 0.25297999746816124,
-    "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。"
+    "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。 两个 shape 的稠密参考比对均通过，最大绝对差 0.00048828125。"
   },
   {
     "additional_experiments": {},

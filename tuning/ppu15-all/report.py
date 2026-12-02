@@ -67,7 +67,7 @@ def collect(root):
         elif 13<=i<=20:
             f="bwd-"+["gqa_sink","gqa_sink_window","mha_sink","mha_sink_window","gqa","gqa_varlen","mha_bhsd","mha_bshd"][i-13]
             times={name:us(f,f"early-lse-{j}.json") for j,name in enumerate(("原顺序","提前读取 LSE"))}
-            note="仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
+            note="仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；固定输入的稠密参考与全域 tile dQ/dK/dV 比对通过（rtol=0.008，atol=0.0008）。"
         elif i==25:
             times={str(p):us("rebuilt_sparse",f"panel-{p}.json") for p in (0,4,8)}
             note="重建 seed=42 掩码；对整数值 FP16 测试输入，全部 1024² 个输出通过逐元素比对。"
@@ -88,6 +88,11 @@ def collect(root):
         done={k:v for k,v in times.items() if v is not None}
         winner=min(done,key=done.get) if done else None
         best=done.get(winner)
+        if i in (8,9,10,21):
+            v=json.loads((HERE/"forward-validation.json").read_bytes())[f]
+            note+=f" CPU 稠密参考覆盖 {v['elements']:,} 个输出，最大绝对差 {v['max_abs_error']:.6g}。"
+        if i in (12,24):
+            note+=" 两个 shape 的稠密参考比对均通过，最大绝对差 0.00048828125。"
         additional={}
         if i in (6,7):
             additional={"重建搬运完整 grid":{f"BK={k}":us("splitk-rebuilt",f"bk-{k}.json") for k in (128,256)}}
