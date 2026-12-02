@@ -1,0 +1,11 @@
+# PPU1.5 tile_1203 replay
+
+Run from the repository root with Python 3.10+ and NumPy. The scripts load the current checkout's scripts directory. Use a dedicated empty output directory. All timings use the basic profile. The two original HTML reports supply the hardware and historical tile columns.
+
+1. Create an output directory. Run `python tuning/ppu15-1203/sweep.py GROUP OUT` once for each of forward, backward, decode, quant and bf16. Run `panel_four.py OUT` for the additional forward panel.
+2. Run `semantic_mha.py OUT` for both compiler bundles. The report compares scheduling candidates derived from each current bundle, independently of the old BHSD/BSHD frozen shapes. Run `audit_bundles.py` for the structural coverage matrix.
+3. For each inputs/NAME.json.gz run `python tuning/ppu15-1203/frozen.py tuning/ppu15-1203/inputs/NAME.json.gz OUT/NAME.json`. These gzip files contain DSL programs, with no old timings. post0/post2 and pref0/pref2 change the loop window. preg is the pre GEMM. main and comb0/comb1 cover inference and its initialized combine. split0/split2 change the split-K loop window. bk128/bk256 rebuild K staging at fixed accumulation grain. bh0/bh32 and bs0/bs32 retain archived lowering for comparison with the current semantic bundles.
+4. Run check_forward.py and check_backward.py with the destination evidence/forward.json or evidence/backward.json. Redirect check_decode.py and check_moe.py stdout to their corresponding UTF-8 JSON files. These checks validate reconstructed addresses, rounding and gradients on fixed inputs. Low-precision service estimates have no complete numerical oracle.
+5. Run `pack.py OUT`, then `report.py PATH_TO_OUTPUT_HTML`. Place the two original PPU15-GTSim HTML files beside the output HTML. Incomplete candidate sets have missing entries. A multi-kernel candidate requires every constituent duration.
+
+Service lanes sample physical CTA 0 in the full launch. Stage-level quantized timings use cold traffic and additive substage service. Shared reconstructions for generic/PPU or vector/scalar launch names are explicit in the report. Compiler frontend validation indicates acceptance of the supplied bundle, separately from equivalence of any independently reconstructed program.
