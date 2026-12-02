@@ -1,0 +1,37 @@
+{
+  "case": {
+    "name": "expert_up_t256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w3",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 23.39035680599045
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 210.71275200898526
+  },
+  "predicted_us": 131.766420060627,
+  "host": {
+    "load_validate_seconds": 6.053055513009895,
+    "simulate_output_seconds": 202.704100007948,
+    "peak_rss_bytes": 436228096,
+    "input_bytes": 810285
+  }
+}

@@ -1,0 +1,4 @@
+# Audit inputs and provenance carry byte hashes; do not convert their line endings.
+/configs/ppu17/** -text whitespace=cr-at-eol
+/result/DeepSeek-V4.1-PPU15-tile-data/** -text whitespace=cr-at-eol
+/result/DeepSeek-V4.1-PPU17-tile-data/** -text whitespace=cr-at-eol

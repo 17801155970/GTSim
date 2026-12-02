@@ -1,0 +1,33 @@
+{
+  "case": {
+    "name": "shared_gate_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "simulate": {
+    "returncode": 0,
+    "seconds": 181.38152338401414
+  },
+  "predicted_us": 63.66935063313121,
+  "host": {
+    "load_validate_seconds": 3.7113904100260697,
+    "simulate_output_seconds": 176.96013553696685,
+    "peak_rss_bytes": 206684160,
+    "input_bytes": 749424
+  }
+}

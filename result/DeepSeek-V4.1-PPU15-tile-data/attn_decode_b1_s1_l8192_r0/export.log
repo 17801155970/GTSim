@@ -1,0 +1,2 @@
+Loading tilelang libs from dev root: /home/wch/work/ppu/tilelang/build
+[22:25:10] /home/wch/work/ppu/tilelang/src/transform/thread_storage_sync.cc:1085: Warning: [ThreadSync] Hoisting sync out of an if whose condition is not safe for an in-if sync. This is not a fix: both ends of the conflict are inside the branch, so the hoisted barrier no longer separates them and the race remains. Constraining the condition -- a T.assume on the parameters it reads -- keeps the barrier in place instead. Condition: thread_binding % 32 // 4 * 4 + thread_binding % 128 // 32 == 0

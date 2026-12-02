@@ -1,0 +1,47 @@
+{
+  "case": {
+    "name": "attn_decode_b1_s1_l8192_r0",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 0,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 37.26722046599025
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 49.429706804978196
+  },
+  "predicted_us": 24.191485092329774,
+  "host": {
+    "load_validate_seconds": 42.70998848701129,
+    "simulate_output_seconds": 6.387473670998588,
+    "peak_rss_bytes": 180228096,
+    "input_bytes": 498449
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "case": {
+    "name": "quant_o_latent_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 8192
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 8.623960387951229
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 3.5181075889850035
+  },
+  "predicted_us": 2.873614642857144,
+  "host": {
+    "load_validate_seconds": 0.31347513903165236,
+    "simulate_output_seconds": 2.849975589022506,
+    "peak_rss_bytes": 65548288,
+    "input_bytes": 167351
+  }
+}

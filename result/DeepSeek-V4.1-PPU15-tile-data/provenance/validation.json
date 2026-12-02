@@ -1,0 +1,19 @@
+{
+  "cases": 49,
+  "kernel_families": 6,
+  "service_segments": 3518979,
+  "profiles": 1,
+  "implementations": 1,
+  "hardware_values": 0,
+  "hashes_valid": true,
+  "all_regions_completed": true,
+  "javascript_syntax": "passed",
+  "browser_checks": [
+    "hash selection",
+    "expand/collapse",
+    "wheel zoom",
+    "fit",
+    "case switch",
+    "hardware placeholder"
+  ]
+}

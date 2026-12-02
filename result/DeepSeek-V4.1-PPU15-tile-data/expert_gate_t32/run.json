@@ -1,0 +1,37 @@
+{
+  "case": {
+    "name": "expert_gate_t32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 22.790538427012507
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 31.651162661029957
+  },
+  "predicted_us": 67.35146589743583,
+  "host": {
+    "load_validate_seconds": 5.935779744992033,
+    "simulate_output_seconds": 24.86644387198612,
+    "peak_rss_bytes": 279523328,
+    "input_bytes": 796487
+  }
+}

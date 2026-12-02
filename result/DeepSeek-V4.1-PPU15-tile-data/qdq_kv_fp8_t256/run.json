@@ -1,0 +1,38 @@
+{
+  "case": {
+    "name": "qdq_kv_fp8_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 512
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 8.223366551974323
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 1.7158297149580903
+  },
+  "predicted_us": 2.1716540544871803,
+  "host": {
+    "load_validate_seconds": 0.3207881959970109,
+    "simulate_output_seconds": 1.074632684001699,
+    "peak_rss_bytes": 53817344,
+    "input_bytes": 170729
+  }
+}

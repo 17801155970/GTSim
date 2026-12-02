@@ -1,0 +1,24 @@
+{
+  "attn_decode_b1_s1_l8192_r0": {
+    "cycles": true,
+    "microseconds": true,
+    "compute_cycles": true,
+    "drain_cycles": true,
+    "events": true,
+    "completed_regions": true,
+    "work": true,
+    "service": true,
+    "trace_identical": true
+  },
+  "attn_decode_b8_s1_l8192_r0": {
+    "cycles": true,
+    "microseconds": true,
+    "compute_cycles": true,
+    "drain_cycles": true,
+    "events": true,
+    "completed_regions": true,
+    "work": true,
+    "service": true,
+    "trace_identical": true
+  }
+}

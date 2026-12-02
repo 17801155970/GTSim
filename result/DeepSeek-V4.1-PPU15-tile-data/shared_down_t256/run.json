@@ -1,0 +1,37 @@
+{
+  "case": {
+    "name": "shared_down_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w2",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 21.839473710977472
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 223.2297187889926
+  },
+  "predicted_us": 93.99716009603351,
+  "host": {
+    "load_validate_seconds": 3.2627872910234146,
+    "simulate_output_seconds": 219.25430730899097,
+    "peak_rss_bytes": 215515136,
+    "input_bytes": 749351
+  }
+}

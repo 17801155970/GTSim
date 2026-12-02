@@ -1,0 +1,18 @@
+{
+  "name": "qdq_kv_fp8_t256",
+  "family": "act_quant_kernel",
+  "shapes": {
+    "M": 256,
+    "N": 512
+  },
+  "options": {
+    "group": 32,
+    "inplace": true,
+    "scale": "float8_e8m0fnu"
+  },
+  "group": "quant",
+  "source_symbol": "Attention/Indexer QDQ",
+  "backend": "tilelang",
+  "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+  "input_origin": "deterministic synthetic inputs; no model weights required"
+}

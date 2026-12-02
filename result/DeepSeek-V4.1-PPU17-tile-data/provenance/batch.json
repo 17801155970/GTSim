@@ -1,0 +1,250 @@
+{
+  "seconds": 2955.406574427965,
+  "results": [
+    {
+      "name": "expert_down_t32",
+      "returncode": 0,
+      "wall_seconds": 31.166550366033334
+    },
+    {
+      "name": "expert_gate_t256",
+      "returncode": 0,
+      "wall_seconds": 222.68931916699512
+    },
+    {
+      "name": "expert_down_t256",
+      "returncode": 0,
+      "wall_seconds": 281.61569279199466
+    },
+    {
+      "name": "expert_gate_t32",
+      "returncode": 0,
+      "wall_seconds": 32.4060108709964
+    },
+    {
+      "name": "expert_up_t32",
+      "returncode": 0,
+      "wall_seconds": 32.71315623802366
+    },
+    {
+      "name": "index_q_t256",
+      "returncode": 0,
+      "wall_seconds": 112.37024964101147
+    },
+    {
+      "name": "index_q_t32",
+      "returncode": 0,
+      "wall_seconds": 11.079137396998703
+    },
+    {
+      "name": "expert_up_t256",
+      "returncode": 0,
+      "wall_seconds": 218.76964883098844
+    },
+    {
+      "name": "o_b_t32",
+      "returncode": 0,
+      "wall_seconds": 71.66137735999655
+    },
+    {
+      "name": "q_a_t256",
+      "returncode": 0,
+      "wall_seconds": 87.51458287402056
+    },
+    {
+      "name": "q_a_t32",
+      "returncode": 0,
+      "wall_seconds": 15.396024857007433
+    },
+    {
+      "name": "o_b_t256",
+      "returncode": 0,
+      "wall_seconds": 750.8918821589905
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r0",
+      "returncode": 0,
+      "wall_seconds": 1206.0160724369925
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r0",
+      "returncode": 0,
+      "wall_seconds": 51.41639403899899
+    },
+    {
+      "name": "q_b_t32",
+      "returncode": 0,
+      "wall_seconds": 67.46110014501028
+    },
+    {
+      "name": "qdq_index_fp4_t256",
+      "returncode": 0,
+      "wall_seconds": 1.0036412019981071
+    },
+    {
+      "name": "qdq_index_fp4_t32",
+      "returncode": 0,
+      "wall_seconds": 0.848817836958915
+    },
+    {
+      "name": "qdq_kv_fp8_t256",
+      "returncode": 0,
+      "wall_seconds": 1.900054908997845
+    },
+    {
+      "name": "qdq_kv_fp8_t32",
+      "returncode": 0,
+      "wall_seconds": 0.891816480027046
+    },
+    {
+      "name": "qdq_latent_fp4_t256",
+      "returncode": 0,
+      "wall_seconds": 3.0930591800133698
+    },
+    {
+      "name": "qdq_latent_fp4_t32",
+      "returncode": 0,
+      "wall_seconds": 0.9452760560088791
+    },
+    {
+      "name": "q_b_t256",
+      "returncode": 0,
+      "wall_seconds": 659.4512276920141
+    },
+    {
+      "name": "qdq_o_fp8_t32",
+      "returncode": 0,
+      "wall_seconds": 17.86519835499348
+    },
+    {
+      "name": "quant_expert_inter_t256",
+      "returncode": 0,
+      "wall_seconds": 8.054486976994667
+    },
+    {
+      "name": "quant_expert_inter_t32",
+      "returncode": 0,
+      "wall_seconds": 1.304489724978339
+    },
+    {
+      "name": "quant_hidden_t256",
+      "returncode": 0,
+      "wall_seconds": 24.77665315795457
+    },
+    {
+      "name": "quant_hidden_t32",
+      "returncode": 0,
+      "wall_seconds": 2.445801565016154
+    },
+    {
+      "name": "quant_o_latent_t256",
+      "returncode": 0,
+      "wall_seconds": 51.53194526099833
+    },
+    {
+      "name": "quant_o_latent_t32",
+      "returncode": 0,
+      "wall_seconds": 3.6487052320153452
+    },
+    {
+      "name": "quant_q_latent_t256",
+      "returncode": 0,
+      "wall_seconds": 4.306209933012724
+    },
+    {
+      "name": "quant_q_latent_t32",
+      "returncode": 0,
+      "wall_seconds": 1.0555869519594125
+    },
+    {
+      "name": "qdq_o_fp8_t256",
+      "returncode": 0,
+      "wall_seconds": 250.61901664896868
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r1",
+      "returncode": 0,
+      "wall_seconds": 280.3519061949919
+    },
+    {
+      "name": "shared_down_t32",
+      "returncode": 0,
+      "wall_seconds": 20.890937710006256
+    },
+    {
+      "name": "shared_down_t256",
+      "returncode": 0,
+      "wall_seconds": 224.2425969420001
+    },
+    {
+      "name": "shared_gate_t32",
+      "returncode": 0,
+      "wall_seconds": 22.486641530995257
+    },
+    {
+      "name": "shared_gate_t256",
+      "returncode": 0,
+      "wall_seconds": 181.5315935179824
+    },
+    {
+      "name": "shared_up_t32",
+      "returncode": 0,
+      "wall_seconds": 22.94089804700343
+    },
+    {
+      "name": "sinkhorn_t256",
+      "returncode": 0,
+      "wall_seconds": 13.210081969038583
+    },
+    {
+      "name": "sinkhorn_t32",
+      "returncode": 0,
+      "wall_seconds": 1.7958490710007027
+    },
+    {
+      "name": "window_kv_t256",
+      "returncode": 0,
+      "wall_seconds": 36.41119975299807
+    },
+    {
+      "name": "window_kv_t32",
+      "returncode": 0,
+      "wall_seconds": 8.882500378007535
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r2",
+      "returncode": 0,
+      "wall_seconds": 277.31230844400125
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r2",
+      "returncode": 0,
+      "wall_seconds": 1877.890763089992
+    },
+    {
+      "name": "shared_up_t256",
+      "returncode": 0,
+      "wall_seconds": 183.9898047770257
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r0",
+      "returncode": 0,
+      "wall_seconds": 136.2356857759878
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r1",
+      "returncode": 0,
+      "wall_seconds": 2634.8793543949723
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r1",
+      "returncode": 0,
+      "wall_seconds": 1006.2615873629693
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r2",
+      "returncode": 0,
+      "wall_seconds": 1004.0677436690312
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "cases": 49,
+  "profile_sha256": "03feb8bb40b88386e1119ef8b6565d1f9ec929677eb9f95210a148ce3383c78a",
+  "groups": {
+    "attention": {
+      "count": 9,
+      "min_speedup": 1.0095869304541438,
+      "median_speedup": 1.0180900208853683,
+      "max_speedup": 1.028118332734213
+    },
+    "gemm": {
+      "count": 22,
+      "min_speedup": 1.029462052150795,
+      "median_speedup": 1.0999451007038266,
+      "max_speedup": 1.4882841852762385
+    },
+    "mhc": {
+      "count": 2,
+      "min_speedup": 1.0029122958545458,
+      "median_speedup": 1.0032776738781295,
+      "max_speedup": 1.003643051901713
+    },
+    "quant": {
+      "count": 16,
+      "min_speedup": 1.0048524377495085,
+      "median_speedup": 1.0430313115817915,
+      "max_speedup": 1.0789231388746479
+    }
+  },
+  "service_segments": 3534722,
+  "all_regions_completed": true,
+  "baseline_inputs_and_model_match": true,
+  "effective_parameters_checked": true,
+  "embedded_traces_match": true,
+  "hardware_values": 0,
+  "javascript_syntax": "passed",
+  "browser_checks": {
+    "largest_b8_decode_loaded": true,
+    "all49": true,
+    "label": true,
+    "baseline": true,
+    "speedup": true,
+    "expand": true,
+    "collapse": true,
+    "zoom": true,
+    "fit": true,
+    "hardware_placeholder": true
+  }
+}

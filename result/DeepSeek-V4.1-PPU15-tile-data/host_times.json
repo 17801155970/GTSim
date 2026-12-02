@@ -1,0 +1,825 @@
+[
+  {
+    "name": "q_a_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.89099967898801
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 14.380835894029588
+    },
+    "host": {
+      "load_validate_seconds": 3.6089664269820787,
+      "simulate_output_seconds": 10.374927680008113,
+      "peak_rss_bytes": 113889280,
+      "input_bytes": 735610
+    }
+  },
+  {
+    "name": "q_b_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.79070316394791
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 67.59287295700051
+    },
+    "host": {
+      "load_validate_seconds": 3.015575282042846,
+      "simulate_output_seconds": 63.71257214597426,
+      "peak_rss_bytes": 291676160,
+      "input_bytes": 735561
+    }
+  },
+  {
+    "name": "window_kv_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.239588722994085
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 8.523736791976262
+    },
+    "host": {
+      "load_validate_seconds": 3.4904560199938715,
+      "simulate_output_seconds": 4.675338177010417,
+      "peak_rss_bytes": 80818176,
+      "input_bytes": 735592
+    }
+  },
+  {
+    "name": "o_b_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.140830154996365
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 69.34464732097695
+    },
+    "host": {
+      "load_validate_seconds": 4.590024103003088,
+      "simulate_output_seconds": 63.86808012903202,
+      "peak_rss_bytes": 284504064,
+      "input_bytes": 735625
+    }
+  },
+  {
+    "name": "index_q_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.09051733702654
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 10.425884992000647
+    },
+    "host": {
+      "load_validate_seconds": 3.0019363279570825,
+      "simulate_output_seconds": 7.01801774604246,
+      "peak_rss_bytes": 114503680,
+      "input_bytes": 735531
+    }
+  },
+  {
+    "name": "expert_gate_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.790538427012507
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 31.651162661029957
+    },
+    "host": {
+      "load_validate_seconds": 5.935779744992033,
+      "simulate_output_seconds": 24.86644387198612,
+      "peak_rss_bytes": 279523328,
+      "input_bytes": 796487
+    }
+  },
+  {
+    "name": "expert_up_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.439971730986144
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 31.75040090503171
+    },
+    "host": {
+      "load_validate_seconds": 5.961595077009406,
+      "simulate_output_seconds": 24.932814205007162,
+      "peak_rss_bytes": 280334336,
+      "input_bytes": 796486
+    }
+  },
+  {
+    "name": "expert_down_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.090910503990017
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 31.351215836009942
+    },
+    "host": {
+      "load_validate_seconds": 5.347819417016581,
+      "simulate_output_seconds": 25.123204016999807,
+      "peak_rss_bytes": 294879232,
+      "input_bytes": 796401
+    }
+  },
+  {
+    "name": "shared_gate_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 21.93927115102997
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 21.23841077799443
+    },
+    "host": {
+      "load_validate_seconds": 3.610250882047694,
+      "simulate_output_seconds": 17.115607936982997,
+      "peak_rss_bytes": 149807104,
+      "input_bytes": 735627
+    }
+  },
+  {
+    "name": "shared_up_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.942101956985425
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 21.58891622995725
+    },
+    "host": {
+      "load_validate_seconds": 3.5079181370092556,
+      "simulate_output_seconds": 17.57111558498582,
+      "peak_rss_bytes": 151711744,
+      "input_bytes": 735625
+    }
+  },
+  {
+    "name": "shared_down_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.24086752597941
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 19.937036209041253
+    },
+    "host": {
+      "load_validate_seconds": 3.1930413620430045,
+      "simulate_output_seconds": 16.17570743896067,
+      "peak_rss_bytes": 178176000,
+      "input_bytes": 735556
+    }
+  },
+  {
+    "name": "quant_hidden_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.32344478496816
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 2.316428399994038
+    },
+    "host": {
+      "load_validate_seconds": 0.3025600570254028,
+      "simulate_output_seconds": 1.6837766420212574,
+      "peak_rss_bytes": 55955456,
+      "input_bytes": 167350
+    }
+  },
+  {
+    "name": "quant_q_latent_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.523747570987325
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 0.9148543929914013
+    },
+    "host": {
+      "load_validate_seconds": 0.29223585897125304,
+      "simulate_output_seconds": 0.31799954402958974,
+      "peak_rss_bytes": 44920832,
+      "input_bytes": 167336
+    }
+  },
+  {
+    "name": "quant_expert_inter_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.473766648967285
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 1.2151956500019878
+    },
+    "host": {
+      "load_validate_seconds": 0.2952031869790517,
+      "simulate_output_seconds": 0.609457679965999,
+      "peak_rss_bytes": 48156672,
+      "input_bytes": 167339
+    }
+  },
+  {
+    "name": "quant_o_latent_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.623960387951229
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 3.5181075889850035
+    },
+    "host": {
+      "load_validate_seconds": 0.31347513903165236,
+      "simulate_output_seconds": 2.849975589022506,
+      "peak_rss_bytes": 65548288,
+      "input_bytes": 167351
+    }
+  },
+  {
+    "name": "qdq_kv_fp8_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 7.973497280036099
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 0.7146962329861708
+    },
+    "host": {
+      "load_validate_seconds": 0.31510825897566974,
+      "simulate_output_seconds": 0.13262834498891607,
+      "peak_rss_bytes": 42283008,
+      "input_bytes": 168767
+    }
+  },
+  {
+    "name": "qdq_o_fp8_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.273942316998728
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 17.78444718103856
+    },
+    "host": {
+      "load_validate_seconds": 0.4134377620066516,
+      "simulate_output_seconds": 17.024719744047616,
+      "peak_rss_bytes": 155111424,
+      "input_bytes": 170768
+    }
+  },
+  {
+    "name": "qdq_index_fp4_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.523683277016971
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 0.6645413530059159
+    },
+    "host": {
+      "load_validate_seconds": 0.3424689440289512,
+      "simulate_output_seconds": 0.052433234988711774,
+      "peak_rss_bytes": 42766336,
+      "input_bytes": 318235
+    }
+  },
+  {
+    "name": "qdq_latent_fp4_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.173159994999878
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 0.7646707560052164
+    },
+    "host": {
+      "load_validate_seconds": 0.2683190180105157,
+      "simulate_output_seconds": 0.240782112989109,
+      "peak_rss_bytes": 43106304,
+      "input_bytes": 306066
+    }
+  },
+  {
+    "name": "sinkhorn_t32",
+    "export": {
+      "returncode": 0,
+      "seconds": 11.12713460699888
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 1.6156955229816958
+    },
+    "host": {
+      "load_validate_seconds": 0.22863138501998037,
+      "simulate_output_seconds": 1.126665253948886,
+      "peak_rss_bytes": 41385984,
+      "input_bytes": 224393
+    }
+  },
+  {
+    "name": "q_a_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 21.789819932018872
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 84.81329085800098
+    },
+    "host": {
+      "load_validate_seconds": 3.709808918996714,
+      "simulate_output_seconds": 80.47528079699259,
+      "peak_rss_bytes": 185237504,
+      "input_bytes": 749407
+    }
+  },
+  {
+    "name": "q_b_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.8922691050102
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 613.575137095002
+    },
+    "host": {
+      "load_validate_seconds": 3.2123984179925174,
+      "simulate_output_seconds": 609.4143924340024,
+      "peak_rss_bytes": 293617664,
+      "input_bytes": 749355
+    }
+  },
+  {
+    "name": "window_kv_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.090416991035454
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 34.6038162530167
+    },
+    "host": {
+      "load_validate_seconds": 3.5202508440124802,
+      "simulate_output_seconds": 30.578403003979474,
+      "peak_rss_bytes": 148758528,
+      "input_bytes": 749390
+    }
+  },
+  {
+    "name": "o_b_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 21.9893836749834
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 822.8620945680304
+    },
+    "host": {
+      "load_validate_seconds": 4.713238055002876,
+      "simulate_output_seconds": 817.0577928400016,
+      "peak_rss_bytes": 307232768,
+      "input_bytes": 749423
+    }
+  },
+  {
+    "name": "index_q_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.140669095038902
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 110.54271237598732
+    },
+    "host": {
+      "load_validate_seconds": 3.1055854550213553,
+      "simulate_output_seconds": 106.88858019199688,
+      "peak_rss_bytes": 183439360,
+      "input_bytes": 749327
+    }
+  },
+  {
+    "name": "expert_gate_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.29095261998009
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 207.3535406999872
+    },
+    "host": {
+      "load_validate_seconds": 6.055637521028984,
+      "simulate_output_seconds": 199.74001761799445,
+      "peak_rss_bytes": 437399552,
+      "input_bytes": 810286
+    }
+  },
+  {
+    "name": "expert_up_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.39035680599045
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 210.71275200898526
+    },
+    "host": {
+      "load_validate_seconds": 6.053055513009895,
+      "simulate_output_seconds": 202.704100007948,
+      "peak_rss_bytes": 436228096,
+      "input_bytes": 810285
+    }
+  },
+  {
+    "name": "expert_down_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 23.640796717023477
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 276.5462885469897
+    },
+    "host": {
+      "load_validate_seconds": 5.3557965159998275,
+      "simulate_output_seconds": 269.66497125901515,
+      "peak_rss_bytes": 439394304,
+      "input_bytes": 810198
+    }
+  },
+  {
+    "name": "shared_gate_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.741895626008045
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 158.20175920700422
+    },
+    "host": {
+      "load_validate_seconds": 3.755092979990877,
+      "simulate_output_seconds": 153.72291369899176,
+      "peak_rss_bytes": 207253504,
+      "input_bytes": 749424
+    }
+  },
+  {
+    "name": "shared_up_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 22.890392147004604
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 160.55255618999945
+    },
+    "host": {
+      "load_validate_seconds": 3.7203937300364487,
+      "simulate_output_seconds": 156.13153682899429,
+      "peak_rss_bytes": 207618048,
+      "input_bytes": 749421
+    }
+  },
+  {
+    "name": "shared_down_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 21.839473710977472
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 223.2297187889926
+    },
+    "host": {
+      "load_validate_seconds": 3.2627872910234146,
+      "simulate_output_seconds": 219.25430730899097,
+      "peak_rss_bytes": 215515136,
+      "input_bytes": 749351
+    }
+  },
+  {
+    "name": "quant_hidden_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 7.623204845993314
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 24.442103022010997
+    },
+    "host": {
+      "load_validate_seconds": 0.4162453290191479,
+      "simulate_output_seconds": 23.693977325980086,
+      "peak_rss_bytes": 181784576,
+      "input_bytes": 169314
+    }
+  },
+  {
+    "name": "quant_q_latent_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 7.823264562990516
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 3.9684325139969587
+    },
+    "host": {
+      "load_validate_seconds": 0.31445467803860083,
+      "simulate_output_seconds": 3.3695068189990707,
+      "peak_rss_bytes": 72335360,
+      "input_bytes": 169299
+    }
+  },
+  {
+    "name": "quant_expert_inter_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.373628028959502
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 8.023078479978722
+    },
+    "host": {
+      "load_validate_seconds": 0.3382358750095591,
+      "simulate_output_seconds": 7.3598506660200655,
+      "peak_rss_bytes": 101380096,
+      "input_bytes": 169302
+    }
+  },
+  {
+    "name": "quant_o_latent_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.323353723972104
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 49.42071365297306
+    },
+    "host": {
+      "load_validate_seconds": 0.4995578679954633,
+      "simulate_output_seconds": 48.51097258803202,
+      "peak_rss_bytes": 270098432,
+      "input_bytes": 169317
+    }
+  },
+  {
+    "name": "qdq_kv_fp8_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.223366551974323
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 1.7158297149580903
+    },
+    "host": {
+      "load_validate_seconds": 0.3207881959970109,
+      "simulate_output_seconds": 1.074632684001699,
+      "peak_rss_bytes": 53817344,
+      "input_bytes": 170729
+    }
+  },
+  {
+    "name": "qdq_o_fp8_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.323422981949989
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 246.5977680660435
+    },
+    "host": {
+      "load_validate_seconds": 1.4014400860178284,
+      "simulate_output_seconds": 244.48786496400135,
+      "peak_rss_bytes": 479997952,
+      "input_bytes": 170794
+    }
+  },
+  {
+    "name": "qdq_index_fp4_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.72413842001697
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 0.8648145259940065
+    },
+    "host": {
+      "load_validate_seconds": 0.3400748890126124,
+      "simulate_output_seconds": 0.259020074037835,
+      "peak_rss_bytes": 43130880,
+      "input_bytes": 327659
+    }
+  },
+  {
+    "name": "qdq_latent_fp4_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 8.624198133999016
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 3.267655247997027
+    },
+    "host": {
+      "load_validate_seconds": 0.31007042701821774,
+      "simulate_output_seconds": 2.6263005629880354,
+      "peak_rss_bytes": 66502656,
+      "input_bytes": 315493
+    }
+  },
+  {
+    "name": "sinkhorn_t256",
+    "export": {
+      "returncode": 0,
+      "seconds": 11.176640492980368
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 13.128729654999916
+    },
+    "host": {
+      "load_validate_seconds": 0.22666149900760502,
+      "simulate_output_seconds": 12.61375662201317,
+      "peak_rss_bytes": 52310016,
+      "input_bytes": 224427
+    }
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r0",
+    "export": null,
+    "simulate": {
+      "seconds": 1604.9533722660271,
+      "returncode": 0
+    },
+    "host": {
+      "load_validate_seconds": 48.52444801299134,
+      "simulate_output_seconds": 312.99223893199814,
+      "peak_rss_bytes": 489394176,
+      "input_bytes": 498974,
+      "prepare_seconds": 1243.2184101199964
+    }
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r1",
+    "export": null,
+    "simulate": {
+      "seconds": 3351.0127708289656,
+      "returncode": 0
+    },
+    "host": {
+      "load_validate_seconds": 103.78734053799417,
+      "simulate_output_seconds": 989.5704949999927,
+      "peak_rss_bytes": 885514240,
+      "input_bytes": 498977,
+      "prepare_seconds": 2257.413280343986
+    }
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r2",
+    "export": null,
+    "simulate": {
+      "seconds": 2415.903661307995,
+      "returncode": 0
+    },
+    "host": {
+      "load_validate_seconds": 72.89370640699053,
+      "simulate_output_seconds": 604.0126996150357,
+      "peak_rss_bytes": 658829312,
+      "input_bytes": 498974,
+      "prepare_seconds": 1738.759547632013
+    }
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r0",
+    "export": {
+      "returncode": 0,
+      "seconds": 37.26722046599025
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 49.429706804978196
+    },
+    "host": {
+      "load_validate_seconds": 42.70998848701129,
+      "simulate_output_seconds": 6.387473670998588,
+      "peak_rss_bytes": 180228096,
+      "input_bytes": 498449
+    }
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r1",
+    "export": {
+      "returncode": 0,
+      "seconds": 37.81745434098411
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 271.0669505499536
+    },
+    "host": {
+      "load_validate_seconds": 193.74810662696837,
+      "simulate_output_seconds": 76.80089492199477,
+      "peak_rss_bytes": 294936576,
+      "input_bytes": 498469
+    }
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r2",
+    "export": {
+      "returncode": 0,
+      "seconds": 38.66856757301139
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 271.1679950930411
+    },
+    "host": {
+      "load_validate_seconds": 193.471681194962,
+      "simulate_output_seconds": 77.16225031303475,
+      "peak_rss_bytes": 295092224,
+      "input_bytes": 498468
+    }
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r0",
+    "export": {
+      "returncode": 0,
+      "seconds": 38.56325300299795
+    },
+    "simulate": {
+      "returncode": 0,
+      "seconds": 399.3527443690109
+    },
+    "host": {
+      "load_validate_seconds": 355.45446157903643,
+      "simulate_output_seconds": 42.85863930697087,
+      "peak_rss_bytes": 248090624,
+      "input_bytes": 499235
+    }
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r1",
+    "export": null,
+    "simulate": {
+      "seconds": 1016.4465719209984,
+      "returncode": 0
+    },
+    "host": {
+      "load_validate_seconds": 20.39454355504131,
+      "simulate_output_seconds": 581.0708307089517,
+      "peak_rss_bytes": 518402048,
+      "input_bytes": 499256,
+      "prepare_seconds": 414.7737543800031
+    }
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r2",
+    "export": null,
+    "simulate": {
+      "seconds": 1013.8677895840374,
+      "returncode": 0
+    },
+    "host": {
+      "load_validate_seconds": 20.860705895989668,
+      "simulate_output_seconds": 576.0936537839589,
+      "peak_rss_bytes": 518365184,
+      "input_bytes": 499257,
+      "prepare_seconds": 416.68364008999197
+    }
+  }
+]

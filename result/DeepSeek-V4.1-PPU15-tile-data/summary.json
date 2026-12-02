@@ -1,0 +1,1202 @@
+{
+  "cases": [
+    {
+      "name": "q_a_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 1280,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wq_a",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.21623317307727,
+      "measured_us": null,
+      "trace_end_us": 66.87704747596187,
+      "service_segments": 7207
+    },
+    {
+      "name": "q_b_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 32768,
+        "K": 1280
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wq_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 44.46464187264609,
+      "measured_us": null,
+      "trace_end_us": 26.017157055890134,
+      "service_segments": 4285
+    },
+    {
+      "name": "window_kv_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wkv",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.18844125000041,
+      "measured_us": null,
+      "trace_end_us": 66.86525305288502,
+      "service_segments": 7207
+    },
+    {
+      "name": "o_b_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 8192
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wo_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 106.97604667067417,
+      "measured_us": null,
+      "trace_end_us": 106.5440587163171,
+      "service_segments": 12571
+    },
+    {
+      "name": "index_q_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 4096,
+        "K": 1280
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Indexer.wq_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 17.943564903846198,
+      "measured_us": null,
+      "trace_end_us": 17.556541899038503,
+      "service_segments": 1582
+    },
+    {
+      "name": "expert_gate_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w1",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.35146589743583,
+      "measured_us": null,
+      "trace_end_us": 67.03769358974353,
+      "service_segments": 7764
+    },
+    {
+      "name": "expert_up_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w3",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.35146589743583,
+      "measured_us": null,
+      "trace_end_us": 67.03769358974353,
+      "service_segments": 7764
+    },
+    {
+      "name": "expert_down_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 2304
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w2",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 31.21292510256426,
+      "measured_us": null,
+      "trace_end_us": 30.816865843014615,
+      "service_segments": 5010
+    },
+    {
+      "name": "shared_gate_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w1",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.25891689903857,
+      "measured_us": null,
+      "trace_end_us": 66.91129843750011,
+      "service_segments": 6566
+    },
+    {
+      "name": "shared_up_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w3",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.25891689903857,
+      "measured_us": null,
+      "trace_end_us": 66.91129843750011,
+      "service_segments": 6566
+    },
+    {
+      "name": "shared_down_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 2304
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w2",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 31.205228625912625,
+      "measured_us": null,
+      "trace_end_us": 30.7732567932397,
+      "service_segments": 3555
+    },
+    {
+      "name": "quant_hidden_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 2.2807629006410255,
+      "measured_us": null,
+      "trace_end_us": 1.6449355568910253,
+      "service_segments": 339
+    },
+    {
+      "name": "quant_q_latent_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 1280
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.4199538461538461,
+      "measured_us": null,
+      "trace_end_us": 1.1484846153846153,
+      "service_segments": 247
+    },
+    {
+      "name": "quant_expert_inter_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.4729169230769232,
+      "measured_us": null,
+      "trace_end_us": 1.1720415384615384,
+      "service_segments": 248
+    },
+    {
+      "name": "quant_o_latent_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 8192
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 2.873614642857144,
+      "measured_us": null,
+      "trace_end_us": 2.079078442330239,
+      "service_segments": 381
+    },
+    {
+      "name": "qdq_kv_fp8_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.2064092307692311,
+      "measured_us": null,
+      "trace_end_us": 0.9467784615384618,
+      "service_segments": 204
+    },
+    {
+      "name": "qdq_o_fp8_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 4096
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 9.66992730642863,
+      "measured_us": null,
+      "trace_end_us": 5.554902513922976,
+      "service_segments": 882
+    },
+    {
+      "name": "qdq_index_fp4_t32",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 128
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.1886215384615386,
+      "measured_us": null,
+      "trace_end_us": 0.9367907692307692,
+      "service_segments": 202
+    },
+    {
+      "name": "qdq_latent_fp4_t32",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512
+      },
+      "options": {
+        "group": 16,
+        "inplace": true,
+        "scale": "float8_e4m3"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.0283000000000002,
+      "measured_us": null,
+      "trace_end_us": 0.77774,
+      "service_segments": 192
+    },
+    {
+      "name": "sinkhorn_t32",
+      "family": "hc_split_sinkhorn_kernel",
+      "shapes": {
+        "n": 32,
+        "hc": 4
+      },
+      "options": {
+        "iters": 20,
+        "eps": 1e-06
+      },
+      "group": "mhc",
+      "source_symbol": "hc_split_sinkhorn",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.505146730769231,
+      "measured_us": null,
+      "trace_end_us": 1.272420096153846,
+      "service_segments": 680
+    },
+    {
+      "name": "q_a_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 1280,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wq_a",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.98811030486854,
+      "measured_us": null,
+      "trace_end_us": 67.4646872670421,
+      "service_segments": 10596
+    },
+    {
+      "name": "q_b_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 32768,
+        "K": 1280
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wq_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 228.42888615226695,
+      "measured_us": null,
+      "trace_end_us": 26.017157055890134,
+      "service_segments": 4285
+    },
+    {
+      "name": "window_kv_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wkv",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 67.35834471153917,
+      "measured_us": null,
+      "trace_end_us": 66.97132170673146,
+      "service_segments": 6262
+    },
+    {
+      "name": "o_b_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 8192
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Attention.wo_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 370.02326254436696,
+      "measured_us": null,
+      "trace_end_us": 155.7477725566843,
+      "service_segments": 40183
+    },
+    {
+      "name": "index_q_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 4096,
+        "K": 1280
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Indexer.wq_b",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 40.05800986145101,
+      "measured_us": null,
+      "trace_end_us": 26.56788949968932,
+      "service_segments": 6922
+    },
+    {
+      "name": "expert_gate_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w1",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 131.766420060627,
+      "measured_us": null,
+      "trace_end_us": 128.4864429833702,
+      "service_segments": 15614
+    },
+    {
+      "name": "expert_up_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w3",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 131.766420060627,
+      "measured_us": null,
+      "trace_end_us": 128.4864429833702,
+      "service_segments": 15614
+    },
+    {
+      "name": "expert_down_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 2304
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "Expert.w2",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 124.24783569424268,
+      "measured_us": null,
+      "trace_end_us": 66.07125586708308,
+      "service_segments": 19858
+    },
+    {
+      "name": "shared_gate_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w1",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 94.75808763409684,
+      "measured_us": null,
+      "trace_end_us": 92.29506895001114,
+      "service_segments": 15424
+    },
+    {
+      "name": "shared_up_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w3",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 94.75808763409684,
+      "measured_us": null,
+      "trace_end_us": 92.29506895001114,
+      "service_segments": 15424
+    },
+    {
+      "name": "shared_down_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 2304
+      },
+      "options": {
+        "group": 32
+      },
+      "group": "gemm",
+      "source_symbol": "MoE.shared_experts.w2",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 93.99716009603351,
+      "measured_us": null,
+      "trace_end_us": 45.61501491756514,
+      "service_segments": 9878
+    },
+    {
+      "name": "quant_hidden_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 10.3333425402587,
+      "measured_us": null,
+      "trace_end_us": 5.814653083633321,
+      "service_segments": 927
+    },
+    {
+      "name": "quant_q_latent_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 1280
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 3.426725438655192,
+      "measured_us": null,
+      "trace_end_us": 2.3966737848523016,
+      "service_segments": 422
+    },
+    {
+      "name": "quant_expert_inter_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 5.175046584309258,
+      "measured_us": null,
+      "trace_end_us": 3.369374400906037,
+      "service_segments": 549
+    },
+    {
+      "name": "quant_o_latent_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 8192
+      },
+      "options": {
+        "group": 32,
+        "inplace": false,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "linear/act_quant",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 16.042000973879542,
+      "measured_us": null,
+      "trace_end_us": 8.123117548597184,
+      "service_segments": 1347
+    },
+    {
+      "name": "qdq_kv_fp8_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 2.1716540544871803,
+      "measured_us": null,
+      "trace_end_us": 1.5512469230769232,
+      "service_segments": 336
+    },
+    {
+      "name": "qdq_o_fp8_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 2048,
+        "N": 4096
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 63.708970212086584,
+      "measured_us": null,
+      "trace_end_us": 12.931825917088192,
+      "service_segments": 2275
+    },
+    {
+      "name": "qdq_index_fp4_t256",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 128
+      },
+      "options": {
+        "group": 32,
+        "inplace": true,
+        "scale": "float8_e8m0fnu"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 1.230126153846154,
+      "measured_us": null,
+      "trace_end_us": 0.9600953846153847,
+      "service_segments": 202
+    },
+    {
+      "name": "qdq_latent_fp4_t256",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512
+      },
+      "options": {
+        "group": 16,
+        "inplace": true,
+        "scale": "float8_e4m3"
+      },
+      "group": "quant",
+      "source_symbol": "Attention/Indexer QDQ",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 2.1214419012571826,
+      "measured_us": null,
+      "trace_end_us": 1.0333297222222215,
+      "service_segments": 411
+    },
+    {
+      "name": "sinkhorn_t256",
+      "family": "hc_split_sinkhorn_kernel",
+      "shapes": {
+        "n": 256,
+        "hc": 4
+      },
+      "options": {
+        "iters": 20,
+        "eps": 1e-06
+      },
+      "group": "mhc",
+      "source_symbol": "hc_split_sinkhorn",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 2.832100690153826,
+      "measured_us": null,
+      "trace_end_us": 2.5606514919729735,
+      "service_segments": 3463
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "prefill",
+        "context_length": 128,
+        "ratio": 0,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 100.39731397200615,
+      "measured_us": null,
+      "trace_end_us": 24.248427752242822,
+      "service_segments": 3041
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 256,
+        "h": 64,
+        "d": 512,
+        "topk": 256
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "prefill",
+        "context_length": 128,
+        "ratio": 1,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 160.5392884351012,
+      "measured_us": null,
+      "trace_end_us": 38.85741096514587,
+      "service_segments": 5994
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 192,
+        "h": 64,
+        "d": 512,
+        "topk": 192
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "prefill",
+        "context_length": 128,
+        "ratio": 2,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 130.83641844784202,
+      "measured_us": null,
+      "trace_end_us": 31.171903272838172,
+      "service_segments": 4482
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 0,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 24.191485092329774,
+      "measured_us": null,
+      "trace_end_us": 23.94023586156054,
+      "service_segments": 150201
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 8320,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 1,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 84.44427660019903,
+      "measured_us": null,
+      "trace_end_us": 84.19302736942979,
+      "service_segments": 738913
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 4224,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 2,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 84.44427660019903,
+      "measured_us": null,
+      "trace_end_us": 84.19302736942979,
+      "service_segments": 738913
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 0,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 25.131552784637467,
+      "measured_us": null,
+      "trace_end_us": 24.129251246175926,
+      "service_segments": 152189
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 8320,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 1,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 85.54818429250672,
+      "measured_us": null,
+      "trace_end_us": 84.54588275404517,
+      "service_segments": 740901
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 4224,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "options": {
+        "pattern": "model_positions",
+        "stage": "decode",
+        "context_length": 8192,
+        "ratio": 2,
+        "window": 128,
+        "window_storage": 128,
+        "window_slots": 128,
+        "index_topk": 512
+      },
+      "group": "attention",
+      "source_symbol": "sparse_attn_kernel",
+      "backend": "tilelang",
+      "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+      "input_origin": "deterministic synthetic inputs; no model weights required",
+      "status": "simulated",
+      "predicted_us": 85.54818429250672,
+      "measured_us": null,
+      "trace_end_us": 84.54588275404517,
+      "service_segments": 740901
+    }
+  ],
+  "colors": {
+    "HBM": "#5471d9",
+    "LLC": "#397ca6",
+    "NoC / RETURN": "#6085a1",
+    "L2": "#35a0aa",
+    "KVD": "#63a782",
+    "TSM": "#a59647",
+    "VALU": "#db9450",
+    "CUBE": "#a66ac2",
+    "SFU": "#cb719a",
+    "SHFL": "#819467"
+  },
+  "viewer": "DeepSeek-V4.1-PPU15-tile-traces.html",
+  "table": "DeepSeek-V4.1-PPU15-tile-time-comparison.html"
+}

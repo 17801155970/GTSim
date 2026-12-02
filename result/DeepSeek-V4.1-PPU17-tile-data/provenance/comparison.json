@@ -1,0 +1,697 @@
+[
+  {
+    "name": "q_a_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 1280,
+      "K": 5120
+    },
+    "ppu15_us": 67.21623317307727,
+    "ppu17_us": 61.190763057058604,
+    "speedup": 1.098470256211711,
+    "measured_us": null
+  },
+  {
+    "name": "q_b_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 32768,
+      "K": 1280
+    },
+    "ppu15_us": 44.46464187264609,
+    "ppu17_us": 38.21696322877098,
+    "speedup": 1.1634792018004103,
+    "measured_us": null
+  },
+  {
+    "name": "window_kv_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 512,
+      "K": 5120
+    },
+    "ppu15_us": 67.18844125000041,
+    "ppu17_us": 61.17477092408728,
+    "speedup": 1.0983031114799855,
+    "measured_us": null
+  },
+  {
+    "name": "o_b_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 8192
+    },
+    "ppu15_us": 106.97604667067417,
+    "ppu17_us": 97.25223858543893,
+    "speedup": 1.099985442254808,
+    "measured_us": null
+  },
+  {
+    "name": "index_q_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 4096,
+      "K": 1280
+    },
+    "ppu15_us": 17.943564903846198,
+    "ppu17_us": 16.37182142443084,
+    "speedup": 1.0960029698998501,
+    "measured_us": null
+  },
+  {
+    "name": "expert_gate_t32",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 67.35146589743583,
+    "ppu17_us": 61.3045987253697,
+    "speedup": 1.0986364367077042,
+    "measured_us": null
+  },
+  {
+    "name": "expert_up_t32",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 67.35146589743583,
+    "ppu17_us": 61.3045987253697,
+    "speedup": 1.0986364367077042,
+    "measured_us": null
+  },
+  {
+    "name": "expert_down_t32",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 2304
+    },
+    "ppu15_us": 31.21292510256426,
+    "ppu17_us": 28.377843484016466,
+    "speedup": 1.0999047591528448,
+    "measured_us": null
+  },
+  {
+    "name": "shared_gate_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 67.25891689903857,
+    "ppu17_us": 61.215087569879095,
+    "speedup": 1.098731041138514,
+    "measured_us": null
+  },
+  {
+    "name": "shared_up_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 67.25891689903857,
+    "ppu17_us": 61.215087569879095,
+    "speedup": 1.098731041138514,
+    "measured_us": null
+  },
+  {
+    "name": "shared_down_t32",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 2304
+    },
+    "ppu15_us": 31.205228625912625,
+    "ppu17_us": 28.407548683355664,
+    "speedup": 1.0984836802971372,
+    "measured_us": null
+  },
+  {
+    "name": "quant_hidden_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 5120
+    },
+    "ppu15_us": 2.2807629006410255,
+    "ppu17_us": 2.207218215259358,
+    "speedup": 1.0333200790357857,
+    "measured_us": null
+  },
+  {
+    "name": "quant_q_latent_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 1280
+    },
+    "ppu15_us": 1.4199538461538461,
+    "ppu17_us": 1.401553191865606,
+    "speedup": 1.0131287591473765,
+    "measured_us": null
+  },
+  {
+    "name": "quant_expert_inter_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 2304
+    },
+    "ppu15_us": 1.4729169230769232,
+    "ppu17_us": 1.4400309354553495,
+    "speedup": 1.0228370007976078,
+    "measured_us": null
+  },
+  {
+    "name": "quant_o_latent_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 8192
+    },
+    "ppu15_us": 2.873614642857144,
+    "ppu17_us": 2.7563575840596197,
+    "speedup": 1.0425405830780583,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_kv_fp8_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 512
+    },
+    "ppu15_us": 1.2064092307692311,
+    "ppu17_us": 1.193445371058061,
+    "speedup": 1.0108625497450938,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_o_fp8_t32",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 4096
+    },
+    "ppu15_us": 9.66992730642863,
+    "ppu17_us": 8.962572919248613,
+    "speedup": 1.0789231388746479,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_index_fp4_t32",
+    "family": "fp4_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "ppu15_us": 1.1886215384615386,
+    "ppu17_us": 1.1828816787503684,
+    "speedup": 1.0048524377495085,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_latent_fp4_t32",
+    "family": "fp4_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 32,
+      "N": 512
+    },
+    "ppu15_us": 1.0283000000000002,
+    "ppu17_us": 1.0170253993516063,
+    "speedup": 1.0110858594638659,
+    "measured_us": null
+  },
+  {
+    "name": "sinkhorn_t32",
+    "family": "hc_split_sinkhorn_kernel",
+    "group": "mhc",
+    "shapes": {
+      "n": 32,
+      "hc": 4
+    },
+    "ppu15_us": 1.505146730769231,
+    "ppu17_us": 1.5007760269672925,
+    "speedup": 1.0029122958545458,
+    "measured_us": null
+  },
+  {
+    "name": "q_a_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 1280,
+      "K": 5120
+    },
+    "ppu15_us": 67.98811030486854,
+    "ppu17_us": 61.72686774428178,
+    "speedup": 1.1014346392323913,
+    "measured_us": null
+  },
+  {
+    "name": "q_b_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 32768,
+      "K": 1280
+    },
+    "ppu15_us": 228.42888615226695,
+    "ppu17_us": 177.0789706368386,
+    "speedup": 1.2899831376405448,
+    "measured_us": null
+  },
+  {
+    "name": "window_kv_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 512,
+      "K": 5120
+    },
+    "ppu15_us": 67.35834471153917,
+    "ppu17_us": 61.26983136475085,
+    "speedup": 1.0993721250927273,
+    "measured_us": null
+  },
+  {
+    "name": "o_b_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 8192
+    },
+    "ppu15_us": 370.02326254436696,
+    "ppu17_us": 270.32908095256687,
+    "speedup": 1.3687882237475326,
+    "measured_us": null
+  },
+  {
+    "name": "index_q_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 4096,
+      "K": 1280
+    },
+    "ppu15_us": 40.05800986145101,
+    "ppu17_us": 38.911594436881046,
+    "speedup": 1.029462052150795,
+    "measured_us": null
+  },
+  {
+    "name": "expert_gate_t256",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 131.766420060627,
+    "ppu17_us": 102.08349525276039,
+    "speedup": 1.2907710471156109,
+    "measured_us": null
+  },
+  {
+    "name": "expert_up_t256",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 131.766420060627,
+    "ppu17_us": 102.08349525276039,
+    "speedup": 1.2907710471156109,
+    "measured_us": null
+  },
+  {
+    "name": "expert_down_t256",
+    "family": "fp4_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "ppu15_us": 124.24783569424268,
+    "ppu17_us": 101.19576359933255,
+    "speedup": 1.2277968096192335,
+    "measured_us": null
+  },
+  {
+    "name": "shared_gate_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 94.75808763409684,
+    "ppu17_us": 63.66935063313121,
+    "speedup": 1.4882841852762385,
+    "measured_us": null
+  },
+  {
+    "name": "shared_up_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "ppu15_us": 94.75808763409684,
+    "ppu17_us": 63.66935063313121,
+    "speedup": 1.4882841852762385,
+    "measured_us": null
+  },
+  {
+    "name": "shared_down_t256",
+    "family": "fp8_gemm_kernel",
+    "group": "gemm",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "ppu15_us": 93.99716009603351,
+    "ppu17_us": 73.69013367325832,
+    "speedup": 1.2755732064867251,
+    "measured_us": null
+  },
+  {
+    "name": "quant_hidden_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 5120
+    },
+    "ppu15_us": 10.3333425402587,
+    "ppu17_us": 9.7468242578871,
+    "speedup": 1.060175321402455,
+    "measured_us": null
+  },
+  {
+    "name": "quant_q_latent_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 1280
+    },
+    "ppu15_us": 3.426725438655192,
+    "ppu17_us": 3.2800174576653442,
+    "speedup": 1.0447278049228041,
+    "measured_us": null
+  },
+  {
+    "name": "quant_expert_inter_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 2304
+    },
+    "ppu15_us": 5.175046584309258,
+    "ppu17_us": 4.910977868461132,
+    "speedup": 1.0537711068795494,
+    "measured_us": null
+  },
+  {
+    "name": "quant_o_latent_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 8192
+    },
+    "ppu15_us": 16.042000973879542,
+    "ppu17_us": 15.104103602592913,
+    "speedup": 1.0620955335029363,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_kv_fp8_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 512
+    },
+    "ppu15_us": 2.1716540544871803,
+    "ppu17_us": 2.08108115695304,
+    "speedup": 1.0435220400855247,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_o_fp8_t256",
+    "family": "act_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 2048,
+      "N": 4096
+    },
+    "ppu15_us": 63.708970212086584,
+    "ppu17_us": 59.509823573226804,
+    "speedup": 1.0705622431176045,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_index_fp4_t256",
+    "family": "fp4_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 128
+    },
+    "ppu15_us": 1.230126153846154,
+    "ppu17_us": 1.207530294134984,
+    "speedup": 1.0187124578330822,
+    "measured_us": null
+  },
+  {
+    "name": "qdq_latent_fp4_t256",
+    "family": "fp4_quant_kernel",
+    "group": "quant",
+    "shapes": {
+      "M": 256,
+      "N": 512
+    },
+    "ppu15_us": 2.1214419012571826,
+    "ppu17_us": 2.0328130300517584,
+    "speedup": 1.0435991258887038,
+    "measured_us": null
+  },
+  {
+    "name": "sinkhorn_t256",
+    "family": "hc_split_sinkhorn_kernel",
+    "group": "mhc",
+    "shapes": {
+      "n": 256,
+      "hc": 4
+    },
+    "ppu15_us": 2.832100690153826,
+    "ppu17_us": 2.821820651064672,
+    "speedup": 1.003643051901713,
+    "measured_us": null
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r0",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "ppu15_us": 100.39731397200615,
+    "ppu17_us": 97.65151614893016,
+    "speedup": 1.028118332734213,
+    "measured_us": null
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r1",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 256,
+      "h": 64,
+      "d": 512,
+      "topk": 256
+    },
+    "ppu15_us": 160.5392884351012,
+    "ppu17_us": 157.06564175377036,
+    "speedup": 1.022115891435865,
+    "measured_us": null
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r2",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 192,
+      "h": 64,
+      "d": 512,
+      "topk": 192
+    },
+    "ppu15_us": 130.83641844784202,
+    "ppu17_us": 127.94423897063623,
+    "speedup": 1.0226049996504303,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r0",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "ppu15_us": 24.191485092329774,
+    "ppu17_us": 23.96176531469924,
+    "speedup": 1.0095869304541438,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r1",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 8320,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "ppu15_us": 84.44427660019903,
+    "ppu17_us": 83.14467824727073,
+    "speedup": 1.0156305656636655,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r2",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 4224,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "ppu15_us": 84.44427660019903,
+    "ppu17_us": 83.14467824727073,
+    "speedup": 1.0156305656636655,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r0",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "ppu15_us": 25.131552784637467,
+    "ppu17_us": 24.757819690178167,
+    "speedup": 1.0150955576515313,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r1",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 8320,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "ppu15_us": 85.54818429250672,
+    "ppu17_us": 84.02811395608308,
+    "speedup": 1.0180900208853683,
+    "measured_us": null
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r2",
+    "family": "sparse_attn_kernel",
+    "group": "attention",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 4224,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "ppu15_us": 85.54818429250672,
+    "ppu17_us": 84.02811395608308,
+    "speedup": 1.0180900208853683,
+    "measured_us": null
+  }
+]

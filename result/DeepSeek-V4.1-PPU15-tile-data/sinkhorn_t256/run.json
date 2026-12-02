@@ -1,0 +1,37 @@
+{
+  "case": {
+    "name": "sinkhorn_t256",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 256,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "group": "mhc",
+    "source_symbol": "hc_split_sinkhorn",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 11.176640492980368
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 13.128729654999916
+  },
+  "predicted_us": 2.832100690153826,
+  "host": {
+    "load_validate_seconds": 0.22666149900760502,
+    "simulate_output_seconds": 12.61375662201317,
+    "peak_rss_bytes": 52310016,
+    "input_bytes": 224427
+  }
+}

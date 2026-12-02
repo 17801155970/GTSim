@@ -1,0 +1,51 @@
+{
+  "case": {
+    "name": "attn_decode_b8_s1_l8192_r2",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 4224,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 2,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "predicted_us": 84.02811395608308,
+  "measured_us": null,
+  "host": {
+    "load_validate_seconds": 21.224937202001456,
+    "simulate_output_seconds": 569.5363281809841,
+    "peak_rss_bytes": 517980160,
+    "input_bytes": 499257,
+    "prepare_seconds": 410.56501916004345
+  },
+  "simulate": {
+    "seconds": 1001.5309898099513,
+    "returncode": 0
+  },
+  "trace_scope": "CTA 0; timing covers full grid",
+  "host_preparation": {
+    "kind": "parallel-stock-domain-compiler",
+    "helper_sha256": "f2ca926b196e6372ee1eea98625fb999b013eaef272e4a3c69102bd9722f8378",
+    "leaves": 8,
+    "workers": 6,
+    "manifest_sha256": "f0b9544fad0e73c87f78bb5db1bb26710096beab1251a5c46ac9038f38274bfe"
+  }
+}

@@ -1,0 +1,541 @@
+[
+  {
+    "case": "q_a_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/q_a_t32",
+    "files": {
+      "bundle.json": "49832d415a7341c3a78c6f0d5b4f804451cf76e469dac16cfd4f5f9255675ff4",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "d3c205fb191ebb6fc26ad3133feb63856e9eb434212823bfbea55e3e7966d7a6",
+      "export.command.json": "b322f17e3274c9a856a482cb2e575e863d98275d79b3151a9d9bb8799585e5b9",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "q_b_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/q_b_t32",
+    "files": {
+      "bundle.json": "dfde8ecba2f03a69e5c78d9d5d4265eeca6e842163c71a35c7b56de8c4ebb1c6",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "8597c19e193d7491849db598b26e849df08ca2d2c8338bd30f48dd6ea9e75142",
+      "export.command.json": "f19590dd3b64891e631d1c0d4b477157d03c316d43d754de0cb91fcb9dc57e87",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "window_kv_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/window_kv_t32",
+    "files": {
+      "bundle.json": "95afcbe4c6f16c5081247b0edc35de04df02bccd8f53adba537b5af44ef5f300",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "093122bfed892992b06baf881f651ea7fafc6b56a92872b8734bf1aa5d74f09e",
+      "export.command.json": "dd044b95229c519534209f18c3f2613cf6958b7933574c0dda228cdaa3957c9c",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "o_b_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/o_b_t32",
+    "files": {
+      "bundle.json": "42588970935c36c30352cb4f70d9d08da7defeec96e5d7722d7575fb82fefd96",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "8fc8624012975a223281cb3ab305c612515604a7556ee16e6a4cc535445949d5",
+      "export.command.json": "6deae8622f1ef2ee0d9415af0fb02e6a87bf234668cd77bb66e9048f9182208b",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "index_q_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/index_q_t32",
+    "files": {
+      "bundle.json": "c683d98a9bef4653b64c658a7340a64f4c1962b8ae7d78d3a20d584c8774ca49",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "5e81040439eaf3a184375f5ed52cdea3e69e96840b46806a4f05fa7958f43716",
+      "export.command.json": "150bd6e473a8bbbe66831532b24ef158c74b5bcd5b0e18393239fb0f07f366c5",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_gate_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_gate_t32",
+    "files": {
+      "bundle.json": "277846f667ca48646c04da0d817fe90b50797cf6807febc277f23135614f2bcc",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "9d2909ffd6474e36119c3e837398859fe3e0aaca55948d5f44b53b47e7aa5d66",
+      "export.command.json": "b1d08939a9448559e0d4ce178ec835523bddaacf48facf1574e4305fcfc7ddc3",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_up_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_up_t32",
+    "files": {
+      "bundle.json": "7ef02ae08354b81d7591001d4c4564a59a836e2558b6216cd7e9a72b36e7ae03",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "0fb4fa3293bed88ed5b8d6a3590902c93c181b2127bfbf392bc21d96a9b70e94",
+      "export.command.json": "c33e59044d8df2c4ec991e8cb08fb12d6fe6bbe6239ae7c1fd898fd0d6881cf9",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_down_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_down_t32",
+    "files": {
+      "bundle.json": "43a390b695578d9ad86df08db2c75c4034358509528ac4e9762d77aea10e5383",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "abdc0c9a4b4d8f370578f58ef6820190b018634d87edc4619e3be724a1a694fa",
+      "export.command.json": "59f8a418bd49b67bf8ba9e844514a27f591070c55f6793308b007e6b1a87ac3c",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_gate_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_gate_t32",
+    "files": {
+      "bundle.json": "a25f01d08ba6bd0fed74497a304d872898db68917a688aba0e11c79687425459",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "7efb6da34302bf2d782bd9e6461deec1a842d1fb8c2d01939d0c06316a173304",
+      "export.command.json": "0d0e942a257c5a10b741554d39cb9bb363e40005224301b05bacae4b1a3bb644",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_up_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_up_t32",
+    "files": {
+      "bundle.json": "18a99ce5ae442f3b9a7b65d850a5a7ee42a873e3152a743d38ab954e10da2e5b",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "34d48b4239d7f361d418a0a27b3706b39aaeb728b32dfe7d1b5e19f8624dbeca",
+      "export.command.json": "4942fc2cbe983ee9a74009a1e3da41ed1e2681d4373a8f8c7392cc9f89f3f6ac",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_down_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_down_t32",
+    "files": {
+      "bundle.json": "2e740990651383b451e6ba4b7d50dbe7d473afc7bb4d4fb77f797dad78de8cfc",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "b3b834c8c368bd1b97d58136d1c5116a248f7ded1358a66a3d43a5dfa4d57a0e",
+      "export.command.json": "af637f51796501e394d411d3d4a8bc6b7e109ac1450a5ea9b8a127355402d519",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_hidden_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_hidden_t32",
+    "files": {
+      "bundle.json": "5c03300b309face83d8d5f17101d9cc28ffacc1aaca720d200183f6ce171acaf",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "3f78506c24a65d810f17c1ae7b4df68254a32f12b2e4becd57e14b1b5977a6ee",
+      "export.command.json": "788771e0bfb1f8eda4af6ad4587709ecc51c93099df711e760668111c4a64ebb",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_q_latent_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_q_latent_t32",
+    "files": {
+      "bundle.json": "7ae24e0e76fe0792481e1504fe5d75503cd03b5fe2aa064ab0daf3cd2898fcb6",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "9b63f37228dd42ec4fcc6546a83ca68e57e9991b3ce9eb473c54c8d455523313",
+      "export.command.json": "0d3aba49a28320260b9c1ae26a5092a3664e536ec68b020782d70ce506543a22",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_expert_inter_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_expert_inter_t32",
+    "files": {
+      "bundle.json": "9ddd84209ac5b7e2174f6a38dce7a9d00356cc3305e97001e6a8ff0fbe4f0bbb",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "a9ce3e75a1f773df758edba04cb338cb88ece08a57fb43999345b2a584431b3a",
+      "export.command.json": "4ce578d5de4efd2f9b28146fc8f3889843e77d1b18f2dcf8ef87a771cc2736f8",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_o_latent_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_o_latent_t32",
+    "files": {
+      "bundle.json": "5cb0823eff4221ce8365c36a1125ae5fd55596ac1ce4b009f7d46e547759d157",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "d0e672efb76540d9b0237ee6862d41e7fd85fa3c448e54c110dd733438709c28",
+      "export.command.json": "27d763043a69ec24b00845b64cefcb72b4c5876f11317fc8b153f886071fd2a7",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_kv_fp8_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_kv_fp8_t32",
+    "files": {
+      "bundle.json": "7b252690368046e9bfe1a2f0dc65c94d0785e459635ad6702b79f6679f5b2574",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "dd42f8c8bfe0e1f6da8a957bcf17d3475a459030ec3f259274b658ca84e6f217",
+      "export.command.json": "533e7ba94c3bad9534e9156bf7fd07ea7d823b6831ee5da1d37d59a14c23f5c0",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_o_fp8_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_o_fp8_t32",
+    "files": {
+      "bundle.json": "67d024b4e517a6083b89f1834689fbafd63dd02d71d589ac244c0108c46302a1",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "979da23127f5370d526fe04b97df6d7c07c296c025f0e971a507ab31d0df0562",
+      "export.command.json": "993828106ae7907378da8b24d7fee3de086cc8b2693624500e77aedd582fecf3",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_index_fp4_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_index_fp4_t32",
+    "files": {
+      "bundle.json": "4fc3752bac2e2ea0f59ebfddf5ce8bcc3f0be9d5d704198c69bbb5ee2c7a28b6",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "2917b5192cd1b94d35d3ae18bd71f898db0d79a3afef7ae25d203a23a2f3dadc",
+      "export.command.json": "4378782d4f34bd4cda8bf221fc70d2410dbad3868152be40738993af2dfec290",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_latent_fp4_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_latent_fp4_t32",
+    "files": {
+      "bundle.json": "8d1e8a30aeb3cd0a282c5aca33c88bc30597641af4073a8c813510fcfe0d0836",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "8922cc1f5044421b20beadf47a7a762f135b63945a864438ccb7af499dc12609",
+      "export.command.json": "0d0be20c1996ccf7c51cca39d7ccfcbbfa7082b1cb32d5c8c5eaadc184f966f2",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "sinkhorn_t32",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/sinkhorn_t32",
+    "files": {
+      "bundle.json": "e3fa30799f6260f72f3d0c66a95ce934bbbd959fc226ebcacbbf414b2bbb169f",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "d7794cc27f3e96001e0747c3fa2ea9c04f44f51f938e12e72cadb916464c0ec1",
+      "export.command.json": "2b3adad09a92a38487dbb20b67aab7e6fd7ad45895a1393f6012b5ae4f2f0331",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "q_a_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/q_a_t256",
+    "files": {
+      "bundle.json": "4e4fd9d2e0cd2ee864ff75da8e5ed0a2427b3bc4e9d3ba2a12cc98ae4d339a50",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "4f0e780ba1d20a41196965f38cbf0dfb305797ef994e70f0ed66285708b0826e",
+      "export.command.json": "05bf444718dea112ffdc28bc0f7bce223d9c066d980385f1dde8ee1203d790a6",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "q_b_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/q_b_t256",
+    "files": {
+      "bundle.json": "6a5d877f640c36b9db0490fb2a851c4c15bc451f6fb2538fbfe57a716f0cb41b",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "7c5323f88d80899c1ef5f5ab445814336babb32f724025894ab1b9d0f28fd260",
+      "export.command.json": "5569e11a1468e7ee4f53a9523c13087dcd9fd73c9a6e04f7236b1fb2dc526860",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "window_kv_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/window_kv_t256",
+    "files": {
+      "bundle.json": "4cc0f99caaab9beb2b8ae222701eac76fe821aac781934446e62b197e4b7d0a2",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "5c1531d781d7a6e0aa4ee2c46b5ef5e4c87d7583a941192a3fd3dccff4d202f9",
+      "export.command.json": "080dd2e9c62f1e7e2281302478b784b2d4b995acc8b2b3a63409cbb6000043da",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "o_b_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/o_b_t256",
+    "files": {
+      "bundle.json": "8a1e20a2444c08786fe4c6f98be03c31344aa947f1d18550f04830230d6821a4",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "413e391da28aee76e4a433a397b1fda9e0f386171bf85f3f3b066760817d6ff5",
+      "export.command.json": "647e83907cb99514f6fcfd51084ecc5e46083dffbcc250a62557a0bef1a346f4",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "index_q_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/index_q_t256",
+    "files": {
+      "bundle.json": "09f7a16bfddf23a693767a1c541f76e018bab79ae2524275e53ff69677981866",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "18c20251f6fe4ed404ddb0f9074add476134b36348016b8332c8437fceb29b0c",
+      "export.command.json": "973a19e929a6213fc7545b642144ce572c63e0a68e61192a06915283eb0bb961",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_gate_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_gate_t256",
+    "files": {
+      "bundle.json": "a7849adf6227499eb6cc7ee8a8a4715bad32f49661813bf820057920350bfb76",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "214e2a1120630ade5805a38a614d89d4a9efc7e21edeab248518ecb7d76bee87",
+      "export.command.json": "6e3934feaba9a40b3670d0e7c0ce0798b2c46a9fcb02a03e006c32712518dfb8",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_up_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_up_t256",
+    "files": {
+      "bundle.json": "682ecc6afd9d972f195d719f5fd1cb58802e30550f52e4c86eb45dc994d7b1bc",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "44cb7bdeb99fceb6252a898e06f33b0ad80be35b9b98f5a450d1e680c4dc15d3",
+      "export.command.json": "8d593556c1f4d0e7338b004c1498e8b69b5e943b2d4a794149ee86cd3d100b37",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "expert_down_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/expert_down_t256",
+    "files": {
+      "bundle.json": "275242c1b9bdb47161aed07446d66049490b2e2b60486220c0f15528a2039255",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "52350e84a9ea7cf2a024b9c5bb4ec4404b1ca1cd8ac5175f895230498db555cb",
+      "export.command.json": "5676461a1d5c6a4cd0d168dbe434acc707c237076b890d51757154e5f0d359fd",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_gate_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_gate_t256",
+    "files": {
+      "bundle.json": "81bada716b1b593a55e2466636f4916629791bb1f40f421d1f9ff757ab71b8ec",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "4e48788898bae966bab81e00a83240a55de0e74cd52a3142fe60d66dd11a393d",
+      "export.command.json": "1303246b083515f76a4c3422718a7df6aacce72e2537117ee5e50486992d8e31",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_up_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_up_t256",
+    "files": {
+      "bundle.json": "da5d9f282c40a869bd52f8c740ae4f25f778f68f2dec0e04535b9cb779670dd3",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "3c61a9a805c9000e8ba02291a26a1ce19089cc318dababde16996f9b274d2d41",
+      "export.command.json": "1c5ddf28bf017c6097584ce6ede27857a9fec165ed8c1b6fb477cfa81f870014",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "shared_down_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/shared_down_t256",
+    "files": {
+      "bundle.json": "5aec274294ad7f5e7c62cc809e68c13bf4ff409a5ec63d4f5a6fbd2f2e09488e",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "5034f8ae47f1be72a968c0533d1a25f50643bf5697c633c7ddbb8085daf5ea87",
+      "export.command.json": "531072b330f16b6ffbc27d8575f0a598ca0c6a6c51b3f0fc5acb9915c58da4e0",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_hidden_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_hidden_t256",
+    "files": {
+      "bundle.json": "facce94072157d139072fed5e08f9528f69c68ca5fc0d2b08d005a1b117d8d65",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "9385c79d91c7fcf2e0fb690dab8e429228ed70b46eb30335f13040d691b82965",
+      "export.command.json": "ccd9daa59cfd7ca39ecb08de945b1df6e0869fe6274f0be1463dc2f1353e17ae",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_q_latent_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_q_latent_t256",
+    "files": {
+      "bundle.json": "d71b34c52b4cfacd4cdf2b28d32f70ce677a39239a3bb96cfa41473ae180bd5b",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "44b4f8fa40182f3d2aade533b05c806740f2298b2b5e68ef7dd538e81cf6fcee",
+      "export.command.json": "dc0162c649ad2dfa3d4918ae240c00795ef3f1d90260f720631c33a94934654d",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_expert_inter_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_expert_inter_t256",
+    "files": {
+      "bundle.json": "8eafef083da1348ed10ca35f6fa43a4be6aa0f04649e49f04284be576396060d",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "5d0d4d39cb10aece9adfbae716379bb1681966329fc7e578d05c9e40fffccc1c",
+      "export.command.json": "1a9f8fc2f91b9fa1599f4364058b6e42f6b487fa4c5629afd7e1d95a2f064112",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "quant_o_latent_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/quant_o_latent_t256",
+    "files": {
+      "bundle.json": "f4de63609b1c06ef690606541f5b52efece4049627a50b11049fdfa9be75581f",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "7d871be291ad248eb0f786f0f889c9b664aad029189411b4614bc4d16e74a48c",
+      "export.command.json": "9190924d5246f2c7b76d5bdb7ca50b60f8a23aca9f23198bb77dee366c1ecb98",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_kv_fp8_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_kv_fp8_t256",
+    "files": {
+      "bundle.json": "29232abb699bdd38b1982ebebb4aeeea33387bdfa85fffcdbd27293618e2d456",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "2bfd943c97cd98451253b275f5e248389333d7067e9ff927ac6170673957bf8b",
+      "export.command.json": "8f2621283bbfe2733237485a24e173f555c14b1a454d8cabcaa02f4374103fc4",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_o_fp8_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_o_fp8_t256",
+    "files": {
+      "bundle.json": "83965f8e03512c48b3ff68acf582953af4592bb8d39af0e5b1401bfbb167b708",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "ff3a6ab28f16afb21e7da2e2506fe7da4383d18b639c04dc3f06ab3ff04e2351",
+      "export.command.json": "2bede1267dd88df6e178755f06650553d2a3154b00a2cedf1bd47a6dbf4d7bbf",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_index_fp4_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_index_fp4_t256",
+    "files": {
+      "bundle.json": "1e6df41be5295193fc69457667e0cd4cf5ce940625bef5f3aa1789527d858b66",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "eba19278368e97feb4164168792cafa48588211061680cbb3b4cc09d1438bbb1",
+      "export.command.json": "1073a22b42e7480f1a9cc80712a1124e8a56f03b115ae2fd68583b14b1608118",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "qdq_latent_fp4_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/qdq_latent_fp4_t256",
+    "files": {
+      "bundle.json": "aaa4e1e39afede74e6bce481fe9656ee3fcfc9f0808281b301df649b2cbc8f62",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "8de6c201fcd856baa0dee5697fe89188a5e880638a366041f974c0aa3ca512c6",
+      "export.command.json": "e97a7b2ab96393587a0215c75002620f9f8a912f044bb1510ace234b49f97e58",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "sinkhorn_t256",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/full-runs/sinkhorn_t256",
+    "files": {
+      "bundle.json": "f30ddc82e9b709827ad9490b09e6f39d7f05b8f5901a4e01cf23416397ee75bc",
+      "tile_inputs.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "case.json": "e6c078c079c360f22d89f8a709bf7d732fc1cd05ff3034f80d6674945cb2cc34",
+      "export.command.json": "8b2b48a64834e598fd4db96bef4928a9b2e5953e22ec1a4c307455766918dfdb",
+      "export.log": "479c865483e92dadd60b47d4768b3aa76a5b1db31f3cace2f9d7bd93de7dc46a"
+    }
+  },
+  {
+    "case": "attn_prefill_b1_s128_l128_r0",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/parallel-runs/attn_prefill_b1_s128_l128_r0",
+    "files": {
+      "bundle.json": "82d4e0cd242703f8276f47e39448d7f407a21e8fade5f3006ac4dfc8fc27b97a",
+      "tile_inputs.json": "bc6bb45debdfe76df4e78be551f271c66693703540a989004d9fbbeb7df3fd27",
+      "case.json": "a14b7a124410a20c20352718b16dca0d08462c99c8dac8b852da33d63309c586",
+      "export.command.json": "a593a0a9b27774bed9c3f991effa5f82d24ee850bec66f9ed7422ad81c460c75",
+      "export.log": "170672236da88f0450f1a649c5c777a2ebf60abf3fabd8366ffa356e8f697e30"
+    }
+  },
+  {
+    "case": "attn_prefill_b1_s128_l128_r1",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/parallel-runs/attn_prefill_b1_s128_l128_r1",
+    "files": {
+      "bundle.json": "ec9aa62d306c6359418f1f6a1756c3505b3213c56ebfaf9e27f08cf1db5e6bca",
+      "tile_inputs.json": "944d7a0a47587f080feb8fce36c50508b4c5897d224b839b9c37cba4c9b95dd0",
+      "case.json": "60d730d08e6882403ab043274a84b4caa8be2f25808c6702a51bb02ecf9d5c03",
+      "export.command.json": "0a898e00ccbc2657332798071b026a2d116dde6d33feb1a66aa0be3d78cea384",
+      "export.log": "db38063581070e00f1ea4b3a6e2a862f82af57979a72ba356f8159db833f08cd"
+    }
+  },
+  {
+    "case": "attn_prefill_b1_s128_l128_r2",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/parallel-runs/attn_prefill_b1_s128_l128_r2",
+    "files": {
+      "bundle.json": "24a08648c9820d8d8ea3b5ed24397874d7f0664e6d87bc77ea890e55540d34f4",
+      "tile_inputs.json": "efc4be8d1131b3db8f4e180581604b8bde8f08f9f8d79e28db57051d0ccaf2ba",
+      "case.json": "64072c8c1c1cb3c45de5c64eb90c6394b79ca2bdc3a1cb5fe8275d39626fb2a0",
+      "export.command.json": "ab0c2dfcd73ec91c89cd8fb6b01aa2d2cd8f9c9929a3ac0b2f0f2d58dafd25d9",
+      "export.log": "170672236da88f0450f1a649c5c777a2ebf60abf3fabd8366ffa356e8f697e30"
+    }
+  },
+  {
+    "case": "attn_decode_b1_s1_l8192_r0",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/decode-runs/attn_decode_b1_s1_l8192_r0",
+    "files": {
+      "bundle.json": "87ff2ace11cf55d756e9262ceca3fe1ca84d3060ff2f426c12ec77d73187f47f",
+      "tile_inputs.json": "de23b40156c089b910e3a6afec6b65654ac29e5de85a1248c07448de842fe60f",
+      "case.json": "332219a9c8a1b0bfa1acb8e754b2e0321291fd01b164d62bf700c42c6cef256b",
+      "export.command.json": "c097926ff3e8e2454ac2c1448155796403bef180efb96613877a4fe949e1138b",
+      "export.log": "cce51274308cfee030b1597f94713472180e0efd4915e212117db618b19c575d"
+    }
+  },
+  {
+    "case": "attn_decode_b1_s1_l8192_r1",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/decode-runs/attn_decode_b1_s1_l8192_r1",
+    "files": {
+      "bundle.json": "badc622730aef088f0279f3c829a8bef51a568e648526092951bce4e41c89d9c",
+      "tile_inputs.json": "ea6204cedac79cc78638b0bbd93a90d4e56295e1e16e79a081da112802463175",
+      "case.json": "9e2cb6350a4fe0bf81d2a710998642750d6b0f1bb7f25733b9c477f79a8efb7e",
+      "export.command.json": "19617ef70e35c958e851a410504c12070799340007ae474291d065303025a8d7",
+      "export.log": "470fa86917a548373b65a42d5822cd11ad51bf57554881c87cddd1d42f05fa78"
+    }
+  },
+  {
+    "case": "attn_decode_b1_s1_l8192_r2",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/decode-runs/attn_decode_b1_s1_l8192_r2",
+    "files": {
+      "bundle.json": "546eb1f9df739400ef7475815b1808508b798573f17576f2c1c691c79cdac61c",
+      "tile_inputs.json": "b2821852b82e923c7e71d4e45e87519e41e42e21dd40eada5b266b7c8e14b825",
+      "case.json": "680921c04bf69215fda04a2d2c985f7dfe5ede56c7050fbf5a4f3e3bd822a32c",
+      "export.command.json": "56c1b40feb688e8eb8456c5375b63c236d2914ba1f705ddfb33be4a11135b9cf",
+      "export.log": "470fa86917a548373b65a42d5822cd11ad51bf57554881c87cddd1d42f05fa78"
+    }
+  },
+  {
+    "case": "attn_decode_b8_s1_l8192_r0",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/decode-runs/attn_decode_b8_s1_l8192_r0",
+    "files": {
+      "bundle.json": "37d389a9e288c024cbe181a992cee8e56055257079e027859dfa9291e3d86545",
+      "tile_inputs.json": "6acd3f429422eb90197044e073de01bafe059329e80cfc8b53f11e040fc0e470",
+      "case.json": "92b8bedeedd7b41af7d930a62cda2bf53eedafd57f892bea4ca113132e25d202",
+      "export.command.json": "d8042cafc29a7a0a55fa56f59dc9048a55c70b2b5f5ffe118dd53b43e3e69171",
+      "export.log": "9d5faf9cf5d0a52bd58b4325ac829414e3c3eb9c03454075ee119ed5aa32edb9"
+    }
+  },
+  {
+    "case": "attn_decode_b8_s1_l8192_r1",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/parallel-runs/attn_decode_b8_s1_l8192_r1",
+    "files": {
+      "bundle.json": "54cfdc4fa6f522299fbcbba656578d9063e2fcf61a75ee306c034b83c3c4f1c8",
+      "tile_inputs.json": "d49c9508e7b2027c4a9c8365e813137670a871eb54153b77aa9452e4123b82e2",
+      "case.json": "80843c3a183d77c34845dcd0411e72612df370ca10547f72fd2b359889bce0cd",
+      "export.command.json": "ae4791fcf29d58dcf8813c4e1ed45362adb503712213111d9b8089ff9923efa9",
+      "export.log": "624ea1fb04febf10adddf1defa01e6d5f73ad80e7e00f22875db6620f667b476"
+    }
+  },
+  {
+    "case": "attn_decode_b8_s1_l8192_r2",
+    "source": "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/parallel-runs/attn_decode_b8_s1_l8192_r2",
+    "files": {
+      "bundle.json": "5b2ba6f6e0bc6ac7133eb4612546cc6bdc5e36c3094e135b6fcab087cba1f32c",
+      "tile_inputs.json": "559d207c1ac4c3b2aa339fdc8c220770bbdfbebabab7052f43a97aaa956458f3",
+      "case.json": "b35bcffa99add244c3f1e8381f2ae04ff33cf6930145d58965b6802c40b10590",
+      "export.command.json": "eeb7791b06577288e0685314272cfd9690545ece54fa943c60719388f54655fd",
+      "export.log": "66fdebfebf38cd485a18a8601a71221c29c087077fe4b1abe8584cee541d4922"
+    }
+  }
+]

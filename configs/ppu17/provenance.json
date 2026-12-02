@@ -1,0 +1,84 @@
+{
+  "source": "User-provided PPU 1.7 specifications, 2026-12-02",
+  "base_profile": "configs/ppu15/device.cfg from tile branch 9bc0508 checkout",
+  "base_sha256": "36cdaf694890f7c74c5614154d3d7eb5816f7ef9d5a3c408d322e32c3f834064",
+  "model": "tile-microarchitecture-basic-v1",
+  "overrides": {
+    "name": "PPU 1.7 (PPU 1.5 topology fallback)",
+    "status": "PROVISIONAL PPU 1.7 user peaks; unspecified parameters inherited from PPU 1.5; basic tile only",
+    "dram_size_bytes": "231928233984",
+    "dram_bandwidth_gbps": "6000",
+    "tile_peak.cube.float16.float32": "16765.2859960552 user_ppu17_card_peak_39cu_1300mhz_assumption",
+    "tile_peak.cube.float8_e4m3.float32": "50295.8579881657 user_ppu17_card_peak_39cu_1300mhz_assumption",
+    "tile_peak.cube.float4_e2m1fn.float32": "100591.715976331 user_ppu17_card_peak_39cu_1300mhz_assumption",
+    "cost.add.float16.*.0": "SIMD 523 256 32 4 flop 1 user_ppu17_53t_fma_rounded_rate_39cu_1300mhz",
+    "cost.sub.float16.*.0": "SIMD 523 256 32 4 flop 1 user_ppu17_53t_fma_rounded_rate_39cu_1300mhz",
+    "cost.mul.float16.*.0": "SIMD 523 256 32 4 flop 1 user_ppu17_53t_fma_rounded_rate_39cu_1300mhz",
+    "cost.fma.float16.*.0": "SIMD 523 256 32 4 flop 2 user_ppu17_53t_fma_rounded_rate_39cu_1300mhz",
+    "cost.add.bfloat16.*.0": "SIMD 523 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.sub.bfloat16.*.0": "SIMD 523 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.mul.bfloat16.*.0": "SIMD 523 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.fma.bfloat16.*.0": "SIMD 523 1 1 4 flop 2 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.add.float32.*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.sub.float32.*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.mul.float32.*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.fma.float32.*.0": "SIMD 261 1 1 2 flop 2 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.add.custom[tfloat32].*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.sub.custom[tfloat32].*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.mul.custom[tfloat32].*.0": "SIMD 261 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.fma.custom[tfloat32].*.0": "SIMD 261 1 1 2 flop 2 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.add.float64.*.0": "SIMD 65 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.sub.float64.*.0": "SIMD 65 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.mul.float64.*.0": "SIMD 65 1 1 4 flop 1 ppu17_fp16_scaled_dtype_assumption_integer_rate",
+    "cost.fma.float64.*.0": "SIMD 65 1 1 4 flop 2 ppu17_fp16_scaled_dtype_assumption_integer_rate"
+  },
+  "specified_card_peaks": {
+    "hbm_GiB": 216,
+    "hbm_GB_per_s": 6000,
+    "cube_fp16_TFLOPS": 850,
+    "cube_fp8_TFLOPS": 2550,
+    "cube_fp4_TFLOPS": 5100,
+    "vector_fp16_fma_TFLOPS": 53
+  },
+  "inherited_conversion_assumptions": {
+    "cu_count": 39,
+    "core_frequency_mhz": 1300
+  },
+  "vector_integer_rate_rounding": {
+    "ideal_elements_per_cu_cycle": 522.6824457593689,
+    "configured": 523,
+    "effective_fma_TFLOPS": 53.0322
+  },
+  "unmodified_fields": "All keys outside overrides are identical to the base; minimum Cube shapes and vector padding grains are inherited, not measured PPU 1.7 parameters.",
+  "vector_dtype_scaling": {
+    "bfloat16": {
+      "ratio_to_fp16": 1,
+      "target_fma_TFLOPS": 53,
+      "elements_per_cu_cycle": 523,
+      "effective_fma_TFLOPS": 53.0322,
+      "source": "provisional FP16-based scaling; BF16=FP16, TF32=FP32, FP32/FP64 retain 1.5 ratios"
+    },
+    "float32": {
+      "ratio_to_fp16": 0.5,
+      "target_fma_TFLOPS": 26.5,
+      "elements_per_cu_cycle": 261,
+      "effective_fma_TFLOPS": 26.4654,
+      "source": "provisional FP16-based scaling; BF16=FP16, TF32=FP32, FP32/FP64 retain 1.5 ratios"
+    },
+    "custom[tfloat32]": {
+      "ratio_to_fp16": 0.5,
+      "target_fma_TFLOPS": 26.5,
+      "elements_per_cu_cycle": 261,
+      "effective_fma_TFLOPS": 26.4654,
+      "source": "provisional FP16-based scaling; BF16=FP16, TF32=FP32, FP32/FP64 retain 1.5 ratios"
+    },
+    "float64": {
+      "ratio_to_fp16": 0.125,
+      "target_fma_TFLOPS": 6.625,
+      "elements_per_cu_cycle": 65,
+      "effective_fma_TFLOPS": 6.591,
+      "source": "provisional FP16-based scaling; BF16=FP16, TF32=FP32, FP32/FP64 retain 1.5 ratios"
+    }
+  },
+  "vector_dtype_scaling_scope": "add/sub/mul/fma only; SFU, casts, integer and low-bit vector fallbacks unchanged; Cube unchanged"
+}

@@ -1,0 +1,33 @@
+{
+  "case": {
+    "name": "sinkhorn_t32",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 32,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "group": "mhc",
+    "source_symbol": "hc_split_sinkhorn",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "simulate": {
+    "returncode": 0,
+    "seconds": 1.666048121987842
+  },
+  "predicted_us": 1.5007760269672925,
+  "host": {
+    "load_validate_seconds": 0.23723592900205404,
+    "simulate_output_seconds": 1.1268276749760844,
+    "peak_rss_bytes": 42299392,
+    "input_bytes": 224393
+  }
+}

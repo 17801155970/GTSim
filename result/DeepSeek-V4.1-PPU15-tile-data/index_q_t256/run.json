@@ -1,0 +1,37 @@
+{
+  "case": {
+    "name": "index_q_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 4096,
+      "K": 1280
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Indexer.wq_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 23.140669095038902
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 110.54271237598732
+  },
+  "predicted_us": 40.05800986145101,
+  "host": {
+    "load_validate_seconds": 3.1055854550213553,
+    "simulate_output_seconds": 106.88858019199688,
+    "peak_rss_bytes": 183439360,
+    "input_bytes": 749327
+  }
+}

@@ -132,3 +132,81 @@ OUTPUT/
 `model_cases.py`是85项具体测试的参数源；`sync_cases.py`生成逐例目录和index。修改参数后运行生成器，再用 `--check` 和单测核对。逐例runner拒绝与参数源不一致的case.json，防止说明shape和实际运行shape不同。公共source文件受SHA256检查，不自动下载或更新。
 
 runner由PPU-benchmark原DeepSeek套件迁入并扩展，导入时文件哈希见 [runner_provenance.json](runner_provenance.json)。官方source保持原字节；PyTorch测试从固定model.py抽取定义，或明确标注原表达式片段与输入替换，不把测试包装代码冒充官方完整kernel。
+
+## 7. 49个TileLang用例的GTSim tile仿真
+
+`run_gtsim.py`从同一个 `important_cases()` 选择49个TileLang项：22个GEMM、16个量化/QDQ、2个Sinkhorn、9个attention。36个PyTorch项没有被替换成手写近似结果。
+
+在支持PPU target和GTSim编译阶段导出的SAIL TileLang环境中执行；**导出和模拟不需要实卡**，但不能使用不含PPU扩展的上游TileLang包。`--gtsim-root`必须指向含 `scripts/gtsim_region.py` 和双层IR前端的GTSim版本。
+
+```bash
+cd tests/cases/deepseek_v41/hardware
+python3 run_gtsim.py plan
+python3 run_gtsim.py run /home/USER/results/dsv41-tile-001 \
+  --gtsim-root /home/USER/GTSim-ppu --workers 2 --timeout 7200
+
+# 单项检查；使用新目录保留之前的记录
+python3 run_gtsim.py run /home/USER/results/dsv41-tile-one \
+  --gtsim-root /home/USER/GTSim-ppu --cases expert_up_t256
+
+# 完成后生成两份完全离线的HTML；多个互不重复的分批目录可以一起输入
+python3 build_gtsim_pages.py /home/USER/results/dsv41-tile-001 \
+  --result /home/USER/GTSim-ppu/result
+```
+
+运行步骤为：官方 `kernel.py` → 固定shape的PrimFunc → 编译器携带来源信息的四阶段bundle → 双层IR tile前端 → `--model basic` 全grid仿真。attention使用与实卡runner相同的 `attention_indices()`，并非随意省掉无效索引；shape已在编译时绑定，`tile_inputs.json`仅传入整数索引数组。
+
+每项保留 `case.json`、`bundle.json`、`tile_inputs.json`、导出/模拟命令及日志、`report.json`、`trace.jsonl`、`progress.json`、`run.json`；总目录保存源码哈希与 `summary.json`。已有同参数bundle会复用，模拟会重跑；若希望重新编译，应使用新输出目录。不要把失败后的旧report单独当成本次成功，须同时检查run状态和退出码。
+
+页面输出为：
+
+- `DeepSeek-V4.1-PPU15-tile-traces.html`：可切换用例、展开泳道、滚轮缩放、拖动平移。总体预测是完整grid；为控制文件体积，流水记录CTA 0在全grid竞争下的服务区间，**不是所有CTA的全卡活动图**。
+- `DeepSeek-V4.1-PPU15-tile-time-comparison.html`：49项时间汇总。实卡时间留空，不将已有其他shape或实现的实测混入。
+- `DeepSeek-V4.1-PPU15-tile-data/`：报告、参数、源码哈希、压缩服务流水及主机用时。主机用时仅写入数据文件，不显示为设备耗时。
+
+两份HTML内嵌所需数据，不依赖联网或本地HTTP服务；使用支持 `DecompressionStream` 的新版Chrome/Edge。后续实卡配对仍须核对源码、shape、dtype、索引生成方法、编译版本和冷/热计时口径。官方实现来自DeepSeek，PPU编译器来自平头哥，不能将全部shape称作阿里官方benchmark提供的shape。
+
+Attention的因果掩码/索引可能触发很多launch区域特化，串行构图会很慢。可在CPU资源允许时加 `--domain-workers 4`：`parallel_tile_family.py`使用原版 `ProgramFamily.compile_leaf` 和相同的二分规则并行准备区域，按源码、profile、输入哈希保存 `prepared-family/`，随后**仍运行一次完整grid模拟**。它没有把各CTA的独立时间相加，也不修改tile、依赖、带宽或缓存状态。总CPU进程数约为 `--workers × --domain-workers`，共享服务器应适度设置。常规小用例可保留默认入口。
+
+本次运行使用同版本 `src/region_cache.cpp` 构建的native cache库加速主机上的LRU分析。Linux下可在GTSim仓内执行 `c++ -O3 -std=c++17 -shared -fPIC src/region_cache.cpp -o scripts/gtsim_region_cache.so`；前端会自动发现，报告记录库哈希。没有该库时使用Python cache实现；不要把其他版本的不匹配库放到scripts中。
+
+例如仅并行准备attention：
+
+```bash
+python3 run_gtsim.py run /home/USER/results/dsv41-tile-prefill \
+  --gtsim-root /home/USER/GTSim-ppu --workers 1 --domain-workers 4 \
+  --timeout 7200 --cases attn_prefill_b1_s128_l128_r2
+```
+
+`report.host.prepare_seconds`记录并行构图墙钟时间，另有正常入口的加载/校验与模拟时间；不能将准备阶段漏掉后声称端到端构图更快。准备产物可通过 `parallel_tile_family.py OUTPUT/NAME --gtsim-root ... --reuse` 重放，哈希不符会拒绝复用。
+
+### 切换硬件参数（PPU 1.7）
+
+`run_gtsim.py`和`parallel_tile_family.py`均支持`--profile`；同一参数表传给主进程、并行构图worker和最终模拟入口。省略时保持原有PPU 1.5默认值。编译target仍为兼容的`ppu_15`，这里比较同一个kernel实现更换硬件参数后的表现，不声称已经验证1.7 SDK的重新优化。
+
+```bash
+python3 run_gtsim.py run /home/USER/results/dsv41-ppu17 \
+  --gtsim-root /home/USER/GTSim-ppu \
+  --profile /home/USER/GTSim-ppu/configs/ppu17/device.cfg \
+  --workers 2 --timeout 10800
+
+python3 build_gtsim_pages.py /home/USER/results/dsv41-ppu17 \
+  --result /home/USER/GTSim-ppu/result --require-complete --device ppu17 \
+  --profile /home/USER/GTSim-ppu/configs/ppu17/device.cfg \
+  --baseline /home/USER/GTSim-ppu/result/DeepSeek-V4.1-PPU15-tile-data
+```
+
+使用独立输出目录；可以复制上一批每项的`case.json`、`bundle.json`和`tile_inputs.json`，复用相同的编译输入。不要复制旧预测时间或绕过profile哈希检查复用旧`prepared-family`。新输出文件名包含`PPU17`，不会覆盖`PPU15`页面。
+
+页面生成器核对所有已完成报告的profile哈希；可选`--baseline`要求每项输入IR、索引和GTSim实现哈希与旧报告一致，然后显示1.5预测及预测加速比。1.5、1.7都是仿真值，实卡时间继续留空。
+
+需要将两版结果合并到原PPU15耗时表时，在两份结果生成之后执行以下命令。它核对49项IR、索引和模型哈希，保留原预测数据，只重建汇总HTML及同名JSON；点击两列预测时间分别打开对应版本流水。
+
+```bash
+python3 build_gtsim_device_comparison.py \
+  --base /home/USER/GTSim-ppu/result/DeepSeek-V4.1-PPU15-tile-data \
+  --target /home/USER/GTSim-ppu/result/DeepSeek-V4.1-PPU17-tile-data \
+  --output /home/USER/GTSim-ppu/result/DeepSeek-V4.1-PPU15-tile-time-comparison.html
+```
+
+加速比为`T15/T17`；耗时降低为`(1-T17/T15)*100%`。重新生成单版本页面后，应最后再运行此合并命令。

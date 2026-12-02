@@ -1,0 +1,33 @@
+{
+  "case": {
+    "name": "window_kv_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 512,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wkv",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "simulate": {
+    "returncode": 0,
+    "seconds": 36.260629312018864
+  },
+  "predicted_us": 61.26983136475085,
+  "host": {
+    "load_validate_seconds": 3.803770613973029,
+    "simulate_output_seconds": 31.946063997980673,
+    "peak_rss_bytes": 148054016,
+    "input_bytes": 749390
+  }
+}

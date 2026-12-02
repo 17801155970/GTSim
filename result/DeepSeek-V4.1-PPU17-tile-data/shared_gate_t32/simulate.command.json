@@ -1,0 +1,19 @@
+[
+  "/home/wch/work/ptoas-llvm19/mhc-vmi-env-5vnG5I/bin/python",
+  "/home/wch/work/ppu/deepseek-gtsim-audit-BWNB9O/sim/scripts/gtsim_region.py",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/runs/shared_gate_t32/bundle.json",
+  "--model",
+  "basic",
+  "--inputs",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/runs/shared_gate_t32/tile_inputs.json",
+  "--report",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/runs/shared_gate_t32/report.json",
+  "--trace",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/runs/shared_gate_t32/trace.jsonl",
+  "--trace-cta",
+  "0",
+  "--progress",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/runs/shared_gate_t32/progress.json",
+  "--profile",
+  "/home/wch/work/ppu/deepseek-ppu17-20261203/configs/ppu17/device.cfg"
+]

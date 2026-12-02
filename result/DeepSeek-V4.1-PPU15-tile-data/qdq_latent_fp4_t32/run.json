@@ -1,0 +1,38 @@
+{
+  "case": {
+    "name": "qdq_latent_fp4_t32",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 512
+    },
+    "options": {
+      "group": 16,
+      "inplace": true,
+      "scale": "float8_e4m3"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "export": {
+    "returncode": 0,
+    "seconds": 8.173159994999878
+  },
+  "simulate": {
+    "returncode": 0,
+    "seconds": 0.7646707560052164
+  },
+  "predicted_us": 1.0283000000000002,
+  "host": {
+    "load_validate_seconds": 0.2683190180105157,
+    "simulate_output_seconds": 0.240782112989109,
+    "peak_rss_bytes": 43106304,
+    "input_bytes": 306066
+  }
+}

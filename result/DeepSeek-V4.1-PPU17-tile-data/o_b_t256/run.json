@@ -1,0 +1,33 @@
+{
+  "case": {
+    "name": "o_b_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 8192
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wo_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  "status": "simulated",
+  "measured_us": null,
+  "trace_scope": "CTA 0; timing covers full grid",
+  "simulate": {
+    "returncode": 0,
+    "seconds": 750.7285008289618
+  },
+  "predicted_us": 270.32908095256687,
+  "host": {
+    "load_validate_seconds": 4.769705613027327,
+    "simulate_output_seconds": 744.853161721956,
+    "peak_rss_bytes": 309039104,
+    "input_bytes": 749423
+  }
+}
