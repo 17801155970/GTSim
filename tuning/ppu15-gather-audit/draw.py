@@ -29,7 +29,8 @@ for i,v in enumerate([523,534,523,556,-1,545]):
 for a,b in [(620,700),(1180,1300)]:
  d.line((a,495,b,495),fill="#173c4a",width=5)
  d.polygon([(b,495),(b-18,483),(b-18,507)],fill="#173c4a")
-d.rounded_rectangle((100,790,1700,120),20,fill="#f5f7f8",outline="#a4b7be",width=2)
+d.rounded_rectangle((100,790,1700,910),20,fill="#f5f7f8",outline="#a4b7be",width=2)
 d.text((130,820),"若省略 slot 映射，重复 index 和无效 -1 会把结果写入错误列。复核中故意省略映射时，三种输入共出现 680 个错误 slot。",font=font(27),fill="#173c4a")
 im.save(D/"gather-slot回填.png")
+
 
