@@ -56,7 +56,11 @@ def operations(stage,rows,n,k,tm,is_mx):
         if is_mx:
             read((rows+n)*(k//2+k//32))
             port("TSM",(rows+n)*k)
+            # Each consecutive group of 32 K values has its own A/B scale.
+            # Account for per-group product scaling before the FP32 accumulation.
             add("cube",dtype="float4_e2m1fn",mnk=[tm,n,k])
+            vec("mul",2*rows*n*(k//32))
+            vec("add",rows*n*(k//32-1))
         elif stage=="masked":
             read(rows*k+n*k//2+n*k//32+rows*4)
             port("TSM",2*(rows*k+n*k//2+n*k//32))

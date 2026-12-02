@@ -1,5 +1,6 @@
 [
   {
+    "additional_experiments": {},
     "name": "mHC post",
     "shape": "n=4096, h=2560, hc=4",
     "hardware": 87.98673516949147,
@@ -11,9 +12,10 @@
     "best": "归档",
     "us": 122.51046017175756,
     "gain_pct": 0.0,
-    "note": ""
+    "note": "归档基线 122.510 µs，其中最终排空 5.490 µs。最忙 CU 的 SIMD 服务 95,400 cycles（73.385 µs），其余差额包含等待和其他资源，不能简单相加。缩小窗口后耗时增加。"
   },
   {
+    "additional_experiments": {},
     "name": "mHC pre",
     "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
     "hardware": 518.538955128204,
@@ -28,6 +30,7 @@
     "note": ""
   },
   {
+    "additional_experiments": {},
     "name": "MHA BHSD",
     "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
     "hardware": 10.892614785992036,
@@ -49,6 +52,7 @@
     "note": ""
   },
   {
+    "additional_experiments": {},
     "name": "MHA BSHD",
     "shape": "B=1, H=32, S=256, D=128, causal=false",
     "hardware": 41.617348314607106,
@@ -65,6 +69,7 @@
     "note": ""
   },
   {
+    "additional_experiments": {},
     "name": "MHA inference PPU",
     "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
     "hardware": 208.92875502007973,
@@ -79,6 +84,7 @@
     "note": "PPU 归档 combine 含未初始化 max；重建四路归约。generic 源的归约初始化语义与修复一致。两入口共用重建模型。"
   },
   {
+    "additional_experiments": {},
     "name": "routed MoE",
     "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
     "hardware": 175.63316285311902,
@@ -93,34 +99,47 @@
     "note": "参照归档输入 TIR 的两次投影进行重建，保留 SiLU、路由权重和带保护的写回；两子核均计入。seed=42 检查覆盖 1,048,576 个 FP16 中间值和 4,194,304 个输出；中间值完全一致，输出通过 rtol=atol=0.001，最大绝对差 0.001953125。"
   },
   {
+    "additional_experiments": {
+      "重建搬运完整 grid": {
+        "BK=128": 837.8175802333797,
+        "BK=256": 1200.3344229249992
+      }
+    },
     "name": "split-K GEMM",
     "shape": "M=N=K=4096, split_k=4, block=128x128x32",
     "hardware": 1314.4883043478249,
     "model": "归档 TIR",
     "candidates": {
-      "归档": null,
+      "归档": 1088.9495076352587,
       "窗口 2": null
     },
-    "best": null,
-    "us": null,
-    "gain_pct": null,
-    "note": ""
+    "best": "归档",
+    "us": 1088.9495076352587,
+    "gain_pct": 0.0,
+    "note": "两个归档入口独立回放；完整 DSL 内容相同。各自覆盖 4096 个 CTA、四个 K 分片及最终原子写回。 另建串行搬运模型（完整 grid），BK=128 / 256 分别为 837.818 / 1200.334 µs；两种模型分别比较。"
   },
   {
+    "additional_experiments": {
+      "重建搬运完整 grid": {
+        "BK=128": 837.8175802333797,
+        "BK=256": 1200.3344229249992
+      }
+    },
     "name": "split-K GEMM vector atomic",
     "shape": "M=N=K=4096, split_k=4, block=128x128x32",
     "hardware": 1310.4007681159424,
     "model": "归档 TIR",
     "candidates": {
-      "归档": null,
+      "归档": 1088.9495076352587,
       "窗口 2": null
     },
-    "best": null,
-    "us": null,
-    "gain_pct": null,
-    "note": ""
+    "best": "归档",
+    "us": 1088.9495076352587,
+    "gain_pct": 0.0,
+    "note": "两个归档入口独立回放；完整 DSL 内容相同。各自覆盖 4096 个 CTA、四个 K 分片及最终原子写回。 另建串行搬运模型（完整 grid），BK=128 / 256 分别为 837.818 / 1200.334 µs；两种模型分别比较。"
   },
   {
+    "additional_experiments": {},
     "name": "GQA forward BSHD",
     "shape": "B=1, Hq=16, Hkv=1, S=1024, D=128, causal=false",
     "hardware": 169.8623670520236,
@@ -135,6 +154,7 @@
     "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
   },
   {
+    "additional_experiments": {},
     "name": "Attention Sink forward",
     "shape": "B=1, H=32, Q=256, KV=256, D=128, causal=true, window=None",
     "hardware": 22.944457264957606,
@@ -149,6 +169,7 @@
     "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
   },
   {
+    "additional_experiments": {},
     "name": "Attention Sink forward · window 128",
     "shape": "B=1, H=32, Q=256, KV=256, D=128, causal=true, window=128",
     "hardware": 24.335884285714275,
@@ -163,6 +184,7 @@
     "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa decode ppu",
     "shape": "B=1, Hq=32, Hkv=8, Q=1, KV=8192, D=128",
     "hardware": 1270.2679315068497,
@@ -177,6 +199,7 @@
     "note": "同一 KV 头仅有四个有效查询头；保留这四行和完整的 8192 个 KV，减少冗余计算行。CPU 参考以 seed=42 对全部 4096 个 FP16 输出逐元素比对，最大绝对差 0。两个入口共用源码级重建。"
   },
   {
+    "additional_experiments": {},
     "name": "block sparse attn ppu",
     "shape": "(B=4,H=2,Q=KV=256,D=64,topk=2) + (B=1,H=1,Q=128,KV=256,D=64,topk=1)",
     "hardware": 12.60462133384054,
@@ -191,6 +214,7 @@
     "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa sink bwd bhsd（仅 backward 主核）",
     "shape": "B=1, Hq=8, Hkv=4, S=512, D=64, window=None",
     "hardware": 38.69666292134805,
@@ -205,6 +229,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa sink bwd bhsd sliding window（仅 backward 主核）",
     "shape": "B=1, Hq=8, Hkv=4, S=512, D=64, window=128",
     "hardware": 23.813057224606712,
@@ -219,6 +244,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "mha sink bwd bhsd（仅 backward 主核）",
     "shape": "B=1, Hq=32, Hkv=32, S=512, D=128, window=None",
     "hardware": 104.46385333333417,
@@ -233,6 +259,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "mha sink bwd bhsd sliding window（仅 backward 主核）",
     "shape": "B=1, Hq=32, Hkv=32, S=512, D=128, window=128",
     "hardware": 71.84387762906279,
@@ -247,6 +274,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa bwd（仅 backward 主核）",
     "shape": "B=1, Hq=32, Hkv=2, S=256, Dqk=192, Dv=128",
     "hardware": 93.48619739696379,
@@ -261,6 +289,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa bwd tma reduce varlen（仅 backward 主核）",
     "shape": "B=1, Hq=32, Hkv=2, Q=KV=256, Dqk=192, Dv=128",
     "hardware": 199.20387619047648,
@@ -275,6 +304,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "mha bwd bhsd（仅 backward 主核）",
     "shape": "B=1, H=16, S=512, D=64, causal=false",
     "hardware": 33.5366253822629,
@@ -289,6 +319,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "mha bwd bshd（仅 backward 主核）",
     "shape": "B=1, H=16, S=512, D=64, causal=false",
     "hardware": 33.968172043010526,
@@ -303,6 +334,7 @@
     "note": "仅 backward 主核，保留五次 GEMM、dQ atomic 以及各自 dK/dV 写回；重建模型未做全张量梯度比对。"
   },
   {
+    "additional_experiments": {},
     "name": "mha fwd varlen",
     "shape": "B=4, H=16, padded S=512, D=64; actual UQ/UKV unknown",
     "hardware": 132.6548911392408,
@@ -317,6 +349,7 @@
     "note": "源码级串行 tile DAG；统计逻辑访问和 padded Cube 工作，未复原编译器布局指令。"
   },
   {
+    "additional_experiments": {},
     "name": "gqa decode",
     "shape": "B=1, Hq=32, Hkv=8, Q=1, KV=8192, D=128",
     "hardware": 1303.1264571428571,
@@ -331,6 +364,7 @@
     "note": "同一 KV 头仅有四个有效查询头；保留这四行和完整的 8192 个 KV，减少冗余计算行。CPU 参考以 seed=42 对全部 4096 个 FP16 输出逐元素比对，最大绝对差 0。两个入口共用源码级重建。"
   },
   {
+    "additional_experiments": {},
     "name": "mha inference generic",
     "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
     "hardware": 208.65162903225809,
@@ -345,6 +379,7 @@
     "note": "PPU 归档 combine 含未初始化 max；重建四路归约。generic 源的归约初始化语义与修复一致。两入口共用重建模型。"
   },
   {
+    "additional_experiments": {},
     "name": "block sparse attn",
     "shape": "(B=4,H=2,Q=KV=256,D=64,topk=2) + (B=1,H=1,Q=128,KV=256,D=64,topk=1)",
     "hardware": 14.447222772640634,
@@ -359,6 +394,7 @@
     "note": "两个 shape 均计入；重建 top-k 与三角掩码，两个入口共用源码级模型。"
   },
   {
+    "additional_experiments": {},
     "name": "blocksparse gemm",
     "shape": "M=N=K=1024, block=128x128x32, sparsity=0.5, seed=42",
     "hardware": 25.925276150627706,
@@ -374,6 +410,7 @@
     "note": "重建 seed=42 掩码；对整数值 FP16 测试输入，全部 1024² 个输出通过逐元素比对。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥 W4A8] Kimi-K3 prefill",
     "shape": "Kimi-K3 · prefill · E=896 · 有效行合计=131072; up N×K=768×3584; down N×K=3584×384; tokens=8192, topk=16",
     "hardware": 4042.7328872680664,
@@ -385,9 +422,10 @@
     "best": "BN=256",
     "us": 28190.09753356559,
     "gain_pct": 7.360549721459064,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥 W4A8] DeepSeek-V4.1-Flash prefill",
     "shape": "DeepSeek-V4.1-Flash · prefill · E=384 · 有效行合计=49152; up N×K=2304×5120; down N×K=5120×1152; tokens=8192, topk=6",
     "hardware": 5655.259857177734,
@@ -399,9 +437,10 @@
     "best": "BN=256",
     "us": 42721.21782754155,
     "gain_pct": 7.616449976558226,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥 W4A8] MiMo-V2.6-Pro prefill",
     "shape": "MiMo-V2.6-Pro · prefill · E=384 · 有效行合计=65536; up N×K=512×6144; down N×K=6144×256; tokens=8192, topk=8",
     "hardware": 2086.7639350891113,
@@ -413,9 +452,10 @@
     "best": "BN=256",
     "us": 16923.28668619768,
     "gain_pct": 3.3286399670879208,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥 W4A8] Kimi-K3 decode",
     "shape": "Kimi-K3 · decode · E=28 · 有效行合计=448; up N×K=6144×3584; down N×K=3584×3072; 每专家有效 M=16, capacity=64",
     "hardware": 275.26819467544556,
@@ -427,9 +467,10 @@
     "best": "BN=256",
     "us": 1013.2035776335479,
     "gain_pct": 5.857680963058032,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[手写·平头哥 W4A8] DeepSeek-V4.1-Flash decode",
     "shape": "DeepSeek-V4.1-Flash · decode · E=24 · 有效行合计=384; up N×K=4608×5120; down N×K=5120×2304; 每专家有效 M=16, capacity=64",
     "hardware": 269.4413948059082,
@@ -441,9 +482,10 @@
     "best": "BN=256",
     "us": 906.1547607051288,
     "gain_pct": 16.030523079582625,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥 W4A8] MiMo-V2.6-Pro decode",
     "shape": "MiMo-V2.6-Pro · decode · E=24 · 有效行合计=384; up N×K=4096×6144; down N×K=6144×2048; 每专家有效 M=16, capacity=64",
     "hardware": 270.361750125885,
@@ -455,23 +497,25 @@
     "best": "BN=256",
     "us": 1041.1889844871803,
     "gain_pct": 1.7058780841860743,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
   },
   {
+    "additional_experiments": {},
     "name": "[BM] MXFP4 GEMM 4096³",
     "shape": "M=N=K=4096; FP4×FP4 → BF16; packed K=2048; group=32",
     "hardware": 164.27,
     "model": "手工显式冷流量模型",
     "candidates": {
-      "BN=128": 858.7106275213681,
-      "BN=256": 682.687720015387
+      "BN=128": 1856.1322943589762,
+      "BN=256": 1734.9635148717964
     },
     "best": "BN=256",
-    "us": 682.687720015387,
-    "gain_pct": 20.498512754414588,
-    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。 scale 预处理按读写估算，历史内核边界未知。"
+    "us": 1734.9635148717964,
+    "gain_pct": 6.528024961120882,
+    "note": "全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。 scale 预处理按读写估算；归约按每 32 个 K 乘双侧 scale 再累加，具体融合方式及历史子核边界未知。"
   },
   {
+    "additional_experiments": {},
     "name": "[平头哥] BF16 GEMM M=1",
     "shape": "M=1, N=49152, K=7168; BF16 A×Bᵀ → BF16",
     "hardware": 319.43,
@@ -485,6 +529,6 @@
     "best": "BN=256",
     "us": 400.38992636564376,
     "gain_pct": 7.436620109735681,
-    "note": "重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。"
+    "note": "重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。BN=256 的 HBM 读流量为 704,792,064 字节，按 3.2 TB/s 的纯读取下界为 220.248 µs；该重建 DAG 还计入了分阶段服务及等待。"
   }
 ]

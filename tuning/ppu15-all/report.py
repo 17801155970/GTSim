@@ -26,6 +26,13 @@ def collect(root):
                  7:("gemm_splitk_vector_atomic_4096","gemm_splitk_vec")}[i]
             times={"归档":us(f,k+"-0.json"),"窗口 2":us("window-"+f,"window-2.json")}
             model="归档 TIR"
+            if i in (6,7):
+                note="两个归档入口独立回放；完整 DSL 内容相同。各自覆盖 4096 个 CTA、四个 K 分片及最终原子写回。"
+                separate={bk:us("splitk-rebuilt",f"bk-{bk}.json") for bk in (128,256)}
+                if all(v is not None for v in separate.values()):
+                    note+=" 另建串行搬运模型（完整 grid），BK=128 / 256 分别为 "+ " / ".join(f"{v:.3f}" for v in separate.values())+" µs；两种模型分别比较。"
+            if i==0:
+                note="归档基线 122.510 µs，其中最终排空 5.490 µs。最忙 CU 的 SIMD 服务 95,400 cycles（73.385 µs），其余差额包含等待和其他资源，不能简单相加。缩小窗口后耗时增加。"
         elif i==1:
             f="mhc_pre"
             base=total([us(f,"mhc_pre_gemm-0.json"),us(f,"mhc_pre_fuse-0.json")])
@@ -69,18 +76,21 @@ def collect(root):
             times={f"BN={bn}":us(f,f"bn-{bn}.json") for bn in (128,256)}
             if f!="bf16":
                 model="手工显式冷流量模型"
-                note="全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选。"
+                note="全形状 payload 服务估算；按行数类别串行计时，没有动态缓存命中或跨 stage 异步重叠。仅供同模型筛选，不能从这些时间反推实机速度。"
                 if f=="mxfp4":
-                    note+=" scale 预处理按读写估算，历史内核边界未知。"
+                    note+=" scale 预处理按读写估算；归约按每 32 个 K 乘双侧 scale 再累加，具体融合方式及历史子核边界未知。"
             else:
                 for bn,bk in [(64,1024),(128,512)]:
                     times[f"BN={bn},BK={bk}"]=us(f,f"bn-{bn}-bk-{bk}.json")
-                note="重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。"
+                note="重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。BN=256 的 HBM 读流量为 704,792,064 字节，按 3.2 TB/s 的纯读取下界为 220.248 µs；该重建 DAG 还计入了分阶段服务及等待。"
         base=next(iter(times.values()))
         done={k:v for k,v in times.items() if v is not None}
         winner=min(done,key=done.get) if done else None
         best=done.get(winner)
-        entries.append(dict(name=c["name"],shape=c["shape"],hardware=c["measured_us"],model=model,
+        additional={}
+        if i in (6,7):
+            additional={"重建搬运完整 grid":{f"BK={k}":us("splitk-rebuilt",f"bk-{k}.json") for k in (128,256)}}
+        entries.append(dict(additional_experiments=additional,name=c["name"],shape=c["shape"],hardware=c["measured_us"],model=model,
                             candidates=times,best=winner,us=best,gain_pct=(1-best/base)*100 if best and base else None,note=note))
     return entries
 
