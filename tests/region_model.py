@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -30,6 +31,35 @@ def simulate(doc, hw=None, events=None):
 
 
 class RegionTests(unittest.TestCase):
+    def test_semantic_retirement_handles_holes_windows_lanes_and_phase_reset(self):
+        phases = [
+            dict(iterations=3, window=2, regions=[dict(id="a"), dict(id="b")]),
+            dict(iterations=1, window=1, regions=[dict(id="c")]),
+        ]
+        cta = CTA(0, 0, SimpleNamespace(lanes=2, phases=phases))
+        cta.refresh()
+        # Later iterations and lanes may complete before the head iteration.
+        for key in ((0, 0, "b"), (0, 1, "a"), (0, 1, "b"), (1, 0, "a")):
+            cta.states[key].done = True
+        cta.refresh()
+        self.assertEqual(cta.base, [0, 0])
+        self.assertEqual(cta.completed_prefix, [0, 1])
+        cta.states[0, 0, "a"].done = True
+        cta.refresh()
+        self.assertEqual(cta.base, [2, 0])
+        self.assertEqual(cta.completed_prefix, [0, 1])
+        while cta.phase == 0:
+            for state in cta.states.values():
+                state.done = True
+            cta.refresh()
+        self.assertEqual(cta.phase, 1)
+        self.assertEqual(cta.completed_prefix, [0, 0])
+        self.assertEqual(set(cta.states), {(0, 0, "c"), (1, 0, "c")})
+        for state in cta.states.values():
+            state.done = True
+        cta.refresh()
+        self.assertTrue(cta.done)
+
     def test_range_frontier_matches_pairwise_alias_oracle(self):
         rng = random.Random(83)
         outcomes = set()
@@ -93,7 +123,7 @@ class RegionTests(unittest.TestCase):
                 if index == 0
                 else [
                     dict(
-                        region=f"r{index-1}",
+                        region=f"r{index - 1}",
                         distance=0,
                         lanes="same",
                         view="y",
@@ -427,7 +457,8 @@ class RegionTests(unittest.TestCase):
             cmd = [
                 sys.executable,
                 str(ROOT / "scripts" / "gtsim_region.py"),
-                "--model", "legacy",
+                "--model",
+                "legacy",
                 str(source),
                 "--report",
                 str(report),

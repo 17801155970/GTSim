@@ -7,6 +7,7 @@ service/cache state: this is not an approximation which samples independent jobs
 """
 
 from bisect import bisect_left
+from collections import defaultdict
 import heapq
 
 
@@ -67,10 +68,21 @@ class Frontier:
         self.total = phase["iterations"] * lanes * len(phase["regions"])
         self.done = {(lane, r["id"]): Intervals() for lane in range(lanes) for r in phase["regions"]}
         self.launched = {key: Intervals() for key in self.done}
+        self.successors = defaultdict(set)
+        for lane in range(lanes):
+            for index, spec in enumerate(phase["regions"]):
+                for dep in spec["depends"]:
+                    parents = range(lanes) if dep["lanes"] == "all" else (lane,)
+                    for parent in parents:
+                        self.successors[parent, dep["region"]].add((lane, index))
+        # Initial seeds include positive-distance dependencies. Thereafter only
+        # completion of a direct predecessor can change an available domain.
+        self.dirty = {(lane, i) for lane in range(lanes) for i in range(len(phase["regions"]))}
 
     def finish(self, state):
         self.done[state.lane, state.spec["id"]].add(state.iteration, state.iteration + 1)
         self.completed += 1
+        self.dirty.update(self.successors.get((state.lane, state.spec["id"]), ()))
 
     def available(self, lane, spec):
         count = self.phase["iterations"]
@@ -108,11 +120,12 @@ class Frontier:
                     for iteration in range(chunk, min(stop, chunk + batch)):
                         yield lane, iteration, index
 
-        for lane in range(self.lanes):
-            for index, spec in enumerate(self.phase["regions"]):
-                ranges = self.available(lane, spec)
-                if ranges:
-                    for start, stop in ranges:
-                        self.launched[lane, spec["id"]].add(start, stop)
-                    streams.append(instances(lane, index, ranges))
+        dirty, self.dirty = self.dirty, set()
+        for lane, index in sorted(dirty):
+            spec = self.phase["regions"][index]
+            ranges = self.available(lane, spec)
+            if ranges:
+                for start, stop in ranges:
+                    self.launched[lane, spec["id"]].add(start, stop)
+                streams.append(instances(lane, index, ranges))
         yield from heapq.merge(*streams)

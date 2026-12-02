@@ -6,20 +6,33 @@ domains are used for expression footprints; neither warps nor CTA grids expand.
 """
 
 from collections import defaultdict
+from copy import deepcopy
 from itertools import product
 from math import prod
 
 from gtsim_region_model import require
-from gtsim_region_tir import Extractor, Address, ZERO, SpecializationRequired
+from gtsim_region_tir import Extractor, Address, BoundValue, ZERO, SpecializationRequired
 from gtsim_region_pipeline import infer_pipeline
+from gtsim_region_aggregate import aggregate_register_chains
 from gtsim_tilelang import ELEMENT_BITS, INTEGER_TYPES, dtype_shape
 from gtsim_tile_bundle import validate, select_kernel, prepare_semantic, implementation_summary
+from gtsim_scalar import ScalarEvaluator
+from gtsim_region_samples import RegisterSamples
 
 
 class TileExtractor(Extractor):
-    def __init__(self, semantic, lower, associations, inputs=None, coordinates=None, concrete_loops=False):
+    def __init__(
+        self,
+        semantic,
+        lower,
+        associations,
+        inputs=None,
+        coordinates=None,
+        concrete_loops=False,
+        prepared=None,
+    ):
         super().__init__(
-            prepare_semantic(semantic, lower),
+            prepared.envelope if prepared else prepare_semantic(semantic, lower),
             inputs=inputs,
             coordinates=coordinates,
             concrete_loops=concrete_loops,
@@ -27,7 +40,9 @@ class TileExtractor(Extractor):
         self.semantic_ir = semantic
         self.width = self.lanes = 1
         self.extents[4] = 1
-        self.implementation = implementation_summary(lower, associations)
+        self.implementation = (
+            deepcopy(prepared.implementation) if prepared else implementation_summary(lower, associations)
+        )
         self.origin = None
         self.region_origins = {}
         self.boundaries = []
@@ -40,10 +55,16 @@ class TileExtractor(Extractor):
         }
         require(self.buffer_ids, "missing buffer origin identities")
         self.physical_views = set()
+        self.register_samples = RegisterSamples(self)
         self.row_axes, self.fusion_domains = {}, {}
         self.shared_layouts = {}
+        layout_evaluator = ScalarEvaluator(self.ir, INTEGER_TYPES, dtype_shape)
         require("layout_maps" in semantic.document, "missing explicit shared layout coordinate metadata")
         for identity, spec in semantic.mapping(semantic.document["layout_maps"]).items():
+            pointer = semantic.document["buffer_origins"][identity]
+            if prepared and pointer in prepared.shared_layouts:
+                self.shared_layouts[pointer] = prepared.shared_layouts[pointer]
+                continue
             fields = semantic.mapping(spec)
             variables = semantic.data(fields["variables"])
             shape = [semantic.scalar(x, {}) for x in semantic.data(fields["input_shape"])]
@@ -51,7 +72,6 @@ class TileExtractor(Extractor):
                 len(variables) == len(shape) and prod(shape) <= 65536,
                 "shared layout mapping exceeds bounded tile geometry",
             )
-            pointer = semantic.document["buffer_origins"][identity]
             types = {
                 n["data"]["dtype"]
                 for n in semantic.nodes
@@ -59,14 +79,29 @@ class TileExtractor(Extractor):
             }
             require(len(types) == 1, "ambiguous logical shared buffer element type")
             bits = ELEMENT_BITS[next(iter(types))]
+            layout_evaluator.tree(fields["offset"])
+            pure_layout = layout_evaluator.variables[fields["offset"]] <= set(variables)
             byte_map = defaultdict(set)
             for logical, coordinates in enumerate(product(*(range(n) for n in shape))):
-                env = {v: Address(i) for v, i in zip(variables, coordinates)}
-                offset = self.constant(fields["offset"], env)
+                if pure_layout:
+                    # Reuse the existing typed integer AST evaluator only for
+                    # proven coordinate-only expressions. Data-dependent and
+                    # symbolic accesses still use the dependency-aware path.
+                    offset = layout_evaluator(fields["offset"], dict(zip(variables, coordinates)))
+                else:
+                    env = {v: Address(i) for v, i in zip(variables, coordinates)}
+                    env["__scalar_memo"] = {}
+                    offset = self.constant(fields["offset"], env)
                 require(offset >= 0, "negative physical layout coordinate")
-                for bit in range(bits):
-                    byte_map[(logical * bits + bit) // 8].add((offset * bits + bit) // 8)
+                if bits % 8 == 0:
+                    for byte in range(bits // 8):
+                        byte_map[logical * (bits // 8) + byte].add(offset * (bits // 8) + byte)
+                else:
+                    for bit in range(bits):
+                        byte_map[(logical * bits + bit) // 8].add((offset * bits + bit) // 8)
             self.shared_layouts[pointer] = byte_map
+            if prepared:
+                prepared.shared_layouts[pointer] = byte_map
         # Layout objects remain in the serialized IR and are associated by exact
         # Buffer references in layout_map. Names are only for human inspection.
         for ref, node in enumerate(self.ir.nodes):
@@ -124,18 +159,114 @@ class TileExtractor(Extractor):
         self.physical_views.add(view)
         return view
 
+    def thread_env(self, env, tid, uniform=None):
+        return {**super().thread_env(env, tid, uniform), "__thread_id": tid}
+
     def contexts(self, environments, collective=False):
         result = []
         for i, env in enumerate(environments):
             thread = env.get("__thread_id", next(iter(env.get("__thread_domain", (0,)))))
             context = self.thread_env(env, thread)
-            context.update(tid=0, __domain=i)  # Fragment coordinates remain logical, not per-thread arrays.
+            context.update(tid=0, __domain=i, __thread_id=thread)  # Fragment coordinates remain logical.
             result.append(context)
         return result
 
-    def thread_dependent(self, ref):
+    def thread_dependent(self, ref, env=None):
         threads = {v for k, v in self.axes.items() if k.startswith("threadIdx.")}
-        return any(node in threads for node in self.semantic_ir.expressions(ref))
+        for node in self.semantic_ir.expressions(ref):
+            if node in threads:
+                return True
+            binding = env.get(node) if env else None
+            if isinstance(binding, BoundValue) and binding.thread_offsets is not None:
+                return True
+            if isinstance(binding, tuple) and binding[0] == "expression":
+                if self.thread_dependent(binding[1], binding[2]):
+                    return True
+        return False
+
+    def execution_environments(self, ref, environments, per_thread=False):
+        """Resolve a scalar statement's domain without multiplying logical tiles.
+
+        Parallel domains already enumerate semantic elements. Scalar per-thread
+        intrinsics instead use the launch domain restricted by enclosing masks.
+        Collective tile operations never enter this path.
+        """
+        result = []
+        static_dependent = self.thread_dependent(ref)
+        for env in environments:
+            dependent = static_dependent or (env.get("__thread_values") and self.thread_dependent(ref, env))
+            if "__thread_id" in env or env.get("__logical_domain"):
+                require(
+                    not (env.get("__logical_domain") and dependent and "__thread_id" not in env),
+                    "mixed logical/thread domain requires an explicit participant mapping",
+                )
+                result.append(env)
+            elif per_thread or "__thread_domain" in env or dependent:
+                result.extend(
+                    {**env, "__thread_id": t} for t in env.get("__thread_domain", range(self.threads))
+                )
+            else:
+                result.append(env)
+        return result
+
+    def bind_value(self, ref, var, value, env):
+        if self.ir.kind(value) == "tirx.Var" and isinstance(env.get(value), BoundValue):
+            env[var] = env[value]
+            return
+        if self.thread_dependent(value, env) and self.has_value_storage(value, env):
+            domain = self.execution_environments(value, [env], per_thread=True)
+            self.bind_domain(ref, var, value, domain)
+            # Keep a single lexical binding whose storage selection follows
+            # the explicit thread domain; later masks may select any subset.
+            sample = domain[0][var]
+            env[var] = BoundValue(
+                sample.allocation,
+                sample.bytes_per_thread,
+                {(e["__thread_id"], lane): v for e in domain for (_, lane), v in e[var].values.items()},
+                thread_offsets={e["__thread_id"]: e[var].offset for e in domain},
+            )
+            env["__thread_values"] = True
+        else:
+            if self.thread_dependent(value, env):
+                env["__thread_values"] = True
+            self.bind_domain(ref, var, value, [env])
+
+    def bind_domain(self, ref, var, value, environments):
+        """Materialize one logical vector value, retaining each element's slot."""
+        if self.ir.kind(value) == "tirx.Var" and all(
+            isinstance(env.get(value), BoundValue) for env in environments
+        ):
+            for env in environments:
+                env[var] = env[value]
+            return
+        if not any(self.has_value_storage(value, env) for env in environments):
+            for env in environments:
+                env[var] = ("expression", value, dict(env))
+            return
+        self.address_reads = set()
+        self.select_controls(environments)
+        contexts = self.contexts(environments)
+        dtype, width = dtype_shape(self.ir.data(var)["dtype"])
+        size = (ELEMENT_BITS[dtype] * width + 7) // 8
+        name = "binding" + str(len(self.allocations))
+        self.allocations[name] = dict(storage="register", bytes=size * len(contexts), slots=1, lane_stride=0)
+        bindings = [BoundValue(name, size, {}, offset=i * size) for i in range(len(contexts))]
+        operations, reads = [], set()
+        deps = self.value_expression(value, contexts, operations, reads)
+        if not deps:
+            self.add_operation(operations, "vector", op="move", dtype=dtype, elements=len(contexts) * width)
+        if dtype in INTEGER_TYPES or dtype == "bool":
+            for bound, context in zip(bindings, contexts):
+                for lane in range(width):
+                    try:
+                        bound.values[0, lane] = self.scalar(value, {**context, "vector_index": lane})
+                    except SpecializationRequired as error:
+                        bound.values[0, lane] = error
+                    except (ValueError, KeyError):
+                        pass
+        self.emit(ref, operations, reads | self.address_reads, set(self.bound_views(zip(bindings, contexts))))
+        for env, bound in zip(environments, bindings):
+            env[var] = bound
 
     def add_operation(self, operations, kind, depends=(), **work):
         if kind == "vector":
@@ -367,7 +498,7 @@ class TileExtractor(Extractor):
             require(sum(n for _, n in spans) <= 65536, "logical element geometry exceeds analysis bound")
             if data["kind"] == 1:
                 nested = [
-                    {**env, data["loop_var"]: Address(i)}
+                    {**env, data["loop_var"]: Address(i), "__logical_domain": True}
                     for env, (lo, n) in zip(environments, spans)
                     for i in range(lo, lo + n)
                 ]
@@ -405,10 +536,9 @@ class TileExtractor(Extractor):
                 if child:
                     self.parallel_body(child, [e for e, flag in zip(nested, flags) if flag == truth])
         elif kind == "tirx.Bind":
-            for env in environments:
-                self.bind_value(ref, data["var"], data["value"], env)
+            self.bind_domain(ref, data["var"], data["value"], environments)
         elif kind == "tirx.BufferStore":
-            self.pointwise(ref, environments)
+            self.pointwise(ref, self.execution_environments(ref, environments))
         elif kind == "tirx.Evaluate":
             value = ir.data(ref)["value"]
             if ir.kind(value) == "tirx.Call" and ir.call(value)[0] == "tl.reducer_update":
@@ -423,6 +553,11 @@ class TileExtractor(Extractor):
         contexts = self.contexts(environments)
         self.address_reads = set()
         self.select_controls(environments)
+        key = self.register_samples.key(ref, contexts)
+        cached = self.register_samples.get(key)
+        if cached is not None:
+            self.expression_writes, self.expression_barrier = set(), False
+            return cached
         operations, reads = [], set()
         dest, dtype, width = self.buffer_access(d, contexts)
         deps = self.value_expression(d["value"], contexts, operations, reads)
@@ -437,7 +572,9 @@ class TileExtractor(Extractor):
                 )
             ]
         self.traffic(operations, dest, True, deps)
-        return dict(operations=operations, reads=sorted(reads | self.address_reads), writes=[dest])
+        sample = dict(operations=operations, reads=sorted(reads | self.address_reads), writes=[dest])
+        self.register_samples.put(key, sample)
+        return sample
 
     def value_expression(self, ref, contexts, operations, reads):
         """Charge a pure value over its semantic evaluation domain.
@@ -501,7 +638,7 @@ class TileExtractor(Extractor):
         equal = all(
             len(read) == len(indices)
             and all(
-                self.scalar(a, env) == self.scalar(b, env)
+                a == b or self.scalar(a, env) == self.scalar(b, env)
                 for env in environments
                 for a, b in zip(read, indices)
             )
@@ -654,7 +791,7 @@ class TileExtractor(Extractor):
             return
         name, args = ir.call(value)
         if name == "tl.atomic_add_elem_op":
-            return super().intrinsic(ref, environments)
+            return super().intrinsic(ref, self.execution_environments(value, environments, per_thread=True))
         require(len(environments) == 1, "tile intrinsic needs one tile domain")
         indices = []
         for arg in args:
@@ -890,15 +1027,8 @@ class TileExtractor(Extractor):
         elif kind == "tirx.For" and d["kind"] == 1:
             self.parallel_body(ref, [env])
         elif kind == "tirx.BufferStore":
-            if self.thread_dependent(d["value"]) or any(
-                self.thread_dependent(i) for i in ir.data(d["indices"])
-            ):
-                self.pointwise(
-                    ref, [{**env, "__thread_id": t} for t in env.get("__thread_domain", range(self.threads))]
-                )
-            else:
-                self.pointwise(ref, [env])
-        elif kind == "tirx.IfThenElse" and self.thread_dependent(d["condition"]):
+            self.pointwise(ref, self.execution_environments(ref, [env]))
+        elif kind == "tirx.IfThenElse" and self.thread_dependent(d["condition"], env):
             domain = env.get("__thread_domain", range(self.threads))
             flags = {t: bool(self.constant(d["condition"], self.thread_env(env, t))) for t in domain}
             for child, truth in ((d["then_case"], True), (d.get("else_case"), False)):
@@ -954,6 +1084,7 @@ class TileExtractor(Extractor):
             "Whole-row reduction completion and physical workspace reuse are preserved; unsupported semantic/physical mappings reject prediction.",
         ]
         result["analysis"].update(
+            register_sample_cache=dict(hits=self.register_samples.hits, misses=self.register_samples.misses),
             frontend="dual-stage-tile-ir-v1",
             region_origins=self.region_origins,
             boundaries=self.boundaries,
@@ -963,46 +1094,70 @@ class TileExtractor(Extractor):
         return result
 
 
+class BundleCompiler:
+    """Per-input structural analysis shared by launch-domain specializations.
+
+    Lifetime is one compiler/family, not a global hash cache. Each extraction
+    still owns its value state, dependency frontier, allocations and evidence.
+    Only validated source structure and pure physical layout maps are reused.
+    """
+
+    def __init__(self, bundle, profile, inputs=None, kernel=None):
+        require(profile.basic, "dual-stage tile input currently supports the basic microarchitecture model")
+        require(
+            not inputs or all(isinstance(v, list) for v in inputs.values()),
+            "tile bundle must be statically bound at compilation; late scalar overrides are forbidden",
+        )
+        self.bundle, self.profile, self.inputs = bundle, profile, inputs
+        stages, self.associations = validate(bundle)
+        self.semantic, self.device, self.origins = select_kernel(stages, self.associations, kernel)
+        self.envelope = prepare_semantic(self.semantic, self.device)
+        self.implementation = implementation_summary(self.device, self.origins)
+        self.shared_layouts = {}
+
+    def compile(self, coordinates=None, concrete_loops=False):
+        extractor = TileExtractor(
+            self.semantic, self.device, self.origins, self.inputs, coordinates, concrete_loops, prepared=self
+        )
+        result = extractor.compile()
+        result["request_quantum_bytes"] = 1
+        infer_pipeline(
+            result,
+            extractor.stream_candidates,
+            extractor.control_regions,
+            self.profile,
+            fusion_domains=extractor.fusion_domains,
+            periodic=True,
+        )
+        aggregate_register_chains(result, self.profile, extractor.control_regions)
+        result["analysis"]["origin_associations"] = self.associations
+        result["analysis"]["bundle_sha256"] = self.bundle["bundle_sha256"]
+        result["analysis"]["compiler_provenance"] = self.bundle["provenance"]
+        result["analysis"]["export_seconds"] = self.bundle.get("export_seconds")
+        known = {item.get("region") for item in result["analysis"]["boundaries"]}
+        for reason in result["analysis"].get("conservative_boundaries", []):
+            region = reason.split(":", 1)[0]
+            if region not in known:
+                result["analysis"]["boundaries"].append(
+                    dict(region=region, category="analysis", reason=reason)
+                )
+        return result
+
+
 def compile_bundle_specialized(
     bundle, profile, inputs=None, kernel=None, coordinates=None, concrete_loops=False
 ):
-    require(profile.basic, "dual-stage tile input currently supports the basic microarchitecture model")
-    require(
-        not inputs or all(isinstance(v, list) for v in inputs.values()),
-        "tile bundle must be statically bound at compilation; late scalar overrides are forbidden",
-    )
-    stages, associations = validate(bundle)
-    semantic, device, origins = select_kernel(stages, associations, kernel)
-    extractor = TileExtractor(semantic, device, origins, inputs, coordinates, concrete_loops)
-    result = extractor.compile()
-    result["request_quantum_bytes"] = 1
-    infer_pipeline(
-        result,
-        extractor.stream_candidates,
-        extractor.control_regions,
-        profile,
-        fusion_domains=extractor.fusion_domains,
-        periodic=True,
-    )
-    result["analysis"]["origin_associations"] = associations
-    result["analysis"]["bundle_sha256"] = bundle["bundle_sha256"]
-    result["analysis"]["compiler_provenance"] = bundle["provenance"]
-    result["analysis"]["export_seconds"] = bundle.get("export_seconds")
-    known = {item.get("region") for item in result["analysis"]["boundaries"]}
-    for reason in result["analysis"].get("conservative_boundaries", []):
-        region = reason.split(":", 1)[0]
-        if region not in known:
-            result["analysis"]["boundaries"].append(dict(region=region, category="analysis", reason=reason))
-    return result
+    return BundleCompiler(bundle, profile, inputs, kernel).compile(coordinates, concrete_loops)
 
 
 def compile_bundle(bundle, profile, inputs=None, kernel=None):
+    compiler = BundleCompiler(bundle, profile, inputs, kernel)
     try:
-        return compile_bundle_specialized(bundle, profile, inputs, kernel)
+        return compiler.compile()
     except SpecializationRequired as error:
         if not any(axis < 3 for axis in error.axes):
             try:
-                return compile_bundle_specialized(bundle, profile, inputs, kernel, concrete_loops=True)
+                return compiler.compile(concrete_loops=True)
             except SpecializationRequired as nested:
                 error = nested
         from gtsim_region_family import family_document

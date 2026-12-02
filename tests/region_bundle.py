@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from gtsim_region_model import Profile, Program, default_profile
 from gtsim_region_runtime import Simulator
-from gtsim_region_tile import compile_bundle
+from gtsim_region_tile import BundleCompiler, compile_bundle, compile_bundle_specialized
 from gtsim_tile_bundle import IR
 from gtsim_tile_export import digest
 
@@ -35,6 +35,34 @@ def seal(bundle):
 
 
 class BundleTests(unittest.TestCase):
+    def test_compiled_layout_coordinates_match_affine_interpreter(self):
+        class InterpretedLayout:
+            def __init__(self, *args):
+                self.variables = {}
+
+            def tree(self, ref):
+                self.variables[ref] = {None}  # Select the dependency-aware fallback.
+
+        source = load("gemm_aiu_on")
+        compiled = compile_bundle(source, self.profile)
+        with patch("gtsim_region_tile.ScalarEvaluator", InterpretedLayout):
+            interpreted = compile_bundle(source, self.profile)
+        self.assertEqual(compiled, interpreted)
+
+    def test_prepared_compiler_reuses_structure_without_leaking_state(self):
+        source = load("gemm_aiu_on")
+        sealed = digest(source)
+        compiler = BundleCompiler(source, self.profile)
+        first = compiler.compile()
+        layouts = {k: id(v) for k, v in compiler.shared_layouts.items()}
+        self.assertTrue(layouts)
+        second = compiler.compile(concrete_loops=True)
+        self.assertEqual(second, compile_bundle_specialized(source, self.profile, concrete_loops=True))
+        self.assertEqual(first, compiler.compile())
+        self.assertEqual(layouts, {k: id(v) for k, v in compiler.shared_layouts.items()})
+        self.assertEqual(sealed, digest(source))
+        self.assertNotIn("semantic_register_bytes", compiler.implementation)
+
     @classmethod
     def setUpClass(cls):
         cls.profile = Profile(default_profile())

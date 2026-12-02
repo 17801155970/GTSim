@@ -87,6 +87,7 @@ class ProgramFamily:
         self.tree, self.cache = {}, OrderedDict()
         self.accounting = None
         self.compilations = 0
+        self.bundle_compiler = None
 
     def compile_leaf(self, bounds):
         from gtsim_region_tir import compile_specialized, SpecializationRequired
@@ -97,18 +98,27 @@ class ProgramFamily:
             return self.cache[key]
         source = self.document
         if source["source"].get("schema") == "gtsim.tile.bundle.v1":
-            from gtsim_region_tile import compile_bundle_specialized as compile_specialized
+            from gtsim_region_tile import BundleCompiler
+
+            if self.bundle_compiler is None:
+                self.bundle_compiler = BundleCompiler(
+                    source["source"], self.profile, source["inputs"], source["kernel"]
+                )
+            compile_domain = self.bundle_compiler.compile
+        else:
+
+            def compile_domain(domain, concrete=False):
+                return compile_specialized(
+                    source["source"], self.profile, source["inputs"], source["kernel"], domain, concrete
+                )
+
         domain = {axis: (low, high - low) for axis, (low, high) in enumerate(bounds)}
         try:
-            raw = compile_specialized(
-                source["source"], self.profile, source["inputs"], source["kernel"], domain
-            )
+            raw = compile_domain(domain)
         except SpecializationRequired as error:
             if any(a < 3 and bounds[a][1] - bounds[a][0] > 1 for a in error.axes):
                 raise
-            raw = compile_specialized(
-                source["source"], self.profile, source["inputs"], source["kernel"], domain, True
-            )
+            raw = compile_domain(domain, True)
         result = Program(raw, self.profile)
         self.compilations += 1
         self.cache[key] = result

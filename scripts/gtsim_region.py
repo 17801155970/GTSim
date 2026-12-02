@@ -218,6 +218,8 @@ def main():
             name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
             for name in (
                 "gtsim_region.py",
+                "gtsim_region_aggregate.py",
+                "gtsim_region_samples.py",
                 "gtsim_region_model.py",
                 "gtsim_region_parameters.py",
                 "gtsim_region_runtime.py",

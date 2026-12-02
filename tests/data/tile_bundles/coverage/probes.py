@@ -59,3 +59,41 @@ def indexed_loop():
             T.copy(data, B)
 
     return kernel
+
+
+def bound_parallel(inline=False):
+    @T.prim_func
+    def kernel(A: T.Tensor((2, 128), "float32"), B: T.Tensor((2, 128), "float32")):
+        with T.Kernel(1, threads=128):
+            scale = A[0, 0]
+            for row in T.Parallel(2):
+                for col in T.Parallel(128):
+                    if inline:
+                        B[row, col] = (A[row, col] + scale) * 2.0
+                    else:
+                        x = A[row, col]
+                        y = x + scale
+                        if col < 64:
+                            B[row, col] = y + y
+                        else:
+                            B[row, col] = y * 2.0
+
+    return kernel
+
+
+def threaded_atomic(participants=128, targets=1, iterations=1, logical=False):
+    @T.prim_func
+    def kernel(A: T.Tensor((128,), "float32"), B: T.Tensor((128,), "float32")):
+        with T.Kernel(1, threads=128):
+            data = T.alloc_shared((128,), "float32")
+            T.copy(A, data)
+            for k in T.serial(iterations):
+                if logical:
+                    for i in T.Parallel(participants):
+                        T.atomic_add(B[i % targets], data[i] + T.cast(k, "float32"))
+                else:
+                    tx = T.get_thread_binding()
+                    if tx < participants:
+                        T.atomic_add(B[tx % targets], data[tx] + T.cast(k, "float32"))
+
+    return kernel

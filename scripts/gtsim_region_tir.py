@@ -67,6 +67,11 @@ class BoundValue:
     allocation: str
     bytes_per_thread: int
     values: dict
+    offset: int = 0  # Logical elements may share one tile allocation.
+    thread_offsets: dict | None = None  # Explicit thread domain, including sparse masks.
+
+    def index(self, context):
+        return context["__thread_id"] if self.thread_offsets is not None else context.get("tid", 0)
 
 
 class Extractor:
@@ -167,8 +172,9 @@ class Extractor:
         key = value.shift, tuple(self.extents)
         if key not in self.extent_offsets:
             steps = [c * (n - 1) for c, n in zip(value.shift, self.extents)]
-            self.extent_offsets[key] = sum(min(0, step) for step in steps), sum(
-                max(0, step) for step in steps
+            self.extent_offsets[key] = (
+                sum(min(0, step) for step in steps),
+                sum(max(0, step) for step in steps),
             )
         low, high = self.extent_offsets[key]
         return value.base + low, value.base + high
@@ -197,7 +203,7 @@ class Extractor:
             elif isinstance(result, BoundValue):
                 if "tid" in env:
                     self.address_reads.add(self.bound_view(result, [env]))
-                value = result.values.get((env.get("tid", 0), env.get("vector_index", 0)))
+                value = result.values.get((result.index(env), env.get("vector_index", 0)))
                 if isinstance(value, SpecializationRequired):
                     raise value
                 require(isinstance(value, Address), "bound value is not known integer control")
@@ -373,15 +379,27 @@ class Extractor:
         return buffer["data"], offset * pack + env.get("vector_index", 0)
 
     def bound_view(self, bound, contexts):
-        spans = union(
-            (e["tid"] * bound.bytes_per_thread, (e["tid"] + 1) * bound.bytes_per_thread) for e in contexts
-        )
-        key = (bound.allocation, tuple(spans))
+        return self.bound_views((bound, context) for context in contexts)[0]
+
+    def bound_views(self, bindings):
+        ranges = defaultdict(list)
+        for bound, context in bindings:
+            index = bound.index(context)
+            if bound.thread_offsets is not None:
+                require(index in bound.thread_offsets, "bound value read outside its producing thread domain")
+                start = bound.thread_offsets[index]
+            else:
+                start = bound.offset + index * bound.bytes_per_thread
+            ranges[bound.allocation].append((start, start + bound.bytes_per_thread))
+        return [self.binding_view(allocation, union(spans)) for allocation, spans in ranges.items()]
+
+    def binding_view(self, allocation, spans):
+        key = (allocation, tuple(spans))
         if key not in self.view_keys:
             name = "v" + str(len(self.views))
             self.view_keys[key] = name
             self.views[name] = dict(
-                allocation=bound.allocation,
+                allocation=allocation,
                 offset=0,
                 shape=[byte_count(spans)],
                 dtype="uint8",
@@ -877,16 +895,23 @@ class Extractor:
         if kind in ("ir.IntImm", "ir.FloatImm"):
             return []
         if kind == "tirx.Var":
-            binding = contexts[0].get(ref)
-            if isinstance(binding, tuple) and binding[0] == "expression":
-                return self.expression(
-                    binding[1], [self.binding_context(binding[2], ctx) for ctx in contexts], operations, reads
-                )
-            if isinstance(binding, BoundValue):
-                reads.add(self.bound_view(binding, contexts))
-                return []
-            self.scalar(ref, contexts[0])
-            return []
+            # A logical domain can contain distinct lexical bindings of the
+            # same IR variable. Resolve every element before batching its work.
+            expressions, bound_values = defaultdict(list), []
+            for context in contexts:
+                binding = context.get(ref)
+                if isinstance(binding, tuple) and binding[0] == "expression":
+                    expressions[binding[1]].append(self.binding_context(binding[2], context))
+                elif isinstance(binding, BoundValue):
+                    bound_values.append((binding, context))
+                else:
+                    self.scalar(ref, context)
+            reads.update(self.bound_views(bound_values))
+            return [
+                dep
+                for value, domain in expressions.items()
+                for dep in self.expression(value, domain, operations, reads)
+            ]
         if kind == "tirx.Broadcast":
             return self.expression(d["value"], contexts, operations, reads)
         if kind == "tirx.Cast":

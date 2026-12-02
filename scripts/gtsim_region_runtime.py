@@ -91,6 +91,7 @@ class RegionState:
     done_ops: set = field(default_factory=set)
     bulk_started: bool = False
     phase: int = 0  # Stable identity for background work after the CTA advances.
+    operations_dirty: bool = True
 
 
 class CTA:
@@ -100,6 +101,7 @@ class CTA:
         self.states = {}
         self.base = [0] * program.lanes
         self.next_iteration = [0] * program.lanes
+        self.completed_prefix = [0] * program.lanes
         self.done = False
         self.frontier = None
 
@@ -136,21 +138,34 @@ class CTA:
                 self.phase += 1
                 self.base = [0] * self.program.lanes
                 self.next_iteration = [0] * self.program.lanes
+                self.completed_prefix = [0] * self.program.lanes
                 changed = True
                 continue
             for lane in range(self.program.lanes):
                 while self.base[lane] < self.next_iteration[lane]:
-                    keys = [(lane, self.base[lane], spec["id"]) for spec in phase["regions"]]
-                    if not all(self.states[k].done for k in keys):
+                    # Completion is monotone until this iteration retires.
+                    # Remember its completed declaration-order prefix instead
+                    # of rebuilding and checking every key on every event.
+                    regions = phase["regions"]
+                    cursor = self.completed_prefix[lane]
+                    while cursor < len(regions):
+                        if not self.states[lane, self.base[lane], regions[cursor]["id"]].done:
+                            break
+                        cursor += 1
+                    self.completed_prefix[lane] = cursor
+                    if cursor < len(regions):
                         break
-                    for key in keys:
-                        del self.states[key]
+                    for spec in regions:
+                        del self.states[lane, self.base[lane], spec["id"]]
                     self.base[lane] += 1
+                    self.completed_prefix[lane] = 0
                     changed = True
                 end = min(count, self.base[lane] + window)
                 for iteration in range(self.next_iteration[lane], end):
                     for spec in phase["regions"]:
-                        self.states[lane, iteration, spec["id"]] = RegionState(lane, iteration, spec, phase=self.phase)
+                        self.states[lane, iteration, spec["id"]] = RegionState(
+                            lane, iteration, spec, phase=self.phase
+                        )
                     changed = True
                 self.next_iteration[lane] = end
             if any(base < count for base in self.base):
@@ -159,6 +174,7 @@ class CTA:
             self.phase += 1
             self.base = [0] * self.program.lanes
             self.next_iteration = [0] * self.program.lanes
+            self.completed_prefix = [0] * self.program.lanes
             changed = True
         self.done = True
         return changed
@@ -311,7 +327,7 @@ class Simulator:
         )
 
     def progress_region(self, cta, state):
-        if state.done:
+        if state.done or not state.operations_dirty:
             return False
         template = cta.program.templates[state.spec["template"]]
         changed = False
@@ -321,6 +337,9 @@ class Simulator:
             state.started = True
             self.emit("ready", self.identity(cta, state), depends=state.spec["depends"])
             changed = True
+        # Once started, only this region's own operation completions can
+        # unlock another operation. Other work in the CTA cannot change it.
+        state.operations_dirty = False
         for op in template.operations:
             if op.name not in state.started_ops and set(op.depends) <= state.done_ops:
                 state.started_ops.add(op.name)
@@ -328,6 +347,7 @@ class Simulator:
 
                 def callback(name=op.name, state=state, cta=cta):
                     state.done_ops.add(name)
+                    state.operations_dirty = True
                     self.emit("operation_complete", self.identity(cta, state), operation=name)
                     self.dirty_ctas.add(cta.number)
 
@@ -372,7 +392,10 @@ class Simulator:
                 (
                     cu
                     for cu in candidates
-                    if (self.program.profile.basic or self.cu_counts[cu] < self.program.profile.count("max_blocks_per_cu"))
+                    if (
+                        self.program.profile.basic
+                        or self.cu_counts[cu] < self.program.profile.count("max_blocks_per_cu")
+                    )
                     and all(self.cu_budgets[cu][k] + n <= capacity[k] for k, n in charge.items())
                 ),
                 None,
@@ -532,9 +555,13 @@ class Simulator:
             memory_configuration=dict(
                 profile=str(self.program.profile.path),
                 profile_sha256=self.program.profile.sha256,
-                policy="unlimited" if self.program.profile.basic else self.program.profile.values.get("memory_concurrency_policy", "finite"),
+                policy="unlimited"
+                if self.program.profile.basic
+                else self.program.profile.values.get("memory_concurrency_policy", "finite"),
                 limits=self.program.profile.memory_limits(),
-                source="ISSUE 13: no request/queue credits" if self.program.profile.basic else "selected profile; request limits are uncalibrated scenario assumptions",
+                source="ISSUE 13: no request/queue credits"
+                if self.program.profile.basic
+                else "selected profile; request limits are uncalibrated scenario assumptions",
             ),
             microseconds=self.time / self.program.profile.rate("core_frequency_mhz"),
             completed_regions=self.completed_regions,

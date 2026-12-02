@@ -8,6 +8,7 @@ import random
 import sys
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "tests")]
@@ -92,6 +93,48 @@ def times(events):
 
 
 class FrontierTests(unittest.TestCase):
+    def test_successor_wakeups_match_full_frontier_scan(self):
+        progress = Simulator.progress_region
+
+        def scan_operations(simulator, cta, state):
+            state.operations_dirty = True
+            return progress(simulator, cta, state)
+
+        class ScanFrontier(Frontier):
+            def ready_instances(self):
+                self.dirty = {
+                    (lane, index) for lane in range(self.lanes) for index in range(len(self.phase["regions"]))
+                }
+                yield from super().ready_instances()
+
+        documents = [independent(17, True, 3)]
+        for name in ("gemm_aiu_on", "gemm_aiu_off", "recurrence"):
+            bundle = json.loads(
+                gzip.decompress((ROOT / "tests/data/tile_bundles" / (name + ".json.gz")).read_bytes())
+            )
+            documents.append(compile_bundle(bundle, Profile(default_profile())))
+        for doc in documents:
+            indexed = run(doc, warm=True)
+            with (
+                patch("gtsim_region_frontier.Frontier", ScanFrontier),
+                patch.object(Simulator, "progress_region", scan_operations),
+            ):
+                scanned = run(doc, warm=True)
+            self.assertEqual(indexed, scanned)  # Full ordered trace, including bandwidth service.
+
+    def test_only_direct_successors_are_rechecked(self):
+        regions = [
+            dict(id=str(i), depends=[] if i == 0 else [dict(region=str(i - 1), distance=0, lanes="same")])
+            for i in range(1000)
+        ]
+        frontier = Frontier(dict(iterations=1, window=1, regions=regions), 1)
+        self.assertEqual(list(frontier.ready_instances()), [(0, 0, 0)])
+        for i in range(20):
+            frontier.finish(SimpleNamespace(lane=0, iteration=0, spec=regions[i]))
+            with patch.object(frontier, "available", wraps=frontier.available) as checks:
+                self.assertEqual(list(frontier.ready_instances()), [(0, 0, i + 1)])
+                self.assertEqual(checks.call_count, 1)
+
     def assert_execution_equal(self, first, second):
         a, at = first
         b, bt = second

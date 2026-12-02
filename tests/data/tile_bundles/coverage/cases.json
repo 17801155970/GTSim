@@ -570,5 +570,117 @@
     "args": [],
     "kwargs": {},
     "simulation": "full launch"
+  },
+  "bound_parallel": {
+    "source": "probe",
+    "factory": "bound_parallel",
+    "args": [],
+    "kwargs": {},
+    "simulation": "full launch"
+  },
+  "bound_inline": {
+    "source": "probe",
+    "factory": "bound_parallel",
+    "args": [],
+    "kwargs": {
+      "inline": true
+    },
+    "simulation": "full launch"
+  },
+  "atomic_thread_same": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": false,
+      "participants": 128,
+      "targets": 1,
+      "iterations": 1
+    },
+    "simulation": "full launch"
+  },
+  "atomic_thread_unique": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": false,
+      "participants": 128,
+      "targets": 128,
+      "iterations": 1
+    },
+    "simulation": "full launch"
+  },
+  "atomic_thread_partial": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": false,
+      "participants": 37,
+      "targets": 8,
+      "iterations": 2
+    },
+    "simulation": "full launch"
+  },
+  "atomic_thread_single": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": false,
+      "participants": 1,
+      "targets": 1,
+      "iterations": 1
+    },
+    "simulation": "full launch"
+  },
+  "atomic_logical_same": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": true,
+      "participants": 128,
+      "targets": 1,
+      "iterations": 1
+    },
+    "simulation": "full launch"
+  },
+  "atomic_logical_unique": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": true,
+      "participants": 128,
+      "targets": 128,
+      "iterations": 1
+    },
+    "simulation": "full launch"
+  },
+  "atomic_logical_partial": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": true,
+      "participants": 37,
+      "targets": 8,
+      "iterations": 2
+    },
+    "simulation": "full launch"
+  },
+  "atomic_logical_single": {
+    "source": "probe",
+    "factory": "threaded_atomic",
+    "args": [],
+    "kwargs": {
+      "logical": true,
+      "participants": 1,
+      "targets": 1,
+      "iterations": 1
+    },
+    "simulation": "full launch"
   }
 }
