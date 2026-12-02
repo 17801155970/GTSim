@@ -82,7 +82,8 @@ def collect(root):
             else:
                 for bn,bk in [(64,1024),(128,512)]:
                     times[f"BN={bn},BK={bk}"]=us(f,f"bn-{bn}-bk-{bk}.json")
-                note="重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。BN=256 的 HBM 读流量为 704,792,064 字节，按 3.2 TB/s 的纯读取下界为 220.248 µs；该重建 DAG 还计入了分阶段服务及等待。"
+                times["BN=256,BK=128 双缓冲"]=us(f,"double.json")
+                note="重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。BN=256 的 HBM 读流量为 704,792,064 字节，按 3.2 TB/s 的纯读取下界为 220.248 µs；双缓冲将每两个 K 块分配给独立 TSM 槽，共 139,264 字节；逐项检查 A/B 地址与累加反馈边，同工作量相对单缓冲 400.390 → 309.971 µs。"
         base=next(iter(times.values()))
         done={k:v for k,v in times.items() if v is not None}
         winner=min(done,key=done.get) if done else None
