@@ -1,4 +1,4 @@
-"""Event-driven fluid region prototype with bounded CTA/loop state.
+"""Event-driven fluid regions with parameterized dependency-ready loop domains.
 
 Resource work is measured in exclusive service cycles at the profile's rate.
 Jobs receive max-min fair fractions of their isolated speed, constrained by every
@@ -101,13 +101,43 @@ class CTA:
         self.base = [0] * program.lanes
         self.next_iteration = [0] * program.lanes
         self.done = False
+        self.frontier = None
+
+    def refresh_frontier(self, phase):
+        from gtsim_region_frontier import Frontier
+
+        changed = self.frontier is None
+        if changed:
+            self.frontier = Frontier(phase, self.program.lanes)
+        for key, state in list(self.states.items()):
+            if state.done:
+                self.frontier.finish(state)
+                del self.states[key]
+                changed = True
+        if not changed:
+            return False  # Readiness domains change only on predecessor completion.
+        for lane, iteration, index in self.frontier.ready_instances():
+            spec = phase["regions"][index]
+            self.states[lane, iteration, spec["id"]] = RegionState(lane, iteration, spec, phase=self.phase)
+            changed = True
+        return changed
 
     def refresh(self):
-        """Retire completed iterations and instantiate only the next bounded window."""
+        """Use completion domains, or an explicitly bounded semantic schedule."""
         changed = False
         while self.phase < len(self.program.phases):
             phase = self.program.phases[self.phase]
             count, window = phase["iterations"], phase["window"]
+            if phase.get("window_kind", "semantic") == "software":
+                changed |= self.refresh_frontier(phase)
+                if self.frontier.completed < self.frontier.total:
+                    return changed
+                self.frontier = None
+                self.phase += 1
+                self.base = [0] * self.program.lanes
+                self.next_iteration = [0] * self.program.lanes
+                changed = True
+                continue
             for lane in range(self.program.lanes):
                 while self.base[lane] < self.next_iteration[lane]:
                     keys = [(lane, self.base[lane], spec["id"]) for spec in phase["regions"]]
@@ -134,6 +164,8 @@ class CTA:
         return changed
 
     def ready(self, state):
+        if self.frontier is not None:
+            return True  # Only dependency-ready instances are materialized.
         for dep in state.spec["depends"]:
             iteration = state.iteration - dep["distance"]
             lanes = range(self.program.lanes) if dep["lanes"] == "all" else (state.lane,)
@@ -144,6 +176,12 @@ class CTA:
                 if predecessor is None or not predecessor.done:
                     return False
         return True
+
+    def active_states(self):
+        if self.frontier is None:
+            return self.states.values()
+        positions = self.frontier.positions
+        return sorted(self.states.values(), key=lambda s: (s.lane, s.iteration, positions[s.spec["id"]]))
 
 
 @dataclass
@@ -381,7 +419,7 @@ class Simulator:
                         self.progress(self.completed_ctas, self.time, self.events)
                     changed = True
                 else:
-                    for state in cta.states.values():
+                    for state in cta.active_states():
                         changed |= self.progress_region(cta, state)
             changed |= self.admit()
             self.peak["ctas"] = max(self.peak["ctas"], len(self.ctas))

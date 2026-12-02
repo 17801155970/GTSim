@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a region program or extract regions directly from a PPU device-TIR module."""
+"""Run regions from a dual-stage tile bundle, PPU device TIR, or explicit program."""
 
 import argparse
 import hashlib
@@ -23,7 +23,8 @@ LIMITATIONS = [
     "No cache-line rounding or MSHR merging; concurrent misses may fetch the same bytes independently.",
     "Automatic extraction retains conservative boundaries when streaming or periodic layouts cannot be proved.",
     "Static allocation budgets are conservative; compiler spills and exact physical register liveness are not inferred.",
-    "Phase boundaries are CTA-wide completion barriers; window=1 additionally serializes iterations.",
+    "Phase boundaries are CTA-wide completion barriers; only semantic/conservative windows limit iteration admission.",
+    "Software batches drain all dependency-ready work at the same time; live state scales with actual concurrency.",
     "No hardware accuracy claim; stream fill/drain, recurrence and reduction assumptions require calibration.",
 ]
 
@@ -101,9 +102,15 @@ def main():
         )
         profile = Profile(profile_path, model=args.model)
         factory = cache_factory(library) if library else None
-        automatic = "nodes" in document
+        bundled = document.get("schema") == "gtsim.tile.bundle.v1"
+        automatic = "nodes" in document or bundled
         try:
-            if automatic:
+            if bundled:
+                from gtsim_region_tile import compile_bundle
+
+                inputs = json.loads(inputs_raw) if inputs_raw is not None else None
+                document = compile_bundle(document, profile, inputs, args.kernel)
+            elif automatic:
                 from gtsim_region_tir import compile_tir
 
                 inputs = json.loads(inputs_raw) if inputs_raw is not None else None
@@ -123,6 +130,8 @@ def main():
                 host=dict(analyze_seconds=perf_counter() - start, peak_rss_bytes=peak_rss()),
             )
             if args.fallback == "fine" and not args.validate_only:
+                if bundled:
+                    raise ValueError("tile bundle cannot silently fall back to a device/warp model; inspect the reported mapping/semantic error")
                 if not args.sim:
                     raise ValueError("--fallback fine requires --sim; no implicit expensive native run")
                 fine_report = args.report.with_name(args.report.stem + ".fine.json")
@@ -177,7 +186,7 @@ def main():
             profile_sha256=profile.sha256,
             mode="region",
             memory_model=document["memory_model"],
-            frontend="device-tir" if automatic else "explicit",
+            frontend="tile-bundle" if bundled else "device-tir" if automatic else "explicit",
             analysis=document.get("analysis"),
             provenance=document["provenance"],
             input_assumptions=document["assumptions"],
@@ -200,8 +209,12 @@ def main():
                 "gtsim_region_model.py",
                 "gtsim_region_parameters.py",
                 "gtsim_region_runtime.py",
+                "gtsim_region_frontier.py",
                 "gtsim_region_memory.py",
                 "gtsim_region_tir.py",
+                "gtsim_region_tile.py",
+                "gtsim_tile_bundle.py",
+                "gtsim_tile_export.py",
                 "gtsim_region_pipeline.py",
                 "gtsim_region_family.py",
                 "gtsim_region_events.py",
@@ -214,6 +227,10 @@ def main():
                 "gtsim_perf.py",
             )
         }
+        if bundled:
+            report["limitations"] = [
+                item for item in report["limitations"] if not item.startswith("Static allocation budgets")
+            ] + [document["analysis"]["implementation"]["register_source"]]
         if document["memory_model"] == "explicit-service":
             report["limitations"] = [
                 *report["limitations"],

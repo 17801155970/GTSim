@@ -1,4 +1,4 @@
-"""Geometry-proved streaming and bounded loop lookahead, before runtime expansion.
+"""Geometry-proved streaming and loop dependencies, before runtime expansion.
 
 Candidates are sampled by the TIR address interpreter on disjoint participation
 domains. The pass knows no operator names or kernel shapes. A data partition is
@@ -54,7 +54,16 @@ def conflicts(document, left, right, distance=0, iterations=1):
     return False
 
 
-def infer_pipeline(document, candidates, controls, profile, cta_barriers=(), asynchronous=()):
+def infer_pipeline(
+    document,
+    candidates,
+    controls,
+    profile,
+    cta_barriers=(),
+    asynchronous=(),
+    fusion_domains=None,
+    periodic=False,
+):
     templates = {t["id"]: t for t in document["templates"]}
     proofs, conservative = [], []
     accepted = {}
@@ -161,7 +170,8 @@ def infer_pipeline(document, candidates, controls, profile, cta_barriers=(), asy
                 if i != j
             )
             compatible = independent and all(
-                len(accepted[r["id"]]) == len(chunks)
+                (fusion_domains is None or fusion_domains.get(r["id"]) == fusion_domains.get(name))
+                and len(accepted[r["id"]]) == len(chunks)
                 and not any(
                     conflicts(document, a, b, iterations=phase["iterations"])
                     for i, a in enumerate(accepted[r["id"]])
@@ -188,7 +198,7 @@ def infer_pipeline(document, candidates, controls, profile, cta_barriers=(), asy
                 if d["region"] != r["id"]:
                     unique[key] = d
             r["depends"] = list(unique.values())
-        infer_window(document, phase, controls, conservative, cta_barriers, asynchronous)
+        infer_window(document, phase, controls, conservative, cta_barriers, asynchronous, periodic)
     document["templates"] = new_templates
     document["analysis"].update(
         streaming_regions=proofs,
@@ -198,15 +208,32 @@ def infer_pipeline(document, candidates, controls, profile, cta_barriers=(), asy
     )
 
 
-def infer_window(document, phase, controls, conservative, cta_barriers=(), asynchronous=()):
+def infer_window(document, phase, controls, conservative, cta_barriers=(), asynchronous=(), periodic=False):
     count, regions = phase["iterations"], phase["regions"]
     if count == 1:
         return
+    full_count = count
+    if periodic:
+        # After a semantic loop's residue period has been factored out, every
+        # writable allocation may have fixed geometry. Read-only affine global
+        # inputs don't introduce carried hazards. In that case distance-one
+        # edges repeat transitively for ANY trip count; no trip-count scan is
+        # necessary. Check all aliases, not just each region's own write view.
+        writes = {document["views"][v]["allocation"] for r in regions for v in r["writes"]}
+        fixed = all(
+            not document["views"][v].get("shift", [0] * 5)[3]
+            for r in regions
+            for v in r["reads"] + r["writes"]
+            if document["views"][v]["allocation"] in writes
+        )
+        if fixed:
+            count = min(count, 2)
     # Bounded proof, independent of the grid. Larger/complex domains keep their
     # documented sequential boundary instead of guessing a double buffer.
     geometry = sum(len(document["views"][v]["ranges"]) for r in regions for v in r["reads"] + r["writes"])
     if count > 64 or len(regions) > 128 or geometry > 65536:
         conservative.append(f"{phase['id']}: loop carry proof exceeds analysis bound; window=1")
+        phase.update(window=1, window_kind="conservative")
         return
 
     def edge(before, after, distance, reason):
@@ -275,10 +302,8 @@ def infer_window(document, phase, controls, conservative, cta_barriers=(), async
                     initial="ready",
                 )
             )
-    # This is host lookahead, not a hardware issue capacity. True dependencies
-    # above constrain reuse and recurrence; at most one template-sized frontier
-    # per logical stage is materialized, independent of the loop trip count.
-    phase["window"] = min(count, max(2, len(regions)))
-    phase["boundary_reason"] = (
-        "bounded stage frontier with explicit translated reuse/recurrence and synchronization edges"
-    )
+    # This field controls host iteration chunking only. The runtime drains all
+    # ready domains at the same timestamp, regardless of this chunk size.
+    phase["window_kind"] = "software"
+    phase["window"] = min(full_count, max(2, len(regions)))
+    phase["boundary_reason"] = "dependency-ready iteration domains; host batches impose no admission limit"

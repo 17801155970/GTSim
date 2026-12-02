@@ -86,7 +86,7 @@ python3 scripts/gtsim_region.py \
 | `views` | 分配内的连续范围：offset、shape、dtype；同分配的重叠 view 被识别为别名 |
 | `templates` | 区域操作图、每块工作量、块数、首尾/递推约束、view 和流水依据 |
 | `phases` | 明确有 CTA 全体完成边界的顺序阶段；必须解释 `boundary_reason` |
-| phase `iterations`, `window` | 参数化迭代数和活跃迭代窗口；不建立整个循环 DAG |
+| phase `iterations`, `window`, `window_kind` | 参数化迭代数；窗口分类为 semantic、software 或 conservative；不建立整个循环 DAG |
 | region `reads`, `writes` | 实际跨区域存储访问；寄存器、TSM 和 global 均可引用 |
 | region `depends` | predecessor、iteration distance、same/all lanes、view、complete 事件、reason |
 
@@ -100,7 +100,8 @@ python3 scripts/gtsim_region.py \
 同迭代 RAW/WAR/WAW 必须有可达顺序。多迭代窗口下，覆写同一物理槽前必须有
 距今 `slots` 次迭代的释放边；验证器检查包括最后读者在内的冲突访问。
 distance 为正的边必须写 `initial: "ready"`，声明负索引前驱是程序的初始化条件。
-`window=1` 本身是整次迭代完成边界。全局可能相互重叠的跨 CTA 写入被拒绝，
+仅 semantic/conservative 的 `window=1` 是整次迭代完成边界；software 的批次为 1 也不限制并发。
+省略 `window_kind` 保持旧 semantic 含义。全局可能相互重叠的跨 CTA 写入被拒绝，
 不能将 split-K atomic 简化成互不竞争的普通写。
 
 v1 的保守边界包括：不支持非连续 view、掩码地址集合、条件循环或动态地址别名；
@@ -188,8 +189,10 @@ CTA 采用按 CU 轮转、满足 warps/register/TSM/block 上限才驻留的策�
 v1 要求 profile 中 kernel/CTA 调度固定延迟为零，不静默丢弃非零配置。
 v2 的 `compute_cycles` 结束于最后 CTA；`cycles` 还包含脏 LLC 的最终 HBM drain。
 
-运行状态上界约为：驻留 CTA 数 × lanes × window × phase 内区域数，
-再加每个活跃区域的首块小图和计时器。完成的迭代和 CTA 立即回收，无全 grid scoreboard。
+semantic/conservative 的区域状态上界约为：驻留 CTA 数 × lanes × window × phase 内区域数。
+software 使用参数化前驱完成域，只实例化依赖已就绪区域；在同一时刻排完全部就绪批次，
+不推迟其服务。已完成区域立即回收，未就绪实例不建立状态，无全 grid scoreboard。
+实际并发区域、请求及计时器仍占内存；不能把软件窗口作为它们的硬件额度。
 报告中的 `peak_active`、`events`、逻辑区域总数分别统计，不把逻辑总数冒充内存中的实例数。
 
 ## 验证与当前证据
@@ -270,7 +273,8 @@ barrier、最终横向规约、async wait 及无法证明的分区仍保留完�
 
 参数化循环按实际平移地址检查跨迭代 RAW/WAR/WAW，添加复用前释放和累加反馈边，
 并把上一轮最后一个 CTA barrier 后的同步尾部连接到下一轮首个 CTA barrier。
-普通 barrier 不隐式等待 AIU；通过证明后，`window` 是有界阶段前沿，不是硬件 outstanding。
+普通 barrier 不隐式等待 AIU；通过证明后设 `window_kind=software`，`window` 只是枚举批次，
+不限制活跃迭代。证明超界则明确标为 conservative 并报告串行原因。
 不规则循环或无法参数化的 async group 使用有界的 tile 语句展开，不直接猜测双缓冲。
 自动单/双缓冲循环回归验证：同样工作量，双缓冲恢复合法重叠，加入 CTA barrier 后重新受同步约束。
 

@@ -860,13 +860,20 @@ class Program:
     def validate_phase(self, phase):
         fields(
             phase,
-            ("id", "iterations", "window", "regions", "boundary_reason"),
+            ("id", "iterations", "window", "regions", "boundary_reason", "window_kind"),
             ("id", "iterations", "window", "regions", "boundary_reason"),
         )
         label(phase["id"])
         label(phase["boundary_reason"])
         count = integer(phase["iterations"], "iterations", 1)
         integer(phase["window"], "iteration window", 1)
+        window_kind = phase.get("window_kind", "semantic")
+        require(window_kind in ("semantic", "software", "conservative"), "unknown iteration window kind")
+        require(
+            window_kind != "conservative" or phase["window"] == 1,
+            "conservative unproved loop schedule must remain serial",
+        )
+        concurrent = window_kind == "software" or phase["window"] > 1
         regions = phase["regions"]
         # Alias proofs must cover the entire loop domain, not just iteration 0.
         # A common grid translation cancels; differing translations require a
@@ -1072,7 +1079,7 @@ class Program:
                                 precedes(names[parent], name, 0),
                                 f"unordered alias access: {names[parent]} / {name} ({view})",
                             )
-        if phase["window"] == 1:
+        if not concurrent:
             return
 
         # Require explicit RAW/WAR/WAW order, including overwrite after the last
@@ -1090,7 +1097,7 @@ class Program:
                         # A translated view can name a different physical slot
                         # in each iteration. Validate real overlap, not the
                         # allocation's nominal slot count or domain-union alias.
-                        if phase["window"] > 1:
+                        if concurrent:
                             if self.document["schema"] == "gtsim.region.v1":
                                 slots = self.allocations[self.views[av]["allocation"]]["slots"]
                                 if count > slots:

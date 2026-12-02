@@ -5,6 +5,10 @@
 不是复现指令发射、scoreboard 或所有编译器调度细节，也不保证是严格的硬件性能上界。
 `--model legacy` 仅用于回放原有区域模型；warp 入口的执行语义保持独立。
 
+新编译任务可以使用 [双层 tile IR 输入包](tile-ir-bundle.md)：在 LayoutInference 后、
+归约物化前直接提取语义，最终 device IR 补充通路与物理分配。`gtsim_region.py` 自动识别
+该输入包，下面的原有 device-TIR 命令仍保持兼容。两种前端的覆盖边界分别报告。
+
 ```sh
 python3 scripts/gtsim_region.py tests/data/tilelang/aiu_on.json.gz \
   --report build/aiu-on-basic.json --emit-region build/aiu-on-basic.region.json
@@ -86,6 +90,12 @@ LLC 返回同时消耗共享全片预算与 CE 方向上限，不能把这两个
 移除请求额度后，驻留 CTA 内可同时存在更多真实请求。没有用宿主机事件上限拖慢预测时间；
 因此本次模型简化不自动意味着宿主机运行加速。每次报告仍记录实际构建、仿真与内存。
 软件速度优化不能再次把宿主机处理批次变成硬件并发限制。
+
+ISSUE 13 §13 修复了自动生成循环窗口的隐含限流：`window_kind=software` 按依赖完成域
+在同一时刻释放全部就绪工作，批次大小不再进入硬件预测。显式 semantic 窗口、真实复用边和
+归约边界仍然保留；无法证明的 conservative 串行边界单独报告。旧自动生成区域文件需重新导出。
+下文历史测量早于该修复，不能直接作为最新运行时的预测；最新验证见
+[软件窗口修复记录](benchmarks/issue13-frontier-results.json)。
 
 ## 验证
 

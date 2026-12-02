@@ -78,6 +78,10 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_tir.py $<TARGET_FILE:gtsim_ir> $<TARGET_FILE:gtsim_region_cache>)
     add_test(NAME tile_region_coverage
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_coverage.py)
+    add_test(NAME tile_region_bundle
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_bundle.py)
+    add_test(NAME tile_region_frontier
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_frontier.py)
     add_test(NAME tile_region_semantics
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_semantics.py)
     add_test(NAME tile_region_state_effects
@@ -136,7 +140,10 @@ install(DIRECTORY include/ DESTINATION include/gtsim)
 install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py scripts/gtsim_replay.py scripts/gtsim_region.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py scripts/gtsim_cache.py scripts/gtsim_perf.py scripts/gtsim_templates.py scripts/gtsim_region_model.py scripts/gtsim_region_runtime.py scripts/gtsim_region_memory.py scripts/gtsim_region_tir.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_region_events.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES scripts/gtsim_region_frontier.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_region_parameters.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES scripts/gtsim_region_tile.py scripts/gtsim_tile_bundle.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS scripts/gtsim_tile_export.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_region_pipeline.py scripts/gtsim_region_family.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS scripts/gtsim_region_audit.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS scripts/gtsim_region_report.py DESTINATION ${CMAKE_INSTALL_BINDIR})
