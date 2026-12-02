@@ -97,3 +97,92 @@ def threaded_atomic(participants=128, targets=1, iterations=1, logical=False):
                         T.atomic_add(B[tx % targets], data[tx] + T.cast(k, "float32"))
 
     return kernel
+
+
+def thread_condition(inline=False, nested=False, operation="store", static=False):
+    @T.prim_func
+    def kernel(
+        I: T.Tensor((2,), "int32"),
+        J: T.Tensor((128,), "int32"),
+        A: T.Tensor((128,), "float32"),
+        B: T.Tensor((128,), "float32"),
+    ):
+        with T.Kernel(1, threads=128):
+            tx = T.get_thread_binding()
+            if static:
+                if tx % 2 == 0:
+                    B[tx] = 1.0
+            elif inline:
+                if I[tx % 2] > 0:
+                    B[tx] = 1.0
+            else:
+                gate = I[tx % 2]
+                if gate > 0:
+                    if nested:
+                        other = J[tx]
+                        if other > 0:
+                            if operation == "atomic":
+                                T.atomic_add(B[tx % 4], 1.0)
+                            else:
+                                B[tx] = A[tx] * 2.0
+                        if other < 0:
+                            B[tx] = -2.0
+                    else:
+                        B[tx] = 1.0
+                if gate < 0:
+                    B[tx] = -1.0
+
+    return kernel
+
+
+def mixed_binding(inline=False, explicit=False, atomic=False):
+    @T.prim_func
+    def kernel(A: T.Tensor((2, 128), "float32"), B: T.Tensor((2, 128), "float32")):
+        with T.Kernel(1, threads=128):
+            tx = T.get_thread_binding()
+            scale = A[0, 0]
+            if explicit:
+                for row in T.serial(2):
+                    if inline:
+                        B[row, tx] = (A[row, tx] + scale) * 2.0
+                    else:
+                        x = A[row, tx]
+                        y = x + scale
+                        B[row, tx] = y + y
+            else:
+                for row in T.Parallel(2):
+                    for col in T.Parallel(128):
+                        if atomic:
+                            T.atomic_add(B[row, col], A[row, tx])
+                        elif inline:
+                            B[row, col] = (A[row, tx] + scale) * 2.0
+                        else:
+                            x = A[row, tx]
+                            y = x + scale
+                            B[row, col] = y + y
+
+    return kernel
+
+
+def parallel_condition(mixed=False, inline=False):
+    @T.prim_func
+    def kernel(I: T.Tensor((2,), "int32"), B: T.Tensor((2, 128), "float32")):
+        with T.Kernel(1, threads=128):
+            tx = T.get_thread_binding()
+            for row in T.Parallel(2):
+                for col in T.Parallel(128):
+                    if mixed:
+                        index = tx % 2
+                    else:
+                        index = col % 2
+                    if inline:
+                        if I[index] > 0:
+                            B[row, col] = 1.0
+                    else:
+                        gate = I[index]
+                        if gate > 0:
+                            B[row, col] = 1.0
+                        if gate < 0:
+                            B[row, col] = -1.0
+
+    return kernel

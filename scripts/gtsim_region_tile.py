@@ -185,13 +185,15 @@ class TileExtractor(Extractor):
         return False
 
     def execution_environments(self, ref, environments, per_thread=False):
+        return [e for _, domain in self.execution_domains(ref, environments, per_thread) for e in domain]
+
+    def execution_domains(self, ref, environments, per_thread=False):
         """Resolve a scalar statement's domain without multiplying logical tiles.
 
         Parallel domains already enumerate semantic elements. Scalar per-thread
         intrinsics instead use the launch domain restricted by enclosing masks.
         Collective tile operations never enter this path.
         """
-        result = []
         static_dependent = self.thread_dependent(ref)
         for env in environments:
             dependent = static_dependent or (env.get("__thread_values") and self.thread_dependent(ref, env))
@@ -200,39 +202,31 @@ class TileExtractor(Extractor):
                     not (env.get("__logical_domain") and dependent and "__thread_id" not in env),
                     "mixed logical/thread domain requires an explicit participant mapping",
                 )
-                result.append(env)
+                yield env, [env]
             elif per_thread or "__thread_domain" in env or dependent:
-                result.extend(
-                    {**env, "__thread_id": t} for t in env.get("__thread_domain", range(self.threads))
+                yield (
+                    env,
+                    [{**env, "__thread_id": t} for t in env.get("__thread_domain", range(self.threads))],
                 )
             else:
-                result.append(env)
-        return result
+                yield env, [env]
 
     def bind_value(self, ref, var, value, env):
-        if self.ir.kind(value) == "tirx.Var" and isinstance(env.get(value), BoundValue):
-            env[var] = env[value]
-            return
-        if self.thread_dependent(value, env) and self.has_value_storage(value, env):
-            domain = self.execution_environments(value, [env], per_thread=True)
-            self.bind_domain(ref, var, value, domain)
-            # Keep a single lexical binding whose storage selection follows
-            # the explicit thread domain; later masks may select any subset.
-            sample = domain[0][var]
-            env[var] = BoundValue(
-                sample.allocation,
-                sample.bytes_per_thread,
-                {(e["__thread_id"], lane): v for e in domain for (_, lane), v in e[var].values.items()},
-                thread_offsets={e["__thread_id"]: e[var].offset for e in domain},
-            )
-            env["__thread_values"] = True
-        else:
-            if self.thread_dependent(value, env):
-                env["__thread_values"] = True
-            self.bind_domain(ref, var, value, [env])
+        self.bind_domain(ref, var, value, [env])
 
     def bind_domain(self, ref, var, value, environments):
-        """Materialize one logical vector value, retaining each element's slot."""
+        # Validate before aliasing or deferring a value: a temporary must not
+        # erase the participant mapping required by its inline expression.
+        domains = []
+        for env, domain in self.execution_domains(value, environments):
+            if self.thread_dependent(value, env):
+                env["__thread_values"] = True
+            else:
+                # A thread-invariant lexical value is one broadcast value,
+                # including inside a masked region. Do not turn it into a
+                # thread-indexed binding merely because a mask is in scope.
+                domain = [env]
+            domains.append((env, domain))
         if self.ir.kind(value) == "tirx.Var" and all(
             isinstance(env.get(value), BoundValue) for env in environments
         ):
@@ -243,6 +237,23 @@ class TileExtractor(Extractor):
             for env in environments:
                 env[var] = ("expression", value, dict(env))
             return
+        self.bind_samples(ref, var, value, [e for _, domain in domains for e in domain])
+        for env, domain in domains:
+            if domain[0] is env:
+                continue
+            # A lexical value spanning physical participants retains all slots
+            # so nested masks can select the corresponding producer's storage.
+            sample = domain[0][var]
+            env[var] = BoundValue(
+                sample.allocation,
+                sample.bytes_per_thread,
+                {(e["__thread_id"], lane): v for e in domain for (_, lane), v in e[var].values.items()},
+                thread_offsets={e["__thread_id"]: e[var].offset for e in domain},
+            )
+            env["__thread_values"] = True
+
+    def bind_samples(self, ref, var, value, environments):
+        """Materialize one logical vector value, retaining each element's slot."""
         self.address_reads = set()
         self.select_controls(environments)
         contexts = self.contexts(environments)
@@ -520,21 +531,10 @@ class TileExtractor(Extractor):
             self.parallel_body(data["body"], environments)
             self.origin = previous
         elif kind == "tirx.IfThenElse":
-            self.address_reads = set()
-            self.select_controls(environments)
-            contexts = self.contexts(environments)
-            flags = [bool(self.constant(data["condition"], ctx)) for ctx in contexts]
-            nested = environments
-            if any(self.has_value_storage(data["condition"], env) for env in environments):
-                operations, reads = [], set()
-                self.value_expression(data["condition"], contexts, operations, reads)
-                control = self.emit(ref, operations, reads | self.address_reads, set())
-                nested = [
-                    {**env, "__controls": (*env.get("__controls", ()), control)} for env in environments
-                ]
+            branches = self.condition_domains(ref, data["condition"], environments)
             for child, truth in ((data["then_case"], True), (data.get("else_case"), False)):
                 if child:
-                    self.parallel_body(child, [e for e, flag in zip(nested, flags) if flag == truth])
+                    self.parallel_body(child, branches[truth])
         elif kind == "tirx.Bind":
             self.bind_domain(ref, data["var"], data["value"], environments)
         elif kind == "tirx.BufferStore":
@@ -950,6 +950,7 @@ class TileExtractor(Extractor):
             self.open_groups.append(emitted)
 
     def reducer_update(self, ref, environments):
+        environments = self.execution_environments(ref, environments)
         self.address_reads = set()
         self.select_controls(environments)
         ir = self.ir
@@ -981,6 +982,30 @@ class TileExtractor(Extractor):
             )
         )
 
+    def condition_domains(self, ref, condition, environments):
+        """Resolve participants and retain the producers used to select them."""
+        domain = self.execution_environments(condition, environments)
+        self.address_reads = set()
+        self.select_controls(domain)
+        contexts = self.contexts(domain)
+        flags = [bool(self.constant(condition, context)) for context in contexts]
+        if any(self.has_value_storage(condition, env) for env in domain):
+            operations, reads = [], set()
+            self.value_expression(condition, contexts, operations, reads)
+            control = self.emit(ref, operations, reads | self.address_reads, set())
+            self.control_regions.add(control)
+            domain = [{**env, "__controls": (*env.get("__controls", ()), control)} for env in domain]
+        return {truth: [e for e, flag in zip(domain, flags) if flag == truth] for truth in (False, True)}
+
+    @staticmethod
+    def branch_environment(domain):
+        """Keep a scalar branch's physical mask without picking a sample thread."""
+        nested = dict(domain[0])
+        if "__thread_id" in nested:
+            nested.pop("__thread_id")
+            nested["__thread_domain"] = tuple(e["__thread_id"] for e in domain)
+        return nested
+
     def value_control(self, ref, expressions, env):
         """Keep data-derived addresses/trip counts behind their actual producers."""
         values = [value for value in expressions if self.has_value_storage(value, env)]
@@ -1003,15 +1028,9 @@ class TileExtractor(Extractor):
         ir = self.ir
         kind, d = ir.kind(ref), ir.data(ref)
         if kind == "tirx.SBlockRealize":
-            self.address_reads = set()
-            active = self.constant(d["predicate"], env)
-            if self.has_value_storage(d["predicate"], env):
-                operations, reads = [], set()
-                self.value_expression(d["predicate"], self.contexts([env]), operations, reads)
-                control = self.emit(ref, operations, reads | self.address_reads, set())
-                env = {**env, "__controls": (*env.get("__controls", ()), control)}
+            active = self.condition_domains(ref, d["predicate"], [env])[True]
             if active:
-                self.walk(d["block"], env, in_loop)
+                self.walk(d["block"], self.branch_environment(active), in_loop)
         elif kind == "tirx.SBlock":
             require(not ir.data(d["match_buffers"]), "logical match-buffer aliases require explicit mapping")
             for buffer in ir.data(d["alloc_buffers"]):
@@ -1028,13 +1047,12 @@ class TileExtractor(Extractor):
             self.parallel_body(ref, [env])
         elif kind == "tirx.BufferStore":
             self.pointwise(ref, self.execution_environments(ref, [env]))
-        elif kind == "tirx.IfThenElse" and self.thread_dependent(d["condition"], env):
-            domain = env.get("__thread_domain", range(self.threads))
-            flags = {t: bool(self.constant(d["condition"], self.thread_env(env, t))) for t in domain}
+        elif kind == "tirx.IfThenElse":
+            branches = self.condition_domains(ref, d["condition"], [env])
             for child, truth in ((d["then_case"], True), (d.get("else_case"), False)):
-                participants = tuple(t for t in domain if flags[t] == truth)
+                participants = branches[truth]
                 if child and participants:
-                    self.walk(child, {**env, "__thread_domain": participants}, in_loop)
+                    self.walk(child, self.branch_environment(participants), in_loop)
         elif kind == "tirx.For":
             count, lo = self.constant(d["extent"], env), self.constant(d["min"], env)
             require(d["kind"] in (0, 3) and not d["thread_binding"], "unsupported semantic loop schedule")

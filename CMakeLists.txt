@@ -76,6 +76,8 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_aggregate.py)
     add_test(NAME tile_region_samples
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_samples.py)
+    add_test(NAME tile_region_domains
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_domains.py)
     add_test(NAME tile_region_memory
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_memory.py $<TARGET_FILE:gtsim_region_cache>)
     add_test(NAME tile_region_tir

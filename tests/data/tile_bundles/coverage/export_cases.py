@@ -21,8 +21,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", action="append")
+    parser.add_argument("--manifest", type=Path, default=HERE / "cases.json")
     args = parser.parse_args()
-    cases = json.loads((HERE / "cases.json").read_text())
+    cases = json.loads(args.manifest.read_text())
     compiler = Path(tilelang.__file__).resolve().parent.parent
     for name in args.case or cases:
         spec = cases[name]
