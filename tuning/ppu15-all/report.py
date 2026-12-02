@@ -53,7 +53,7 @@ def collect(root):
         elif i==5:
             times={name:total([us("moe",f"trim-{t}-down-{k}.json") for k in (0,1)]) for t,name in enumerate(("固定 128 行","有效行补齐至 16"))}
             model="手工 tile DAG，固定种子路由"
-            note="参照归档输入 TIR 的两次投影进行重建，保留 SiLU、路由权重和带保护的写回；两子核均计入。seed=42 检查覆盖 1,048,576 个 FP16 中间值和 4,194,304 个输出；中间值完全一致，输出通过 rtol=atol=0.001，最大绝对差 0.001953125。"
+            note="参照归档输入 TIR 的两次投影进行重建，保留 SiLU、路由权重和带保护的写回；两子核均计入。另行尝试将固定路由交给归档 TIR 提取器，在本轮暂停前未产出完整 DSL；该路径无计时。seed=42 检查覆盖 1,048,576 个 FP16 中间值和 4,194,304 个输出；中间值完全一致，输出通过 rtol=atol=0.001，最大绝对差 0.001953125。"
         elif i in (8,9,10,21):
             f={8:"gqa",9:"sink",10:"sink128",21:"varlen"}[i]
             times={str(p):us(f,f"panel-{p}.json") for p in (0,8)}
