@@ -2281,11 +2281,11 @@ class Extractor:
 def compile_specialized(document, profile, inputs=None, kernel=None, coordinates=None, concrete_loops=False):
     extractor = Extractor(document, inputs, kernel, coordinates, concrete_loops)
     result = extractor.compile()
-    result["request_quantum_bytes"] = profile.count("load_store_batch_bytes")
+    result["request_quantum_bytes"] = 1 if profile.basic else profile.count("load_store_batch_bytes")
     for template in result["templates"]:
         for op in template["operations"]:
             if op["kind"] == "delay" and op["source"].startswith("cta_barrier_result_latency_cycles"):
-                op["cycles"] = profile.latency("cta_barrier_result_latency_cycles")
+                op["cycles"] = 0 if profile.basic else profile.latency("cta_barrier_result_latency_cycles")
     from gtsim_region_pipeline import infer_pipeline
 
     infer_pipeline(

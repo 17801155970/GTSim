@@ -13,6 +13,7 @@ import os
 
 SCHEMA = "gtsim.region.v1"
 MODEL = "region-fluid-first-chunk-v1"
+BASIC_MODEL = "tile-microarchitecture-basic-v1"
 BITS = {
     "float16": 16,
     "bfloat16": 16,
@@ -86,7 +87,10 @@ def ordered_graph(items, dependencies):
 class Profile:
     """Read the existing PPU cost table, including its named wildcard assumptions."""
 
-    def __init__(self, path):
+    def __init__(self, path, model="basic"):
+        require(model in ("basic", "legacy"), "unknown tile parameter model")
+        self.basic = model == "basic"
+        self.model = BASIC_MODEL if self.basic else MODEL
         self.path = Path(path)
         raw = self.path.read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()
@@ -100,6 +104,12 @@ class Profile:
             require(key not in self.values, f"duplicate profile key {key}")
             self.values[key] = value
         require(self.values.get("arch") == "ppu15", "region v1 requires a PPU 1.5 profile")
+        if self.basic:
+            require(self.values.get("tile_latency_mode") == "incremental",
+                    "basic tile model requires declared incremental path latencies")
+            require(self.values.get("shared_port_mode") == "shared", "tile model requires shared TSM ports")
+            require(self.values.get("block_placement") == "dynamic", "tile model requires dynamic CTA placement")
+            return
         require(
             self.values.get("memory_concurrency_policy", "finite") in ("finite", "relaxed"),
             "unknown memory concurrency policy",
@@ -133,6 +143,8 @@ class Profile:
         translated; aggregate service and independent-task throughput stay intact.
         Older/unmeasured entries retain their explicitly provisional tails.
         """
+        if self.basic:
+            return 0
         spec = self.values.get("dependency." + key)
         if spec is None:
             return tail
@@ -141,6 +153,8 @@ class Profile:
 
     def memory_limits(self):
         prefixes = dict(LLC="cache", L2="local_cache", KVD="kvd")
+        if self.basic:
+            return {level: dict(inflight=None, queue=None, effective=None) for level in prefixes}
         return {
             level: dict(
                 inflight=self.count(prefix + "_inflight_requests"),
@@ -149,6 +163,10 @@ class Profile:
             )
             for level, prefix in prefixes.items()
         }
+
+    def effective_parameters(self):
+        from gtsim_region_parameters import describe
+        return describe(self)
 
     def vector(self, op, dtype, output, pack=0):
         if op == "cast_bf16":
@@ -165,7 +183,7 @@ class Profile:
                         fu,
                         integer(int(rate), key, 1),
                         integer(int(grain), key, 1),
-                        number(float(tail), key),
+                        0 if self.basic else number(float(tail), key),
                         unit,
                         integer(int(flops), key),
                         key,
@@ -283,6 +301,8 @@ def operation(raw, profile):
     if kind == "copy_command":
         fields(raw, common | {"commands"}, ("commands",))
         count = integer(raw["commands"], "copy commands", 1)
+        if profile.basic:
+            return Operation(name, deps, {}, 0, {"copy_commands": count}, "ordering only; no command cost")
         return Operation(
             name,
             deps,
@@ -384,8 +404,16 @@ def operation(raw, profile):
         require(key in profile.values, f"missing {key}")
         m, n, k, ii, latency, read, source = profile.values[key].split()
         shape = [integer(int(x), key, 1) for x in (m, n, k)]
-        ii, latency = number(float(ii), key, 1), number(float(latency), key, 1)
-        latency = ii + profile.dependency(key, ii, max(0, latency - ii))
+        if profile.basic:
+            peak_key = key.replace("cube.", "tile_peak.cube.", 1)
+            peak, source = profile.values[peak_key].split()
+            peak = number(float(peak), peak_key)
+            require(peak > 0, "Cube peak must be positive")
+            ii = 2 * prod(shape) / peak
+            latency = ii
+        else:
+            ii, latency = number(float(ii), key, 1), number(float(latency), key, 1)
+            latency = ii + profile.dependency(key, ii, max(0, latency - ii))
         fragments = prod((a + b - 1) // b for a, b in zip(mnk, shape))
         independent = ((mnk[0] + shape[0] - 1) // shape[0]) * ((mnk[1] + shape[1] - 1) // shape[1])
         depth = (mnk[2] + shape[2] - 1) // shape[2]
@@ -401,7 +429,7 @@ def operation(raw, profile):
         # For small MN, accumulator recurrence limits depth even without contention.
         # A private pacing constraint consumes no additional physical CU budget.
         recurrence = (depth - 1) * max(independent * ii, latency) + independent * ii
-        if recurrence > service["cu:CUBE"]:
+        if not profile.basic and recurrence > service["cu:CUBE"]:
             service["private:cube_recurrence"] = recurrence
         return Operation(
             name,
@@ -409,7 +437,7 @@ def operation(raw, profile):
             service,
             max(0, latency - ii),
             {"fragments": fragments, "useful_flops": useful, "executed_flops": 2 * prod(shape) * fragments},
-            f"{key}: {source}",
+            f"{peak_key if profile.basic else key}: {source}",
         )
     if kind == "port":
         fields(raw, common | {"port", "bytes"}, ("port", "bytes"))
@@ -425,7 +453,8 @@ def operation(raw, profile):
         )
     if kind == "delay":
         fields(raw, common | {"cycles", "source"}, ("cycles", "source"))
-        return Operation(name, deps, {}, number(raw["cycles"], "delay cycles"), {}, label(raw["source"]))
+        cycles = number(raw["cycles"], "delay cycles")
+        return Operation(name, deps, {}, 0 if profile.basic else cycles, {}, label(raw["source"]))
     raise ValueError(f"unsupported region operation {kind}; use the fine model for unsupported semantics")
 
 
@@ -491,11 +520,16 @@ def template(raw, profile, views):
     recurrence = number(raw.get("recurrence_cycles", 0), "recurrence_cycles")
     if recurrence:
         label(raw.get("recurrence_source"))
+    # Explicit legacy cycle overrides cannot introduce a fifth performance
+    # parameter. Preserve the declared feedback, deriving its interval from
+    # the actual service/arrival path instead.
+    derive_recurrence = "recurrence" in raw or (profile.basic and recurrence > 0)
     if "recurrence" in raw:
         require(
             raw["recurrence"] == "first_result" and "recurrence_cycles" not in raw,
             "recurrence must be first_result, without a separate cycle override",
         )
+    if derive_recurrence:
         finish = {}
         by_name = {op.name: op for op in operations}
         for op_name in order:
@@ -511,6 +545,8 @@ def template(raw, profile, views):
     drain = number(raw.get("drain_cycles", 0), "drain_cycles")
     if drain:
         label(raw.get("drain_source"))
+    if profile.basic:
+        drain = 0
     return Template(
         name,
         raw["view"],
@@ -619,7 +655,7 @@ class Program:
         require(origin in ("tir_estimate", "explicit", "backend"), "invalid register budget kind")
         capacity = profile.count("register_bytes_per_cu")
         estimate = self.cta["register_bytes"]
-        charged = min(estimate, capacity) if origin == "tir_estimate" else estimate
+        charged = min(estimate, capacity) if profile.basic or origin == "tir_estimate" else estimate
         self.register_budget = dict(
             source=origin,
             requested_bytes=estimate,
@@ -628,7 +664,7 @@ class Program:
             capped=charged != estimate,
             spill_modeled=False,
         )
-        limits = [profile.count("max_blocks_per_cu"), profile.count("warp_slots_per_cu") // self.cta["warps"]]
+        limits = [self.ctas] if profile.basic else [profile.count("max_blocks_per_cu"), profile.count("warp_slots_per_cu") // self.cta["warps"]]
         for key, config in (
             ("register_bytes", "register_bytes_per_cu"),
             ("tsm_bytes", "shared_bytes_per_cu"),
@@ -654,6 +690,10 @@ class Program:
         for storage, budget in (("register", "register_bytes"), ("tsm", "tsm_bytes")):
             used = sum(self.footprint(a) for a in self.allocations.values() if a["storage"] == storage)
             require(used <= self.cta[budget], f"{storage} allocation footprint exceeds CTA budget")
+        if profile.basic:
+            footprint = sum(self.footprint(a) + (self.ctas - 1) * a.get("cta_stride", 0)
+                            for a in self.allocations.values() if a["storage"] == "global")
+            require(footprint <= profile.count("dram_size_bytes"), "global allocation footprint exceeds HBM capacity")
         self.views = document["views"]
         for name, view in self.views.items():
             label(name)
@@ -1097,7 +1137,7 @@ class Program:
             "resident_ctas_per_cu": self.residency,
             "register_budget": self.register_budget,
             "dependency_calibrations": {
-                k: v for k, v in self.profile.values.items() if k.startswith("dependency.")
+                k: v for k, v in self.profile.values.items() if not self.profile.basic and k.startswith("dependency.")
             },
             "templates": len(self.templates),
             "operation_templates": sum(len(t.operations) for t in self.templates.values()),

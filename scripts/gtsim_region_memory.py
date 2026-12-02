@@ -394,6 +394,21 @@ class Hierarchy:
         Cache/writeback capacity batching is handled at fill time, without
         replaying HBM/NoC latency for a host-side geometry batch.
         """
+        if self.profile.basic:
+            outstanding = repeat
+
+            def complete():
+                nonlocal outstanding
+                outstanding -= 1
+                if not outstanding:
+                    callback()
+
+            # Retain FIFO repetition order and re-probe the actual cache on
+            # every visit. Empty keys mean no capacity admission constraint,
+            # not a large synthetic credit window.
+            self.pending.append(Stage((), 0, lambda: action(ranges, complete), remaining=repeat))
+            self.pump()
+            return
         key = self.key(level, request.cta.cu)
         window = self.limits[level] * request.quantum
         first = next(iter(split_bytes(ranges, window)))
@@ -505,6 +520,17 @@ class Hierarchy:
         return False
 
     def fill_cache(self, request, level, ranges, dirty, callback):
+        if self.profile.basic:
+            evicted = []
+            # Host-side interval batching has no service/latency or queue cost.
+            for chunk in split_bytes(ranges, self.capacity[level]):
+                evicted.extend(self.cache(level, request.cta.cu).fill(request.allocation, chunk, dirty))
+            if evicted:
+                # Unlimited eviction staging: old versions still reach HBM and
+                # retain their address hazards, but unrelated new data can be used.
+                self.writebacks(request, evicted, lambda: None)
+            callback()
+            return
         if level != "LLC":
             for chunk in split_bytes(ranges, self.capacity[level]):
                 require(
@@ -629,7 +655,7 @@ class Hierarchy:
                     request.cta,
                     request.state,
                     work,
-                    self.profile.latency("atomic_tail_cycles"),
+                    0 if self.profile.basic else self.profile.latency("atomic_tail_cycles"),
                     "memory:atomic",
                     lambda: self.write(request, ("LLC",), request.chunk, finished),
                     dynamic=True,
@@ -659,6 +685,9 @@ class Hierarchy:
 
     def drain(self):
         """Kernel memory-drain event, bounded independently of retired CTA state."""
+        if self.profile.basic and self.writeback_hazards:
+            self.writeback_hazards[0]["waiters"].append(self.drain)
+            return
         require(
             not self.pending
             and not self.locks

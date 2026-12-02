@@ -20,7 +20,7 @@ def example(name="elementwise"):
 
 
 def profile(**overrides):
-    result = Profile(default_profile())
+    result = Profile(default_profile(), model="legacy")
     result.values.update({key: str(value) for key, value in overrides.items()})
     return result
 
@@ -427,6 +427,7 @@ class RegionTests(unittest.TestCase):
             cmd = [
                 sys.executable,
                 str(ROOT / "scripts" / "gtsim_region.py"),
+                "--model", "legacy",
                 str(source),
                 "--report",
                 str(report),

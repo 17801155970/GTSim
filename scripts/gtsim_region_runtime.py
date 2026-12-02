@@ -10,7 +10,7 @@ from collections import defaultdict
 import heapq
 import math
 
-from gtsim_region_model import MODEL, require
+from gtsim_region_model import require
 
 
 def fair_rates(demands):
@@ -90,6 +90,7 @@ class RegionState:
     started_ops: set = field(default_factory=set)
     done_ops: set = field(default_factory=set)
     bulk_started: bool = False
+    phase: int = 0  # Stable identity for background work after the CTA advances.
 
 
 class CTA:
@@ -119,7 +120,7 @@ class CTA:
                 end = min(count, self.base[lane] + window)
                 for iteration in range(self.next_iteration[lane], end):
                     for spec in phase["regions"]:
-                        self.states[lane, iteration, spec["id"]] = RegionState(lane, iteration, spec)
+                        self.states[lane, iteration, spec["id"]] = RegionState(lane, iteration, spec, phase=self.phase)
                     changed = True
                 self.next_iteration[lane] = end
             if any(base < count for base in self.base):
@@ -168,7 +169,7 @@ class Simulator:
         from gtsim_region_events import ServiceEvents
 
         require(event_strategy in ("components", "scan"), "unknown service event strategy")
-        self.model = MODEL
+        self.model = program.profile.model
         self.cache_factory = cache_factory
         require(admission_strategy in ("indexed", "scan"), "unknown admission strategy")
         self.admission_strategy = admission_strategy
@@ -206,7 +207,7 @@ class Simulator:
         return dict(
             cta=cta.number,
             cu=cta.cu,
-            phase=cta.phase,
+            phase=state.phase,
             lane=state.lane,
             iteration=state.iteration,
             region=state.spec["id"],
@@ -216,7 +217,7 @@ class Simulator:
 
     def emit(self, event, identity, **values):
         if self.trace and (self.trace_ctas is None or identity["cta"] in self.trace_ctas):
-            self.trace(dict(model=MODEL, event=event, cycle=self.time, **identity, **values))
+            self.trace(dict(model=self.model, event=event, cycle=self.time, **identity, **values))
 
     def timer(self, delay, callback):
         self.sequence += 1
@@ -321,16 +322,19 @@ class Simulator:
                 tsm=program.cta["tsm_bytes"],
             )
             capacity = dict(
-                warps=self.program.profile.count("warp_slots_per_cu"),
                 registers=self.program.profile.count("register_bytes_per_cu"),
                 tsm=self.program.profile.count("shared_bytes_per_cu"),
             )
+            if self.program.profile.basic:
+                charge.pop("warps")
+            else:
+                capacity["warps"] = self.program.profile.count("warp_slots_per_cu")
             candidates = ((self.next_cu + offset) % count for offset in range(count))
             chosen = next(
                 (
                     cu
                     for cu in candidates
-                    if self.cu_counts[cu] < self.program.profile.count("max_blocks_per_cu")
+                    if (self.program.profile.basic or self.cu_counts[cu] < self.program.profile.count("max_blocks_per_cu"))
                     and all(self.cu_budgets[cu][k] + n <= capacity[k] for k, n in charge.items())
                 ),
                 None,
@@ -482,7 +486,7 @@ class Simulator:
                 f"service conservation failed: {resource}",
             )
         return dict(
-            model=MODEL,
+            model=self.model,
             cycles=self.time,
             compute_cycles=self.compute_end,
             drain_cycles=self.time - self.compute_end,
@@ -490,9 +494,9 @@ class Simulator:
             memory_configuration=dict(
                 profile=str(self.program.profile.path),
                 profile_sha256=self.program.profile.sha256,
-                policy=self.program.profile.values.get("memory_concurrency_policy", "finite"),
+                policy="unlimited" if self.program.profile.basic else self.program.profile.values.get("memory_concurrency_policy", "finite"),
                 limits=self.program.profile.memory_limits(),
-                source="selected profile; request limits are uncalibrated scenario assumptions",
+                source="ISSUE 13: no request/queue credits" if self.program.profile.basic else "selected profile; request limits are uncalibrated scenario assumptions",
             ),
             microseconds=self.time / self.program.profile.rate("core_frequency_mhz"),
             completed_regions=self.completed_regions,
@@ -506,7 +510,7 @@ class Simulator:
     def drain_service(self, size):
         """Bound final dirty writeback by the configured byte window."""
         profile = self.program.profile
-        window = profile.count("cache_writeback_bytes")
+        window = size if profile.basic else profile.count("cache_writeback_bytes")
         rate = profile.rate("dram_bandwidth_gbps") * 1000 / profile.rate("core_frequency_mhz")
 
         def next_chunk(remaining):

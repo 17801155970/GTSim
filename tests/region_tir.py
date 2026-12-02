@@ -28,7 +28,7 @@ def fixture(name):
 
 class TIRTests(unittest.TestCase):
     def setUp(self):
-        self.profile = Profile(default_profile())
+        self.profile = Profile(default_profile(), model="legacy")
 
     def test_cached_chunks_use_actual_readiness_and_conserve_work(self):
         from region_tir_cases import cached_elementwise
@@ -78,7 +78,7 @@ class TIRTests(unittest.TestCase):
     def test_cached_chunks_share_small_queues_and_evict_across_cus(self):
         from region_tir_cases import cached_elementwise
 
-        profile = Profile(default_profile())
+        profile = Profile(default_profile(), model="legacy")
         profile.values.update(
             cu_count="2", device_cache_bytes="2048", local_cache_bytes="1024", kvd_bytes="1024"
         )
@@ -279,7 +279,7 @@ class TIRTests(unittest.TestCase):
             self.assertEqual(sim.memory.cache("LLC", 0).probe(allocation, [(0, 1024)]), [])
         # The two control domains have different temporary register charges.
         # Admission must use each CTA's own template, not one family-wide cap.
-        constrained = Profile(default_profile())
+        constrained = Profile(default_profile(), model="legacy")
         constrained.values.update(cu_count="1", register_bytes_per_cu="256")
         family = Program(compile_tir(source, constrained), constrained)
         events = []
@@ -412,7 +412,7 @@ class TIRTests(unittest.TestCase):
             ]
             self.assertTrue(fused)
             self.assertTrue(all(any(op.get("port") == "TSM" for op in t["operations"]) for t in fused))
-        hw = Profile(default_profile())
+        hw = Profile(default_profile(), model="legacy")
         hw.values["register_bytes_per_cu"] = "32768"
         p = Program(compile_tir(fixture("aiu_off"), hw), hw)
         self.assertEqual(p.register_budget["requested_bytes"], 45568)

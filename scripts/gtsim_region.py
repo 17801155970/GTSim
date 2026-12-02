@@ -41,6 +41,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--arch", choices=["ppu15"], default="ppu15")
+    parser.add_argument("--model", choices=["basic", "legacy"], default="basic",
+                        help="basic: ISSUE 13 four-parameter exploration; legacy: historical region model")
     parser.add_argument("--profile", type=Path)
     parser.add_argument(
         "--cache-library",
@@ -97,7 +99,7 @@ def main():
         document = json.loads(
             gzip.decompress(raw) if raw.startswith(b"\x1f\x8b") else raw, object_pairs_hook=parse_unique
         )
-        profile = Profile(profile_path)
+        profile = Profile(profile_path, model=args.model)
         factory = cache_factory(library) if library else None
         automatic = "nodes" in document
         try:
@@ -178,8 +180,14 @@ def main():
             frontend="device-tir" if automatic else "explicit",
             analysis=document.get("analysis"),
             provenance=document["provenance"],
-            assumptions=document["assumptions"],
-            limitations=LIMITATIONS,
+            input_assumptions=document["assumptions"],
+            assumptions=([a for a in document["assumptions"] if not a.startswith("Request credits")]
+                         + ["ISSUE 13: no request credits; fixed compute/synchronization costs disabled."]
+                         if profile.basic else document["assumptions"]),
+            limitations=([item for item in LIMITATIONS if not item.startswith("Admission charges")]
+                         + ["ISSUE 13: unlimited request/command slots; no compute or synchronization tails."]
+                         if profile.basic else LIMITATIONS),
+            effective_parameters=profile.effective_parameters() if profile.basic else None,
             accounting=program.summary(),
             trace_ctas=args.trace_cta if args.trace_cta is not None else "all" if args.trace else [],
             cache_backend="native" if factory else "python",
@@ -190,6 +198,7 @@ def main():
             for name in (
                 "gtsim_region.py",
                 "gtsim_region_model.py",
+                "gtsim_region_parameters.py",
                 "gtsim_region_runtime.py",
                 "gtsim_region_memory.py",
                 "gtsim_region_tir.py",
@@ -207,7 +216,7 @@ def main():
         }
         if document["memory_model"] == "explicit-service":
             report["limitations"] = [
-                *LIMITATIONS,
+                *report["limitations"],
                 "This explicit-service input does not exercise the cache/NoC/atomic backend.",
             ]
         trace_file = None

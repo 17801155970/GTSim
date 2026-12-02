@@ -1,5 +1,9 @@
 # 区域级模型（ISSUE 11）
 
+**2026-12-02 更新：默认入口已切换到 ISSUE 13 的四类基础参数模型。**
+参见 [tile 基础参数模型](tile-basic-model.md)。以下为 `--model legacy` 的历史成本说明；
+其中请求额度、计算 tail、CopyCommand 与额外驻留限制不再适用于默认 basic 路径。
+
 2026-12-01，分支 `feature/tile-region-model`。成本算法 `region-fluid-first-chunk-v1`，
 输入支持 `gtsim.region.v1/v2` 和 `gtsim.region.family.v1`，报告 schema `gtsim.region.report.v2`。
 

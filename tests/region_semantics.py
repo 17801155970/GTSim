@@ -75,7 +75,7 @@ def barriers(unroll, count, nested=1, partial=False, ctas=1):
 
 class SemanticTests(unittest.TestCase):
     def run_model(self, source, warm=False):
-        hw = Profile(default_profile())
+        hw = Profile(default_profile(), model="legacy")
         with patch.object(fine, "Node", side_effect=AssertionError("warp DAG")), patch.object(
             fine, "build_block", side_effect=AssertionError("fine fallback")
         ):

@@ -582,6 +582,17 @@ SimulatorConfig load_device_profile(DeviceArch arch) {
                 !std::isfinite(units) || units <= 0 || !std::isfinite(interval) || interval < 0)
                 throw std::invalid_argument("invalid effective dependency calibration: " + key);
         }
+        // Tile exploration metadata does not change discrete warp costs.
+        for (const auto& key : s.keys_with_prefix("tile_peak.cube.")) {
+            std::istringstream input(s.take(key));
+            double peak = 0;
+            std::string source, extra;
+            if (!(input >> peak >> source) || (input >> extra) || !std::isfinite(peak) || peak <= 0)
+                throw std::invalid_argument("invalid tile Cube peak: " + key);
+        }
+        if (s.contains("tile_latency_mode") && s.take("tile_latency_mode") != "incremental")
+            throw std::invalid_argument("tile latencies must declare incremental semantics");
+        if (s.contains("tile_latency_source")) s.take("tile_latency_source");
         s.finish();
         return cfg;
     } catch (const std::exception& e) {

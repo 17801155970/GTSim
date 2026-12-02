@@ -23,7 +23,7 @@ def family_document(source, inputs, kernel, profile, reason):
         schema="gtsim.region.family.v1",
         arch="ppu15",
         memory_model="effective-byte-hierarchy",
-        request_quantum_bytes=profile.count("load_store_batch_bytes"),
+        request_quantum_bytes=1 if profile.basic else profile.count("load_store_batch_bytes"),
         grid=[ir.launch.get("blockIdx." + a, 1) for a in "xyz"],
         swizzle=ir.swizzle or 0,
         source=source,
@@ -153,7 +153,7 @@ class ProgramFamily:
             return self.accounting
         totals = defaultdict(int)
         work, service, sources, writers = defaultdict(float), defaultdict(float), set(), defaultdict(list)
-        residency, requested, charged, variants = self.profile.count("max_blocks_per_cu"), 0, 0, 0
+        residency, requested, charged, variants = self.ctas if self.profile.basic else self.profile.count("max_blocks_per_cu"), 0, 0, 0
         for program, bounds in self.leaves():
             item = program.summary()
             variants += 1
@@ -196,7 +196,7 @@ class ProgramFamily:
             cost_sources=sorted(sources),
             template_variants=variants,
             dependency_calibrations={
-                k: v for k, v in self.profile.values.items() if k.startswith("dependency.")
+                k: v for k, v in self.profile.values.items() if not self.profile.basic and k.startswith("dependency.")
             },
         )
         self.document["analysis"].update(

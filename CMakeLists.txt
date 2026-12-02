@@ -68,6 +68,8 @@ if(BUILD_TESTING)
   add_test(NAME fa3_smoke COMMAND gtsim_fa3 1 1 1 128 128)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME tile_microarchitecture_basic
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_basic.py $<TARGET_FILE:gtsim_region_cache>)
     add_test(NAME tile_region_model
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_model.py)
     add_test(NAME tile_region_memory
@@ -134,6 +136,7 @@ install(DIRECTORY include/ DESTINATION include/gtsim)
 install(PROGRAMS scripts/gtsim_tilelang.py scripts/gtsim_launches.py scripts/gtsim_replay.py scripts/gtsim_region.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_ranges.py scripts/gtsim_scalar.py scripts/gtsim_cache.py scripts/gtsim_perf.py scripts/gtsim_templates.py scripts/gtsim_region_model.py scripts/gtsim_region_runtime.py scripts/gtsim_region_memory.py scripts/gtsim_region_tir.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_region_events.py DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES scripts/gtsim_region_parameters.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES scripts/gtsim_region_pipeline.py scripts/gtsim_region_family.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS scripts/gtsim_region_audit.py DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(PROGRAMS scripts/gtsim_region_report.py DESTINATION ${CMAKE_INSTALL_BINDIR})
