@@ -21,4 +21,3 @@ if __name__=="__main__":
         path.write_text(json.dumps(doc))
         runner=Path(__file__).resolve().parents[2]/"scripts/gtsim_region.py"
         subprocess.run([sys.executable,str(runner),str(path),"--report",str(args.output/f"window-{args.width}.json")],check=True)
-

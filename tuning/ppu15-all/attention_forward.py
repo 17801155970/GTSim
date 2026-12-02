@@ -179,5 +179,3 @@ if __name__=="__main__":
         report.update(work=grid.work,ctas=grid.ctas,fixture=fixture)
         (args.out/f"panel-{panel}.json").write_text(json.dumps(report))
         print(args.case,panel,report["microseconds"],flush=True)
-
-

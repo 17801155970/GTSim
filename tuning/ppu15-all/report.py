@@ -46,7 +46,7 @@ def collect(root):
         elif i==5:
             times={name:total([us("moe",f"trim-{t}-down-{k}.json") for k in (0,1)]) for t,name in enumerate(("固定 128 行","有效行补齐至 16"))}
             model="手工 tile DAG，固定种子路由"
-            note="参照归档输入 TIR 的两次投影进行重建，保留 SiLU、路由权重和带保护的写回；两子核均计入。"
+            note="参照归档输入 TIR 的两次投影进行重建，保留 SiLU、路由权重和带保护的写回；两子核均计入。seed=42 检查覆盖 1,048,576 个 FP16 中间值和 4,194,304 个输出；中间值完全一致，输出通过 rtol=atol=0.001，最大绝对差 0.001953125。"
         elif i in (8,9,10,21):
             f={8:"gqa",9:"sink",10:"sink128",21:"varlen"}[i]
             times={str(p):us(f,f"panel-{p}.json") for p in (0,8)}
@@ -73,6 +73,8 @@ def collect(root):
                 if f=="mxfp4":
                     note+=" scale 预处理按读写估算，历史内核边界未知。"
             else:
+                for bn,bk in [(64,1024),(128,512)]:
+                    times[f"BN={bn},BK={bk}"]=us(f,f"bn-{bn}-bk-{bk}.json")
                 note="重建 BF16 NT，完整 B 冷读；B 使用 L2 路径近似 read-through。"
         base=next(iter(times.values()))
         done={k:v for k,v in times.items() if v is not None}
@@ -96,8 +98,8 @@ def main():
     for e in entries:
         times=" / ".join(f"{html.escape(k)} {fmt(v)}" for k,v in e["candidates"].items())
         rows.append("<tr>"+"".join(f"<td>{s}</td>" for s in [html.escape(e["name"]),e["model"],fmt(e["hardware"]),times,
-                    fmt(e["us"]),fmt(e["gain_pct"]),html.escape(e["note"])])+"</tr>")
-    section='<section id="all-tile-round"><h2>第二轮 · 全算子 tile 寻优</h2><p>单位为 µs。每个算子在相同配置下比较；降幅以本行第一项为基线，最佳值仅在已完成候选中选择。— 表示尚无完整结果。同源码模型复用已注明。</p><p>归档重放、源码级重建和显式冷流量估算具有不同精度。取消下发时间和在途限制只移除了部分开销；冷缓存、带宽、算术吞吐、串行依赖、分块填充和估算误差均会影响结果。实机测量使用原实现。</p><table><thead><tr><th>算子</th><th>证据来源</th><th>实测</th><th>本轮候选（参数 耗时）</th><th>已完成最佳</th><th>降幅 %</th><th>说明</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></section>'
+                    fmt(e["us"]),fmt(e["gain_pct"]),fmt(100*(e["us"]/e["hardware"]-1) if e["us"] is not None and e["hardware"] else None),html.escape(e["note"])])+"</tr>")
+    section='<section id="all-tile-round"><h2>第二轮 · 全算子 tile 寻优</h2><p>单位为 µs。每个算子在相同配置下比较；降幅以本行第一项为基线，最佳值仅在已完成候选中选择。— 表示尚无完整结果。同源码模型复用已注明。</p><p>归档重放、源码级重建和显式冷流量估算具有不同精度。取消下发时间和在途限制只移除了部分开销；冷缓存、带宽、算术吞吐、串行依赖、分块填充和估算误差均会影响结果。实机测量使用原实现。</p><table><thead><tr><th>算子</th><th>证据来源</th><th>实测</th><th>本轮候选（参数 耗时）</th><th>已完成最佳</th><th>降幅 %</th><th>相对实机 %</th><th>说明</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></section>'
     old=a.html.read_text(encoding="utf8")
     start=old.find('<section id="all-tile-round">')
     if start>=0:
@@ -112,5 +114,3 @@ def main():
 
 if __name__=="__main__":
     main()
-
-

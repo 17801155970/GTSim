@@ -141,4 +141,3 @@ if __name__=="__main__":
         result.update(counts=counts,us=sum(leg["us"] for leg in result.values()))
         (args.out/f"bn-{bn}.json").write_text(json.dumps(result))
         print(args.case,bn,result["us"],flush=True)
-

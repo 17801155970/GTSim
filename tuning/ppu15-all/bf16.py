@@ -5,9 +5,8 @@ from pathlib import Path
 from sparse_gemm import Profile, Program, Simulator, default_profile
 
 
-def document(bn):
+def document(bn,bk=128):
     n,k=49152,7168
-    bk=128
     bm=16
     sizes=dict(A=2*k,B=2*n*k,C=2*n)
     alloc={a:dict(storage="global",bytes=b,slots=1,lane_stride=0) for a,b in sizes.items()}
@@ -48,16 +47,21 @@ def document(bn):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("out",type=Path)
+    p.add_argument("--long-k-only",action="store_true")
     args=p.parse_args()
     args.out.mkdir(exist_ok=True,parents=True)
-    for bn in [128,256]:
-        doc=document(bn)
-        (args.out/f"bn-{bn}.region.json").write_text(json.dumps(doc))
+    ppc = [(128,128),(256,128),(64,1024),(128,512)]
+    for bn,bk in ppc:
+        if args.long_k_only and bk==128:
+            continue
+        doc=document(bn,bk)
+        stem=f"bn-{bn}" if bk==128 else f"bn-{bn}-bk-{bk}"
+        (args.out/f"{stem}.region.json").write_text(json.dumps(doc))
         prog=Program(doc,Profile(default_profile(),model="basic"))
         work=prog.summary()["work"]
         assert work["requested_bytes:write"]==49152*2
         assert work["requested_bytes:read"]==2*7168*(49152+49152//bn)
         r=Simulator(prog).run()
         r.update(ctas=prog.ctas,work=work)
-        (args.out/f"bn-{bn}.json").write_text(json.dumps(r))
+        (args.out/f"{stem}.json").write_text(json.dumps(r))
         print(bn,r["microseconds"],flush=True)
