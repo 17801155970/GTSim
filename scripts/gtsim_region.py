@@ -42,8 +42,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--arch", choices=["ppu15"], default="ppu15")
-    parser.add_argument("--model", choices=["basic", "legacy"], default="basic",
-                        help="basic: ISSUE 13 four-parameter exploration; legacy: historical region model")
+    parser.add_argument(
+        "--model",
+        choices=["basic", "legacy"],
+        default="basic",
+        help="basic: ISSUE 13 four-parameter exploration; legacy: historical region model",
+    )
     parser.add_argument("--profile", type=Path)
     parser.add_argument(
         "--cache-library",
@@ -131,7 +135,9 @@ def main():
             )
             if args.fallback == "fine" and not args.validate_only:
                 if bundled:
-                    raise ValueError("tile bundle cannot silently fall back to a device/warp model; inspect the reported mapping/semantic error")
+                    raise ValueError(
+                        "tile bundle cannot silently fall back to a device/warp model; inspect the reported mapping/semantic error"
+                    )
                 if not args.sim:
                     raise ValueError("--fallback fine requires --sim; no implicit expensive native run")
                 fine_report = args.report.with_name(args.report.stem + ".fine.json")
@@ -190,12 +196,18 @@ def main():
             analysis=document.get("analysis"),
             provenance=document["provenance"],
             input_assumptions=document["assumptions"],
-            assumptions=([a for a in document["assumptions"] if not a.startswith("Request credits")]
-                         + ["ISSUE 13: no request credits; fixed compute/synchronization costs disabled."]
-                         if profile.basic else document["assumptions"]),
-            limitations=([item for item in LIMITATIONS if not item.startswith("Admission charges")]
-                         + ["ISSUE 13: unlimited request/command slots; no compute or synchronization tails."]
-                         if profile.basic else LIMITATIONS),
+            assumptions=(
+                [a for a in document["assumptions"] if not a.startswith("Request credits")]
+                + ["ISSUE 13: no request credits; fixed compute/synchronization costs disabled."]
+                if profile.basic
+                else document["assumptions"]
+            ),
+            limitations=(
+                [item for item in LIMITATIONS if not item.startswith("Admission charges")]
+                + ["ISSUE 13: unlimited request/command slots; no compute or synchronization tails."]
+                if profile.basic
+                else LIMITATIONS
+            ),
             effective_parameters=profile.effective_parameters() if profile.basic else None,
             accounting=program.summary(),
             trace_ctas=args.trace_cta if args.trace_cta is not None else "all" if args.trace else [],
@@ -230,7 +242,14 @@ def main():
         if bundled:
             report["limitations"] = [
                 item for item in report["limitations"] if not item.startswith("Static allocation budgets")
-            ] + [document["analysis"]["implementation"]["register_source"]]
+            ] + [
+                document["analysis"]
+                .get("implementation", {})
+                .get(
+                    "register_source",
+                    "Each specialized tile bundle variant uses compiler local-array register estimates; scalar liveness/spills are not inferred.",
+                )
+            ]
         if document["memory_model"] == "explicit-service":
             report["limitations"] = [
                 *report["limitations"],

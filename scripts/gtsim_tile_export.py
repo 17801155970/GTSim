@@ -58,6 +58,7 @@ def export(prim_func, output, *, pass_configs=None, bindings=None, target="ppu_1
         if stage in snapshots:
             raise ValueError(f"ambiguous compiler stage {stage}")
         roles = access_roles(mod)
+        previous_roles = dict(buffer_roles)
         for identity, pointer in list(buffers.items()):
             previous = buffer_roles.get(identity, set())
             if pointer not in roles and previous:
@@ -103,13 +104,29 @@ def export(prim_func, output, *, pass_configs=None, bindings=None, target="ppu_1
             for fn in mod.functions.values():
                 if isinstance(fn, tirx.PrimFunc):
                     tirx.stmt_functor.post_order_visit(fn.body, visit)
-        envelope = json.loads(tvm.ir.save_json([mod, buffers, layouts]))
-        module_ref, map_ref, layout_ref = envelope["nodes"][envelope["root_index"]]["data"]
+        kernel_buffers = {}
+        if stage == "device" and len(mod.functions) > 1:
+            for gv, fn in mod.functions.items():
+                local = access_roles(tvm.IRModule({gv: fn}))
+                domain = {origin for signature in local.values() for origin, _ in signature}
+                mapped = {}
+                for identity, pointer in buffers.items():
+                    if pointer in local:
+                        mapped[identity] = pointer
+                        continue
+                    signature = {role for role in previous_roles.get(identity, ()) if role[0] in domain}
+                    matches = [ptr for ptr, actual in local.items() if actual == signature]
+                    if signature and len(matches) == 1:
+                        mapped[identity] = matches[0]
+                kernel_buffers[gv.name_hint] = mapped
+        envelope = json.loads(tvm.ir.save_json([mod, buffers, layouts, kernel_buffers]))
+        module_ref, map_ref, layout_ref, kernels_ref = envelope["nodes"][envelope["root_index"]]["data"]
         pairs = envelope["nodes"][map_ref]["data"]
         origins_map = {envelope["nodes"][k]["data"]: v for k, v in zip(pairs[::2], pairs[1::2])}
         envelope["root_index"] = module_ref
         envelope["buffer_origins"] = origins_map
         envelope["layout_maps"] = layout_ref
+        envelope["kernel_buffer_origins"] = kernels_ref
         snapshots[stage] = envelope
 
     def access_roles(mod):

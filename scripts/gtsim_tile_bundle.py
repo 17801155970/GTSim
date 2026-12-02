@@ -12,15 +12,21 @@ from gtsim_region_model import require
 class IR(TIR):
     """Structural access only; accepts host/device and pre-lowering PrimFuncs."""
 
-    def __init__(self, document):
+    def __init__(self, document, kernel=None):
         self.document = document
         self.nodes = document["nodes"]
         module = self.data(document["root_index"], "ir.IRModule")
         functions = self.data(module["functions"], "ffi.Map")
-        require(len(functions) == 2, "tile bundle requires exactly one PrimFunc per stage")
-        self.fn = self.data(functions[1], "tirx.PrimFunc")
+        self.functions = {
+            self.data(self.data(g)["name_hint"]): (g, f) for g, f in zip(functions[::2], functions[1::2])
+        }
+        require(self.functions, "tile bundle has no PrimFunc")
+        require(kernel is None or kernel in self.functions, "unknown device kernel selection")
+        selected = self.functions[kernel] if kernel else functions[:2]
+        self.fn = self.data(selected[1], "tirx.PrimFunc")
         self.body = self.fn["body"]
-        self.kernel = self.data(self.data(functions[0])["name_hint"])
+        self.kernel = self.data(self.data(selected[0])["name_hint"])
+        self.selected = kernel
         self.attrs = self.mapping(self.data(self.fn["attrs"])["__dict__"])
 
     def children(self, ref):
@@ -44,9 +50,11 @@ class IR(TIR):
 
     def occurrences(self):
         result = defaultdict(list)
-        for ref in self.statements(self.body):
-            if identity := self.origin(ref):
-                result[identity].append(ref)
+        bodies = [self.body] if self.selected else [self.data(f)["body"] for _, f in self.functions.values()]
+        for body in bodies:
+            for ref in self.statements(body):
+                if identity := self.origin(ref):
+                    result[identity].append(ref)
         return dict(result)
 
     def expressions(self, ref):
@@ -58,6 +66,10 @@ class IR(TIR):
             "tirx.BufferLoad": ("indices",),
             "tirx.BufferStore": ("indices", "value"),
             "tirx.Evaluate": ("value",),
+            "tirx.Bind": ("value",),
+            "tirx.IfThenElse": ("condition",),
+            "tirx.SBlockRealize": ("predicate",),
+            "tirx.For": ("min", "extent"),
             "tirx.Cast": ("value",),
             "tirx.Broadcast": ("value",),
             "tirx.Ramp": ("base", "stride", "lanes"),
@@ -117,10 +129,23 @@ def validate(bundle):
     require(stages["semantic"].kernel == provenance["kernel"], "semantic kernel identity mismatch")
     identities = bundle["origins"]
     require(len(identities) == len(set(identities)) and identities, "duplicate/empty origin identities")
+    semantic = stages["semantic"]
+    noops = set()
+    for identity, refs in semantic.occurrences().items():
+        body = semantic.data(refs[0])["body"]
+        if semantic.kind(body) == "tirx.Evaluate" and semantic.kind(semantic.data(body)["value"]) in (
+            "ir.IntImm",
+            "ir.FloatImm",
+        ):
+            noops.add(identity)  # Literal Evaluate has neither value users nor effects.
     associations = {}
     for name, ir in stages.items():
         occurrences = ir.occurrences()
-        require(set(occurrences) == set(identities), f"{name}: lost/unknown operation origins")
+        require(
+            not (set(occurrences) - set(identities)) and set(identities) - set(occurrences) <= noops,
+            f"{name}: lost/unknown operation origins",
+        )
+        occurrences.update({identity: [] for identity in noops if identity not in occurrences})
         if name == "semantic":
             require(all(len(v) == 1 for v in occurrences.values()), "semantic origins must be unique")
             fragment = any(
@@ -161,6 +186,123 @@ def validate(bundle):
     return stages, associations
 
 
+def select_kernel(stages, associations, kernel=None):
+    """Select a device launch by exact origin membership, never function order.
+
+    A host PrimFunc may contain several launches and intermediate global arrays.
+    The caller must choose explicitly; each returned program is one launch.
+    """
+    device = stages["device"]
+    if len(device.functions) == 1:
+        require(
+            kernel in (None, stages["semantic"].kernel, device.kernel), "bundle kernel selection mismatch"
+        )
+        return stages["semantic"], device, associations["device"]
+    require(
+        kernel in device.functions, "multi-kernel bundle requires --kernel: " + ", ".join(device.functions)
+    )
+    lower = IR(device.document, kernel)
+    kernel_maps = (
+        lower.mapping(lower.document.get("kernel_buffer_origins", 0))
+        if lower.document.get("kernel_buffer_origins")
+        else {}
+    )
+    require(kernel in kernel_maps, "multi-kernel bundle missing per-launch buffer origins; re-export")
+    selected_document = dict(lower.document)
+    selected_document["buffer_origins"] = lower.mapping(kernel_maps[kernel])
+    lower = IR(selected_document, kernel)
+    wanted = set(lower.occurrences())
+    upper = IR(deepcopy(stages["semantic"].document))
+    candidates = []
+
+    def launches(ref, inside=False):
+        data = upper.data(ref)
+        thread = upper.kind(ref) == "tirx.AttrStmt" and upper.data(data["attr_key"]) == "thread_extent"
+        if thread and not inside:
+            origins = {upper.origin(r) for r in upper.statements(ref)} - {None}
+            if wanted <= origins:
+                candidates.append((ref, origins))
+        for child in upper.children(ref):
+            launches(child, inside or thread)
+
+    launches(upper.body)
+    require(len(candidates) == 1, "device origins do not identify one semantic launch")
+    body, origins = candidates[0]
+    require(
+        not any(
+            set(IR(device.document, name).occurrences()) & origins
+            for name in device.functions
+            if name != kernel
+        ),
+        "semantic launch mixes device kernel origins",
+    )
+    upper.fn["body"] = upper.body = body
+    # Intermediate global arrays become parameters of this launch. Join their
+    # logical Buffer descriptors using the compiler-carried pointer identity.
+    params, buffers = [], []
+    for ptr in lower.data(lower.fn["params"]):
+        identities = [
+            identity for identity, pointer in lower.document["buffer_origins"].items() if pointer == ptr
+        ]
+        require(len(identities) == 1, "device parameter has missing/ambiguous buffer origin")
+        logical = upper.document["buffer_origins"][identities[0]]
+        matches = [
+            i
+            for i, n in enumerate(upper.nodes)
+            if n["type"] == "tirx.Buffer" and n["data"]["data"] == logical
+        ]
+        require(len(matches) == 1, "device parameter has ambiguous logical Buffer")
+        params.append(logical)
+        buffers.extend((logical, matches[0]))
+    upper.nodes[upper.fn["params"]]["data"] = params
+    upper.nodes[upper.fn["buffer_map"]]["data"] = buffers
+    return upper, lower, {identity: lower.occurrences().get(identity, []) for identity in origins}
+
+
+def semantic_readonly_buffers(ir):
+    """Prove readonly global buffers from stores, region modes and pointer escapes.
+
+    Device ABI rewriting can replace a parameter used only in untagged Bind
+    expressions. In that case a semantic write/escape proof is stronger than
+    guessing the renamed device parameter. Unknown pointer consumers are mutable.
+    """
+    globals_ = {p for p in ir.document["buffer_origins"].values() if ir.scope(p) == "global"}
+    mutable = set()
+    descriptors = {"tl.region": 1, "tl.access_ptr": 2, "tirx.tvm_access_ptr": 4}
+    tile_ops = {
+        "tl.tileop." + name
+        for name in ("copy", "fill", "gemm", "reduce", "atomicadd", "reducer_init", "finalize_reducer_v2")
+    }
+
+    def pointers(ref):
+        result = set()
+        for expr in ir.expressions(ref):
+            if expr in globals_:
+                result.add(expr)
+            elif ir.kind(expr) == "tirx.BufferLoad":
+                result.add(ir.data(ir.data(expr)["buffer"])["data"])
+        return result & globals_
+
+    for stmt in ir.statements(ir.body):
+        if ir.kind(stmt) == "tirx.BufferStore":
+            mutable.add(ir.data(ir.data(stmt)["buffer"])["data"])
+        for expr in ir.expressions(stmt):
+            if ir.kind(expr) != "tirx.Call":
+                continue
+            name, args = ir.call(expr)
+            if name in descriptors:
+                if ir.scalar(args[descriptors[name]], {}) & 2:
+                    mutable.update(pointers(args[1] if name == "tirx.tvm_access_ptr" else args[0]))
+            elif name not in tile_ops:
+                for arg in args:
+                    data = ir.data(arg)
+                    if name == "tirx.address_of" or (
+                        isinstance(data, dict) and data.get("dtype") == "handle"
+                    ):
+                        mutable.update(pointers(arg))
+    return globals_ - mutable
+
+
 def prepare_semantic(upper, lower):
     """Adapt launch/parameter envelopes only, leaving semantic statements intact.
 
@@ -192,13 +334,41 @@ def prepare_semantic(upper, lower):
     for tag, value in launch.items():
         values.extend([string(tag), imm(lower.scalar(value, {}))])
     attrs = ir.data(ir.data(ir.fn["attrs"])["__dict__"])
-    attrs.extend([string("thread_extent"), append("ffi.Map", values)])
+
+    def attribute(key, value):
+        attrs[:] = [item for k, v in zip(attrs[::2], attrs[1::2]) if ir.data(k) != key for item in (k, v)]
+        attrs.extend([string(key), value])
+
+    attribute("thread_extent", append("ffi.Map", values))
+    # Parameter order can change when host envelopes are lowered. Transfer the
+    # compiler's readonly classification by buffer origin, never by position.
+    lower_params = lower.data(lower.fn["params"])
+    readonly_ptrs = {
+        lower_params[lower.scalar(i, {})]
+        for i in (
+            lower.data(lower.attrs["tl.readonly_param_indices"])
+            if "tl.readonly_param_indices" in lower.attrs
+            else []
+        )
+    }
+    readonly_ids = {
+        identity for identity, ptr in lower.document["buffer_origins"].items() if ptr in readonly_ptrs
+    }
+    upper_ids = {ptr: identity for identity, ptr in upper.document["buffer_origins"].items()}
+    semantic_readonly = semantic_readonly_buffers(upper)
+    readonly = [
+        imm(i)
+        for i, p in enumerate(params)
+        if upper_ids.get(ir.data(buffers[p])["data"]) in readonly_ids
+        or ir.data(buffers[p])["data"] in semantic_readonly
+    ]
+    attribute("tl.readonly_param_indices", append("ffi.Array", readonly))
     shared = (
         lower.scalar(lower.attrs["dyn_shared_memory_buf"], {})
         if "dyn_shared_memory_buf" in lower.attrs
         else 0
     )
-    attrs.extend([string("dyn_shared_memory_buf"), imm(shared)])
+    attribute("dyn_shared_memory_buf", imm(shared))
     # Logical fragment arrays have whole-tile geometry, not per-thread storage.
     # The evaluator uses tid=0 and one logical lane for them.
     for node in ir.nodes:
@@ -244,10 +414,16 @@ def implementation_summary(ir, associations):
 
     operations = {}
     for identity, refs in associations.items():
-        calls, workspaces, matrix_types = set(), [], set()
+        calls, matrix_types = set(), set()
+        local_accesses = []
+        patterns = []
         for ref in refs:
+            stages = []
             for stmt in ir.statements(ir.data(ref)["body"]):
                 for expr in ir.expressions(stmt):
+                    if ir.kind(expr) in ("tirx.BufferLoad", "tirx.BufferStore"):
+                        buffer = ir.data(ir.data(expr)["buffer"])
+                        local_accesses.append(ir.scope(buffer["data"]) == "local")
                     if ir.kind(expr) != "tirx.Call":
                         continue
                     name, args = ir.call(expr)
@@ -288,23 +464,42 @@ def implementation_summary(ir, associations):
                                     "workspace outside allocation",
                                 )
                                 item.update(allocation=f"physical{ptr}", range=[lo, lo + size])
-                            workspaces.append(item)
+                            stages.append(item)
                     calls.add(name)
+            patterns.append(stages)
         # Cloned instructions are evidence, not extra dynamic work. Semantic
         # loop domains determine work exactly once; differing implementations
         # must not be guessed from the first clone.
         reductions = {
-            (w["op"], w["span"], w["stride"], w["offset"], w.get("allocation"), tuple(w.get("range", [])))
-            for w in workspaces
+            tuple(
+                (w["op"], w["span"], w["stride"], w["offset"], w.get("allocation"), tuple(w.get("range", [])))
+                for w in pattern
+            )
+            for pattern in patterns
         }
         require(len(reductions) <= 1, f"{identity}: nonuniform reduction implementations")
+        reduction = None
+        if patterns and patterns[0]:
+            reduction = patterns[0][0] if len(patterns[0]) == 1 else dict(stages=patterns[0])
         operations[identity] = dict(
             device_nodes=refs,
             calls=sorted(calls),
             aiu="tl.ppu_aiu_load" in calls,
             other_async=bool(calls & {"tl.ptx_cp_async", "tirx.ptx_cp_async"}),
             matrix_types=sorted(matrix_types),
-            reduction=workspaces[0] if workspaces else None,
+            reduction=reduction,
+            local_arithmetic=bool(local_accesses)
+            and all(local_accesses)
+            and calls
+            <= {
+                "tl.max2",
+                "tl.min2",
+                "tirx.fabs",
+                "tirx.abs",
+                "tirx.if_then_else",
+                "tirx.reinterpret",
+                "tirx.fma",
+            },
         )
     shared = ir.scalar(ir.attrs["dyn_shared_memory_buf"], {}) if "dyn_shared_memory_buf" in ir.attrs else 0
     buffer_mapping = {}

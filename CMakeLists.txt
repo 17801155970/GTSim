@@ -80,6 +80,8 @@ if(BUILD_TESTING)
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_coverage.py)
     add_test(NAME tile_region_bundle
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_bundle.py)
+    add_test(NAME tile_region_bundle_coverage
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_bundle_coverage.py)
     add_test(NAME tile_region_frontier
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/region_frontier.py)
     add_test(NAME tile_region_semantics

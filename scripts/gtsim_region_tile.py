@@ -10,15 +10,21 @@ from itertools import product
 from math import prod
 
 from gtsim_region_model import require
-from gtsim_region_tir import Extractor, Address, ZERO
+from gtsim_region_tir import Extractor, Address, ZERO, SpecializationRequired
 from gtsim_region_pipeline import infer_pipeline
-from gtsim_tilelang import ELEMENT_BITS, dtype_shape
-from gtsim_tile_bundle import validate, prepare_semantic, implementation_summary
+from gtsim_tilelang import ELEMENT_BITS, INTEGER_TYPES, dtype_shape
+from gtsim_tile_bundle import validate, select_kernel, prepare_semantic, implementation_summary
 
 
 class TileExtractor(Extractor):
-    def __init__(self, semantic, lower, associations):
-        super().__init__(prepare_semantic(semantic, lower))
+    def __init__(self, semantic, lower, associations, inputs=None, coordinates=None, concrete_loops=False):
+        super().__init__(
+            prepare_semantic(semantic, lower),
+            inputs=inputs,
+            coordinates=coordinates,
+            concrete_loops=concrete_loops,
+        )
+        self.semantic_ir = semantic
         self.width = self.lanes = 1
         self.extents[4] = 1
         self.implementation = implementation_summary(lower, associations)
@@ -119,7 +125,17 @@ class TileExtractor(Extractor):
         return view
 
     def contexts(self, environments, collective=False):
-        return [dict(env, tid=0, __domain=i) for i, env in enumerate(environments)]
+        result = []
+        for i, env in enumerate(environments):
+            thread = env.get("__thread_id", next(iter(env.get("__thread_domain", (0,)))))
+            context = self.thread_env(env, thread)
+            context.update(tid=0, __domain=i)  # Fragment coordinates remain logical, not per-thread arrays.
+            result.append(context)
+        return result
+
+    def thread_dependent(self, ref):
+        threads = {v for k, v in self.axes.items() if k.startswith("threadIdx.")}
+        return any(node in threads for node in self.semantic_ir.expressions(ref))
 
     def add_operation(self, operations, kind, depends=(), **work):
         if kind == "vector":
@@ -171,7 +187,7 @@ class TileExtractor(Extractor):
             )
         return name
 
-    def tile_view(self, ref, env, slice_axis=None, slice_index=None):
+    def tile_view(self, ref, env, slice_axis=None, slice_index=None, window=None):
         op, args = self.ir.call(ref)
         require(op == "tl.region", "tile operand must be an explicit region")
         load = self.ir.data(args[0], "tirx.BufferLoad")
@@ -185,6 +201,11 @@ class TileExtractor(Extractor):
         require(len(shape) == len(extent) and all(x > 0 for x in extent), "invalid tile region rank/extents")
         start = [self.scalar(x, env) for x in self.ir.data(load["indices"])]
         original_extent = list(extent)
+        if window is not None:
+            require(len(window) == len(extent), "copy window rank mismatch")
+            for i, (lo, size) in enumerate(window):
+                start[i] = start[i].plus(Address(lo))
+                extent[i] = size
         if slice_axis is not None:
             start[slice_axis] = start[slice_axis].plus(Address(slice_index))
             extent[slice_axis] = 1
@@ -217,6 +238,105 @@ class TileExtractor(Extractor):
         self.access_widths[view] = count * bits // 8
         return view, b["dtype"], prod(extent), original_extent
 
+    def copy_window(self, ref, env):
+        _, args = self.ir.call(ref)
+        load = self.ir.data(args[0], "tirx.BufferLoad")
+        buffer = self.ir.data(load["buffer"])
+        extents = [self.constant(x, env) for x in args[2:]]
+        shape = [self.constant(x, env) for x in self.ir.data(buffer["shape"])]
+        result = []
+        for index, size, bound in zip(self.ir.data(load["indices"]), extents, shape):
+            start = self.scalar(index, env)
+            low, high = self.bounds(start)
+            if low >= 0 and high + size <= bound:
+                result.append((0, size))
+            else:
+                require(self.scope(buffer["data"]) == "global", "out-of-bounds internal tile copy")
+                if start.shift != ZERO:
+                    raise SpecializationRequired(
+                        "masked copy extent varies across launch/loop domain", (start,)
+                    )
+                begin, end = max(0, -start.base), min(size, bound - start.base)
+                result.append((begin, max(0, end - begin)))
+        return extents, result, buffer["dtype"]
+
+    def copy_operations(self, args, env, operations, reads, writes, path):
+        src_shape, src_valid, dtype = self.copy_window(args[0], env)
+        dst_shape, dst_valid, out = self.copy_window(args[1], env)
+        require(prod(src_shape) == prod(dst_shape), "copy logical element counts differ")
+        source = [v for n, v in zip(src_shape, src_valid) if n != 1]
+        target = [v for n, v in zip(dst_shape, dst_valid) if n != 1]
+        if [n for n in src_shape if n != 1] != [n for n in dst_shape if n != 1]:
+            require(
+                src_valid == [(0, n) for n in src_shape] and dst_valid == [(0, n) for n in dst_shape],
+                "masked reshape copy needs an explicit logical mapping",
+            )
+            src_window, count = src_valid, prod(src_shape)
+        else:
+            common = [
+                (max(a, c), max(0, min(a + b, c + d) - max(a, c))) for (a, b), (c, d) in zip(source, target)
+            ]
+            count = prod(n for _, n in common)
+            coordinates = iter(common)
+            src_window = [(0, 1) if n == 1 else next(coordinates) for n in src_shape]
+        if not prod(n for _, n in src_valid):
+            count = 0
+        dest_count = prod(n for _, n in dst_valid)
+        if not dest_count:
+            return
+        dst = self.tile_view(args[1], env, window=dst_valid)[0]
+        deps = []
+        if count:
+            src = self.tile_view(args[0], env, window=src_window)[0]
+            deps = self.traffic(operations, src, path=path)
+            reads.add(src)
+            if dtype != out:
+                deps = [
+                    self.add_operation(
+                        operations,
+                        "vector",
+                        deps,
+                        op="cast_bf16" if out == "bfloat16" and dtype == "float32" else "cast",
+                        dtype=dtype,
+                        output_dtype=out,
+                        elements=count,
+                    )
+                ]
+            elif (
+                self.allocations[self.views[src]["allocation"]]["storage"]
+                == self.allocations[self.views[dst]["allocation"]]["storage"]
+                == "register"
+            ):
+                deps = [
+                    self.add_operation(operations, "vector", deps, op="move", dtype=dtype, elements=count)
+                ]
+        if dest_count > count:
+            deps.append(
+                self.add_operation(operations, "vector", op="fill", dtype=out, elements=dest_count - count)
+            )
+        self.traffic(operations, dst, True, deps)
+        writes.add(dst)
+
+    def access_ptr(self, ref, env, mode):
+        name, args = self.ir.call(ref)
+        if name != "tl.access_ptr":
+            return super().access_ptr(ref, env, mode)
+        require(len(args) == 3 and self.constant(args[2], env) == mode, "invalid semantic access pointer")
+        access = self.ir.data(args[0], "tirx.BufferLoad")
+        view, dtype, width = self.buffer_access(access, [env])
+        require(
+            width == 1 and self.scope(self.ir.data(access["buffer"])["data"]) == "global",
+            "semantic scalar intrinsic pointer must identify global storage",
+        )
+        v = self.views[view]
+        require(len(v["ranges"]) == 1, "non-contiguous scalar pointer")
+        return (
+            self.ir.data(access["buffer"])["data"],
+            Address(v["ranges"][0][0], tuple(v["shift"])),
+            self.constant(args[1], env),
+            dtype,
+        )
+
     def traffic(self, operations, view, write=False, depends=(), path=None):
         node = self.memory_operation(operations, view, write, depends, request_bytes=1, path=path)
         return [node] if node else list(depends)
@@ -227,28 +347,82 @@ class TileExtractor(Extractor):
         )
         return self.implementation["operations"][self.origin]
 
-    def parallel_domain(self, ref, env):
-        """Collect a bounded logical element domain, independent of thread layout."""
+    def parallel_body(self, ref, environments):
+        """Interpret structured logical domains, batching each statement's work.
+
+        Serial loops retain iteration order; parallel axes only expand coordinate
+        contexts, never hardware threads or scheduling nodes. Statement regions
+        use the same range dependency tracker as ordinary tile operations.
+        """
+        if not environments:
+            return
         ir = self.ir
-        kind, d = ir.kind(ref), ir.data(ref)
-        if kind == "tirx.For" and d["kind"] == 1:
-            count, lo = self.constant(d["extent"], env), self.constant(d["min"], env)
-            result = []
-            for i in range(lo, lo + count):
-                result.extend(self.parallel_domain(d["body"], {**env, d["loop_var"]: Address(i)}))
-                require(len(result) <= 65536, "parallel element geometry exceeds analysis bound")
-            return result
-        if kind == "tirx.AttrStmt" and ir.data(d["attr_key"]) == "gtsim.origin":
-            return self.parallel_domain(d["body"], {**env, "__origin": ir.scalar(d["node"], {})})
-        require(
-            kind in ("tirx.BufferStore", "tirx.Evaluate"),
-            "parallel body requires a single store/update; split compound parallel bodies explicitly",
-        )
-        return [(ref, env)]
+        kind, data = ir.kind(ref), ir.data(ref)
+        if kind == "tirx.For":
+            require(
+                not data.get("thread_binding") and data["kind"] in (0, 1, 3),
+                "unsupported logical domain loop",
+            )
+            spans = [(self.constant(data["min"], e), self.constant(data["extent"], e)) for e in environments]
+            require(sum(n for _, n in spans) <= 65536, "logical element geometry exceeds analysis bound")
+            if data["kind"] == 1:
+                nested = [
+                    {**env, data["loop_var"]: Address(i)}
+                    for env, (lo, n) in zip(environments, spans)
+                    for i in range(lo, lo + n)
+                ]
+                self.parallel_body(data["body"], nested)
+            else:
+                for step in range(max(n for _, n in spans)):
+                    nested = [
+                        {**env, data["loop_var"]: Address(lo + step)}
+                        for env, (lo, n) in zip(environments, spans)
+                        if step < n
+                    ]
+                    self.parallel_body(data["body"], nested)
+        elif kind == "tirx.SeqStmt":
+            for child in ir.data(data["seq"]):
+                self.parallel_body(child, environments)
+        elif kind == "tirx.AttrStmt" and ir.data(data["attr_key"]) == "gtsim.origin":
+            previous = self.origin
+            self.origin = ir.scalar(data["node"], {})
+            self.parallel_body(data["body"], environments)
+            self.origin = previous
+        elif kind == "tirx.IfThenElse":
+            self.address_reads = set()
+            self.select_controls(environments)
+            contexts = self.contexts(environments)
+            flags = [bool(self.constant(data["condition"], ctx)) for ctx in contexts]
+            nested = environments
+            if any(self.has_value_storage(data["condition"], env) for env in environments):
+                operations, reads = [], set()
+                self.value_expression(data["condition"], contexts, operations, reads)
+                control = self.emit(ref, operations, reads | self.address_reads, set())
+                nested = [
+                    {**env, "__controls": (*env.get("__controls", ()), control)} for env in environments
+                ]
+            for child, truth in ((data["then_case"], True), (data.get("else_case"), False)):
+                if child:
+                    self.parallel_body(child, [e for e, flag in zip(nested, flags) if flag == truth])
+        elif kind == "tirx.Bind":
+            for env in environments:
+                self.bind_value(ref, data["var"], data["value"], env)
+        elif kind == "tirx.BufferStore":
+            self.pointwise(ref, environments)
+        elif kind == "tirx.Evaluate":
+            value = ir.data(ref)["value"]
+            if ir.kind(value) == "tirx.Call" and ir.call(value)[0] == "tl.reducer_update":
+                self.reducer_update(ref, environments)
+            else:
+                self.intrinsic(ref, environments)
+        else:
+            self.fail(ref, "unsupported structured logical parallel statement")
 
     def pointwise_sample(self, ref, environments):
         d = self.ir.data(ref)
         contexts = self.contexts(environments)
+        self.address_reads = set()
+        self.select_controls(environments)
         operations, reads = [], set()
         dest, dtype, width = self.buffer_access(d, contexts)
         deps = self.value_expression(d["value"], contexts, operations, reads)
@@ -263,7 +437,7 @@ class TileExtractor(Extractor):
                 )
             ]
         self.traffic(operations, dest, True, deps)
-        return dict(operations=operations, reads=sorted(reads), writes=[dest])
+        return dict(operations=operations, reads=sorted(reads | self.address_reads), writes=[dest])
 
     def value_expression(self, ref, contexts, operations, reads):
         """Charge a pure value over its semantic evaluation domain.
@@ -282,13 +456,23 @@ class TileExtractor(Extractor):
                 "value parameter has storage/synchronization side effects",
             )
             return deps
+        except SpecializationRequired:
+            raise  # Preserve the domain so the common family planner can split it.
         except ValueError as error:
             self.fail(ref, f"semantic origin {self.origin}: unsupported value parameter: {error}")
 
     def pointwise(self, ref, environments, partitioned=False):
         store = self.ir.data(ref)
+        dtype = dtype_shape(self.ir.data(store["buffer"])["dtype"])[0]
+        if dtype in INTEGER_TYPES or dtype == "bool":
+            # Share ordered value-state handling with the original direct tile
+            # evaluator: predicates/indices must observe the incoming state.
+            return super().emit_store(ref, environments)
         dest = self.ir.data(store["buffer"])["data"]
-        if dest in self.row_axes and not partitioned:
+        # Row partitioning exists to expose streamed pointwise/reduction
+        # overlap. A domain smaller than one streaming group cannot benefit;
+        # keep its independent elements together as one logical vector tile.
+        if dest in self.row_axes and not partitioned and len(environments) >= 256:
             index = self.ir.data(store["indices"])[self.row_axes[dest]]
             groups = defaultdict(list)
             for env in environments:
@@ -344,11 +528,15 @@ class TileExtractor(Extractor):
         mode = self.ir.scalar(args[2], {})
         axis = self.constant(args[3], env)
         require(
-            mode in ("sum", "max", "min") and 0 <= axis < len(shape), "unsupported reduction operator/axis"
+            mode in ("sum", "max", "min", "absmax", "abssum") and 0 <= axis < len(shape),
+            "unsupported reduction operator/axis",
         )
-        require(count // shape[axis] == outputs and dtype == out, "reduction shape/dtype mismatch")
-        require(self.constant(args[4], env) == 1, "accumulating reduce requires reducer epoch semantics")
+        require(count // shape[axis] == outputs, "reduction shape mismatch")
+        clear = self.constant(args[4], env)
+        require(clear in (0, 1), "invalid reduction clear flag")
         physical = self.details()["reduction"]
+        if physical is None and self.details()["local_arithmetic"]:
+            physical = {"stages": []}  # Proven local-only lowered reduction: no communication to supplement.
         require(physical is not None, "reduction missing lower communication evidence")
         # Keep each independent output row explicit. Later physical workspace
         # edges order rows which the lowered implementation stores at the same
@@ -360,20 +548,47 @@ class TileExtractor(Extractor):
             dst = self.tile_view(args[1], env, 0, row)[0] if row_axes else destination
             operations = []
             deps = self.traffic(operations, src)
+            reads = {src}
+            if dtype != out:
+                deps = [
+                    self.add_operation(
+                        operations,
+                        "vector",
+                        deps,
+                        op="cast",
+                        dtype=dtype,
+                        output_dtype=out,
+                        elements=shape[axis],
+                    )
+                ]
+            if mode.startswith("abs"):
+                deps = [
+                    self.add_operation(operations, "vector", deps, op="abs", dtype=out, elements=shape[axis])
+                ]
+            combine = {"sum": "add", "abssum": "add", "max": "max", "absmax": "max", "min": "min"}[mode]
             op = self.add_operation(
                 operations,
                 "vector",
                 deps,
-                op={"sum": "add", "max": "max", "min": "min"}[mode],
-                dtype=dtype,
+                op=combine,
+                dtype=out,
                 elements=shape[axis] - 1,
             )
             deps = self.reduction_communication(operations, physical, [op], 1)
+            if not clear:
+                reads.add(dst)
+                deps += self.traffic(operations, dst)
+                deps = [self.add_operation(operations, "vector", deps, op=combine, dtype=out, elements=1)]
             self.traffic(operations, dst, True, deps)
-            self.emit_reduction(ref, operations, {src}, {dst}, physical)
+            self.emit_reduction(ref, operations, reads, {dst}, physical)
 
     def reduction_communication(self, operations, physical, depends, rows):
         """Supplement communication only: arithmetic belongs to semantic work."""
+        if "stages" in physical:
+            deps = list(depends)
+            for stage in physical["stages"]:
+                deps = self.reduction_communication(operations, stage, deps, rows)
+            return deps
         span, stride = physical["span"], physical["stride"]
         require(
             span > 0 and span & (span - 1) == 0 and stride > 0 and stride & (stride - 1) == 0,
@@ -396,13 +611,14 @@ class TileExtractor(Extractor):
         return deps
 
     def emit_reduction(self, ref, operations, reads, writes, physical):
-        workspace = physical.get("allocation")
-        if workspace:
+        workspaces = [stage for stage in physical.get("stages", [physical]) if "allocation" in stage]
+        for stage in workspaces:
+            workspace = stage["allocation"]
             allocation = self.implementation["allocations"][workspace]
             self.allocations.setdefault(
                 workspace, dict(storage="tsm", bytes=allocation["bytes"], slots=1, lane_stride=0)
             )
-            lo, hi = physical["range"]
+            lo, hi = stage["range"]
             view = f"{workspace}:{lo}:{hi}"
             self.views[view] = dict(
                 allocation=workspace, offset=0, shape=[hi - lo], dtype="uint8", ranges=[[lo, hi]]
@@ -419,54 +635,49 @@ class TileExtractor(Extractor):
                 reason="reduction output waits for its full semantic reduction axis",
             )
         )
-        if workspace:
+        for stage in workspaces:
             self.boundaries.append(
                 dict(
                     region=name,
                     category="physical_reuse",
-                    reason=f"lowered workspace {workspace} {physical['range']}; reused across output rows/operations",
+                    reason=f"lowered workspace {stage['allocation']} {stage['range']}; reused across output rows/operations",
                 )
             )
 
     def intrinsic(self, ref, environments):
-        require(len(environments) == 1, "tile intrinsic needs one tile domain")
+        self.address_reads = set()
+        self.select_controls(environments)
         env = environments[0]
         ir = self.ir
         value = ir.data(ref)["value"]
         if ir.kind(value) in ("ir.IntImm", "ir.FloatImm"):
             return
         name, args = ir.call(value)
+        if name == "tl.atomic_add_elem_op":
+            return super().intrinsic(ref, environments)
+        require(len(environments) == 1, "tile intrinsic needs one tile domain")
+        indices = []
+        for arg in args:
+            if ir.kind(arg) == "tirx.Call" and ir.call(arg)[0] == "tl.region":
+                load = ir.data(ir.call(arg)[1][0], "tirx.BufferLoad")
+                indices.extend(ir.data(load["indices"]))
+        env = self.value_control(ref, indices, env)
         ops, reads, writes = [], set(), set()
         if name == "tl.tileop.copy":
             require(len(args) == 2, f"semantic origin {self.origin}: unsupported copy parameters")
+            asynchronous = self.details()["aiu"] or self.details()["other_async"]
+            self.copy_operations(args, env, ops, reads, writes, "l2" if asynchronous else "kvd")
+        elif name == "tl.tileop.atomicadd":
+            require(len(args) == 2, "unsupported atomic tile parameters")
             src, dtype, count, _ = self.tile_view(args[0], env)
-            dst, out, dest_count, _ = self.tile_view(args[1], env)
-            require(count == dest_count, "copy source/destination element count mismatch")
+            dst, out, n, _ = self.tile_view(args[1], env)
+            require(dtype == out == "float32" and n == count, "unsupported atomic tile shape/type")
             require(
-                not self.details()["other_async"],
-                "non-AIU asynchronous copy needs an explicit route/group mapping",
+                self.allocations[self.views[dst]["allocation"]]["storage"] == "global",
+                "atomic tile destination must be global",
             )
-            path = "l2" if self.details()["aiu"] else "kvd"
-            deps = self.traffic(ops, src, path=path)
-            if dtype != out:
-                deps = [
-                    self.add_operation(
-                        ops,
-                        "vector",
-                        deps,
-                        op="cast_bf16" if out == "bfloat16" and dtype == "float32" else "cast",
-                        dtype=dtype,
-                        output_dtype=out,
-                        elements=count,
-                    )
-                ]
-            elif (
-                self.allocations[self.views[src]["allocation"]]["storage"]
-                == self.allocations[self.views[dst]["allocation"]]["storage"]
-                == "register"
-            ):
-                deps = [self.add_operation(ops, "vector", deps, op="move", dtype=dtype, elements=count)]
-            self.traffic(ops, dst, True, deps)
+            deps = self.traffic(ops, src)
+            self.memory_operation(ops, dst, True, deps, atomic=True, path="l2")
             reads.add(src)
             writes.add(dst)
         elif name == "tl.tileop.fill" or name == "tl.tileop.reducer_init":
@@ -596,13 +807,14 @@ class TileExtractor(Extractor):
         else:
             self.fail(ref, "unsupported semantic tile operation " + name)
         emitted = self.emit(ref, ops, reads, writes)
-        if name == "tl.tileop.copy" and self.details()["aiu"]:
-            require(
-                not self.in_parameter_loop, "AIU group association across repeated phases is not yet proved"
-            )
+        if name == "tl.tileop.copy" and (self.details()["aiu"] or self.details()["other_async"]):
+            if self.in_parameter_loop:
+                raise SpecializationRequired("tile async groups require concrete loop state", axes=(3,))
             self.open_groups.append(emitted)
 
     def reducer_update(self, ref, environments):
+        self.address_reads = set()
+        self.select_controls(environments)
         ir = self.ir
         name, args = ir.call(ir.data(ref)["value"])
         require(name == "tl.reducer_update", "unsupported parallel intrinsic " + name)
@@ -632,12 +844,37 @@ class TileExtractor(Extractor):
             )
         )
 
+    def value_control(self, ref, expressions, env):
+        """Keep data-derived addresses/trip counts behind their actual producers."""
+        values = [value for value in expressions if self.has_value_storage(value, env)]
+        if not values:
+            return env
+        self.address_reads = set()
+        self.select_controls([env])
+        operations, reads = [], set()
+        for value in values:
+            self.value_expression(value, self.contexts([env]), operations, reads)
+        region = self.emit(ref, operations, reads | self.address_reads, set())
+        self.control_regions.add(region)
+        nested = {**env, "__controls": (*env.get("__controls", ()), region)}
+        self.select_controls([nested])
+        self.address_reads = set()
+        return nested
+
     def walk(self, ref, env, in_loop=False):
+        self.select_controls([env])
         ir = self.ir
         kind, d = ir.kind(ref), ir.data(ref)
         if kind == "tirx.SBlockRealize":
-            require(self.constant(d["predicate"], env), "predicated semantic block is not statically true")
-            self.walk(d["block"], env, in_loop)
+            self.address_reads = set()
+            active = self.constant(d["predicate"], env)
+            if self.has_value_storage(d["predicate"], env):
+                operations, reads = [], set()
+                self.value_expression(d["predicate"], self.contexts([env]), operations, reads)
+                control = self.emit(ref, operations, reads | self.address_reads, set())
+                env = {**env, "__controls": (*env.get("__controls", ()), control)}
+            if active:
+                self.walk(d["block"], env, in_loop)
         elif kind == "tirx.SBlock":
             require(not ir.data(d["match_buffers"]), "logical match-buffer aliases require explicit mapping")
             for buffer in ir.data(d["alloc_buffers"]):
@@ -651,25 +888,28 @@ class TileExtractor(Extractor):
             self.walk(d["body"], env, in_loop)
             self.origin = previous
         elif kind == "tirx.For" and d["kind"] == 1:
-            domain = self.parallel_domain(ref, env)
-            if not domain:
-                return
-            leaves = {r for r, e in domain}
-            require(len(leaves) == 1, "nonuniform parallel body")
-            leaf = domain[0][0]
-            environments = [e for r, e in domain]
-            previous = self.origin
-            self.origin = environments[0].get("__origin", previous)
-            (self.pointwise if ir.kind(leaf) == "tirx.BufferStore" else self.reducer_update)(
-                leaf, environments
-            )
-            self.origin = previous
+            self.parallel_body(ref, [env])
         elif kind == "tirx.BufferStore":
-            self.pointwise(ref, [env])
+            if self.thread_dependent(d["value"]) or any(
+                self.thread_dependent(i) for i in ir.data(d["indices"])
+            ):
+                self.pointwise(
+                    ref, [{**env, "__thread_id": t} for t in env.get("__thread_domain", range(self.threads))]
+                )
+            else:
+                self.pointwise(ref, [env])
+        elif kind == "tirx.IfThenElse" and self.thread_dependent(d["condition"]):
+            domain = env.get("__thread_domain", range(self.threads))
+            flags = {t: bool(self.constant(d["condition"], self.thread_env(env, t))) for t in domain}
+            for child, truth in ((d["then_case"], True), (d.get("else_case"), False)):
+                participants = tuple(t for t in domain if flags[t] == truth)
+                if child and participants:
+                    self.walk(child, {**env, "__thread_domain": participants}, in_loop)
         elif kind == "tirx.For":
             count, lo = self.constant(d["extent"], env), self.constant(d["min"], env)
             require(d["kind"] in (0, 3) and not d["thread_binding"], "unsupported semantic loop schedule")
-            if count > 8 and not in_loop:
+            env = self.value_control(ref, (d["min"], d["extent"]), env)
+            if count > 8 and not in_loop and not self.concrete_loops:
                 self.parameterized_loop(ref, env, count, lo)
             else:
                 require(0 <= count <= 65536, "serial tile loop exceeds analysis bound")
@@ -685,8 +925,20 @@ class TileExtractor(Extractor):
         physical = self.implementation
         used = {v["allocation"] for v in result["views"].values()}
         result["allocations"] = {k: v for k, v in result["allocations"].items() if k in used}
+        # Device array declarations omit scalar Bind temporaries. The logical
+        # dependency storage still needs a consistent budget; retain both
+        # estimates instead of claiming the backend array sum includes them.
+        semantic_registers = sum(
+            a["bytes"] for a in result["allocations"].values() if a["storage"] == "register"
+        )
+        physical["semantic_register_bytes"] = semantic_registers
+        register_bytes = max(physical["register_bytes"], semantic_registers)
+        if register_bytes > physical["register_bytes"]:
+            physical["register_source"] = (
+                "max(final device local arrays times threads, semantic storage including value bindings); scalar liveness/spill not inferred"
+            )
         result["cta"].update(
-            register_bytes=physical["register_bytes"],
+            register_bytes=register_bytes,
             tsm_bytes=physical["tsm_bytes"],
             source=physical["register_source"],
         )
@@ -711,14 +963,17 @@ class TileExtractor(Extractor):
         return result
 
 
-def compile_bundle(bundle, profile, inputs=None, kernel=None):
+def compile_bundle_specialized(
+    bundle, profile, inputs=None, kernel=None, coordinates=None, concrete_loops=False
+):
     require(profile.basic, "dual-stage tile input currently supports the basic microarchitecture model")
     require(
-        not inputs, "tile bundle must be statically bound at compilation; late input overrides are forbidden"
+        not inputs or all(isinstance(v, list) for v in inputs.values()),
+        "tile bundle must be statically bound at compilation; late scalar overrides are forbidden",
     )
     stages, associations = validate(bundle)
-    require(kernel in (None, bundle["provenance"]["kernel"]), "bundle kernel selection mismatch")
-    extractor = TileExtractor(stages["semantic"], stages["device"], associations["device"])
+    semantic, device, origins = select_kernel(stages, associations, kernel)
+    extractor = TileExtractor(semantic, device, origins, inputs, coordinates, concrete_loops)
     result = extractor.compile()
     result["request_quantum_bytes"] = 1
     infer_pipeline(
@@ -739,3 +994,17 @@ def compile_bundle(bundle, profile, inputs=None, kernel=None):
         if region not in known:
             result["analysis"]["boundaries"].append(dict(region=region, category="analysis", reason=reason))
     return result
+
+
+def compile_bundle(bundle, profile, inputs=None, kernel=None):
+    try:
+        return compile_bundle_specialized(bundle, profile, inputs, kernel)
+    except SpecializationRequired as error:
+        if not any(axis < 3 for axis in error.axes):
+            try:
+                return compile_bundle_specialized(bundle, profile, inputs, kernel, concrete_loops=True)
+            except SpecializationRequired as nested:
+                error = nested
+        from gtsim_region_family import family_document
+
+        return family_document(bundle, inputs, kernel, profile, error)

@@ -18,7 +18,16 @@ from gtsim_templates import coordinates
 def family_document(source, inputs, kernel, profile, reason):
     from gtsim_tilelang import TIR
 
-    ir = TIR(source, inputs, kernel)
+    bundled = source.get("schema") == "gtsim.tile.bundle.v1"
+    if bundled:
+        from gtsim_tile_bundle import validate, select_kernel, prepare_semantic
+
+        stages, associations = validate(source)
+        upper, lower, _ = select_kernel(stages, associations, kernel)
+        envelope = prepare_semantic(upper, lower)
+    else:
+        envelope = source
+    ir = TIR(envelope, inputs, None if bundled else kernel)
     return dict(
         schema="gtsim.region.family.v1",
         arch="ppu15",
@@ -29,13 +38,15 @@ def family_document(source, inputs, kernel, profile, reason):
         source=source,
         inputs=inputs,
         kernel=kernel,
-        provenance="direct device-TIR region family; no warp DAG or fine fallback",
+        provenance="direct semantic tile bundle family; no device graph fallback"
+        if bundled
+        else "direct device-TIR region family; no warp DAG or fine fallback",
         assumptions=[
             "Nonuniform control domains are specialized with actual integer inputs",
             "Only a bounded cache of compiled tile templates is retained",
         ],
         analysis=dict(
-            frontend="structured-device-tir-family-v1",
+            frontend="dual-stage-tile-family-v1" if bundled else "structured-device-tir-family-v1",
             warp_nodes_created=0,
             specialization_reason=str(reason),
         ),
@@ -85,6 +96,8 @@ class ProgramFamily:
             self.cache.move_to_end(key)
             return self.cache[key]
         source = self.document
+        if source["source"].get("schema") == "gtsim.tile.bundle.v1":
+            from gtsim_region_tile import compile_bundle_specialized as compile_specialized
         domain = {axis: (low, high - low) for axis, (low, high) in enumerate(bounds)}
         try:
             raw = compile_specialized(
@@ -153,7 +166,12 @@ class ProgramFamily:
             return self.accounting
         totals = defaultdict(int)
         work, service, sources, writers = defaultdict(float), defaultdict(float), set(), defaultdict(list)
-        residency, requested, charged, variants = self.ctas if self.profile.basic else self.profile.count("max_blocks_per_cu"), 0, 0, 0
+        residency, requested, charged, variants = (
+            self.ctas if self.profile.basic else self.profile.count("max_blocks_per_cu"),
+            0,
+            0,
+            0,
+        )
         for program, bounds in self.leaves():
             item = program.summary()
             variants += 1
@@ -196,7 +214,9 @@ class ProgramFamily:
             cost_sources=sorted(sources),
             template_variants=variants,
             dependency_calibrations={
-                k: v for k, v in self.profile.values.items() if not self.profile.basic and k.startswith("dependency.")
+                k: v
+                for k, v in self.profile.values.items()
+                if not self.profile.basic and k.startswith("dependency.")
             },
         )
         self.document["analysis"].update(
