@@ -1,0 +1,252 @@
+{
+  "basic": {
+    "model": "tile-microarchitecture-basic-v1",
+    "profile_sha256": "d11faf9ebf61c1c1ea506de35acd85a6b167e883c82322d598f8b57542c27afb",
+    "tir_sha256": "17ecc837586e2b006295dad3421356ef35710b5f31825ce919aed3c445c2844b",
+    "bindings_sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+    "runs": [
+      {
+        "panel": 0,
+        "cycles": 27532.28893766255,
+        "microseconds": 21.178683798201963,
+        "hbm_read_bytes": 5177344,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 2,
+        "cycles": 27532.28893766255,
+        "microseconds": 21.178683798201963,
+        "hbm_read_bytes": 5177344,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 4,
+        "cycles": 27532.28893766255,
+        "microseconds": 21.178683798201963,
+        "hbm_read_bytes": 5177344,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 8,
+        "cycles": 27498.162826551423,
+        "microseconds": 21.152432943501093,
+        "hbm_read_bytes": 4784128,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 12,
+        "cycles": 27433.713826551433,
+        "microseconds": 21.102856789654947,
+        "hbm_read_bytes": 4587520,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 16,
+        "cycles": 27301.08271544033,
+        "microseconds": 21.000832858031025,
+        "hbm_read_bytes": 4456448,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 24,
+        "cycles": 27433.776326551444,
+        "microseconds": 21.102904866578033,
+        "hbm_read_bytes": 4587520,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 28,
+        "cycles": 27275.151407079273,
+        "microseconds": 20.980885697753287,
+        "hbm_read_bytes": 4128768,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 32,
+        "cycles": 26941.686670994255,
+        "microseconds": 20.724374362303273,
+        "hbm_read_bytes": 3604480,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      }
+    ]
+  },
+  "legacy": {
+    "model": "region-fluid-first-chunk-v1",
+    "profile_sha256": "d11faf9ebf61c1c1ea506de35acd85a6b167e883c82322d598f8b57542c27afb",
+    "tir_sha256": "17ecc837586e2b006295dad3421356ef35710b5f31825ce919aed3c445c2844b",
+    "bindings_sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f",
+    "runs": [
+      {
+        "panel": 0,
+        "cycles": 30916.288937662568,
+        "microseconds": 23.7817607212789,
+        "hbm_read_bytes": 5177344,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 16,
+        "cycles": 30685.082715440345,
+        "microseconds": 23.60390978110796,
+        "hbm_read_bytes": 4456448,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 24,
+        "cycles": 30817.776326551462,
+        "microseconds": 23.70598178965497,
+        "hbm_read_bytes": 4587520,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      },
+      {
+        "panel": 32,
+        "cycles": 30325.68667099427,
+        "microseconds": 23.327451285380207,
+        "hbm_read_bytes": 3604480,
+        "work": {
+          "requested_bytes:read": 5242880,
+          "logical_bytes:read": 5242880,
+          "bytes:TSM": 42991616,
+          "useful_elements": 19677184,
+          "executed_elements": 19677184,
+          "useful_flops": 546291712,
+          "executed_flops": 546291712,
+          "fragments": 65536,
+          "requested_bytes:write": 1048576,
+          "logical_bytes:write": 1048576
+        }
+      }
+    ]
+  }
+}
