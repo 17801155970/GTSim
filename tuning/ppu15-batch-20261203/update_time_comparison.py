@@ -67,6 +67,25 @@ def build(root: Path, source: Path, output: Path):
                        ' <td class="tuning"><span class="badge">${TUNING[c.name].mode===\'baseline\'?\'保留基线\':esc(TUNING[c.name].mode)}</span>'
                        '<div class="tuning-note">已核验 ${TUNING[c.name].verified_candidates} 个候选</div></td>')
     page = page.replace(row_anchor, row_replacement)
+    sort_headers = {
+        'PPU 1.5 实测 / µs':'measured_us', 'PPU 1.5 预测 / µs':'ppu15_us',
+        'PPU 1.5 DSL 寻优后 / µs':'tuned_us', 'DSL 耗时降低':'tuning_gain',
+        'PPU 1.7 预测 / µs':'ppu17_us', '预测加速比':'speedup',
+        '预测耗时降低':'time_reduction_pct', '1.5 实测误差':'error15_pct'}
+    for label,key in sort_headers.items():
+        page = page.replace(f'<th class="num">{label}</th>',
+            f'<th class="num sort-head" data-sort="{key}"><span>{label}</span> '
+            f'<button class="sort-btn" data-sort="{key}" title="升序/降序">↕</button></th>')
+    page = page.replace('.tuning{background:#f0f8f6}.tuning-note{color:#467b6f;font-size:11px}',
+        '.tuning{background:#f0f8f6}.tuning-note{color:#467b6f;font-size:11px}'
+        '.sort-head{white-space:nowrap}.sort-btn{border:0;background:transparent;color:#60788a;cursor:pointer;font-size:14px;padding:0 0 0 5px}.sort-btn:hover{color:#14736e}.sort-btn.active{color:#14736e;font-weight:700}')
+    sort_js = '''
+const SORT_KEYS={measured_us:c=>c.measured_us,ppu15_us:c=>c.ppu15_us,tuned_us:c=>TUNING[c.name]?.after,tuning_gain:c=>TUNING[c.name]?.gain,ppu17_us:c=>c.ppu17_us,speedup:c=>c.speedup,time_reduction_pct:c=>c.time_reduction_pct,error15_pct:c=>c.error15_pct};
+let sortKey="tuning_gain",sortDir=-1;
+function sortedCases(cs){if(!sortKey)return cs;const get=SORT_KEYS[sortKey];return [...cs].sort((a,b)=>{const x=get(a),y=get(b);if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;return (Number(x)-Number(y))*sortDir||a.name.localeCompare(b.name);});}
+'''
+    page = page.replace('function render(){\n const cs=DATA.cases.filter(matches);', sort_js+'function render(){\n document.querySelectorAll(\'.sort-btn\').forEach(b=>{b.classList.toggle(\'active\',b.dataset.sort===sortKey);b.textContent=b.dataset.sort===sortKey?(sortDir===1?\'↑\':\'↓\'):\'↕\';});\n const cs=sortedCases(DATA.cases.filter(matches));')
+    page = page.replace("$('group').onchange=render;$('search').oninput=render;render();", "document.querySelectorAll('.sort-btn').forEach(btn=>btn.onclick=()=>{const key=btn.dataset.sort;if(sortKey===key)sortDir*=-1;else{sortKey=key;sortDir=1;}render();});$('group').onchange=render;$('search').oninput=render;render();")
     assert page.count('PPU 1.5 DSL 寻优后 / µs') == 1
     assert page.count('TUNING[c.name].after') == 1
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -81,3 +100,4 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=DEFAULT_ROOT / 'DeepSeek-V4.1-PPU15-tile-time-comparison.html')
     arguments = parser.parse_args()
     print('updated', len(build(arguments.root, arguments.source, arguments.output)), 'cases')
+
