@@ -1,0 +1,27 @@
+{
+  "case": "mhc_dynamic",
+  "grid": [
+    1,
+    1,
+    1
+  ],
+  "ctas": 1,
+  "sha256": "147532d206408c7e9959606bb015fd0f028f2b35d2ae0c4b2aef51fc53508295",
+  "work": {
+    "requested_bytes:read": 204,
+    "logical_bytes:read": 204,
+    "bytes:TSM": 192,
+    "useful_elements": 5124,
+    "executed_elements": 12388,
+    "useful_flops": 1856,
+    "executed_flops": 1856,
+    "requested_bytes:write": 96,
+    "logical_bytes:write": 96
+  },
+  "us": {
+    "source": 1.5019725480769233,
+    "panel-4": 1.5019725480769233,
+    "window-2": 1.5019725480769233,
+    "early-load": 1.5019725480769233
+  }
+}

@@ -1,0 +1,206 @@
+[
+  {
+    "name": "mHC post",
+    "shape": "n=4096, h=2560, hc=4",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "measured_us": 87.98673516949147
+  },
+  {
+    "name": "mHC pre",
+    "shape": "n=2048, hidden=4096, hc=4, Sinkhorn=10, splits=1",
+    "source": "examples/deepseek_mhc/regression_example_mhc.py",
+    "measured_us": 518.538955128204
+  },
+  {
+    "name": "MHA BHSD",
+    "shape": "B=1, H=32, Q=256, KV=256, D=64, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 10.892614785992036
+  },
+  {
+    "name": "MHA BSHD",
+    "shape": "B=1, H=32, S=256, D=128, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 41.617348314607106
+  },
+  {
+    "name": "MHA inference PPU",
+    "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+    "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "measured_us": 208.92875502007973
+  },
+  {
+    "name": "routed MoE",
+    "shape": "tokens=1024, hidden=1024, expert=256, experts=8, topk=4",
+    "source": "examples/fusedmoe/regression_example_fusedmoe.py",
+    "measured_us": 175.63316285311902
+  },
+  {
+    "name": "split-K GEMM",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "measured_us": 1314.4883043478249
+  },
+  {
+    "name": "split-K GEMM vector atomic",
+    "shape": "M=N=K=4096, split_k=4, block=128x128x32",
+    "source": "examples/gemm_splitk/regression_example_gemm_splitk.py",
+    "measured_us": 1310.4007681159424
+  },
+  {
+    "name": "GQA forward BSHD",
+    "shape": "B=1, Hq=16, Hkv=1, S=1024, D=128, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 169.8623670520236
+  },
+  {
+    "name": "Attention Sink forward",
+    "shape": "B=1, H=32, Q=256, KV=256, D=128, causal=true, window=None",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 22.944457264957606
+  },
+  {
+    "name": "Attention Sink forward · window 128",
+    "shape": "B=1, H=32, Q=256, KV=256, D=128, causal=true, window=128",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 24.335884285714275
+  },
+  {
+    "name": "gqa decode ppu",
+    "shape": "B=1, Hq=32, Hkv=8, Q=1, KV=8192, D=128",
+    "source": "examples/ppu/flash_decoding/regression_example_flash_decoding.py",
+    "measured_us": 1270.2679315068497
+  },
+  {
+    "name": "block sparse attn ppu",
+    "shape": "(B=4,H=2,Q=KV=256,D=64,topk=2) + (B=1,H=1,Q=128,KV=256,D=64,topk=1)",
+    "source": "examples/ppu/seer_attention/regression_block_sparse_attn_tilelang.py",
+    "measured_us": 12.60462133384054
+  },
+  {
+    "name": "gqa sink bwd bhsd（仅 backward 主核）",
+    "shape": "B=1, Hq=8, Hkv=4, S=512, D=64, window=None",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 38.69666292134805
+  },
+  {
+    "name": "gqa sink bwd bhsd sliding window（仅 backward 主核）",
+    "shape": "B=1, Hq=8, Hkv=4, S=512, D=64, window=128",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 23.813057224606712
+  },
+  {
+    "name": "mha sink bwd bhsd（仅 backward 主核）",
+    "shape": "B=1, Hq=32, Hkv=32, S=512, D=128, window=None",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 104.46385333333417
+  },
+  {
+    "name": "mha sink bwd bhsd sliding window（仅 backward 主核）",
+    "shape": "B=1, Hq=32, Hkv=32, S=512, D=128, window=128",
+    "source": "examples/attention_sink/regression_attention_sink.py",
+    "measured_us": 71.84387762906279
+  },
+  {
+    "name": "gqa bwd（仅 backward 主核）",
+    "shape": "B=1, Hq=32, Hkv=2, S=256, Dqk=192, Dv=128",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 93.48619739696379
+  },
+  {
+    "name": "gqa bwd tma reduce varlen（仅 backward 主核）",
+    "shape": "B=1, Hq=32, Hkv=2, Q=KV=256, Dqk=192, Dv=128",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 199.20387619047648
+  },
+  {
+    "name": "mha bwd bhsd（仅 backward 主核）",
+    "shape": "B=1, H=16, S=512, D=64, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 33.5366253822629
+  },
+  {
+    "name": "mha bwd bshd（仅 backward 主核）",
+    "shape": "B=1, H=16, S=512, D=64, causal=false",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 33.968172043010526
+  },
+  {
+    "name": "mha fwd varlen",
+    "shape": "B=4, H=16, padded S=512, D=64; actual UQ/UKV unknown",
+    "source": "examples/flash_attention/regression_example_flash_attention.py",
+    "measured_us": 132.6548911392408
+  },
+  {
+    "name": "gqa decode",
+    "shape": "B=1, Hq=32, Hkv=8, Q=1, KV=8192, D=128",
+    "source": "examples/flash_decoding/regression_example_flash_decoding.py",
+    "measured_us": 1303.1264571428571
+  },
+  {
+    "name": "mha inference generic",
+    "shape": "B=1, H=32, Q=128, KV=2048, D=128, causal=false",
+    "source": "examples/flash_decoding/regression_example_flash_decoding.py",
+    "measured_us": 208.65162903225809
+  },
+  {
+    "name": "block sparse attn",
+    "shape": "(B=4,H=2,Q=KV=256,D=64,topk=2) + (B=1,H=1,Q=128,KV=256,D=64,topk=1)",
+    "source": "examples/seer_attention/regression_block_sparse_attn_tilelang.py",
+    "measured_us": 14.447222772640634
+  },
+  {
+    "name": "blocksparse gemm",
+    "shape": "M=N=K=1024, block=128x128x32, sparsity=0.5, seed=42",
+    "source": "examples/blocksparse_gemm/regression_example_blocksparse_gemm.py",
+    "measured_us": 25.925276150627706
+  },
+  {
+    "name": "[平头哥 W4A8] Kimi-K3 prefill",
+    "shape": "Kimi-K3 · prefill · E=896 · 有效行合计=131072; up N×K=768×3584; down N×K=3584×384; tokens=8192, topk=16",
+    "source": "deep_gemm/include/deep_gemm/impls/w4a8_streamed_gemm.cuh",
+    "measured_us": 4042.7328872680664
+  },
+  {
+    "name": "[平头哥 W4A8] DeepSeek-V4.1-Flash prefill",
+    "shape": "DeepSeek-V4.1-Flash · prefill · E=384 · 有效行合计=49152; up N×K=2304×5120; down N×K=5120×1152; tokens=8192, topk=6",
+    "source": "deep_gemm/include/deep_gemm/impls/w4a8_streamed_gemm.cuh",
+    "measured_us": 5655.259857177734
+  },
+  {
+    "name": "[平头哥 W4A8] MiMo-V2.6-Pro prefill",
+    "shape": "MiMo-V2.6-Pro · prefill · E=384 · 有效行合计=65536; up N×K=512×6144; down N×K=6144×256; tokens=8192, topk=8",
+    "source": "deep_gemm/include/deep_gemm/impls/w4a8_streamed_gemm.cuh",
+    "measured_us": 2086.7639350891113
+  },
+  {
+    "name": "[平头哥 W4A8] Kimi-K3 decode",
+    "shape": "Kimi-K3 · decode · E=28 · 有效行合计=448; up N×K=6144×3584; down N×K=3584×3072; 每专家有效 M=16, capacity=64",
+    "source": "deep_gemm/include/deep_gemm/impls/w4a8_streamed_gemm.cuh",
+    "measured_us": 275.26819467544556
+  },
+  {
+    "name": "[手写·平头哥 W4A8] DeepSeek-V4.1-Flash decode",
+    "shape": "DeepSeek-V4.1-Flash · decode · E=24 · 有效行合计=384; up N×K=4608×5120; down N×K=5120×2304; 每专家有效 M=16, capacity=64",
+    "source": "deep_gemm/include/deep_gemm/impls/w4fa8_gemm.cuh",
+    "measured_us": 269.4413948059082
+  },
+  {
+    "name": "[平头哥 W4A8] MiMo-V2.6-Pro decode",
+    "shape": "MiMo-V2.6-Pro · decode · E=24 · 有效行合计=384; up N×K=4096×6144; down N×K=6144×2048; 每专家有效 M=16, capacity=64",
+    "source": "deep_gemm/include/deep_gemm/impls/w4a8_streamed_gemm.cuh",
+    "measured_us": 270.361750125885
+  },
+  {
+    "name": "[BM] MXFP4 GEMM 4096³",
+    "shape": "M=N=K=4096; FP4×FP4 → BF16; packed K=2048; group=32",
+    "source": "tensorcore_peak/mxfp4_peak.py",
+    "measured_us": 164.27
+  },
+  {
+    "name": "[平头哥] BF16 GEMM M=1",
+    "shape": "M=1, N=49152, K=7168; BF16 A×Bᵀ → BF16",
+    "source": "docs/performance/bf16_hbm_read.md",
+    "measured_us": 319.43
+  }
+]
