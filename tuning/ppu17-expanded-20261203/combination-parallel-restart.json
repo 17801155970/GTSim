@@ -1,0 +1,1 @@
+{"pid": 4097882, "held_locks": [], "blocked_locks": ["39: -> FLOCK  ADVISORY  WRITE 4097882 103:02:7142033642 0 EOF"], "completed_cases": ["index_q_t256", "expert_down_t256"], "reason": "parallel independent replay of remaining candidate"}

@@ -1,0 +1,403 @@
+{
+  "mhc_post": {
+    "factory": "mhc_post_tilelang",
+    "kwargs": {
+      "hc": 4,
+      "hidden": 2560
+    },
+    "source": "compiler:examples/deepseek_mhc/example_mhc_post.py",
+    "bundle_sha256": "a9f25fc9d78e7e875245456f6c48ddc4dfa40c1a567d8a00b701259809185840",
+    "grid": [
+      4096,
+      1,
+      1
+    ],
+    "ctas": 4096,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mhc_pre_gemm": {
+    "factory": "mhc_pre_gemm_sqrsum_tilelang",
+    "kwargs": {
+      "hc_mult3": 24,
+      "hc_hidden_size": 16384
+    },
+    "source": "compiler:examples/deepseek_mhc/example_mhc_pre.py",
+    "bundle_sha256": "cf883caddcf11747ee446c722bf743267045a9d6934774887b15695455ddff6b",
+    "grid": [
+      64,
+      1,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mhc_pre_fuse": {
+    "factory": "mhc_pre_big_fuse_tilelang",
+    "kwargs": {
+      "hidden_size": 4096,
+      "rms_eps": 1e-06,
+      "hc_pre_eps": 1e-06,
+      "hc_sinkhorn_eps": 1e-06,
+      "hc_post_mult_value": 1.0,
+      "sinkhorn_repeat": 10,
+      "n_splits": 1,
+      "hc_mult": 4
+    },
+    "source": "compiler:examples/deepseek_mhc/example_mhc_pre.py",
+    "bundle_sha256": "8af225cf31f9a2a058851794b0c23cf09840d159ced63de4734da21aeb2bc529",
+    "grid": [
+      2048,
+      1,
+      1
+    ],
+    "ctas": 2048,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mha_fwd_bhsd": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_q": 256,
+      "seq_kv": 256,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 2,
+      "threads": 256
+    },
+    "source": "compiler:examples/flash_attention/example_mha_fwd_bhsd.py",
+    "bundle_sha256": "ec47bfd6b1fc76a39a02a8c90e3bbe8c580640cb665a21be4933ee916b46bb01",
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mha_fwd_bshd": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_len": 256,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 1,
+      "threads": 128
+    },
+    "source": "compiler:examples/flash_attention/example_mha_fwd_bshd.py",
+    "bundle_sha256": "e2ea7544849fe415ade8afa9b0dafb28a8eda7b4e64878ffc9458e1ff03a18b4",
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "gemm_splitk": {
+    "factory": "matmul",
+    "kwargs": {
+      "block_M": 128,
+      "block_N": 128,
+      "block_K": 32,
+      "split_k": 4
+    },
+    "source": "compiler:examples/gemm_splitk/example_tilelang_gemm_splitk.py",
+    "bundle_sha256": "ee3a8d5ecd4643df9ccc796fdba59e1d52ef171c47db606dc413ead34fadf5ca",
+    "grid": [
+      32,
+      32,
+      4
+    ],
+    "ctas": 4096,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "gemm_splitk_vec": {
+    "factory": "matmul",
+    "kwargs": {
+      "block_M": 128,
+      "block_N": 128,
+      "block_K": 32,
+      "split_k": 4
+    },
+    "source": "compiler:examples/gemm_splitk/example_tilelang_gemm_splitk_vectorize_atomicadd.py",
+    "bundle_sha256": "9fef0b79f765b6a8a92f2c3c8440a0bb4c7e2a5a8473e16d2ee7c0336db407c2",
+    "grid": [
+      32,
+      32,
+      4
+    ],
+    "ctas": 4096,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mha_inference_ppu": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seqlen_q": 128,
+      "seqlen_kv": 2048,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 64
+    },
+    "source": "compiler:examples/ppu/flash_decoding/example_mha_inference.py",
+    "bundle_sha256": "bf7c4fd037a8ddbffccb1822c610a67ab00a8eeb9adb392c1f40a7389605e73c",
+    "validated": false,
+    "error": "multi-kernel bundle requires --kernel: flashattn_mha_inference_kernel, flashattn_mha_inference_kernel_1"
+  },
+  "gqa_fwd_bshd": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 16,
+      "seq_len": 1024,
+      "dim": 128,
+      "is_causal": false,
+      "groups": 16,
+      "block_M": 64,
+      "block_N": 64,
+      "num_stages": 2,
+      "threads": 128
+    },
+    "source": "compiler:examples/flash_attention/example_gqa_fwd_bshd.py",
+    "bundle_sha256": "6388b538d0917855a372d97022b47ef9fcb135b11569a69d1b7ffc66a73257a5",
+    "grid": [
+      16,
+      16,
+      1
+    ],
+    "ctas": 256,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mha_sink_fwd_bhsd": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_q": 256,
+      "seq_kv": 256,
+      "dim": 128,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 2,
+      "threads": 256
+    },
+    "source": "compiler:examples/attention_sink/example_mha_sink_fwd_bhsd.py",
+    "bundle_sha256": "580c54ee5df243efcb8c8c588ce0abf6a3427168185782951773707717f2ea0e",
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "mha_sink_fwd_bhsd_sliding_window": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_q": 256,
+      "seq_kv": 256,
+      "dim": 128,
+      "window_size": 128,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 2,
+      "threads": 256
+    },
+    "source": "compiler:examples/attention_sink/example_mha_sink_fwd_bhsd.py",
+    "bundle_sha256": "b8d58fb4aa42334b8cc3c2aa1db2a81b07d0d3fb1c93c5c3be51500676a59eca",
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "gqa_bwd": {
+    "factory": "flashattn_bwd_split",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_len": 256,
+      "dim_qk": 192,
+      "dim_v": 128,
+      "is_causal": false,
+      "groups": 16,
+      "block_M": 128,
+      "block_N": 32,
+      "threads": 256,
+      "num_stages": 2
+    },
+    "source": "compiler:examples/flash_attention/example_gqa_bwd.py",
+    "bundle_sha256": "0fb37f0c89bf55226db8c3c01b1e9381f5b7f3a6a021c49c96c0945efbdfce04",
+    "grid": [
+      32,
+      2,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "gqa_bwd_tma_reduce_varlen": {
+    "factory": "flashattn_bwd_split",
+    "kwargs": {
+      "batch": 1,
+      "total_q": 256,
+      "total_kv": 256,
+      "N_CTX": 256,
+      "heads": 32,
+      "max_seq_len": 256,
+      "dim_qk": 192,
+      "dim_v": 128,
+      "is_causal": false,
+      "groups": 16,
+      "block_M": 128,
+      "block_N": 32,
+      "threads": 256,
+      "num_stages": 2
+    },
+    "source": "compiler:examples/flash_attention/example_gqa_bwd_tma_reduce_varlen.py",
+    "bundle_sha256": "34286064463c75ed0bc4332b2efb13dab880e8f4f4493a7d8a08c08aa948128f",
+    "grid": [
+      32,
+      2,
+      1
+    ],
+    "ctas": 64,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "mha_bwd_bhsd": {
+    "factory": "flashattn_bwd",
+    "kwargs": {
+      "batch": 1,
+      "heads": 16,
+      "seq_len": 512,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 64,
+      "block_N": 64
+    },
+    "source": "compiler:examples/flash_attention/example_mha_bwd_bhsd.py",
+    "bundle_sha256": "508655d9712cfb49b220a2378971b5d14ad557861303dede76303aa6573cf4b4",
+    "grid": [
+      16,
+      8,
+      1
+    ],
+    "ctas": 128,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "mha_bwd_bshd": {
+    "factory": "flashattn_bwd",
+    "kwargs": {
+      "batch": 1,
+      "heads": 16,
+      "seq_len": 512,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 64,
+      "block_N": 64
+    },
+    "source": "compiler:examples/flash_attention/example_mha_bwd_bshd.py",
+    "bundle_sha256": "7e713f6e79ae6e80103ae3293936d163c80fb1ab58483930fefabc98a4dafab5",
+    "grid": [
+      16,
+      8,
+      1
+    ],
+    "ctas": 128,
+    "schema": "gtsim.region.v2",
+    "validated": true
+  },
+  "gqa_decode": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "groups": 8,
+      "seqlen_kv": 8192,
+      "dim": 128,
+      "block_N": 128,
+      "block_H": 64,
+      "num_split": 1,
+      "num_stages": 0,
+      "threads": 128
+    },
+    "source": "compiler:examples/flash_decoding/example_gqa_decode.py",
+    "bundle_sha256": "c9c4a5db8d41b00c60613e01b8dc4d39706f2b407dbdefe2258d18a4e6419995",
+    "grid": [
+      1,
+      8,
+      1
+    ],
+    "ctas": 8,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "gqa_decode_ppu": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "groups": 8,
+      "seqlen_kv": 8192,
+      "dim": 128,
+      "block_N": 128,
+      "block_H": 64,
+      "num_split": 1,
+      "num_stages": 0,
+      "threads": 128
+    },
+    "source": "compiler:examples/ppu/flash_decoding/example_gqa_decode.py",
+    "bundle_sha256": "1494c782aaa5ce9d2e90878ffbc83f226c58cabf4ff800733e1f7910d4021c40",
+    "grid": [
+      1,
+      8,
+      1
+    ],
+    "ctas": 8,
+    "schema": "gtsim.region.family.v1",
+    "validated": true
+  },
+  "mha_inference_generic": {
+    "factory": "flashattn",
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seqlen_q": 128,
+      "seqlen_kv": 2048,
+      "dim": 128,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 64
+    },
+    "source": "compiler:examples/flash_decoding/example_mha_inference.py",
+    "bundle_sha256": "09800de26992a0dc1e9a0b8e6f14d6b3b72739f7aa0516caab3f94ead79b0f2c",
+    "validated": false,
+    "error": "multi-kernel bundle requires --kernel: flashattn_mha_inference_kernel, flashattn_mha_inference_kernel_1"
+  }
+}

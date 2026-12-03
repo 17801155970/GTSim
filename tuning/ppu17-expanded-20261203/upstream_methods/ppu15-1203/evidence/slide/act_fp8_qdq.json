@@ -1,0 +1,27 @@
+{
+  "case": "act_fp8_qdq",
+  "grid": [
+    1,
+    4,
+    1
+  ],
+  "ctas": 4,
+  "sha256": "a046a687f3fd226e5d019c67dd637adfdee3371f9e59b488376449f39b7edfad",
+  "work": {
+    "requested_bytes:read": 8192,
+    "logical_bytes:read": 8192,
+    "bytes:TSM": 32768,
+    "useful_elements": 47872,
+    "executed_elements": 55040,
+    "useful_flops": 8448,
+    "executed_flops": 8448,
+    "requested_bytes:write": 8320,
+    "logical_bytes:write": 8320
+  },
+  "us": {
+    "source": 1.1886215384615386,
+    "panel-4": 1.1886215384615386,
+    "window-2": 1.1886215384615386,
+    "early-load": 1.1886215384615386
+  }
+}

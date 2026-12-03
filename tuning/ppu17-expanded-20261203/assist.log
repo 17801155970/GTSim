@@ -1,0 +1,40 @@
+sinkhorn_t32 0
+window_kv_t32 0
+sinkhorn_t256 0
+shared_up_t32 0
+shared_gate_t32 0
+window_kv_t256 0
+shared_down_t32 0
+quant_q_latent_t32 0
+quant_q_latent_t256 0
+quant_o_latent_t32 0
+quant_o_latent_t256 0
+quant_hidden_t32 already complete
+quant_hidden_t256 0
+quant_expert_inter_t32 0
+quant_expert_inter_t256 0
+qdq_o_fp8_t32 0
+shared_up_t256 0
+qdq_latent_fp4_t32 0
+qdq_latent_fp4_t256 0
+qdq_kv_fp8_t32 0
+qdq_kv_fp8_t256 0
+qdq_index_fp4_t32 0
+qdq_index_fp4_t256 0
+shared_gate_t256 0
+shared_down_t256 0
+q_a_t32 0
+q_b_t32 0
+o_b_t32 0
+q_a_t256 0
+index_q_t32 0
+index_q_t256 0
+expert_up_t32 already complete
+qdq_o_fp8_t256 0
+expert_gate_t32 already complete
+expert_gate_t256 already complete
+expert_down_t32 already complete
+expert_down_t256 already complete
+expert_up_t256 0
+q_b_t256 0
+o_b_t256 0

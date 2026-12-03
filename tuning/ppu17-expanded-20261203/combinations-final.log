@@ -1,0 +1,5 @@
+{'case': 'o_b_t256', 'status': 'complete', 'best_mode': 'stages4-panel4'}
+{'case': 'q_b_t256', 'status': 'complete', 'combination_us': 173.7341189810116, 'source_before_us': 172.79173323378762, 'best_us': 172.79173323378762, 'best_mode': 'bn64'}
+{'case': 'index_q_t256', 'status': 'complete', 'best_mode': 'bn64'}
+{'case': 'expert_down_t256', 'status': 'complete', 'best_mode': 'bn64-panel4'}
+{'case': 'shared_down_t256', 'status': 'complete', 'best_mode': 'stages4-panel16'}

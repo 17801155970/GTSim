@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from hardware_results import attach_hardware, load_hardware
+
 HERE = Path(__file__).resolve().parent
 VIEWER = 'DeepSeek-V4.1-PPU15-tile-traces.html'
 TABLE = 'DeepSeek-V4.1-PPU15-tile-time-comparison.html'
@@ -74,7 +76,11 @@ COMMON_JS = '''
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'待提供':Number(n).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
 function shape(c){return Object.entries(c.shapes).map(([k,v])=>k+'='+v).join(' · ')}
-function matches(c){return (!$('group').value||c.group===$('group').value)&&JSON.stringify([c.name,c.family,c.shapes]).toLowerCase().includes($('search').value.toLowerCase())}
+function matches(c){return (!$('group').value||c.group===$('group').value)&&(!$('backend')||!$('backend').value||c.backend===$('backend').value)&&JSON.stringify([c.name,c.family,c.shapes,c.source_symbol]).toLowerCase().includes($('search').value.toLowerCase())}
+const pct=n=>n==null?'—':(n>=0?'+':'')+n.toFixed(2)+'%';
+function hardwareValue(c,key){return c.hardware?.status==='failed'?'失败':c.hardware?.[key]==null?'待提供':fmt(c.hardware[key])}
+function hardwareRows(c){return ['hot','cold'].map(k=>`<tr><td>PPU 1.5 实机 · ${k==='hot'?'热态':'冷态'}中位数</td><td class="num value">${hardwareValue(c,k+'_median_us')}${c.hardware?.[k+'_median_us']!=null?' µs':''}</td><td>内网实测 · ${esc(c.hardware?.backend||'TileLang')}</td></tr>`).join('')}
+function errorRows(c){return ['hot','cold'].map(k=>`<tr><td>1.5 预测相对${k==='hot'?'热态':'冷态'}误差</td><td class="num">${pct(c['error15_'+k+'_pct'])}</td><td>(1.5 预测 / 对应实测 − 1) × 100%</td></tr>`).join('')}
 for(const g of [...new Set(DATA.cases.map(c=>c.group))])$('group').add(new Option(({gemm:'GEMM',quant:'量化 / QDQ',mhc:'mHC / Sinkhorn',attention:'Attention'})[g]||g,g));
 '''
 
@@ -84,7 +90,7 @@ const canvas=$('plot'),ctx=canvas.getContext('2d'),LEFT=176,TOP=35,RH=34;
 function fillSelect(){let old=$('case').value;const cs=DATA.cases.filter(matches);$('case').replaceChildren(...cs.map(c=>new Option(c.name,c.name)));if(cs.some(c=>c.name===old))$('case').value=old;if(cs.length)loadCase($('case').value);else{$('meta').innerHTML='没有匹配用例';trace=null;draw()}}
 async function loadCase(name){const token=++generation;selected=DATA.cases.find(c=>c.name===name);if(!selected)return;const c=selected;history.replaceState(null,'','#'+encodeURIComponent(name));
  $('meta').innerHTML=`<div><div class="label">输入 Shape</div><div class="shape">${esc(shape(c))}</div><div class="small muted">${esc(c.family)} · ${esc(c.source_symbol)}</div></div><div><div class="label">来源与场景</div><div>DeepSeek 官方 TileLang 源码 · 官方模型宽度</div><div class="small muted">batch / token / context 为测试选定；${c.group==='attention'?'使用因果有效的合成索引，未运行模型 Indexer':'独立算子测试，非完整模型推理'}。</div></div>`;
- $('compare').innerHTML=`<tr><td>实机测量</td><td class="num muted">待提供</td><td class="muted">同一实现与 Shape，等待内网测量</td></tr><tr><td>GTSim-tile · ${esc(DATA.device_label)}</td><td class="num value">${c.predicted_us==null?'未完成':fmt(c.predicted_us)+' µs'}</td><td>完整 grid · 冷启动</td></tr><tr><td>相对实机误差</td><td class="num muted">—</td><td class="muted">实机数据补入后计算</td></tr>`;
+ $('compare').innerHTML=hardwareRows(c)+`<tr><td>GTSim-tile · ${esc(DATA.device_label)}</td><td class="num value">${c.predicted_us==null?'未完成':fmt(c.predicted_us)+' µs'}</td><td>完整 grid · 冷启动</td></tr>`+errorRows(c);
  if(DATA.baseline_label&&c.baseline_us!=null)$('compare').insertAdjacentHTML('beforeend',`<tr><td>GTSim-tile · ${esc(DATA.baseline_label)}</td><td class="num value">${fmt(c.baseline_us)} µs</td><td>同一 IR、Shape 和模型，原参数</td></tr><tr><td>相对 ${esc(DATA.baseline_label)} 预测加速比</td><td class="num value">${c.speedup.toFixed(3)}×</td><td>旧预测时间 ÷ 新预测时间；不是实机提速</td></tr>`);
  $('status').textContent=c.status==='simulated'?'已完成':'未完成';$('status').className='badge'+(c.status==='simulated'?'':' warn');
  $('traceinfo').textContent='正在解压离线流水…';trace=null;draw();
@@ -111,19 +117,19 @@ $('case').onchange=()=>loadCase($('case').value);$('search').oninput=fillSelect;
 const fromHash=decodeURIComponent(location.hash.slice(1));fillSelect();if(DATA.cases.some(c=>c.name===fromHash)){$('case').value=fromHash;loadCase(fromHash)}
 '''
 
-TABLE_JS = '''
+TABLE_JS = """
 if(DATA.baseline_label){const h=document.querySelector('thead tr');h.insertAdjacentHTML('beforeend',`<th class="num">${esc(DATA.baseline_label)}预测 / µs</th><th class="num">预测加速比</th>`)}
-function render(){const cs=DATA.cases.filter(matches);$('count').textContent=cs.length;$('body').innerHTML=cs.map(c=>`<tr><td><a class="case-name" href="${DATA.viewer}#${encodeURIComponent(c.name)}">${esc(c.name)}</a><div class="table-shape">${esc(shape(c))}</div></td><td>${esc(c.family)}</td><td class="num muted">待提供</td><td class="num value">${c.predicted_us==null?'未完成':fmt(c.predicted_us)}</td><td class="num muted">—</td><td><span class="badge ${c.status==='simulated'?'':'warn'}">${c.status==='simulated'?'已完成':esc(c.status)}</span></td>${DATA.baseline_label?`<td class="num">${c.baseline_us==null?'—':fmt(c.baseline_us)}</td><td class="num">${c.speedup==null?'—':c.speedup.toFixed(3)+'×'}</td>`:''}</tr>`).join('')}
+function render(){const cs=DATA.cases.filter(matches);$('count').textContent=cs.length;$('body').innerHTML=cs.map(c=>`<tr><td><a class="case-name" href="${DATA.viewer}#${encodeURIComponent(c.name)}">${esc(c.name)}</a><div class="table-shape">${esc(shape(c))}</div></td><td>${esc(c.family)}</td><td class="num">${hardwareValue(c,'hot_median_us')}</td><td class="num">${hardwareValue(c,'cold_median_us')}</td><td class="num value">${c.predicted_us==null?'未完成':fmt(c.predicted_us)}</td><td class="num">${pct(c.error15_hot_pct)}</td><td class="num">${pct(c.error15_cold_pct)}</td><td><span class="badge ${c.hardware?.status==='failed'?'warn':''}">${c.hardware?.status==='failed'?'实测失败':c.hardware?'实测通过':'实测待提供'}</span><div class="small muted">仿真${c.status==='simulated'?'已完成':'未完成'}</div></td>${DATA.baseline_label?`<td class="num">${c.baseline_us==null?'—':fmt(c.baseline_us)}</td><td class="num">${c.speedup==null?'—':c.speedup.toFixed(3)+'×'}</td>`:''}</tr>`).join('')}
 $('group').onchange=render;$('search').oninput=render;render();
-'''
+"""
 
 
 def html_page(title, body, data, script, payloads=''):
     safe_json = json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    return f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style><body><main><div class="eyebrow">DEEPSEEK V4.1 / {data['device_label']} / TILE MODEL</div><h1>{title}</h1><p class="intro">官方 TileLang 实现 · 49 个用例 · 完整 grid 预测 · 实卡测量待补入<br>{data['scenario_note']}</p>{body}<div class="footer">源码：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek-V4.1-Flash-1017</a> @ 1bae0e108899 · 编译器：tilelang-for-sail @ cd65f13dbfff · GTSim tile basic · 精确实现及参数哈希见报告<br>模型宽度来自官方配置；batch、token、context 为 benchmark 选定。结果是独立算子冷启动估算，不等同于完整 DeepSeek 推理性能。<br>页面完全离线，无外部脚本、字体或网络请求。版本与报告见同目录 {data['evidence_name']}。</div></main><div id="tip"></div>{payloads}<script>const DATA={safe_json};{COMMON_JS}{script}</script></body></html>'''
+    return f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style><body><main><div class="eyebrow">DEEPSEEK V4.1 / {data['device_label']} / TILE MODEL</div><h1>{title}</h1><p class="intro">{data.get('intro_note', '官方 TileLang 实现 · 49 个用例 · 完整 grid 预测 · 实卡测量待补入')}<br>{data['scenario_note']}</p>{body}<div class="footer">源码：<a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017">DeepSeek-V4.1-Flash-1017</a> @ 1bae0e108899 · 编译器：tilelang-for-sail @ cd65f13dbfff · GTSim tile basic · 精确实现及参数哈希见报告<br>模型宽度来自官方配置；batch、token、context 为 benchmark 选定。结果是独立算子冷启动估算，不等同于完整 DeepSeek 推理性能。<br>页面完全离线，无外部脚本、字体或网络请求。版本与报告见同目录 {data['evidence_name']}。</div></main><div id="tip"></div>{payloads}<script>const DATA={safe_json};{COMMON_JS}{script}</script></body></html>'''
 
 
-def build(roots, destination, require_complete=False, device='ppu15', profile=None, baseline=None):
+def build(roots, destination, require_complete=False, device='ppu15', profile=None, baseline=None, hardware_path=None):
     from model_cases import important_cases
     global VIEWER, TABLE
     tag=device.upper()
@@ -140,6 +146,7 @@ def build(roots, destination, require_complete=False, device='ppu15', profile=No
     if profile:
         (evidence/'device.cfg').write_bytes(profile.read_bytes())
     (evidence/'source_provenance.json').write_bytes((HERE/'source/provenance.json').read_bytes())
+    hardware = load_hardware(hardware_path)
     cases, payloads, hosts = [], [], []
     for spec in important_cases():
         if spec['backend'] != 'tilelang':
@@ -181,13 +188,18 @@ def build(roots, destination, require_complete=False, device='ppu15', profile=No
                     row['baseline_us']=previous['microseconds']
                     row['speedup']=previous['microseconds']/report['microseconds']
                     (out/'baseline_report.json').write_bytes(previous_path.read_bytes())
-                trace=compact_trace(folder/'trace.jsonl',report['cycles']/report['microseconds'])
-                raw=json.dumps(trace,separators=(',',':')).encode()
-                packed=gzip.compress(raw,mtime=0)
+                if (folder/'trace.jsonl').exists():
+                    trace=compact_trace(folder/'trace.jsonl',report['cycles']/report['microseconds'])
+                    packed=gzip.compress(json.dumps(trace,separators=(',',':')).encode(),mtime=0)
+                else:
+                    # Rebuild offline pages from archived evidence without rerunning simulation.
+                    packed=(folder/'trace.compact.json.gz').read_bytes()
+                    trace=json.loads(gzip.decompress(packed))
                 (out/'trace.compact.json.gz').write_bytes(packed)
                 row['trace_end_us']=trace['end_us']
                 row['service_segments']=len(trace['events'])
                 payloads.append('<script type="application/octet-stream" id="payload-'+spec['name']+'">'+base64.b64encode(packed).decode()+'</script>')
+        attach_hardware(row, hardware, row.get('baseline_us') if device=='ppu17' else row['predicted_us'])
         cases.append(row)
     if require_complete:
         missing=[c['name'] for c in cases if c['status']!='simulated']
@@ -198,13 +210,17 @@ def build(roots, destination, require_complete=False, device='ppu15', profile=No
               baseline_label='PPU 1.5' if baseline else None,profile_sha256=profile_hash,
               scenario_note=('PPU 1.7 使用用户提供的 HBM / Cube / Vector 参数，其余继承 PPU 1.5；保持相同编译实现。'
                              if device=='ppu17' else 'PPU 1.5 当前参数场景；未完成实卡校准。'))
+    if hardware:
+        data['hardware_metadata']=hardware['metadata']
+        data['intro_note']='官方 TileLang 实现 · 49 个用例 · 内网 PPU 1.5 热态 / 冷态中位数已补入'
+        data['scenario_note']+=' 实测按用例名与后端关联；原始计时协议及编译日志未随汇总表提供。'
     body='''<div class="card"><div class="toolbar"><select id="group"><option value="">全部分类</option></select><input id="search" placeholder="筛选用例 / Shape"><select id="case" aria-label="选择用例"></select><a href="'''+TABLE+'''">耗时汇总 ↗</a></div><div class="metadata" id="meta"></div></div>
 <div class="card"><div class="plothead"><h2>GTSim-tile 模拟流水 <span id="status" class="badge"></span></h2><div><button id="expand">展开全部</button> <button id="collapse">收起</button> <button id="fit">完整区间</button></div></div><div class="hint">点击组件名前的小三角展开；鼠标滚轮缩放，拖动平移，悬停查看片段。<span id="range" class="right"></span><br><span id="traceinfo"></span></div><div class="plotwrap" id="plotwrap"><canvas id="plot"></canvas></div><div class="hint">图中仅记录 CTA 0；它参与全 grid 的资源竞争，图宽不是算子总时长。色块表示带宽 / 算力服务区间，空白可能是等待、依赖或传输时延。同一任务可同时占用多个资源，各行时长不可直接相加。</div><div class="comparison"><h2>整体耗时对比</h2><table style="margin-top:10px"><thead><tr><th>来源</th><th class="num">时间</th><th>口径</th></tr></thead><tbody id="compare"></tbody></table></div></div>'''
-    table_body='''<div class="card"><div class="toolbar"><select id="group"><option value="">全部分类</option></select><input id="search" placeholder="筛选用例 / Shape"><span>显示 <b id="count">49</b> 个用例</span><a class="right" href="'''+VIEWER+'''">模拟流水浏览器 ↗</a></div><div class="tablewrap"><table><thead><tr><th>用例 / Shape</th><th>官方 kernel</th><th class="num">实机测量 / µs</th><th class="num">GTSim-tile / µs</th><th class="num">误差</th><th>状态</th></tr></thead><tbody id="body"></tbody></table></div></div><p class="intro small">误差口径：(预测时间 / 实机时间 − 1) × 100%。实卡数据暂缺，因此不计算误差；没有添加 warp 模型或 PyTorch 算子的替代结果。</p>'''
-    (destination/VIEWER).write_text(html_page('DeepSeek V4.1 · '+device_label+' · 模拟流水与实测对照',body,data,VIEW_JS,''.join(payloads)),encoding='utf-8')
-    (destination/TABLE).write_text(html_page('DeepSeek V4.1 · '+device_label+' · 算子耗时汇总',table_body,data,TABLE_JS),encoding='utf-8')
-    (evidence/'summary.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
-    (evidence/'host_times.json').write_text(json.dumps(hosts,indent=2),encoding='utf-8')
+    table_body='''<div class="card"><div class="toolbar"><select id="group"><option value="">全部分类</option></select><input id="search" placeholder="筛选用例 / Shape"><span>显示 <b id="count">49</b> 个用例</span><a class="right" href="'''+VIEWER+'''">模拟流水浏览器 ↗</a></div><div class="tablewrap"><table><thead><tr><th>用例 / Shape</th><th>官方 kernel</th><th class="num">1.5 热态 / µs</th><th class="num">1.5 冷态 / µs</th><th class="num">GTSim-tile / µs</th><th class="num">1.5 热态误差</th><th class="num">1.5 冷态误差</th><th>状态</th></tr></thead><tbody id="body"></tbody></table></div></div><p class="intro small">误差口径：(PPU 1.5 预测时间 / 对应热态或冷态实机中位数 − 1) × 100%；负值表示预测偏快。PPU 1.7 无实卡数据；失败项不计算误差。完整 85 项实测请看 PPU 1.5 / 1.7 联合耗时表。</p>'''
+    (destination/VIEWER).write_text(html_page('DeepSeek V4.1 · '+device_label+' · 模拟流水与实测对照',body,data,VIEW_JS,''.join(payloads)),encoding='utf-8',newline='\n')
+    (destination/TABLE).write_text(html_page('DeepSeek V4.1 · '+device_label+' · 算子耗时汇总',table_body,data,TABLE_JS),encoding='utf-8',newline='\n')
+    (evidence/'summary.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8',newline='\n')
+    (evidence/'host_times.json').write_text(json.dumps(hosts,indent=2),encoding='utf-8',newline='\n')
     for i,root in enumerate(roots):
         if (root/'simulation_sources.json').exists():
             (evidence/f'simulation_sources_{i}.json').write_bytes((root/'simulation_sources.json').read_bytes())
@@ -220,5 +236,6 @@ if __name__=='__main__':
     parser.add_argument('--device',choices=['ppu15','ppu17'],default='ppu15')
     parser.add_argument('--profile',type=Path)
     parser.add_argument('--baseline',type=Path,help='PPU 1.5 evidence directory; input/model hashes must match')
+    parser.add_argument('--hardware',type=Path,help='PPU 1.5 hot/cold median JSON')
     args=parser.parse_args()
-    build(args.runs,args.result,args.require_complete,args.device,args.profile,args.baseline)
+    build(args.runs,args.result,args.require_complete,args.device,args.profile,args.baseline,args.hardware)

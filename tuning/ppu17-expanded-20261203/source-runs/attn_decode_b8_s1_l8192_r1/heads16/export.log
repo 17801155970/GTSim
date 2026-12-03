@@ -1,0 +1,38 @@
+Loading tilelang libs from dev root: /home/wch/work/ppu/tilelang/build
+Traceback (most recent call last):
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/source_candidates.py", line 105, in <module>
+    a=p.parse_args();export(a.case,a.mode,a.destination)
+                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/source_candidates.py", line 94, in export
+    export_bundle(prim,destination/'bundle.json',pass_configs=dict(module.pass_configs),bindings=spec)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/engine/scripts/gtsim_tile_export.py", line 236, in export
+    _, device, _, _, _ = lower_to_host_device_ir(
+                         ~~~~~~~~~~~~~~~~~~~~~~~^
+        prim_func, create_backend_context(tvm_target, "c", "tvm_ffi")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/wch/work/ppu/tilelang/tilelang/engine/lower.py", line 136, in lower_to_host_device_ir
+    mod = context.lower(mod)
+  File "/home/wch/work/ppu/tilelang/tilelang/backend/module.py", line 214, in lower
+    return self.module.lower(mod, self.target)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/wch/work/ppu/tilelang/tilelang/backend/module.py", line 115, in lower
+    return self.get_pipeline(target).lower(mod, target)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/wch/work/ppu/tilelang/tilelang/backend/pass_pipeline/pipeline.py", line 32, in lower
+    return self._lower(mod, target)
+           ~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/home/wch/work/ppu/tilelang/tilelang/ppu/pipeline.py", line 149, in PPUPassPipelineBody
+    mod = PPUPassPipelineBodyPrologue(mod, target)
+  File "/home/wch/work/ppu/tilelang/tilelang/ppu/pipeline.py", line 109, in PPUPassPipelineBodyPrologue
+    mod = tilelang.ppu.transform.LayoutInference()(mod)
+  File "/home/wch/work/ppu/tilelang/3rdparty/tvm/python/tvm/ir/transform.py", line 171, in __call__
+    return _ffi_transform_api.RunPass(self, mod)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 968, in tvm_ffi.core.Function.__call__
+tvm.error.InternalError: Layout infer conflict between scores_max and scores_scale in T.Parallel loop:
+    loop Fragment((16,) -> (2,), replicate: 32, thread: 256, forward_thread: _rep % 8 * 32 + _i % 8 * 4 + _rep // 8, forward_index: (_i // 8,), thread_range: I.Range(0, 256))
+    fragment Fragment((16,) -> (2,), replicate: 16, thread: 128, forward_thread: _rep % 4 * 32 + _i % 8 * 4 + _rep // 4, forward_index: (_i // 8,), thread_range: I.Range(0, 256))
+

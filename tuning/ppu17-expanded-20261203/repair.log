@@ -1,0 +1,7 @@
+qdq_index_fp4_t256 repaired 1 best both+pack16
+qdq_index_fp4_t32 repaired 1 best both+pack16
+qdq_kv_fp8_t256 repaired 1 best both+pack16
+qdq_kv_fp8_t32 repaired 1 best both+pack16
+qdq_latent_fp4_t256 repaired 1 best both+pack16
+qdq_latent_fp4_t32 repaired 1 best both+pack16
+qdq_o_fp8_t32 repaired 1 best both+pack16

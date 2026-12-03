@@ -1,0 +1,31 @@
+window_kv_t32 complete
+o_b_t32 complete
+index_q_t32 0
+expert_gate_t32 complete
+expert_up_t32 complete
+expert_down_t32 complete
+shared_gate_t32 complete
+shared_up_t32 complete
+shared_down_t32 complete
+q_a_t256 active; left to existing worker
+q_b_t256 active; left to existing worker
+window_kv_t256 complete
+o_b_t256 active; left to existing worker
+index_q_t256 active; left to existing worker
+expert_gate_t256 complete
+expert_up_t256 complete
+expert_down_t256 complete
+shared_gate_t256 complete
+shared_up_t256 complete
+q_a_t32 0
+attn_prefill_b1_s128_l128_r0 complete
+attn_prefill_b1_s128_l128_r1 active; left to existing worker
+attn_prefill_b1_s128_l128_r2 active; left to existing worker
+attn_decode_b1_s1_l8192_r0 complete
+attn_decode_b1_s1_l8192_r1 complete
+attn_decode_b1_s1_l8192_r2 complete
+attn_decode_b8_s1_l8192_r0 complete
+attn_decode_b8_s1_l8192_r1 complete
+attn_decode_b8_s1_l8192_r2 complete
+q_b_t32 0
+shared_down_t256 0

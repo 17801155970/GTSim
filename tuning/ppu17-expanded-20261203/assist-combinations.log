@@ -1,0 +1,2 @@
+{'case': 'shared_down_t256', 'status': 'complete', 'combination_us': 65.39213763909886, 'source_before_us': 68.03292032083688, 'best_us': 65.39213763909886, 'best_mode': 'stages4-panel16'}
+{'case': 'o_b_t256', 'status': 'complete', 'combination_us': 222.34441397860996, 'source_before_us': 236.26935638052666, 'best_us': 222.34441397860996, 'best_mode': 'stages4-panel4'}

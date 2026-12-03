@@ -224,3 +224,38 @@ python3 build_gtsim_device_comparison.py \
 ```
 
 加速比为`T15/T17`；耗时降低为`(1-T17/T15)*100%`。重新生成单版本页面后，应最后再运行此合并命令。
+
+### 补入内网实测（2026-12-03）
+
+`result/DeepSeek-V4.1-PPU15-hardware.json` 保存用户提供的 85 项实测汇总：
+49 项 TileLang、36 项 PyTorch，84 项通过，`attn_prefill_b1_s128_l128_r0` 失败。
+分别保存热态、冷态中位数，不将失败当成零，不交换冷态低于热态的原始结果。
+来源日期是收到数据的日期；测量日期、频率、编译版本和原始计时协议未随表提供。
+按此前实卡环境记录为 PPU 1.5，PPU 1.7 仍只有预测结果。
+
+在仓库根目录执行以下命令即可从已归档数据刷新页面，无需重新仿真：
+
+```bash
+python tests/cases/deepseek_v41/batch_20261202/build_gtsim_pages.py \
+  result/DeepSeek-V4.1-PPU15-tile-data --result result --require-complete \
+  --hardware result/DeepSeek-V4.1-PPU15-hardware.json
+
+python tests/cases/deepseek_v41/batch_20261202/build_gtsim_pages.py \
+  result/DeepSeek-V4.1-PPU17-tile-data --result result --require-complete \
+  --device ppu17 --profile result/DeepSeek-V4.1-PPU17-tile-data/device.cfg \
+  --baseline result/DeepSeek-V4.1-PPU15-tile-data \
+  --hardware result/DeepSeek-V4.1-PPU15-hardware.json
+
+python tests/cases/deepseek_v41/batch_20261202/build_gtsim_device_comparison.py \
+  --base result/DeepSeek-V4.1-PPU15-tile-data \
+  --target result/DeepSeek-V4.1-PPU17-tile-data \
+  --output result/DeepSeek-V4.1-PPU15-tile-time-comparison.html \
+  --hardware result/DeepSeek-V4.1-PPU15-hardware.json
+```
+
+联合汇总展示全部 85 项，支持后端与分类筛选；PyTorch 只展示实测，不填入其他实现的预测。
+两个流水浏览器仍展示原有 49 项 TileLang 流水，在图下分别显示热态、冷态实测及 PPU 1.5 误差。
+误差为 `(T15 / 对应实测中位数 - 1) * 100%`，负值表示预测偏快。
+实测关联以 case 名和后端为键，不代表已经比对实卡编译产物；失败项的仿真结果保留，误差留空。
+
+联合耗时表新增“1.7 优化后”列。生成器默认读取输出目录内的 `DeepSeek-V4.1-PPU17-tile-optimization.json`，也可用 `--optimization` 指定；导入时核对 49 项用例、shape、profile 与原始 1.7 基线。单元格中的优化降幅以原始 1.7 预测为基准，原有 1.5/1.7 数值和实测保持不变。

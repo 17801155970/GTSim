@@ -1,0 +1,1 @@
+{"checks":[{"execution_inputs_equal":true,"independently_simulated_us":[58.03813565715712,58.03813565715712],"mode":"bn64"},{"execution_inputs_equal":true,"independently_simulated_us":[67.63616675743563,67.63616675743563],"mode":"bn256"},{"execution_inputs_equal":true,"independently_simulated_us":[61.40173454423809,61.40173454423809],"mode":"stages4"}],"status":"passed"}

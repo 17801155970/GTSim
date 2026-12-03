@@ -1,0 +1,146 @@
+# from tvm.script import ir as I
+# from tvm.script import tirx as T
+
+@I.ir_module
+class Module:
+    @T.prim_func
+    def sparse_attn_kernel__kernel(attn_sink: T.handle("float32", "global"), kv: T.handle("bfloat16", "global"), o: T.handle("bfloat16", "global"), q: T.handle("bfloat16", "global"), topk_idxs: T.handle("int32", "global")):
+        T.func_attr({"calling_conv": 2, "dyn_shared_memory_buf": 141312, "target": T.target({"arch": "ppu_15", "keys": ["ppu", "gpu"], "kind": "ppu", "max_num_threads": 1024, "tag": "", "thread_warp_size": 32}), "thread_extent": {"blockIdx.x": 1, "blockIdx.y": 1, "threadIdx.x": 256, "threadIdx.y": 1, "threadIdx.z": 1}, "tirx.is_global_func": T.bool(True), "tirx.kernel_launch_params": ["blockIdx.x", "blockIdx.y", "threadIdx.x", "threadIdx.y", "threadIdx.z", "tirx.use_dyn_shared_memory"], "tirx.noalias": True, "tl.non_restrict_params": [], "tl.readonly_param_indices": [0, 1, 3, 4], "tl.smem_alignment_map": {"acc_s_cast": 128, "kv_shared": 128, "q_shared": 128}})
+        o_1 = T.decl_buffer((32768,), "bfloat16", data=o)
+        attn_sink_1 = T.decl_buffer((64,), data=attn_sink)
+        kv_1 = T.decl_buffer((65536,), "bfloat16", data=kv)
+        topk_idxs_1 = T.decl_buffer((128,), "int32", data=topk_idxs)
+        q_1 = T.decl_buffer((32768,), "bfloat16", data=q)
+        bx = T.launch_thread("blockIdx.x", 1)
+        buf_dyn_shmem = T.alloc_buffer((141312,), "uint8", scope="shared.dyn")
+        o_shared: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        q_shared: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 0)
+        kv_shared: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 65536)
+        acc_s_cast: T.handle("bfloat16", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 131072)
+        workspace: T.handle("float32", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 139264)
+        workspace_1: T.handle("float32", "shared.dyn") = T.handle_add_byte_offset(buf_dyn_shmem.data, 140288)
+        acc_o = T.alloc_buffer((128,), scope="local")
+        sum_exp = T.alloc_buffer((2,), scope="local")
+        scores_max = T.alloc_buffer((2,), scope="local")
+        idxs = T.alloc_buffer((8,), "int32", scope="local")
+        acc_s = T.alloc_buffer((16,), scope="local")
+        scores_max_prev = T.alloc_buffer((2,), scope="local")
+        scores_max_clear = T.alloc_buffer((2,), scope="local")
+        scores_scale = T.alloc_buffer((2,), scope="local")
+        scores_sum = T.alloc_buffer((2,), scope="local")
+        by = T.launch_thread("blockIdx.y", 1)
+        thread_binding = T.launch_thread("threadIdx.x", 256)
+        ty = T.launch_thread("threadIdx.y", 1)
+        tz = T.launch_thread("threadIdx.z", 1)
+        q_shared_1 = T.decl_buffer((32768,), "bfloat16", data=q_shared, scope="shared.dyn")
+        o_shared_1 = T.decl_buffer((32768,), "bfloat16", data=o_shared, scope="shared.dyn")
+        acc_o_1 = T.decl_buffer((128,), data=acc_o.data, scope="local")
+        scores_max_1 = T.decl_buffer((2,), data=scores_max.data, scope="local")
+        sum_exp_1 = T.decl_buffer((2,), data=sum_exp.data, scope="local")
+        with T.attr("op0", "gtsim.origin", 0):
+            for i in T.unroll(32):
+                acc_o_1[i * 4:i * 4 + 4] = T.Broadcast(T.float32(0.0), 4)
+        with T.attr("op1", "gtsim.origin", 0):
+            sum_exp_1[0:2] = T.Broadcast(T.float32(0.0), 2)
+        with T.attr("op2", "gtsim.origin", 0):
+            scores_max_1[0:2] = T.Broadcast(T.float32(-1000000000000000019884624838656.0), 2)
+        with T.attr("op3", "gtsim.origin", 0):
+            for i in T.unroll(16):
+                q_shared_1[thread_binding % 64 // 8 * 4096 + i * 256 + thread_binding // 64 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 128 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 128 // 64 + thread_binding % 2) % 2 * 8:thread_binding % 64 // 8 * 4096 + i * 256 + thread_binding // 64 * 64 + (thread_binding % 8 // 4 + i % 2) % 2 * 32 + (thread_binding // 128 + thread_binding % 4 // 2) % 2 * 16 + (thread_binding % 128 // 64 + thread_binding % 2) % 2 * 8 + 8] = q_1[i * 2048 + thread_binding * 8:i * 2048 + thread_binding * 8 + 8]
+        for t in range(2):
+            kv_shared_1 = T.decl_buffer((32768,), "bfloat16", data=kv_shared, scope="shared.dyn")
+            acc_s_cast_1 = T.decl_buffer((4096,), "bfloat16", data=acc_s_cast, scope="shared.dyn")
+            idxs_1 = T.decl_buffer((8,), "int32", data=idxs.data, scope="local")
+            acc_s_1 = T.decl_buffer((16,), data=acc_s.data, scope="local")
+            scores_max_prev_1 = T.decl_buffer((2,), data=scores_max_prev.data, scope="local")
+            scores_scale_1 = T.decl_buffer((2,), data=scores_scale.data, scope="local")
+            scores_sum_1 = T.decl_buffer((2,), data=scores_sum.data, scope="local")
+            for i in T.unroll(4):
+                T.attr("op4", "gtsim.origin", 0)
+                idxs_1[i * 2:i * 2 + 2] = topk_idxs_1[t * 64 + thread_binding // 128 * 32 + i * 8 + thread_binding % 4 * 2:t * 64 + thread_binding // 128 * 32 + i * 8 + thread_binding % 4 * 2 + 2]
+            T.tvm_storage_sync("shared.dyn")
+            if thread_binding % 32 // 4 * 4 + thread_binding % 128 // 32 == 0:
+                for i in T.unroll(512):
+                    T.attr("op5", "gtsim.origin", 0)
+                    kv_shared_1[i % 64 // 8 * 4096 + thread_binding // 128 * 2048 + i // 128 * 512 + thread_binding % 4 * 128 + i % 128 // 64 * 64 + (i % 8 // 4 + thread_binding % 4 // 2) % 2 * 32 + (i % 4 // 2 + thread_binding % 2) % 2 * 16 + (i % 128 // 64 + i % 2) % 2 * 8:i % 64 // 8 * 4096 + thread_binding // 128 * 2048 + i // 128 * 512 + thread_binding % 4 * 128 + i % 128 // 64 * 64 + (i % 8 // 4 + thread_binding % 4 // 2) % 2 * 32 + (i % 4 // 2 + thread_binding % 2) % 2 * 16 + (i % 128 // 64 + i % 2) % 2 * 8 + 8] = T.if_then_else(idxs_1[i // 64] != -1 and 0 <= idxs_1[i // 64] and idxs_1[i // 64] < 128, kv_1[T.Cast("int64", idxs_1[T.Cast("int64", i) // T.int64(64)]) * T.int64(512) + T.Cast("int64", i) % T.int64(64) * T.int64(8):T.Cast("int64", idxs_1[T.Cast("int64", i) // T.int64(64)]) * T.int64(512) + T.Cast("int64", i) % T.int64(64) * T.int64(8) + T.int64(8)], T.Broadcast(T.bfloat16(0.0), 8))
+            for i in T.unroll(16):
+                T.attr("op6", "gtsim.origin", 0)
+                acc_s_1[i] = T.if_then_else(idxs_1[i // 4 * 2 + i % 2] != -1, T.float32(0.0), T.infinity("float32") * T.float32(-1.0))
+            with T.attr("op7", "gtsim.origin", 0):
+                T.attr(0, "lexical_alloc_scope", 1)
+                A_local = T.alloc_buffer((8,), "bfloat16", scope="local")
+                B_local = T.alloc_buffer((16,), "bfloat16", scope="local")
+                T.tvm_storage_sync("shared.dyn")
+                for ki in range(32):
+                    T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("bfloat16"), q_shared, ki // 4 * 4096 + T.ppu_to_uniform_b32(thread_binding) % 128 // 32 * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), A_local.data, 0, 8, 2), 0, T.bool(False))
+                    for i in range(2):
+                        T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("bfloat16"), kv_shared, ki // 4 * 4096 + T.ppu_to_uniform_b32(thread_binding) // 128 * 2048 + i * 1024 + ki % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), B_local.data, i * 8, 8, 2), 0, T.bool(True))
+                    for j in range(2):
+                        T.ptx_mma("float32", "m16n16k16", "row", "col", "bf16", "bf16", "fp32", A_local.data, 0, B_local.data, j * 8, acc_s.data, j * 8, T.bool(False))
+            for i in T.unroll(4):
+                T.attr("op8", "gtsim.origin", 0)
+                acc_s_1[i * 4:i * 4 + 4] = acc_s_1[i * 4:i * 4 + 4] * T.Broadcast(T.float32(0.044194173824159223), 4)
+            with T.attr("op9", "gtsim.origin", 0):
+                scores_max_prev_1[0:2] = scores_max_1[0:2]
+            with T.attr("op10", "gtsim.origin", 0):
+                for i in T.unroll(2):
+                    scores_max_clear[i] = T.float32("-inf")
+                    for rv in T.unroll(8):
+                        scores_max_clear[i] = T.max(scores_max_clear[i], acc_s_1[rv % 4 * 4 + i * 2 + rv // 4])
+                    T.tvm_storage_sync("shared.dyn")
+                    scores_max_clear[i] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 256, 128, 0>::run", scores_max_clear[i], T.tvm_access_ptr(T.type_annotation("float32"), workspace_1, 0, 256, 3))
+                    scores_max_clear[i] = T.call_extern("float32", "tl::AllReduce<tl::MaxOp, 4, 1, 0>::run", scores_max_clear[i])
+                    scores_max_1[i] = T.max(scores_max_1[i], scores_max_clear[i])
+            with T.attr("op11", "gtsim.origin", 0):
+                scores_scale_1[0:2] = T.exp(scores_max_prev_1[0:2] - scores_max_1[0:2])
+            for i in T.unroll(8):
+                T.attr("op12", "gtsim.origin", 0)
+                acc_s_1[i * 2:i * 2 + 2] = T.exp(acc_s_1[i * 2:i * 2 + 2] - T.Broadcast(scores_max_1[i % 2], 2))
+            with T.attr("op13", "gtsim.origin", 0):
+                for i in T.unroll(2):
+                    scores_sum_1[i] = T.float32(0.0)
+                    for rv in T.unroll(8):
+                        scores_sum_1[i] = scores_sum_1[i] + acc_s_1[rv % 4 * 4 + i * 2 + rv // 4]
+                    T.tvm_storage_sync("shared.dyn")
+                    scores_sum_1[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 256, 128, 0>::run", scores_sum_1[i], T.tvm_access_ptr(T.type_annotation("float32"), workspace, 0, 256, 3))
+                    scores_sum_1[i] = T.call_extern("float32", "tl::AllReduce<tl::SumOp, 4, 1, 0>::run", scores_sum_1[i])
+            with T.attr("op14", "gtsim.origin", 0):
+                sum_exp_1[0:2] = sum_exp_1[0:2] * scores_scale_1[0:2] + scores_sum_1[0:2]
+            with T.attr("op15", "gtsim.origin", 0):
+                T.tvm_storage_sync("shared.dyn")
+                for i in T.unroll(8):
+                    T.attr(0, "lexical_alloc_scope", 1)
+                    acc_s_cast_local_cast = T.alloc_buffer((2,), "bfloat16", scope="local")
+                    acc_s_cast_local_cast[0:2] = T.Cast("bfloat16x2", acc_s_1[i * 2:i * 2 + 2])
+                    acc_s_cast_1[thread_binding % 128 // 32 * 1024 + i % 2 * 512 + thread_binding % 32 // 4 * 64 + (thread_binding // 128 + thread_binding % 32 // 16) % 2 * 32 + (thread_binding % 16 // 8 + i // 4) % 2 * 16 + (thread_binding % 8 // 4 + i % 4 // 2) % 2 * 8 + thread_binding % 4 * 2:thread_binding % 128 // 32 * 1024 + i % 2 * 512 + thread_binding % 32 // 4 * 64 + (thread_binding // 128 + thread_binding % 32 // 16) % 2 * 32 + (thread_binding % 16 // 8 + i // 4) % 2 * 16 + (thread_binding % 8 // 4 + i % 4 // 2) % 2 * 8 + thread_binding % 4 * 2 + 2] = acc_s_cast_local_cast[0:2]
+            for i in T.unroll(64):
+                T.attr("op16", "gtsim.origin", 0)
+                acc_o_1[i * 2:i * 2 + 2] = acc_o_1[i * 2:i * 2 + 2] * T.Broadcast(scores_scale_1[i % 2], 2)
+            T.attr("op17", "gtsim.origin", 0)
+            T.attr(0, "lexical_alloc_scope", 1)
+            A_local = T.alloc_buffer((8,), "bfloat16", scope="local")
+            B_local = T.alloc_buffer((128,), "bfloat16", scope="local")
+            T.tvm_storage_sync("shared.dyn")
+            for ki in range(4):
+                T.tix_ldmatrix_swzl(T.bool(False), 4, T.tvm_access_ptr(T.type_annotation("bfloat16"), acc_s_cast, T.ppu_to_uniform_b32(thread_binding) % 128 // 32 * 1024 + ki * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), A_local.data, 0, 8, 2), 0, T.bool(False))
+                for i in range(16):
+                    T.tix_ldmatrix_swzl(T.bool(True), 4, T.tvm_access_ptr(T.type_annotation("bfloat16"), kv_shared, T.ppu_to_uniform_b32(thread_binding) // 128 * 16384 + i // 4 * 4096 + ki * 1024 + i % 4 * 16, 8, 1), T.tvm_access_ptr(T.type_annotation("bfloat16"), B_local.data, i * 8, 8, 2), 0, T.bool(False))
+                for j in range(16):
+                    T.ptx_mma("float32", "m16n16k16", "row", "col", "bf16", "bf16", "fp32", A_local.data, 0, B_local.data, j * 8, acc_o.data, j * 8, T.bool(False))
+        for i in T.unroll(2):
+            T.attr("op18", "gtsim.origin", 0)
+            sum_exp_1[i] = sum_exp_1[i] + T.exp(attn_sink_1[thread_binding % 128 // 32 * 16 + i * 8 + thread_binding % 32 // 4] - scores_max_1[i])
+        for i in T.unroll(64):
+            T.attr("op19", "gtsim.origin", 0)
+            acc_o_1[i * 2:i * 2 + 2] = acc_o_1[i * 2:i * 2 + 2] / T.Broadcast(sum_exp_1[i % 2], 2)
+        with T.attr("op20", "gtsim.origin", 0):
+            T.tvm_storage_sync("shared.dyn")
+            for i in T.unroll(64):
+                T.attr(0, "lexical_alloc_scope", 1)
+                o_shared_local_cast_1 = T.alloc_buffer((2,), "bfloat16", scope="local")
+                o_shared_local_cast_1[0:2] = T.Cast("bfloat16x2", acc_o_1[i * 2:i * 2 + 2])
+                o_shared_1[thread_binding % 128 // 32 * 8192 + i % 2 * 4096 + thread_binding % 32 // 4 * 512 + thread_binding // 128 * 256 + i // 2 * 8 + thread_binding % 4 * 2:thread_binding % 128 // 32 * 8192 + i % 2 * 4096 + thread_binding % 32 // 4 * 512 + thread_binding // 128 * 256 + i // 2 * 8 + thread_binding % 4 * 2 + 2] = o_shared_local_cast_1[0:2]
+        T.attr("op21", "gtsim.origin", 0)
+        T.tvm_storage_sync("shared.dyn")
+        for i in T.unroll(16):
+            o_1[i * 2048 + thread_binding * 8:i * 2048 + thread_binding * 8 + 8] = o_shared_1[i * 2048 + thread_binding * 8:i * 2048 + thread_binding * 8 + 8]

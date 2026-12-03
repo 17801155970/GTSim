@@ -22,7 +22,17 @@
       "baseline_us": 67.21623317307727,
       "speedup": 1.098470256211711,
       "trace_end_us": 60.87241745774109,
-      "service_segments": 7849
+      "service_segments": 7849,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_a_t32",
+        "status": "passed",
+        "hot_median_us": 120.9,
+        "cold_median_us": 171.3
+      },
+      "error15_hot_pct": -44.403446506966695,
+      "error15_cold_pct": -60.76110147514462
     },
     {
       "name": "q_b_t32",
@@ -46,7 +56,17 @@
       "baseline_us": 44.46464187264609,
       "speedup": 1.1634792018004103,
       "trace_end_us": 22.1531518365272,
-      "service_segments": 4024
+      "service_segments": 4024,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_b_t32",
+        "status": "passed",
+        "hot_median_us": 110.5,
+        "cold_median_us": 129.1
+      },
+      "error15_hot_pct": -59.76050509262798,
+      "error15_cold_pct": -65.55798460678072
     },
     {
       "name": "window_kv_t32",
@@ -70,7 +90,17 @@
       "baseline_us": 67.18844125000041,
       "speedup": 1.0983031114799855,
       "trace_end_us": 60.864691201330864,
-      "service_segments": 6583
+      "service_segments": 6583,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "window_kv_t32",
+        "status": "passed",
+        "hot_median_us": 120.6,
+        "cold_median_us": 177.0
+      },
+      "error15_hot_pct": -44.28819133499137,
+      "error15_cold_pct": -62.04042867231616
     },
     {
       "name": "o_b_t32",
@@ -94,7 +124,17 @@
       "baseline_us": 106.97604667067417,
       "speedup": 1.099985442254808,
       "trace_end_us": 96.86280429301142,
-      "service_segments": 10818
+      "service_segments": 10818,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "o_b_t32",
+        "status": "passed",
+        "hot_median_us": 281.4,
+        "cold_median_us": 287.6
+      },
+      "error15_hot_pct": -61.984347309639595,
+      "error15_cold_pct": -62.80387807000203
     },
     {
       "name": "index_q_t32",
@@ -118,7 +158,17 @@
       "baseline_us": 17.943564903846198,
       "speedup": 1.0960029698998501,
       "trace_end_us": 16.020379414856933,
-      "service_segments": 1509
+      "service_segments": 1509,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "index_q_t32",
+        "status": "passed",
+        "hot_median_us": 32.2,
+        "cold_median_us": 51.7
+      },
+      "error15_hot_pct": -44.274643155757154,
+      "error15_cold_pct": -65.29291121112921
     },
     {
       "name": "expert_gate_t32",
@@ -142,7 +192,17 @@
       "baseline_us": 67.35146589743583,
       "speedup": 1.0986364367077042,
       "trace_end_us": 60.99331503306289,
-      "service_segments": 7458
+      "service_segments": 7458,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_gate_t32",
+        "status": "passed",
+        "hot_median_us": 422.1,
+        "cold_median_us": 465.0
+      },
+      "error15_hot_pct": -84.04371810058379,
+      "error15_cold_pct": -85.51581378549767
     },
     {
       "name": "expert_up_t32",
@@ -166,7 +226,17 @@
       "baseline_us": 67.35146589743583,
       "speedup": 1.0986364367077042,
       "trace_end_us": 60.99331503306289,
-      "service_segments": 7458
+      "service_segments": 7458,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_up_t32",
+        "status": "passed",
+        "hot_median_us": 422.2,
+        "cold_median_us": 464.8
+      },
+      "error15_hot_pct": -84.0474974188925,
+      "error15_cold_pct": -85.5095813473675
     },
     {
       "name": "expert_down_t32",
@@ -190,7 +260,17 @@
       "baseline_us": 31.21292510256426,
       "speedup": 1.0999047591528448,
       "trace_end_us": 28.089383996836975,
-      "service_segments": 5606
+      "service_segments": 5606,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_down_t32",
+        "status": "passed",
+        "hot_median_us": 195.8,
+        "cold_median_us": 219.4
+      },
+      "error15_hot_pct": -84.05877165344012,
+      "error15_cold_pct": -85.77350724586861
     },
     {
       "name": "shared_gate_t32",
@@ -214,7 +294,17 @@
       "baseline_us": 67.25891689903857,
       "speedup": 1.098731041138514,
       "trace_end_us": 60.88513930389492,
-      "service_segments": 6585
+      "service_segments": 6585,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_gate_t32",
+        "status": "passed",
+        "hot_median_us": 121.7,
+        "cold_median_us": 164.4
+      },
+      "error15_hot_pct": -44.73383985288532,
+      "error15_cold_pct": -59.088250061412076
     },
     {
       "name": "shared_up_t32",
@@ -238,7 +328,17 @@
       "baseline_us": 67.25891689903857,
       "speedup": 1.098731041138514,
       "trace_end_us": 60.88513930389492,
-      "service_segments": 6585
+      "service_segments": 6585,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_up_t32",
+        "status": "passed",
+        "hot_median_us": 121.1,
+        "cold_median_us": 162.8
+      },
+      "error15_hot_pct": -44.46001907593842,
+      "error15_cold_pct": -58.68616898093455
     },
     {
       "name": "shared_down_t32",
@@ -262,7 +362,17 @@
       "baseline_us": 31.205228625912625,
       "speedup": 1.0984836802971372,
       "trace_end_us": 28.018145499903564,
-      "service_segments": 3262
+      "service_segments": 3262,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_down_t32",
+        "status": "passed",
+        "hot_median_us": 56.1,
+        "cold_median_us": 78.3
+      },
+      "error15_hot_pct": -44.375706549175355,
+      "error15_cold_pct": -60.14657902182295
     },
     {
       "name": "quant_hidden_t32",
@@ -287,7 +397,17 @@
       "baseline_us": 2.2807629006410255,
       "speedup": 1.0333200790357857,
       "trace_end_us": 1.59513180848745,
-      "service_segments": 343
+      "service_segments": 343,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_hidden_t32",
+        "status": "passed",
+        "hot_median_us": 5.2,
+        "cold_median_us": 31.5
+      },
+      "error15_hot_pct": -56.13917498767259,
+      "error15_cold_pct": -92.75948285510786
     },
     {
       "name": "quant_q_latent_t32",
@@ -312,7 +432,17 @@
       "baseline_us": 1.4199538461538461,
       "speedup": 1.0131287591473765,
       "trace_end_us": 1.136145965222517,
-      "service_segments": 250
+      "service_segments": 250,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_q_latent_t32",
+        "status": "passed",
+        "hot_median_us": 5.0,
+        "cold_median_us": 31.6
+      },
+      "error15_hot_pct": -71.60092307692307,
+      "error15_cold_pct": -95.50647517039921
     },
     {
       "name": "quant_expert_inter_t32",
@@ -337,7 +467,17 @@
       "baseline_us": 1.4729169230769232,
       "speedup": 1.0228370007976078,
       "trace_end_us": 1.1501455549661068,
-      "service_segments": 250
+      "service_segments": 250,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_expert_inter_t32",
+        "status": "passed",
+        "hot_median_us": 5.0,
+        "cold_median_us": 34.5
+      },
+      "error15_hot_pct": -70.54166153846153,
+      "error15_cold_pct": -95.73067558528427
     },
     {
       "name": "quant_o_latent_t32",
@@ -362,7 +502,17 @@
       "baseline_us": 2.873614642857144,
       "speedup": 1.0425405830780583,
       "trace_end_us": 2.000171512081688,
-      "service_segments": 382
+      "service_segments": 382,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_o_latent_t32",
+        "status": "passed",
+        "hot_median_us": 5.4,
+        "cold_median_us": 31.8
+      },
+      "error15_hot_pct": -46.784914021164006,
+      "error15_cold_pct": -90.96347596585804
     },
     {
       "name": "qdq_kv_fp8_t32",
@@ -387,7 +537,17 @@
       "baseline_us": 1.2064092307692311,
       "speedup": 1.0108625497450938,
       "trace_end_us": 0.938667935160625,
-      "service_segments": 202
+      "service_segments": 202,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_kv_fp8_t32",
+        "status": "passed",
+        "hot_median_us": 4.9,
+        "cold_median_us": 32.5
+      },
+      "error15_hot_pct": -75.37940345368916,
+      "error15_cold_pct": -96.28797159763313
     },
     {
       "name": "qdq_o_fp8_t32",
@@ -412,7 +572,17 @@
       "baseline_us": 9.66992730642863,
       "speedup": 1.0789231388746479,
       "trace_end_us": 5.151478969343462,
-      "service_segments": 883
+      "service_segments": 883,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_o_fp8_t32",
+        "status": "passed",
+        "hot_median_us": 7.5,
+        "cold_median_us": 32.0
+      },
+      "error15_hot_pct": 28.93236408571507,
+      "error15_cold_pct": -69.78147716741053
     },
     {
       "name": "qdq_index_fp4_t32",
@@ -437,7 +607,17 @@
       "baseline_us": 1.1886215384615386,
       "speedup": 1.0048524377495085,
       "trace_end_us": 0.9322642428529326,
-      "service_segments": 202
+      "service_segments": 202,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_index_fp4_t32",
+        "status": "passed",
+        "hot_median_us": 7.6,
+        "cold_median_us": 31.5
+      },
+      "error15_hot_pct": -84.36024291497975,
+      "error15_cold_pct": -96.22659829059829
     },
     {
       "name": "qdq_latent_fp4_t32",
@@ -462,7 +642,17 @@
       "baseline_us": 1.0283000000000002,
       "speedup": 1.0110858594638659,
       "trace_end_us": 0.7713933993516063,
-      "service_segments": 192
+      "service_segments": 192,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_latent_fp4_t32",
+        "status": "passed",
+        "hot_median_us": 5.1,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": -79.83725490196078,
+      "error15_cold_pct": -96.81640866873065
     },
     {
       "name": "sinkhorn_t32",
@@ -486,7 +676,17 @@
       "baseline_us": 1.505146730769231,
       "speedup": 1.0029122958545458,
       "trace_end_us": 1.268521238505754,
-      "service_segments": 680
+      "service_segments": 680,
+      "hardware": {
+        "group": "mHC",
+        "backend": "TileLang",
+        "name": "sinkhorn_t32",
+        "status": "passed",
+        "hot_median_us": 7.8,
+        "cold_median_us": 34.4
+      },
+      "error15_hot_pct": -80.70324704142011,
+      "error15_cold_pct": -95.62457345706619
     },
     {
       "name": "q_a_t256",
@@ -510,7 +710,17 @@
       "baseline_us": 67.98811030486854,
       "speedup": 1.1014346392323913,
       "trace_end_us": 61.039874503473726,
-      "service_segments": 9671
+      "service_segments": 9671,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_a_t256",
+        "status": "passed",
+        "hot_median_us": 134.4,
+        "cold_median_us": 156.6
+      },
+      "error15_hot_pct": -49.41360840411567,
+      "error15_cold_pct": -56.58485932000732
     },
     {
       "name": "q_b_t256",
@@ -534,7 +744,17 @@
       "baseline_us": 228.42888615226695,
       "speedup": 1.2899831376405448,
       "trace_end_us": 22.189019905425194,
-      "service_segments": 4051
+      "service_segments": 4051,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_b_t256",
+        "status": "passed",
+        "hot_median_us": 436.1,
+        "cold_median_us": 438.8
+      },
+      "error15_hot_pct": -47.62006738081473,
+      "error15_cold_pct": -47.94236869820717
     },
     {
       "name": "window_kv_t256",
@@ -558,7 +778,17 @@
       "baseline_us": 67.35834471153917,
       "speedup": 1.0993721250927273,
       "trace_end_us": 60.91838935517693,
-      "service_segments": 5949
+      "service_segments": 5949,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "window_kv_t256",
+        "status": "passed",
+        "hot_median_us": 105.9,
+        "cold_median_us": 164.3
+      },
+      "error15_hot_pct": -36.394386485798705,
+      "error15_cold_pct": -59.00283340746246
     },
     {
       "name": "o_b_t256",
@@ -582,7 +812,17 @@
       "baseline_us": 370.02326254436696,
       "speedup": 1.3687882237475326,
       "trace_end_us": 137.86021147564523,
-      "service_segments": 28692
+      "service_segments": 28692,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "o_b_t256",
+        "status": "passed",
+        "hot_median_us": 631.0,
+        "cold_median_us": 611.0
+      },
+      "error15_hot_pct": -41.35922939075009,
+      "error15_cold_pct": -39.43972789781228
     },
     {
       "name": "index_q_t256",
@@ -606,7 +846,17 @@
       "baseline_us": 40.05800986145101,
       "speedup": 1.029462052150795,
       "trace_end_us": 18.53420525995946,
-      "service_segments": 6814
+      "service_segments": 6814,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "index_q_t256",
+        "status": "passed",
+        "hot_median_us": 85.7,
+        "cold_median_us": 94.5
+      },
+      "error15_hot_pct": -53.25786480577479,
+      "error15_cold_pct": -57.610571575184125
     },
     {
       "name": "expert_gate_t256",
@@ -630,7 +880,17 @@
       "baseline_us": 131.766420060627,
       "speedup": 1.2907710471156109,
       "trace_end_us": 95.14635231351298,
-      "service_segments": 20891
+      "service_segments": 20891,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_gate_t256",
+        "status": "passed",
+        "hot_median_us": 514.3,
+        "cold_median_us": 536.5
+      },
+      "error15_hot_pct": -74.37946333645206,
+      "error15_cold_pct": -75.43962347425406
     },
     {
       "name": "expert_up_t256",
@@ -654,7 +914,17 @@
       "baseline_us": 131.766420060627,
       "speedup": 1.2907710471156109,
       "trace_end_us": 95.14635231351298,
-      "service_segments": 20891
+      "service_segments": 20891,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_up_t256",
+        "status": "passed",
+        "hot_median_us": 514.4,
+        "cold_median_us": 536.8
+      },
+      "error15_hot_pct": -74.38444400065572,
+      "error15_cold_pct": -75.4533494670963
     },
     {
       "name": "expert_down_t256",
@@ -678,7 +948,17 @@
       "baseline_us": 124.24783569424268,
       "speedup": 1.2277968096192335,
       "trace_end_us": 49.2254438942541,
-      "service_segments": 27711
+      "service_segments": 27711,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_down_t256",
+        "status": "passed",
+        "hot_median_us": 535.2,
+        "cold_median_us": 550.2
+      },
+      "error15_hot_pct": -76.78478406310862,
+      "error15_cold_pct": -77.41769616607729
     },
     {
       "name": "shared_gate_t256",
@@ -702,7 +982,17 @@
       "baseline_us": 94.75808763409684,
       "speedup": 1.4882841852762385,
       "trace_end_us": 62.504298735026566,
-      "service_segments": 20147
+      "service_segments": 20147,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_gate_t256",
+        "status": "passed",
+        "hot_median_us": 140.5,
+        "cold_median_us": 163.5
+      },
+      "error15_hot_pct": -32.556521256870575,
+      "error15_cold_pct": -42.04398309841172
     },
     {
       "name": "shared_up_t256",
@@ -726,7 +1016,17 @@
       "baseline_us": 94.75808763409684,
       "speedup": 1.4882841852762385,
       "trace_end_us": 62.504298735026566,
-      "service_segments": 20147
+      "service_segments": 20147,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_up_t256",
+        "status": "passed",
+        "hot_median_us": 140.5,
+        "cold_median_us": 164.4
+      },
+      "error15_hot_pct": -32.556521256870575,
+      "error15_cold_pct": -42.36126056320144
     },
     {
       "name": "shared_down_t256",
@@ -750,7 +1050,17 @@
       "baseline_us": 93.99716009603351,
       "speedup": 1.2755732064867251,
       "trace_end_us": 31.91993025050635,
-      "service_segments": 9648
+      "service_segments": 9648,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_down_t256",
+        "status": "passed",
+        "hot_median_us": 158.9,
+        "cold_median_us": 182.0
+      },
+      "error15_hot_pct": -40.845084898657326,
+      "error15_cold_pct": -48.35320873844312
     },
     {
       "name": "quant_hidden_t256",
@@ -775,7 +1085,17 @@
       "baseline_us": 10.3333425402587,
       "speedup": 1.060175321402455,
       "trace_end_us": 5.415994676058172,
-      "service_segments": 928
+      "service_segments": 928,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_hidden_t256",
+        "status": "passed",
+        "hot_median_us": 8.3,
+        "cold_median_us": 35.0
+      },
+      "error15_hot_pct": 24.49810289468313,
+      "error15_cold_pct": -70.47616417068943
     },
     {
       "name": "quant_q_latent_t256",
@@ -800,7 +1120,17 @@
       "baseline_us": 3.426725438655192,
       "speedup": 1.0447278049228041,
       "trace_end_us": 2.2977426372546885,
-      "service_segments": 426
+      "service_segments": 426,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_q_latent_t256",
+        "status": "passed",
+        "hot_median_us": 5.5,
+        "cold_median_us": 32.5
+      },
+      "error15_hot_pct": -37.695901115360144,
+      "error15_cold_pct": -89.45622941952249
     },
     {
       "name": "quant_expert_inter_t256",
@@ -825,7 +1155,17 @@
       "baseline_us": 5.175046584309258,
       "speedup": 1.0537711068795494,
       "trace_end_us": 3.191035584707511,
-      "service_segments": 550
+      "service_segments": 550,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_expert_inter_t256",
+        "status": "passed",
+        "hot_median_us": 6.2,
+        "cold_median_us": 36.1
+      },
+      "error15_hot_pct": -16.53150670468939,
+      "error15_cold_pct": -85.66469090219042
     },
     {
       "name": "quant_o_latent_t256",
@@ -850,7 +1190,17 @@
       "baseline_us": 16.042000973879542,
       "speedup": 1.0620955335029363,
       "trace_end_us": 7.482817244449888,
-      "service_segments": 1348
+      "service_segments": 1348,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_o_latent_t256",
+        "status": "passed",
+        "hot_median_us": 11.1,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": 44.52253129621209,
+      "error15_cold_pct": -50.33436230997046
     },
     {
       "name": "qdq_kv_fp8_t256",
@@ -875,7 +1225,17 @@
       "baseline_us": 2.1716540544871803,
       "speedup": 1.0435220400855247,
       "trace_end_us": 1.4992655021121921,
-      "service_segments": 336
+      "service_segments": 336,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_kv_fp8_t256",
+        "status": "passed",
+        "hot_median_us": 5.1,
+        "cold_median_us": 32.7
+      },
+      "error15_hot_pct": -57.41854795123176,
+      "error15_cold_pct": -93.35885610248569
     },
     {
       "name": "qdq_o_fp8_t256",
@@ -900,7 +1260,17 @@
       "baseline_us": 63.708970212086584,
       "speedup": 1.0705622431176045,
       "trace_end_us": 11.625437287678848,
-      "service_segments": 2276
+      "service_segments": 2276,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_o_fp8_t256",
+        "status": "passed",
+        "hot_median_us": 38.8,
+        "cold_median_us": 54.6
+      },
+      "error15_hot_pct": 64.19837683527471,
+      "error15_cold_pct": 16.683095626532207
     },
     {
       "name": "qdq_index_fp4_t256",
@@ -925,7 +1295,17 @@
       "baseline_us": 1.230126153846154,
       "speedup": 1.0187124578330822,
       "trace_end_us": 0.9472061915708813,
-      "service_segments": 202
+      "service_segments": 202,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_index_fp4_t256",
+        "status": "passed",
+        "hot_median_us": 7.7,
+        "cold_median_us": 34.0
+      },
+      "error15_hot_pct": -84.02433566433565,
+      "error15_cold_pct": -96.38198190045249
     },
     {
       "name": "qdq_latent_fp4_t256",
@@ -950,7 +1330,17 @@
       "baseline_us": 2.1214419012571826,
       "speedup": 1.0435991258887038,
       "trace_end_us": 0.9841452422634835,
-      "service_segments": 407
+      "service_segments": 407,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_latent_fp4_t256",
+        "status": "passed",
+        "hot_median_us": 6.0,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": -64.64263497904696,
+      "error15_cold_pct": -93.43206841716042
     },
     {
       "name": "sinkhorn_t256",
@@ -974,7 +1364,17 @@
       "baseline_us": 2.832100690153826,
       "speedup": 1.003643051901713,
       "trace_end_us": 2.559460245124995,
-      "service_segments": 3457
+      "service_segments": 3457,
+      "hardware": {
+        "group": "mHC",
+        "backend": "TileLang",
+        "name": "sinkhorn_t256",
+        "status": "passed",
+        "hot_median_us": 8.1,
+        "cold_median_us": 34.1
+      },
+      "error15_hot_pct": -65.0357939487182,
+      "error15_cold_pct": -91.69471938371312
     },
     {
       "name": "attn_prefill_b1_s128_l128_r0",
@@ -1008,7 +1408,17 @@
       "baseline_us": 100.39731397200615,
       "speedup": 1.028118332734213,
       "trace_end_us": 23.382490176647767,
-      "service_segments": 3247
+      "service_segments": 3247,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r0",
+        "status": "failed",
+        "hot_median_us": null,
+        "cold_median_us": null
+      },
+      "error15_hot_pct": null,
+      "error15_cold_pct": null
     },
     {
       "name": "attn_prefill_b1_s128_l128_r1",
@@ -1042,7 +1452,17 @@
       "baseline_us": 160.5392884351012,
       "speedup": 1.022115891435865,
       "trace_end_us": 37.78628264658591,
-      "service_segments": 6520
+      "service_segments": 6520,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r1",
+        "status": "passed",
+        "hot_median_us": 1057.9,
+        "cold_median_us": 1107.4
+      },
+      "error15_hot_pct": -84.82471987568758,
+      "error15_cold_pct": -85.50304420849727
     },
     {
       "name": "attn_prefill_b1_s128_l128_r2",
@@ -1076,7 +1496,17 @@
       "baseline_us": 130.83641844784202,
       "speedup": 1.0226049996504303,
       "trace_end_us": 30.25019892443728,
-      "service_segments": 4880
+      "service_segments": 4880,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r2",
+        "status": "passed",
+        "hot_median_us": 817.3,
+        "cold_median_us": 864.0
+      },
+      "error15_hot_pct": -83.9916287228873,
+      "error15_cold_pct": -84.85689601298125
     },
     {
       "name": "attn_decode_b1_s1_l8192_r0",
@@ -1110,7 +1540,17 @@
       "baseline_us": 24.191485092329774,
       "speedup": 1.0095869304541438,
       "trace_end_us": 23.72007341726334,
-      "service_segments": 150264
+      "service_segments": 150264,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r0",
+        "status": "passed",
+        "hot_median_us": 189.6,
+        "cold_median_us": 268.5
+      },
+      "error15_hot_pct": -87.24077790488936,
+      "error15_cold_pct": -90.99013590602243
     },
     {
       "name": "attn_decode_b1_s1_l8192_r1",
@@ -1144,7 +1584,17 @@
       "baseline_us": 84.44427660019903,
       "speedup": 1.0156305656636655,
       "trace_end_us": 82.90298634983483,
-      "service_segments": 739480
+      "service_segments": 739480,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r1",
+        "status": "passed",
+        "hot_median_us": 876.2,
+        "cold_median_us": 1148.0
+      },
+      "error15_hot_pct": -90.36244275277345,
+      "error15_cold_pct": -92.64422677698614
     },
     {
       "name": "attn_decode_b1_s1_l8192_r2",
@@ -1178,7 +1628,17 @@
       "baseline_us": 84.44427660019903,
       "speedup": 1.0156305656636655,
       "trace_end_us": 82.90298634983483,
-      "service_segments": 739480
+      "service_segments": 739480,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r2",
+        "status": "passed",
+        "hot_median_us": 875.6,
+        "cold_median_us": 1157.0
+      },
+      "error15_hot_pct": -90.35583867060313,
+      "error15_cold_pct": -92.7014454105273
     },
     {
       "name": "attn_decode_b8_s1_l8192_r0",
@@ -1212,7 +1672,17 @@
       "baseline_us": 25.131552784637467,
       "speedup": 1.0150955576515313,
       "trace_end_us": 23.832368801878722,
-      "service_segments": 152252
+      "service_segments": 152252,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r0",
+        "status": "passed",
+        "hot_median_us": 206.2,
+        "cold_median_us": 302.0
+      },
+      "error15_hot_pct": -87.81205005594691,
+      "error15_cold_pct": -91.67829377992138
     },
     {
       "name": "attn_decode_b8_s1_l8192_r1",
@@ -1246,7 +1716,17 @@
       "baseline_us": 85.54818429250672,
       "speedup": 1.0180900208853683,
       "trace_end_us": 83.10266306778355,
-      "service_segments": 741468
+      "service_segments": 741468,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r1",
+        "status": "passed",
+        "hot_median_us": 964.0,
+        "cold_median_us": 1376.4
+      },
+      "error15_hot_pct": -91.12570702359889,
+      "error15_cold_pct": -93.78464223390681
     },
     {
       "name": "attn_decode_b8_s1_l8192_r2",
@@ -1280,7 +1760,17 @@
       "baseline_us": 85.54818429250672,
       "speedup": 1.0180900208853683,
       "trace_end_us": 83.10266306778355,
-      "service_segments": 741468
+      "service_segments": 741468,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r2",
+        "status": "passed",
+        "hot_median_us": 963.5,
+        "cold_median_us": 1375.0
+      },
+      "error15_hot_pct": -91.12110178593599,
+      "error15_cold_pct": -93.77831386963588
     }
   ],
   "colors": {
@@ -1301,5 +1791,25 @@
   "evidence_name": "DeepSeek-V4.1-PPU17-tile-data",
   "baseline_label": "PPU 1.5",
   "profile_sha256": "03feb8bb40b88386e1119ef8b6565d1f9ec929677eb9f95210a148ce3383c78a",
-  "scenario_note": "PPU 1.7 使用用户提供的 HBM / Cube / Vector 参数，其余继承 PPU 1.5；保持相同编译实现。"
+  "scenario_note": "PPU 1.7 使用用户提供的 HBM / Cube / Vector 参数，其余继承 PPU 1.5；保持相同编译实现。 实测按用例名与后端关联；原始计时协议及编译日志未随汇总表提供。",
+  "hardware_metadata": {
+    "schema": "gtsim.hardware-medians.v1",
+    "device": "ppu15",
+    "device_label": "PPU 1.5",
+    "device_basis": "Prior conversation: internal PPU 1.5 card; PPU 1.7 hardware unavailable",
+    "received_date": "2026-12-03",
+    "source": "User-provided internal benchmark summary",
+    "unit": "microseconds",
+    "statistic": "median",
+    "measurement_date": null,
+    "clock_mhz": null,
+    "compiler_revision": null,
+    "raw_report_available": false,
+    "notes": [
+      "Hot and cold are the labels supplied by the user; raw timing protocol was not supplied.",
+      "A failed result has no timing and must not be treated as zero.",
+      "Keep supplied values even where cold timing is lower than hot timing."
+    ]
+  },
+  "intro_note": "官方 TileLang 实现 · 49 个用例 · 内网 PPU 1.5 热态 / 冷态中位数已补入"
 }

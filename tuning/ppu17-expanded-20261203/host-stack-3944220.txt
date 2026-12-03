@@ -1,0 +1,25 @@
+Thread 0x0000ffff53fff100 [QueueFeederThre] (most recent call first):
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 369 in wait
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/multiprocessing/queues.py", line 249 in _feed
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 1024 in run
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x0000ffff58ce8100 [Thread-1] (most recent call first):
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/selectors.py", line 398 in select
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/multiprocessing/connection.py", line 1190 in wait
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/process.py", line 416 in wait_result_broken_or_wakeup
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/process.py", line 343 in run
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Current thread 0x0000ffff919cb9a0 [python] (most recent call first):
+  File "<string>", line 3 in <module>
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 369 in wait
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/threading.py", line 670 in wait
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/_base.py", line 300 in wait
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/support/parallel_tile_family.py", line 64 in prepare
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 56 in evaluate
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 82 in case_run
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 113 in main
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 129 in <module>

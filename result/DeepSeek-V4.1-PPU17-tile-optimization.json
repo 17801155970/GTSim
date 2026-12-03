@@ -1,0 +1,821 @@
+{
+  "schema": "gtsim.ppu17.optimization-summary.v1",
+  "metadata": {
+    "cases": 49,
+    "planned": 49,
+    "pending": [],
+    "improved": 49,
+    "candidate_statuses": {
+      "simulated": 371,
+      "identical_schedule": 114,
+      "rejected": 17
+    },
+    "winners_rechecked": 49,
+    "pending_combinations": [],
+    "profile_sha256": "03feb8bb40b88386e1119ef8b6565d1f9ec929677eb9f95210a148ce3383c78a",
+    "source_provenance": {
+      "repository_commit": "261208dae2fdc9aab35b8badbb00b775d05a3b7e",
+      "methods_commit": "82bd357827866b59e47a24268823fbdc1ae88b8e",
+      "engine_identical_to": "e6a53c68e4355699142ff54a9f8f242a942fef71",
+      "previous_remote": "/home/wch/work/ppu/ppu17-tune49-20261203",
+      "profile_sha256": "03feb8bb40b88386e1119ef8b6565d1f9ec929677eb9f95210a148ce3383c78a"
+    },
+    "source_report": "tuning/ppu17-expanded-20261203/report.json",
+    "source_report_sha256": "9e70911ef884de6c5c76bbe3dc18572f730fcc0bad5103857497a30dd69980fc"
+  },
+  "rows": [
+    {
+      "name": "q_a_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 1280,
+        "K": 5120
+      },
+      "baseline_us": 61.190763057058604,
+      "best_us": 57.99938154938457,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.215462838236162,
+      "speedup": 1.0550244058198563,
+      "evidence": "source-runs/q_a_t32/bn64"
+    },
+    {
+      "name": "q_b_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 32768,
+        "K": 1280
+      },
+      "baseline_us": 38.21696322877098,
+      "best_us": 35.25564279048448,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 7.748706825709062,
+      "speedup": 1.0839956444954044,
+      "evidence": "source-runs/q_b_t32/bn64"
+    },
+    {
+      "name": "window_kv_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512,
+        "K": 5120
+      },
+      "baseline_us": 61.17477092408728,
+      "best_us": 57.9770401647691,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.227205122331046,
+      "speedup": 1.055155122618028,
+      "evidence": "source-runs/window_kv_t32/bn64"
+    },
+    {
+      "name": "o_b_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 8192
+      },
+      "baseline_us": 97.25223858543893,
+      "best_us": 92.43675829771959,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 4.95153670266294,
+      "speedup": 1.052094863303294,
+      "evidence": "source-runs/o_b_t32/bn64"
+    },
+    {
+      "name": "index_q_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 4096,
+        "K": 1280
+      },
+      "baseline_us": 16.37182142443084,
+      "best_us": 15.515348254314091,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.2313859766310316,
+      "speedup": 1.0552016723104236,
+      "evidence": "source-runs/index_q_t32/bn64"
+    },
+    {
+      "name": "expert_gate_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 61.3045987253697,
+      "best_us": 58.08163907422453,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.257288552826644,
+      "speedup": 1.0554901635442215,
+      "evidence": "source-runs/expert_gate_t32/bn64"
+    },
+    {
+      "name": "expert_up_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 61.3045987253697,
+      "best_us": 58.08163907422453,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.257288552826644,
+      "speedup": 1.0554901635442215,
+      "evidence": "source-runs/expert_up_t32/bn64"
+    },
+    {
+      "name": "expert_down_t32",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 2304
+      },
+      "baseline_us": 28.377843484016466,
+      "best_us": 26.9635652452698,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 4.983741063845271,
+      "speedup": 1.052451455357699,
+      "evidence": "source-runs/expert_down_t32/bn64"
+    },
+    {
+      "name": "shared_gate_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 61.215087569879095,
+      "best_us": 58.03813565715712,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.189818456267625,
+      "speedup": 1.05473904143801,
+      "evidence": "source-runs/shared_gate_t32/bn64"
+    },
+    {
+      "name": "shared_up_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 61.215087569879095,
+      "best_us": 58.03813565715712,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.189818456267625,
+      "speedup": 1.05473904143801,
+      "evidence": "source-runs/shared_up_t32/bn64"
+    },
+    {
+      "name": "shared_down_t32",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120,
+        "K": 2304
+      },
+      "baseline_us": 28.407548683355664,
+      "best_us": 26.97061271581448,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.05828920178214,
+      "speedup": 1.0532778392052853,
+      "evidence": "source-runs/shared_down_t32/bn64"
+    },
+    {
+      "name": "quant_hidden_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 5120
+      },
+      "baseline_us": 2.207218215259358,
+      "best_us": 2.1098831181844986,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 4.409853833297683,
+      "speedup": 1.0461329332586982,
+      "evidence": "runs/quant_hidden_t32/candidates/both+pack16"
+    },
+    {
+      "name": "quant_q_latent_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 1280
+      },
+      "baseline_us": 1.401553191865606,
+      "best_us": 1.2929936575302095,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 7.745659241865299,
+      "speedup": 1.0839598351493538,
+      "evidence": "runs/quant_q_latent_t32/candidates/both+pack16"
+    },
+    {
+      "name": "quant_expert_inter_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 2304
+      },
+      "baseline_us": 1.4400309354553495,
+      "best_us": 1.331471401119953,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 7.538694597631612,
+      "speedup": 1.0815335081505189,
+      "evidence": "runs/quant_expert_inter_t32/candidates/both+pack16"
+    },
+    {
+      "name": "quant_o_latent_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 8192
+      },
+      "baseline_us": 2.7563575840596197,
+      "best_us": 2.6528179212954517,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 3.7563944302057006,
+      "speedup": 1.0390300675870006,
+      "evidence": "runs/quant_o_latent_t32/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_kv_fp8_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512
+      },
+      "baseline_us": 1.193445371058061,
+      "best_us": 1.0088299864426762,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 15.46911061808487,
+      "speedup": 1.1829995014981398,
+      "evidence": "runs/qdq_kv_fp8_t32/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_o_fp8_t32",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 4096
+      },
+      "baseline_us": 8.962572919248613,
+      "best_us": 8.630199093786992,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 3.7084643936094897,
+      "speedup": 1.0385128803924004,
+      "evidence": "runs/qdq_o_fp8_t32/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_index_fp4_t32",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 128
+      },
+      "baseline_us": 1.1828816787503684,
+      "best_us": 0.9982662941349839,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 15.607257085122638,
+      "speedup": 1.18493600925929,
+      "evidence": "runs/qdq_index_fp4_t32/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_latent_fp4_t32",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 32,
+        "N": 512
+      },
+      "baseline_us": 1.0170253993516063,
+      "best_us": 0.8570253993516064,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 15.732153798912618,
+      "speedup": 1.1866922498691987,
+      "evidence": "runs/qdq_latent_fp4_t32/candidates/both+pack16"
+    },
+    {
+      "name": "sinkhorn_t32",
+      "family": "hc_split_sinkhorn_kernel",
+      "shapes": {
+        "n": 32,
+        "hc": 4
+      },
+      "baseline_us": 1.5007760269672925,
+      "best_us": 1.347891411582677,
+      "mode": "async+pack16",
+      "origin": "DSL",
+      "saving_percent": 10.187037415140388,
+      "speedup": 1.1134250237599632,
+      "evidence": "runs/sinkhorn_t32/candidates/async+pack16"
+    },
+    {
+      "name": "q_a_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 1280,
+        "K": 5120
+      },
+      "baseline_us": 61.72686774428178,
+      "best_us": 58.66804650480843,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 4.955413017464694,
+      "speedup": 1.0521377721213652,
+      "evidence": "source-runs/q_a_t256/bn64"
+    },
+    {
+      "name": "q_b_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 32768,
+        "K": 1280
+      },
+      "baseline_us": 177.0789706368386,
+      "best_us": 167.35635676008556,
+      "mode": "async+pack16",
+      "origin": "DSL",
+      "saving_percent": 5.490552515517266,
+      "speedup": 1.0580952768390561,
+      "evidence": "runs/q_b_t256/candidates/async+pack16"
+    },
+    {
+      "name": "window_kv_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512,
+        "K": 5120
+      },
+      "baseline_us": 61.26983136475085,
+      "best_us": 58.191296589860116,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 5.02455238788505,
+      "speedup": 1.0529036978946982,
+      "evidence": "source-runs/window_kv_t256/bn64"
+    },
+    {
+      "name": "o_b_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 8192
+      },
+      "baseline_us": 270.32908095256687,
+      "best_us": 218.43815768982708,
+      "mode": "async+pack16",
+      "origin": "DSL",
+      "saving_percent": 19.19546468322615,
+      "speedup": 1.2375542982578287,
+      "evidence": "runs/o_b_t256/candidates/async+pack16"
+    },
+    {
+      "name": "index_q_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 4096,
+        "K": 1280
+      },
+      "baseline_us": 38.911594436881046,
+      "best_us": 31.37324333293405,
+      "mode": "async+pack16",
+      "origin": "DSL",
+      "saving_percent": 19.3730203376144,
+      "speedup": 1.2402796237529454,
+      "evidence": "runs/index_q_t256/candidates/async+pack16"
+    },
+    {
+      "name": "expert_gate_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 102.08349525276039,
+      "best_us": 100.645798483571,
+      "mode": "bn256",
+      "origin": "source",
+      "saving_percent": 1.4083537849381322,
+      "speedup": 1.0142847172048028,
+      "evidence": "source-runs/expert_gate_t256/bn256"
+    },
+    {
+      "name": "expert_up_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 102.08349525276039,
+      "best_us": 100.645798483571,
+      "mode": "bn256",
+      "origin": "source",
+      "saving_percent": 1.4083537849381322,
+      "speedup": 1.0142847172048028,
+      "evidence": "source-runs/expert_up_t256/bn256"
+    },
+    {
+      "name": "expert_down_t256",
+      "family": "fp4_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 2304
+      },
+      "baseline_us": 101.19576359933255,
+      "best_us": 83.2114829805206,
+      "mode": "bn64-panel4",
+      "origin": "source",
+      "saving_percent": 17.771772235463978,
+      "speedup": 1.2161273898101537,
+      "evidence": "source-runs/expert_down_t256/bn64-panel4"
+    },
+    {
+      "name": "shared_gate_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 63.66935063313121,
+      "best_us": 60.82523697479325,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 4.4670059142365215,
+      "speedup": 1.046758776451896,
+      "evidence": "source-runs/shared_gate_t256/bn64"
+    },
+    {
+      "name": "shared_up_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304,
+        "K": 5120
+      },
+      "baseline_us": 63.66935063313121,
+      "best_us": 60.82523697479325,
+      "mode": "bn64",
+      "origin": "source",
+      "saving_percent": 4.4670059142365215,
+      "speedup": 1.046758776451896,
+      "evidence": "source-runs/shared_up_t256/bn64"
+    },
+    {
+      "name": "shared_down_t256",
+      "family": "fp8_gemm_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120,
+        "K": 2304
+      },
+      "baseline_us": 73.69013367325832,
+      "best_us": 65.39213763909886,
+      "mode": "stages4-panel16",
+      "origin": "source",
+      "saving_percent": 11.260660851767113,
+      "speedup": 1.1268959286811564,
+      "evidence": "source-runs/shared_down_t256/stages4-panel16"
+    },
+    {
+      "name": "quant_hidden_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 5120
+      },
+      "baseline_us": 9.7468242578871,
+      "best_us": 9.597594154622035,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 1.5310638554327904,
+      "speedup": 1.015548699065713,
+      "evidence": "runs/quant_hidden_t256/candidates/both+pack16"
+    },
+    {
+      "name": "quant_q_latent_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 1280
+      },
+      "baseline_us": 3.2800174576653442,
+      "best_us": 3.1731716886291306,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 3.257475620640893,
+      "speedup": 1.0336716003798625,
+      "evidence": "runs/quant_q_latent_t256/candidates/both+pack16"
+    },
+    {
+      "name": "quant_expert_inter_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 2304
+      },
+      "baseline_us": 4.910977868461132,
+      "best_us": 4.791497537501215,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 2.4329234250317855,
+      "speedup": 1.0249359057423677,
+      "evidence": "runs/quant_expert_inter_t256/candidates/both+pack16"
+    },
+    {
+      "name": "quant_o_latent_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 8192
+      },
+      "baseline_us": 15.104103602592913,
+      "best_us": 14.888408520058432,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 1.4280561641370926,
+      "speedup": 1.014487450572295,
+      "evidence": "runs/quant_o_latent_t256/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_kv_fp8_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512
+      },
+      "baseline_us": 2.08108115695304,
+      "best_us": 1.889379978362315,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 9.21161473930211,
+      "speedup": 1.1014624801713462,
+      "evidence": "runs/qdq_kv_fp8_t256/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_o_fp8_t256",
+      "family": "act_quant_kernel",
+      "shapes": {
+        "M": 2048,
+        "N": 4096
+      },
+      "baseline_us": 59.509823573226804,
+      "best_us": 59.24624059720914,
+      "mode": "both-r2",
+      "origin": "DSL",
+      "saving_percent": 0.44292347076668737,
+      "speedup": 1.0044489401076038,
+      "evidence": "runs/qdq_o_fp8_t256/candidates/both-r2"
+    },
+    {
+      "name": "qdq_index_fp4_t256",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 128
+      },
+      "baseline_us": 1.207530294134984,
+      "best_us": 1.0229149095195993,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 15.288675200288381,
+      "speedup": 1.180479708426664,
+      "evidence": "runs/qdq_index_fp4_t256/candidates/both+pack16"
+    },
+    {
+      "name": "qdq_latent_fp4_t256",
+      "family": "fp4_quant_kernel",
+      "shapes": {
+        "M": 256,
+        "N": 512
+      },
+      "baseline_us": 2.0328130300517584,
+      "best_us": 1.76961875393897,
+      "mode": "both+pack16",
+      "origin": "DSL",
+      "saving_percent": 12.947293834794394,
+      "speedup": 1.148729366439493,
+      "evidence": "runs/qdq_latent_fp4_t256/candidates/both+pack16"
+    },
+    {
+      "name": "sinkhorn_t256",
+      "family": "hc_split_sinkhorn_kernel",
+      "shapes": {
+        "n": 256,
+        "hc": 4
+      },
+      "baseline_us": 2.821820651064672,
+      "best_us": 2.0253298150396177,
+      "mode": "async+pack16",
+      "origin": "DSL",
+      "saving_percent": 28.22613250507394,
+      "speedup": 1.393264756243898,
+      "evidence": "runs/sinkhorn_t256/candidates/async+pack16"
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "baseline_us": 97.65151614893016,
+      "best_us": 93.39281836308227,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 4.36111793630819,
+      "speedup": 1.0455998422629393,
+      "evidence": "source-runs/attn_prefill_b1_s128_l128_r0/heads32"
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 256,
+        "h": 64,
+        "d": 512,
+        "topk": 256
+      },
+      "baseline_us": 157.06564175377036,
+      "best_us": 155.1680626518016,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 1.208143984120713,
+      "speedup": 1.0122291860163708,
+      "evidence": "source-runs/attn_prefill_b1_s128_l128_r1/heads32"
+    },
+    {
+      "name": "attn_prefill_b1_s128_l128_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 128,
+        "n": 192,
+        "h": 64,
+        "d": 512,
+        "topk": 192
+      },
+      "baseline_us": 127.94423897063623,
+      "best_us": 122.74552202638937,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 4.06326770636386,
+      "speedup": 1.0423536179440354,
+      "evidence": "source-runs/attn_prefill_b1_s128_l128_r2/heads32"
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "baseline_us": 23.96176531469924,
+      "best_us": 18.221093735123606,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 23.957632103399508,
+      "speedup": 1.3150563661559853,
+      "evidence": "source-runs/attn_decode_b1_s1_l8192_r0/heads32"
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 8320,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "baseline_us": 83.14467824727073,
+      "best_us": 71.51514319878451,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 13.987106924510783,
+      "speedup": 1.1626163988256388,
+      "evidence": "source-runs/attn_decode_b1_s1_l8192_r1/heads32"
+    },
+    {
+      "name": "attn_decode_b1_s1_l8192_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 1,
+        "m": 1,
+        "n": 4224,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "baseline_us": 83.14467824727073,
+      "best_us": 71.51514319878451,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 13.987106924510783,
+      "speedup": 1.1626163988256388,
+      "evidence": "source-runs/attn_decode_b1_s1_l8192_r2/heads32"
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r0",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 128,
+        "h": 64,
+        "d": 512,
+        "topk": 128
+      },
+      "baseline_us": 24.757819690178167,
+      "best_us": 18.906495237709777,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 23.634247787941142,
+      "speedup": 1.3094875268472648,
+      "evidence": "source-runs/attn_decode_b8_s1_l8192_r0/heads32"
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r1",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 8320,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "baseline_us": 84.02811395608308,
+      "best_us": 72.46268870137072,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 13.763756807343041,
+      "speedup": 1.1596052459821793,
+      "evidence": "source-runs/attn_decode_b8_s1_l8192_r1/heads32"
+    },
+    {
+      "name": "attn_decode_b8_s1_l8192_r2",
+      "family": "sparse_attn_kernel",
+      "shapes": {
+        "b": 8,
+        "m": 1,
+        "n": 4224,
+        "h": 64,
+        "d": 512,
+        "topk": 640
+      },
+      "baseline_us": 84.02811395608308,
+      "best_us": 72.46268870137072,
+      "mode": "heads32",
+      "origin": "source",
+      "saving_percent": 13.763756807343041,
+      "speedup": 1.1596052459821793,
+      "evidence": "source-runs/attn_decode_b8_s1_l8192_r2/heads32"
+    }
+  ]
+}

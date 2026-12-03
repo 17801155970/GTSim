@@ -20,7 +20,17 @@
       "predicted_us": 67.21623317307727,
       "measured_us": null,
       "trace_end_us": 66.87704747596187,
-      "service_segments": 7207
+      "service_segments": 7207,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_a_t32",
+        "status": "passed",
+        "hot_median_us": 120.9,
+        "cold_median_us": 171.3
+      },
+      "error15_hot_pct": -44.403446506966695,
+      "error15_cold_pct": -60.76110147514462
     },
     {
       "name": "q_b_t32",
@@ -42,7 +52,17 @@
       "predicted_us": 44.46464187264609,
       "measured_us": null,
       "trace_end_us": 26.017157055890134,
-      "service_segments": 4285
+      "service_segments": 4285,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_b_t32",
+        "status": "passed",
+        "hot_median_us": 110.5,
+        "cold_median_us": 129.1
+      },
+      "error15_hot_pct": -59.76050509262798,
+      "error15_cold_pct": -65.55798460678072
     },
     {
       "name": "window_kv_t32",
@@ -64,7 +84,17 @@
       "predicted_us": 67.18844125000041,
       "measured_us": null,
       "trace_end_us": 66.86525305288502,
-      "service_segments": 7207
+      "service_segments": 7207,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "window_kv_t32",
+        "status": "passed",
+        "hot_median_us": 120.6,
+        "cold_median_us": 177.0
+      },
+      "error15_hot_pct": -44.28819133499137,
+      "error15_cold_pct": -62.04042867231616
     },
     {
       "name": "o_b_t32",
@@ -86,7 +116,17 @@
       "predicted_us": 106.97604667067417,
       "measured_us": null,
       "trace_end_us": 106.5440587163171,
-      "service_segments": 12571
+      "service_segments": 12571,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "o_b_t32",
+        "status": "passed",
+        "hot_median_us": 281.4,
+        "cold_median_us": 287.6
+      },
+      "error15_hot_pct": -61.984347309639595,
+      "error15_cold_pct": -62.80387807000203
     },
     {
       "name": "index_q_t32",
@@ -108,7 +148,17 @@
       "predicted_us": 17.943564903846198,
       "measured_us": null,
       "trace_end_us": 17.556541899038503,
-      "service_segments": 1582
+      "service_segments": 1582,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "index_q_t32",
+        "status": "passed",
+        "hot_median_us": 32.2,
+        "cold_median_us": 51.7
+      },
+      "error15_hot_pct": -44.274643155757154,
+      "error15_cold_pct": -65.29291121112921
     },
     {
       "name": "expert_gate_t32",
@@ -130,7 +180,17 @@
       "predicted_us": 67.35146589743583,
       "measured_us": null,
       "trace_end_us": 67.03769358974353,
-      "service_segments": 7764
+      "service_segments": 7764,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_gate_t32",
+        "status": "passed",
+        "hot_median_us": 422.1,
+        "cold_median_us": 465.0
+      },
+      "error15_hot_pct": -84.04371810058379,
+      "error15_cold_pct": -85.51581378549767
     },
     {
       "name": "expert_up_t32",
@@ -152,7 +212,17 @@
       "predicted_us": 67.35146589743583,
       "measured_us": null,
       "trace_end_us": 67.03769358974353,
-      "service_segments": 7764
+      "service_segments": 7764,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_up_t32",
+        "status": "passed",
+        "hot_median_us": 422.2,
+        "cold_median_us": 464.8
+      },
+      "error15_hot_pct": -84.0474974188925,
+      "error15_cold_pct": -85.5095813473675
     },
     {
       "name": "expert_down_t32",
@@ -174,7 +244,17 @@
       "predicted_us": 31.21292510256426,
       "measured_us": null,
       "trace_end_us": 30.816865843014615,
-      "service_segments": 5010
+      "service_segments": 5010,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_down_t32",
+        "status": "passed",
+        "hot_median_us": 195.8,
+        "cold_median_us": 219.4
+      },
+      "error15_hot_pct": -84.05877165344012,
+      "error15_cold_pct": -85.77350724586861
     },
     {
       "name": "shared_gate_t32",
@@ -196,7 +276,17 @@
       "predicted_us": 67.25891689903857,
       "measured_us": null,
       "trace_end_us": 66.91129843750011,
-      "service_segments": 6566
+      "service_segments": 6566,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_gate_t32",
+        "status": "passed",
+        "hot_median_us": 121.7,
+        "cold_median_us": 164.4
+      },
+      "error15_hot_pct": -44.73383985288532,
+      "error15_cold_pct": -59.088250061412076
     },
     {
       "name": "shared_up_t32",
@@ -218,7 +308,17 @@
       "predicted_us": 67.25891689903857,
       "measured_us": null,
       "trace_end_us": 66.91129843750011,
-      "service_segments": 6566
+      "service_segments": 6566,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_up_t32",
+        "status": "passed",
+        "hot_median_us": 121.1,
+        "cold_median_us": 162.8
+      },
+      "error15_hot_pct": -44.46001907593842,
+      "error15_cold_pct": -58.68616898093455
     },
     {
       "name": "shared_down_t32",
@@ -240,7 +340,17 @@
       "predicted_us": 31.205228625912625,
       "measured_us": null,
       "trace_end_us": 30.7732567932397,
-      "service_segments": 3555
+      "service_segments": 3555,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_down_t32",
+        "status": "passed",
+        "hot_median_us": 56.1,
+        "cold_median_us": 78.3
+      },
+      "error15_hot_pct": -44.375706549175355,
+      "error15_cold_pct": -60.14657902182295
     },
     {
       "name": "quant_hidden_t32",
@@ -263,7 +373,17 @@
       "predicted_us": 2.2807629006410255,
       "measured_us": null,
       "trace_end_us": 1.6449355568910253,
-      "service_segments": 339
+      "service_segments": 339,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_hidden_t32",
+        "status": "passed",
+        "hot_median_us": 5.2,
+        "cold_median_us": 31.5
+      },
+      "error15_hot_pct": -56.13917498767259,
+      "error15_cold_pct": -92.75948285510786
     },
     {
       "name": "quant_q_latent_t32",
@@ -286,7 +406,17 @@
       "predicted_us": 1.4199538461538461,
       "measured_us": null,
       "trace_end_us": 1.1484846153846153,
-      "service_segments": 247
+      "service_segments": 247,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_q_latent_t32",
+        "status": "passed",
+        "hot_median_us": 5.0,
+        "cold_median_us": 31.6
+      },
+      "error15_hot_pct": -71.60092307692307,
+      "error15_cold_pct": -95.50647517039921
     },
     {
       "name": "quant_expert_inter_t32",
@@ -309,7 +439,17 @@
       "predicted_us": 1.4729169230769232,
       "measured_us": null,
       "trace_end_us": 1.1720415384615384,
-      "service_segments": 248
+      "service_segments": 248,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_expert_inter_t32",
+        "status": "passed",
+        "hot_median_us": 5.0,
+        "cold_median_us": 34.5
+      },
+      "error15_hot_pct": -70.54166153846153,
+      "error15_cold_pct": -95.73067558528427
     },
     {
       "name": "quant_o_latent_t32",
@@ -332,7 +472,17 @@
       "predicted_us": 2.873614642857144,
       "measured_us": null,
       "trace_end_us": 2.079078442330239,
-      "service_segments": 381
+      "service_segments": 381,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_o_latent_t32",
+        "status": "passed",
+        "hot_median_us": 5.4,
+        "cold_median_us": 31.8
+      },
+      "error15_hot_pct": -46.784914021164006,
+      "error15_cold_pct": -90.96347596585804
     },
     {
       "name": "qdq_kv_fp8_t32",
@@ -355,7 +505,17 @@
       "predicted_us": 1.2064092307692311,
       "measured_us": null,
       "trace_end_us": 0.9467784615384618,
-      "service_segments": 204
+      "service_segments": 204,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_kv_fp8_t32",
+        "status": "passed",
+        "hot_median_us": 4.9,
+        "cold_median_us": 32.5
+      },
+      "error15_hot_pct": -75.37940345368916,
+      "error15_cold_pct": -96.28797159763313
     },
     {
       "name": "qdq_o_fp8_t32",
@@ -378,7 +538,17 @@
       "predicted_us": 9.66992730642863,
       "measured_us": null,
       "trace_end_us": 5.554902513922976,
-      "service_segments": 882
+      "service_segments": 882,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_o_fp8_t32",
+        "status": "passed",
+        "hot_median_us": 7.5,
+        "cold_median_us": 32.0
+      },
+      "error15_hot_pct": 28.93236408571507,
+      "error15_cold_pct": -69.78147716741053
     },
     {
       "name": "qdq_index_fp4_t32",
@@ -401,7 +571,17 @@
       "predicted_us": 1.1886215384615386,
       "measured_us": null,
       "trace_end_us": 0.9367907692307692,
-      "service_segments": 202
+      "service_segments": 202,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_index_fp4_t32",
+        "status": "passed",
+        "hot_median_us": 7.6,
+        "cold_median_us": 31.5
+      },
+      "error15_hot_pct": -84.36024291497975,
+      "error15_cold_pct": -96.22659829059829
     },
     {
       "name": "qdq_latent_fp4_t32",
@@ -424,7 +604,17 @@
       "predicted_us": 1.0283000000000002,
       "measured_us": null,
       "trace_end_us": 0.77774,
-      "service_segments": 192
+      "service_segments": 192,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_latent_fp4_t32",
+        "status": "passed",
+        "hot_median_us": 5.1,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": -79.83725490196078,
+      "error15_cold_pct": -96.81640866873065
     },
     {
       "name": "sinkhorn_t32",
@@ -446,7 +636,17 @@
       "predicted_us": 1.505146730769231,
       "measured_us": null,
       "trace_end_us": 1.272420096153846,
-      "service_segments": 680
+      "service_segments": 680,
+      "hardware": {
+        "group": "mHC",
+        "backend": "TileLang",
+        "name": "sinkhorn_t32",
+        "status": "passed",
+        "hot_median_us": 7.8,
+        "cold_median_us": 34.4
+      },
+      "error15_hot_pct": -80.70324704142011,
+      "error15_cold_pct": -95.62457345706619
     },
     {
       "name": "q_a_t256",
@@ -468,7 +668,17 @@
       "predicted_us": 67.98811030486854,
       "measured_us": null,
       "trace_end_us": 67.4646872670421,
-      "service_segments": 10596
+      "service_segments": 10596,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_a_t256",
+        "status": "passed",
+        "hot_median_us": 134.4,
+        "cold_median_us": 156.6
+      },
+      "error15_hot_pct": -49.41360840411567,
+      "error15_cold_pct": -56.58485932000732
     },
     {
       "name": "q_b_t256",
@@ -490,7 +700,17 @@
       "predicted_us": 228.42888615226695,
       "measured_us": null,
       "trace_end_us": 26.017157055890134,
-      "service_segments": 4285
+      "service_segments": 4285,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "q_b_t256",
+        "status": "passed",
+        "hot_median_us": 436.1,
+        "cold_median_us": 438.8
+      },
+      "error15_hot_pct": -47.62006738081473,
+      "error15_cold_pct": -47.94236869820717
     },
     {
       "name": "window_kv_t256",
@@ -512,7 +732,17 @@
       "predicted_us": 67.35834471153917,
       "measured_us": null,
       "trace_end_us": 66.97132170673146,
-      "service_segments": 6262
+      "service_segments": 6262,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "window_kv_t256",
+        "status": "passed",
+        "hot_median_us": 105.9,
+        "cold_median_us": 164.3
+      },
+      "error15_hot_pct": -36.394386485798705,
+      "error15_cold_pct": -59.00283340746246
     },
     {
       "name": "o_b_t256",
@@ -534,7 +764,17 @@
       "predicted_us": 370.02326254436696,
       "measured_us": null,
       "trace_end_us": 155.7477725566843,
-      "service_segments": 40183
+      "service_segments": 40183,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "o_b_t256",
+        "status": "passed",
+        "hot_median_us": 631.0,
+        "cold_median_us": 611.0
+      },
+      "error15_hot_pct": -41.35922939075009,
+      "error15_cold_pct": -39.43972789781228
     },
     {
       "name": "index_q_t256",
@@ -556,7 +796,17 @@
       "predicted_us": 40.05800986145101,
       "measured_us": null,
       "trace_end_us": 26.56788949968932,
-      "service_segments": 6922
+      "service_segments": 6922,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "index_q_t256",
+        "status": "passed",
+        "hot_median_us": 85.7,
+        "cold_median_us": 94.5
+      },
+      "error15_hot_pct": -53.25786480577479,
+      "error15_cold_pct": -57.610571575184125
     },
     {
       "name": "expert_gate_t256",
@@ -578,7 +828,17 @@
       "predicted_us": 131.766420060627,
       "measured_us": null,
       "trace_end_us": 128.4864429833702,
-      "service_segments": 15614
+      "service_segments": 15614,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_gate_t256",
+        "status": "passed",
+        "hot_median_us": 514.3,
+        "cold_median_us": 536.5
+      },
+      "error15_hot_pct": -74.37946333645206,
+      "error15_cold_pct": -75.43962347425406
     },
     {
       "name": "expert_up_t256",
@@ -600,7 +860,17 @@
       "predicted_us": 131.766420060627,
       "measured_us": null,
       "trace_end_us": 128.4864429833702,
-      "service_segments": 15614
+      "service_segments": 15614,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_up_t256",
+        "status": "passed",
+        "hot_median_us": 514.4,
+        "cold_median_us": 536.8
+      },
+      "error15_hot_pct": -74.38444400065572,
+      "error15_cold_pct": -75.4533494670963
     },
     {
       "name": "expert_down_t256",
@@ -622,7 +892,17 @@
       "predicted_us": 124.24783569424268,
       "measured_us": null,
       "trace_end_us": 66.07125586708308,
-      "service_segments": 19858
+      "service_segments": 19858,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "expert_down_t256",
+        "status": "passed",
+        "hot_median_us": 535.2,
+        "cold_median_us": 550.2
+      },
+      "error15_hot_pct": -76.78478406310862,
+      "error15_cold_pct": -77.41769616607729
     },
     {
       "name": "shared_gate_t256",
@@ -644,7 +924,17 @@
       "predicted_us": 94.75808763409684,
       "measured_us": null,
       "trace_end_us": 92.29506895001114,
-      "service_segments": 15424
+      "service_segments": 15424,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_gate_t256",
+        "status": "passed",
+        "hot_median_us": 140.5,
+        "cold_median_us": 163.5
+      },
+      "error15_hot_pct": -32.556521256870575,
+      "error15_cold_pct": -42.04398309841172
     },
     {
       "name": "shared_up_t256",
@@ -666,7 +956,17 @@
       "predicted_us": 94.75808763409684,
       "measured_us": null,
       "trace_end_us": 92.29506895001114,
-      "service_segments": 15424
+      "service_segments": 15424,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_up_t256",
+        "status": "passed",
+        "hot_median_us": 140.5,
+        "cold_median_us": 164.4
+      },
+      "error15_hot_pct": -32.556521256870575,
+      "error15_cold_pct": -42.36126056320144
     },
     {
       "name": "shared_down_t256",
@@ -688,7 +988,17 @@
       "predicted_us": 93.99716009603351,
       "measured_us": null,
       "trace_end_us": 45.61501491756514,
-      "service_segments": 9878
+      "service_segments": 9878,
+      "hardware": {
+        "group": "GEMM",
+        "backend": "TileLang",
+        "name": "shared_down_t256",
+        "status": "passed",
+        "hot_median_us": 158.9,
+        "cold_median_us": 182.0
+      },
+      "error15_hot_pct": -40.845084898657326,
+      "error15_cold_pct": -48.35320873844312
     },
     {
       "name": "quant_hidden_t256",
@@ -711,7 +1021,17 @@
       "predicted_us": 10.3333425402587,
       "measured_us": null,
       "trace_end_us": 5.814653083633321,
-      "service_segments": 927
+      "service_segments": 927,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_hidden_t256",
+        "status": "passed",
+        "hot_median_us": 8.3,
+        "cold_median_us": 35.0
+      },
+      "error15_hot_pct": 24.49810289468313,
+      "error15_cold_pct": -70.47616417068943
     },
     {
       "name": "quant_q_latent_t256",
@@ -734,7 +1054,17 @@
       "predicted_us": 3.426725438655192,
       "measured_us": null,
       "trace_end_us": 2.3966737848523016,
-      "service_segments": 422
+      "service_segments": 422,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_q_latent_t256",
+        "status": "passed",
+        "hot_median_us": 5.5,
+        "cold_median_us": 32.5
+      },
+      "error15_hot_pct": -37.695901115360144,
+      "error15_cold_pct": -89.45622941952249
     },
     {
       "name": "quant_expert_inter_t256",
@@ -757,7 +1087,17 @@
       "predicted_us": 5.175046584309258,
       "measured_us": null,
       "trace_end_us": 3.369374400906037,
-      "service_segments": 549
+      "service_segments": 549,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_expert_inter_t256",
+        "status": "passed",
+        "hot_median_us": 6.2,
+        "cold_median_us": 36.1
+      },
+      "error15_hot_pct": -16.53150670468939,
+      "error15_cold_pct": -85.66469090219042
     },
     {
       "name": "quant_o_latent_t256",
@@ -780,7 +1120,17 @@
       "predicted_us": 16.042000973879542,
       "measured_us": null,
       "trace_end_us": 8.123117548597184,
-      "service_segments": 1347
+      "service_segments": 1347,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "quant_o_latent_t256",
+        "status": "passed",
+        "hot_median_us": 11.1,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": 44.52253129621209,
+      "error15_cold_pct": -50.33436230997046
     },
     {
       "name": "qdq_kv_fp8_t256",
@@ -803,7 +1153,17 @@
       "predicted_us": 2.1716540544871803,
       "measured_us": null,
       "trace_end_us": 1.5512469230769232,
-      "service_segments": 336
+      "service_segments": 336,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_kv_fp8_t256",
+        "status": "passed",
+        "hot_median_us": 5.1,
+        "cold_median_us": 32.7
+      },
+      "error15_hot_pct": -57.41854795123176,
+      "error15_cold_pct": -93.35885610248569
     },
     {
       "name": "qdq_o_fp8_t256",
@@ -826,7 +1186,17 @@
       "predicted_us": 63.708970212086584,
       "measured_us": null,
       "trace_end_us": 12.931825917088192,
-      "service_segments": 2275
+      "service_segments": 2275,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_o_fp8_t256",
+        "status": "passed",
+        "hot_median_us": 38.8,
+        "cold_median_us": 54.6
+      },
+      "error15_hot_pct": 64.19837683527471,
+      "error15_cold_pct": 16.683095626532207
     },
     {
       "name": "qdq_index_fp4_t256",
@@ -849,7 +1219,17 @@
       "predicted_us": 1.230126153846154,
       "measured_us": null,
       "trace_end_us": 0.9600953846153847,
-      "service_segments": 202
+      "service_segments": 202,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_index_fp4_t256",
+        "status": "passed",
+        "hot_median_us": 7.7,
+        "cold_median_us": 34.0
+      },
+      "error15_hot_pct": -84.02433566433565,
+      "error15_cold_pct": -96.38198190045249
     },
     {
       "name": "qdq_latent_fp4_t256",
@@ -872,7 +1252,17 @@
       "predicted_us": 2.1214419012571826,
       "measured_us": null,
       "trace_end_us": 1.0333297222222215,
-      "service_segments": 411
+      "service_segments": 411,
+      "hardware": {
+        "group": "量化",
+        "backend": "TileLang",
+        "name": "qdq_latent_fp4_t256",
+        "status": "passed",
+        "hot_median_us": 6.0,
+        "cold_median_us": 32.3
+      },
+      "error15_hot_pct": -64.64263497904696,
+      "error15_cold_pct": -93.43206841716042
     },
     {
       "name": "sinkhorn_t256",
@@ -894,7 +1284,17 @@
       "predicted_us": 2.832100690153826,
       "measured_us": null,
       "trace_end_us": 2.5606514919729735,
-      "service_segments": 3463
+      "service_segments": 3463,
+      "hardware": {
+        "group": "mHC",
+        "backend": "TileLang",
+        "name": "sinkhorn_t256",
+        "status": "passed",
+        "hot_median_us": 8.1,
+        "cold_median_us": 34.1
+      },
+      "error15_hot_pct": -65.0357939487182,
+      "error15_cold_pct": -91.69471938371312
     },
     {
       "name": "attn_prefill_b1_s128_l128_r0",
@@ -926,7 +1326,17 @@
       "predicted_us": 100.39731397200615,
       "measured_us": null,
       "trace_end_us": 24.248427752242822,
-      "service_segments": 3041
+      "service_segments": 3041,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r0",
+        "status": "failed",
+        "hot_median_us": null,
+        "cold_median_us": null
+      },
+      "error15_hot_pct": null,
+      "error15_cold_pct": null
     },
     {
       "name": "attn_prefill_b1_s128_l128_r1",
@@ -958,7 +1368,17 @@
       "predicted_us": 160.5392884351012,
       "measured_us": null,
       "trace_end_us": 38.85741096514587,
-      "service_segments": 5994
+      "service_segments": 5994,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r1",
+        "status": "passed",
+        "hot_median_us": 1057.9,
+        "cold_median_us": 1107.4
+      },
+      "error15_hot_pct": -84.82471987568758,
+      "error15_cold_pct": -85.50304420849727
     },
     {
       "name": "attn_prefill_b1_s128_l128_r2",
@@ -990,7 +1410,17 @@
       "predicted_us": 130.83641844784202,
       "measured_us": null,
       "trace_end_us": 31.171903272838172,
-      "service_segments": 4482
+      "service_segments": 4482,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_prefill_b1_s128_l128_r2",
+        "status": "passed",
+        "hot_median_us": 817.3,
+        "cold_median_us": 864.0
+      },
+      "error15_hot_pct": -83.9916287228873,
+      "error15_cold_pct": -84.85689601298125
     },
     {
       "name": "attn_decode_b1_s1_l8192_r0",
@@ -1022,7 +1452,17 @@
       "predicted_us": 24.191485092329774,
       "measured_us": null,
       "trace_end_us": 23.94023586156054,
-      "service_segments": 150201
+      "service_segments": 150201,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r0",
+        "status": "passed",
+        "hot_median_us": 189.6,
+        "cold_median_us": 268.5
+      },
+      "error15_hot_pct": -87.24077790488936,
+      "error15_cold_pct": -90.99013590602243
     },
     {
       "name": "attn_decode_b1_s1_l8192_r1",
@@ -1054,7 +1494,17 @@
       "predicted_us": 84.44427660019903,
       "measured_us": null,
       "trace_end_us": 84.19302736942979,
-      "service_segments": 738913
+      "service_segments": 738913,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r1",
+        "status": "passed",
+        "hot_median_us": 876.2,
+        "cold_median_us": 1148.0
+      },
+      "error15_hot_pct": -90.36244275277345,
+      "error15_cold_pct": -92.64422677698614
     },
     {
       "name": "attn_decode_b1_s1_l8192_r2",
@@ -1086,7 +1536,17 @@
       "predicted_us": 84.44427660019903,
       "measured_us": null,
       "trace_end_us": 84.19302736942979,
-      "service_segments": 738913
+      "service_segments": 738913,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b1_s1_l8192_r2",
+        "status": "passed",
+        "hot_median_us": 875.6,
+        "cold_median_us": 1157.0
+      },
+      "error15_hot_pct": -90.35583867060313,
+      "error15_cold_pct": -92.7014454105273
     },
     {
       "name": "attn_decode_b8_s1_l8192_r0",
@@ -1118,7 +1578,17 @@
       "predicted_us": 25.131552784637467,
       "measured_us": null,
       "trace_end_us": 24.129251246175926,
-      "service_segments": 152189
+      "service_segments": 152189,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r0",
+        "status": "passed",
+        "hot_median_us": 206.2,
+        "cold_median_us": 302.0
+      },
+      "error15_hot_pct": -87.81205005594691,
+      "error15_cold_pct": -91.67829377992138
     },
     {
       "name": "attn_decode_b8_s1_l8192_r1",
@@ -1150,7 +1620,17 @@
       "predicted_us": 85.54818429250672,
       "measured_us": null,
       "trace_end_us": 84.54588275404517,
-      "service_segments": 740901
+      "service_segments": 740901,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r1",
+        "status": "passed",
+        "hot_median_us": 964.0,
+        "cold_median_us": 1376.4
+      },
+      "error15_hot_pct": -91.12570702359889,
+      "error15_cold_pct": -93.78464223390681
     },
     {
       "name": "attn_decode_b8_s1_l8192_r2",
@@ -1182,7 +1662,17 @@
       "predicted_us": 85.54818429250672,
       "measured_us": null,
       "trace_end_us": 84.54588275404517,
-      "service_segments": 740901
+      "service_segments": 740901,
+      "hardware": {
+        "group": "Attention",
+        "backend": "TileLang",
+        "name": "attn_decode_b8_s1_l8192_r2",
+        "status": "passed",
+        "hot_median_us": 963.5,
+        "cold_median_us": 1375.0
+      },
+      "error15_hot_pct": -91.12110178593599,
+      "error15_cold_pct": -93.77831386963588
     }
   ],
   "colors": {
@@ -1198,5 +1688,30 @@
     "SHFL": "#819467"
   },
   "viewer": "DeepSeek-V4.1-PPU15-tile-traces.html",
-  "table": "DeepSeek-V4.1-PPU15-tile-time-comparison.html"
+  "table": "DeepSeek-V4.1-PPU15-tile-time-comparison.html",
+  "device_label": "PPU 1.5",
+  "evidence_name": "DeepSeek-V4.1-PPU15-tile-data",
+  "baseline_label": null,
+  "profile_sha256": null,
+  "scenario_note": "PPU 1.5 当前参数场景；未完成实卡校准。 实测按用例名与后端关联；原始计时协议及编译日志未随汇总表提供。",
+  "hardware_metadata": {
+    "schema": "gtsim.hardware-medians.v1",
+    "device": "ppu15",
+    "device_label": "PPU 1.5",
+    "device_basis": "Prior conversation: internal PPU 1.5 card; PPU 1.7 hardware unavailable",
+    "received_date": "2026-12-03",
+    "source": "User-provided internal benchmark summary",
+    "unit": "microseconds",
+    "statistic": "median",
+    "measurement_date": null,
+    "clock_mhz": null,
+    "compiler_revision": null,
+    "raw_report_available": false,
+    "notes": [
+      "Hot and cold are the labels supplied by the user; raw timing protocol was not supplied.",
+      "A failed result has no timing and must not be treated as zero.",
+      "Keep supplied values even where cold timing is lower than hot timing."
+    ]
+  },
+  "intro_note": "官方 TileLang 实现 · 49 个用例 · 内网 PPU 1.5 热态 / 冷态中位数已补入"
 }
