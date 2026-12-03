@@ -4,3 +4,5 @@
 /result/DeepSeek-V4.1-PPU17-tile-data/** -text whitespace=cr-at-eol
 /skills/** -text whitespace=cr-at-eol,-blank-at-eof
 /tuning/ppu15-skill-run-20261203/** -text whitespace=cr-at-eol,-blank-at-eof
+/tuning/ppu17-tune49-20261203/** -text whitespace=cr-at-eol,-blank-at-eof
+/tuning/ppu17-expanded-20261203/** -text whitespace=cr-at-eol,-blank-at-eof

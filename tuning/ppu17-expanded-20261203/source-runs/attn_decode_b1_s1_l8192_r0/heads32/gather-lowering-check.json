@@ -1,0 +1,1 @@
+{"physical_gather_address_tags_equal":true,"scope":"Actual lowered gather for all lanes, full 64x512 tile with distinct address tags; source numeric check separately covers masks and duplicate indices","shared_elements":32768,"status":"passed","threads":256,"unconditional_barrier_before_mma":true,"unique_writers":true}

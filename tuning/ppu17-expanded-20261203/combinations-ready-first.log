@@ -1,0 +1,2 @@
+{'case': 'index_q_t256', 'status': 'complete', 'combination_us': 34.984186833109135, 'source_before_us': 31.547005096458413, 'best_us': 31.547005096458413, 'best_mode': 'bn64'}
+{'case': 'expert_down_t256', 'status': 'complete', 'combination_us': 83.2114829805206, 'source_before_us': 83.98298375496043, 'best_us': 83.2114829805206, 'best_mode': 'bn64-panel4'}

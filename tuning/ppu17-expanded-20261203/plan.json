@@ -1,0 +1,941 @@
+[
+  {
+    "name": "q_a_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 1280,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wq_a",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "q_b_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 32768,
+      "K": 1280
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wq_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "window_kv_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 512,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wkv",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "o_b_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 8192
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wo_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "index_q_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 4096,
+      "K": 1280
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Indexer.wq_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_gate_t32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_up_t32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w3",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_down_t32",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w2",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_gate_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_up_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w3",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_down_t32",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w2",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_hidden_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_q_latent_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 1280
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_expert_inter_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 2304
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_o_latent_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 8192
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_kv_fp8_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 512
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_o_fp8_t32",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 4096
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_index_fp4_t32",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_latent_fp4_t32",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 32,
+      "N": 512
+    },
+    "options": {
+      "group": 16,
+      "inplace": true,
+      "scale": "float8_e4m3"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "sinkhorn_t32",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 32,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "group": "mhc",
+    "source_symbol": "hc_split_sinkhorn",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "q_a_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 1280,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wq_a",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "q_b_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 32768,
+      "K": 1280
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wq_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "window_kv_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 512,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wkv",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "o_b_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 8192
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Attention.wo_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "index_q_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 4096,
+      "K": 1280
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Indexer.wq_b",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_gate_t256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_up_t256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w3",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "expert_down_t256",
+    "family": "fp4_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "Expert.w2",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_gate_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w1",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_up_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304,
+      "K": 5120
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w3",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "shared_down_t256",
+    "family": "fp8_gemm_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120,
+      "K": 2304
+    },
+    "options": {
+      "group": 32
+    },
+    "group": "gemm",
+    "source_symbol": "MoE.shared_experts.w2",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_hidden_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 5120
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_q_latent_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 1280
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_expert_inter_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 2304
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "quant_o_latent_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 8192
+    },
+    "options": {
+      "group": 32,
+      "inplace": false,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "linear/act_quant",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_kv_fp8_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 512
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_o_fp8_t256",
+    "family": "act_quant_kernel",
+    "shapes": {
+      "M": 2048,
+      "N": 4096
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_index_fp4_t256",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 128
+    },
+    "options": {
+      "group": 32,
+      "inplace": true,
+      "scale": "float8_e8m0fnu"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "qdq_latent_fp4_t256",
+    "family": "fp4_quant_kernel",
+    "shapes": {
+      "M": 256,
+      "N": 512
+    },
+    "options": {
+      "group": 16,
+      "inplace": true,
+      "scale": "float8_e4m3"
+    },
+    "group": "quant",
+    "source_symbol": "Attention/Indexer QDQ",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "sinkhorn_t256",
+    "family": "hc_split_sinkhorn_kernel",
+    "shapes": {
+      "n": 256,
+      "hc": 4
+    },
+    "options": {
+      "iters": 20,
+      "eps": 1e-06
+    },
+    "group": "mhc",
+    "source_symbol": "hc_split_sinkhorn",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r0",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "prefill",
+      "context_length": 128,
+      "ratio": 0,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r1",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 256,
+      "h": 64,
+      "d": 512,
+      "topk": 256
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "prefill",
+      "context_length": 128,
+      "ratio": 1,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_prefill_b1_s128_l128_r2",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 128,
+      "n": 192,
+      "h": 64,
+      "d": 512,
+      "topk": 192
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "prefill",
+      "context_length": 128,
+      "ratio": 2,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r0",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 0,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r1",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 8320,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 1,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b1_s1_l8192_r2",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 1,
+      "m": 1,
+      "n": 4224,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 2,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r0",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 128,
+      "h": 64,
+      "d": 512,
+      "topk": 128
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 0,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r1",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 8320,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 1,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  },
+  {
+    "name": "attn_decode_b8_s1_l8192_r2",
+    "family": "sparse_attn_kernel",
+    "shapes": {
+      "b": 8,
+      "m": 1,
+      "n": 4224,
+      "h": 64,
+      "d": 512,
+      "topk": 640
+    },
+    "options": {
+      "pattern": "model_positions",
+      "stage": "decode",
+      "context_length": 8192,
+      "ratio": 2,
+      "window": 128,
+      "window_storage": 128,
+      "window_slots": 128,
+      "index_topk": 512
+    },
+    "group": "attention",
+    "source_symbol": "sparse_attn_kernel",
+    "backend": "tilelang",
+    "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+    "input_origin": "deterministic synthetic inputs; no model weights required"
+  }
+]

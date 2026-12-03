@@ -1,0 +1,22 @@
+window_kv_t32 0
+window_kv_t256 0
+shared_up_t32 0
+shared_gate_t32 0
+shared_up_t256 0
+shared_gate_t256 0
+shared_down_t32 0
+q_b_t32 1
+shared_down_t256 1
+q_a_t32 1
+q_a_t256 1
+o_b_t32 0
+q_b_t256 1
+index_q_t32 already complete
+index_q_t256 already complete
+expert_up_t32 already complete
+expert_up_t256 already complete
+expert_gate_t32 already complete
+expert_gate_t256 already complete
+expert_down_t32 already complete
+expert_down_t256 already complete
+o_b_t256 0

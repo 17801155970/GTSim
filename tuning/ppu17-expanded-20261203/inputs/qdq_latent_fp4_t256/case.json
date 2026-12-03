@@ -1,0 +1,18 @@
+{
+  "name": "qdq_latent_fp4_t256",
+  "family": "fp4_quant_kernel",
+  "shapes": {
+    "M": 256,
+    "N": 512
+  },
+  "options": {
+    "group": 16,
+    "inplace": true,
+    "scale": "float8_e4m3"
+  },
+  "group": "quant",
+  "source_symbol": "Attention/Indexer QDQ",
+  "backend": "tilelang",
+  "shape_origin": "official model widths; benchmark-selected batch/tokens/context; TP=1",
+  "input_origin": "deterministic synthetic inputs; no model weights required"
+}

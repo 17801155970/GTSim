@@ -1,0 +1,28 @@
+{
+  "case": "gemm_fp8",
+  "grid": [
+    1,
+    1,
+    1
+  ],
+  "ctas": 1,
+  "sha256": "ed16aa69bf03ca820e14b03d868c656839aeb22e938daff24120537b0c2dd141",
+  "work": {
+    "useful_elements": 78464,
+    "executed_elements": 78464,
+    "useful_flops": 1097728,
+    "executed_flops": 1097728,
+    "requested_bytes:read": 20624,
+    "logical_bytes:read": 20624,
+    "bytes:TSM": 57344,
+    "fragments": 64,
+    "requested_bytes:write": 8192,
+    "logical_bytes:write": 8192
+  },
+  "us": {
+    "source": 2.4422451682692317,
+    "panel-4": 2.4422451682692317,
+    "window-2": 2.4422451682692317,
+    "early-load": 2.4422451682692317
+  }
+}

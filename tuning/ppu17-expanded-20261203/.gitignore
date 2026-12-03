@@ -1,0 +1,5 @@
+__pycache__/
+jit-cache/
+*.tar.gz
+*.png
+worker.lock

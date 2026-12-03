@@ -1,0 +1,701 @@
+{
+  "schema": "gtsim.hardware-medians.v1",
+  "device": "ppu15",
+  "device_label": "PPU 1.5",
+  "device_basis": "Prior conversation: internal PPU 1.5 card; PPU 1.7 hardware unavailable",
+  "received_date": "2026-12-03",
+  "source": "User-provided internal benchmark summary",
+  "unit": "microseconds",
+  "statistic": "median",
+  "measurement_date": null,
+  "clock_mhz": null,
+  "compiler_revision": null,
+  "raw_report_available": false,
+  "notes": [
+    "Hot and cold are the labels supplied by the user; raw timing protocol was not supplied.",
+    "A failed result has no timing and must not be treated as zero.",
+    "Keep supplied values even where cold timing is lower than hot timing."
+  ],
+  "cases": [
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_down_t256",
+      "status": "passed",
+      "hot_median_us": 535.2,
+      "cold_median_us": 550.2
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_down_t32",
+      "status": "passed",
+      "hot_median_us": 195.8,
+      "cold_median_us": 219.4
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_gate_t256",
+      "status": "passed",
+      "hot_median_us": 514.3,
+      "cold_median_us": 536.5
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_gate_t32",
+      "status": "passed",
+      "hot_median_us": 422.1,
+      "cold_median_us": 465.0
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_up_t256",
+      "status": "passed",
+      "hot_median_us": 514.4,
+      "cold_median_us": 536.8
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "expert_up_t32",
+      "status": "passed",
+      "hot_median_us": 422.2,
+      "cold_median_us": 464.8
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "index_q_t256",
+      "status": "passed",
+      "hot_median_us": 85.7,
+      "cold_median_us": 94.5
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "index_q_t32",
+      "status": "passed",
+      "hot_median_us": 32.2,
+      "cold_median_us": 51.7
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "o_b_t256",
+      "status": "passed",
+      "hot_median_us": 631.0,
+      "cold_median_us": 611.0
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "o_b_t32",
+      "status": "passed",
+      "hot_median_us": 281.4,
+      "cold_median_us": 287.6
+    },
+    {
+      "group": "GEMM",
+      "backend": "PyTorch",
+      "name": "o_grouped_t256",
+      "status": "passed",
+      "hot_median_us": 98.9,
+      "cold_median_us": 117.0
+    },
+    {
+      "group": "GEMM",
+      "backend": "PyTorch",
+      "name": "o_grouped_t32",
+      "status": "passed",
+      "hot_median_us": 63.0,
+      "cold_median_us": 84.0
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "q_a_t256",
+      "status": "passed",
+      "hot_median_us": 134.4,
+      "cold_median_us": 156.6
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "q_a_t32",
+      "status": "passed",
+      "hot_median_us": 120.9,
+      "cold_median_us": 171.3
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "q_b_t256",
+      "status": "passed",
+      "hot_median_us": 436.1,
+      "cold_median_us": 438.8
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "q_b_t32",
+      "status": "passed",
+      "hot_median_us": 110.5,
+      "cold_median_us": 129.1
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_down_t256",
+      "status": "passed",
+      "hot_median_us": 158.9,
+      "cold_median_us": 182.0
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_down_t32",
+      "status": "passed",
+      "hot_median_us": 56.1,
+      "cold_median_us": 78.3
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_gate_t256",
+      "status": "passed",
+      "hot_median_us": 140.5,
+      "cold_median_us": 163.5
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_gate_t32",
+      "status": "passed",
+      "hot_median_us": 121.7,
+      "cold_median_us": 164.4
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_up_t256",
+      "status": "passed",
+      "hot_median_us": 140.5,
+      "cold_median_us": 164.4
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "shared_up_t32",
+      "status": "passed",
+      "hot_median_us": 121.1,
+      "cold_median_us": 162.8
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "window_kv_t256",
+      "status": "passed",
+      "hot_median_us": 105.9,
+      "cold_median_us": 164.3
+    },
+    {
+      "group": "GEMM",
+      "backend": "TileLang",
+      "name": "window_kv_t32",
+      "status": "passed",
+      "hot_median_us": 120.6,
+      "cold_median_us": 177.0
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b1_s1_l8192_r0",
+      "status": "passed",
+      "hot_median_us": 189.6,
+      "cold_median_us": 268.5
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b1_s1_l8192_r1",
+      "status": "passed",
+      "hot_median_us": 876.2,
+      "cold_median_us": 1148.0
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b1_s1_l8192_r2",
+      "status": "passed",
+      "hot_median_us": 875.6,
+      "cold_median_us": 1157.0
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b8_s1_l8192_r0",
+      "status": "passed",
+      "hot_median_us": 206.2,
+      "cold_median_us": 302.0
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b8_s1_l8192_r1",
+      "status": "passed",
+      "hot_median_us": 964.0,
+      "cold_median_us": 1376.4
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_decode_b8_s1_l8192_r2",
+      "status": "passed",
+      "hot_median_us": 963.5,
+      "cold_median_us": 1375.0
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_prefill_b1_s128_l128_r0",
+      "status": "failed",
+      "hot_median_us": null,
+      "cold_median_us": null
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_prefill_b1_s128_l128_r1",
+      "status": "passed",
+      "hot_median_us": 1057.9,
+      "cold_median_us": 1107.4
+    },
+    {
+      "group": "Attention",
+      "backend": "TileLang",
+      "name": "attn_prefill_b1_s128_l128_r2",
+      "status": "passed",
+      "hot_median_us": 817.3,
+      "cold_median_us": 864.0
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_index_fp4_t256",
+      "status": "passed",
+      "hot_median_us": 7.7,
+      "cold_median_us": 34.0
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_index_fp4_t32",
+      "status": "passed",
+      "hot_median_us": 7.6,
+      "cold_median_us": 31.5
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_kv_fp8_t256",
+      "status": "passed",
+      "hot_median_us": 5.1,
+      "cold_median_us": 32.7
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_kv_fp8_t32",
+      "status": "passed",
+      "hot_median_us": 4.9,
+      "cold_median_us": 32.5
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_latent_fp4_t256",
+      "status": "passed",
+      "hot_median_us": 6.0,
+      "cold_median_us": 32.3
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_latent_fp4_t32",
+      "status": "passed",
+      "hot_median_us": 5.1,
+      "cold_median_us": 32.3
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_o_fp8_t256",
+      "status": "passed",
+      "hot_median_us": 38.8,
+      "cold_median_us": 54.6
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "qdq_o_fp8_t32",
+      "status": "passed",
+      "hot_median_us": 7.5,
+      "cold_median_us": 32.0
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_expert_inter_t256",
+      "status": "passed",
+      "hot_median_us": 6.2,
+      "cold_median_us": 36.1
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_expert_inter_t32",
+      "status": "passed",
+      "hot_median_us": 5.0,
+      "cold_median_us": 34.5
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_hidden_t256",
+      "status": "passed",
+      "hot_median_us": 8.3,
+      "cold_median_us": 35.0
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_hidden_t32",
+      "status": "passed",
+      "hot_median_us": 5.2,
+      "cold_median_us": 31.5
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_o_latent_t256",
+      "status": "passed",
+      "hot_median_us": 11.1,
+      "cold_median_us": 32.3
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_o_latent_t32",
+      "status": "passed",
+      "hot_median_us": 5.4,
+      "cold_median_us": 31.8
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_q_latent_t256",
+      "status": "passed",
+      "hot_median_us": 5.5,
+      "cold_median_us": 32.5
+    },
+    {
+      "group": "量化",
+      "backend": "TileLang",
+      "name": "quant_q_latent_t32",
+      "status": "passed",
+      "hot_median_us": 5.0,
+      "cold_median_us": 31.6
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_post_t256",
+      "status": "passed",
+      "hot_median_us": 668.3,
+      "cold_median_us": 680.5
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_post_t32",
+      "status": "passed",
+      "hot_median_us": 91.7,
+      "cold_median_us": 117.5
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_pre_t256",
+      "status": "passed",
+      "hot_median_us": 180.1,
+      "cold_median_us": 193.7
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_pre_t32",
+      "status": "passed",
+      "hot_median_us": 33.5,
+      "cold_median_us": 54.5
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_project_t256",
+      "status": "passed",
+      "hot_median_us": 179.5,
+      "cold_median_us": 190.4
+    },
+    {
+      "group": "mHC",
+      "backend": "PyTorch",
+      "name": "mhc_project_t32",
+      "status": "passed",
+      "hot_median_us": 51.2,
+      "cold_median_us": 73.7
+    },
+    {
+      "group": "mHC",
+      "backend": "TileLang",
+      "name": "sinkhorn_t256",
+      "status": "passed",
+      "hot_median_us": 8.1,
+      "cold_median_us": 34.1
+    },
+    {
+      "group": "mHC",
+      "backend": "TileLang",
+      "name": "sinkhorn_t32",
+      "status": "passed",
+      "hot_median_us": 7.8,
+      "cold_median_us": 34.4
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_hidden_t256",
+      "status": "passed",
+      "hot_median_us": 102.4,
+      "cold_median_us": 121.8
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_hidden_t32",
+      "status": "passed",
+      "hot_median_us": 40.7,
+      "cold_median_us": 59.6
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_index_t256",
+      "status": "passed",
+      "hot_median_us": 38.3,
+      "cold_median_us": 53.7
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_index_t32",
+      "status": "passed",
+      "hot_median_us": 27.6,
+      "cold_median_us": 55.1
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_kv_t256",
+      "status": "passed",
+      "hot_median_us": 41.6,
+      "cold_median_us": 58.4
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_kv_t32",
+      "status": "passed",
+      "hot_median_us": 29.7,
+      "cold_median_us": 49.1
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_q_latent_t256",
+      "status": "passed",
+      "hot_median_us": 55.1,
+      "cold_median_us": 72.6
+    },
+    {
+      "group": "RMSNorm",
+      "backend": "PyTorch",
+      "name": "rmsnorm_q_latent_t32",
+      "status": "passed",
+      "hot_median_us": 30.5,
+      "cold_median_us": 55.6
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "moe_combine_t256",
+      "status": "passed",
+      "hot_median_us": 5029.6,
+      "cold_median_us": 4938.7
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "moe_combine_t32",
+      "status": "passed",
+      "hot_median_us": 3340.7,
+      "cold_median_us": 3400.4
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "router_t256",
+      "status": "passed",
+      "hot_median_us": 230.6,
+      "cold_median_us": 258.3
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "router_t32",
+      "status": "passed",
+      "hot_median_us": 107.3,
+      "cold_median_us": 138.0
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "swiglu_t256",
+      "status": "passed",
+      "hot_median_us": 76.9,
+      "cold_median_us": 93.5
+    },
+    {
+      "group": "MoE",
+      "backend": "PyTorch",
+      "name": "swiglu_t32",
+      "status": "passed",
+      "hot_median_us": 29.3,
+      "cold_median_us": 54.4
+    },
+    {
+      "group": "Compressor",
+      "backend": "PyTorch",
+      "name": "compress_r1_t256",
+      "status": "passed",
+      "hot_median_us": 64.0,
+      "cold_median_us": 81.3
+    },
+    {
+      "group": "Compressor",
+      "backend": "PyTorch",
+      "name": "compress_r1_t32",
+      "status": "passed",
+      "hot_median_us": 53.7,
+      "cold_median_us": 70.5
+    },
+    {
+      "group": "Compressor",
+      "backend": "PyTorch",
+      "name": "compress_r2_t256",
+      "status": "passed",
+      "hot_median_us": 193.5,
+      "cold_median_us": 206.5
+    },
+    {
+      "group": "Compressor",
+      "backend": "PyTorch",
+      "name": "compress_r2_t32",
+      "status": "passed",
+      "hot_median_us": 117.1,
+      "cold_median_us": 138.6
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "candidate_select_t256",
+      "status": "passed",
+      "hot_median_us": 690.9,
+      "cold_median_us": 708.7
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "candidate_select_t32",
+      "status": "passed",
+      "hot_median_us": 227.6,
+      "cold_median_us": 248.0
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_k_t256",
+      "status": "passed",
+      "hot_median_us": 11.0,
+      "cold_median_us": 37.7
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_k_t32",
+      "status": "passed",
+      "hot_median_us": 7.5,
+      "cold_median_us": 37.2
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_score_t256",
+      "status": "passed",
+      "hot_median_us": 644.3,
+      "cold_median_us": 656.4
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_score_t32",
+      "status": "passed",
+      "hot_median_us": 100.6,
+      "cold_median_us": 115.5
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_topk_t256",
+      "status": "passed",
+      "hot_median_us": 289.0,
+      "cold_median_us": 309.5
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_topk_t32",
+      "status": "passed",
+      "hot_median_us": 195.2,
+      "cold_median_us": 212.0
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_weights_t256",
+      "status": "passed",
+      "hot_median_us": 24.7,
+      "cold_median_us": 39.1
+    },
+    {
+      "group": "Indexer",
+      "backend": "PyTorch",
+      "name": "index_weights_t32",
+      "status": "passed",
+      "hot_median_us": 12.6,
+      "cold_median_us": 35.5
+    }
+  ]
+}

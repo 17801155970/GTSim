@@ -1,0 +1,48 @@
+{
+  "seed": 12791,
+  "fragment_bytes": [
+    128,
+    237
+  ],
+  "cases": [
+    {
+      "case": "sparse_window",
+      "region_sha256": "2d5f7667742f5d2b00e4fcddaa4447bbdcbf5cb541532f7911c963753e6f7482",
+      "index_sha256": "11ba48cf464d0fc20960bd4d4a97d2de21429b84bfb7d99acb58ba20852ffc04",
+      "blocks": 2,
+      "duplicate_reads": 10,
+      "masked_indices": 19,
+      "padding": 0,
+      "wrong_slots_without_route": 100,
+      "score_values": 8192,
+      "bf16_outputs": 32768,
+      "output_mismatches": 0
+    },
+    {
+      "case": "sparse_dynamic",
+      "region_sha256": "f6176af980499086d66e2374c19c2b74e928f45cc35a88a7978ebd8a88335f76",
+      "index_sha256": "14e932fb372e2944d185aa7d603e26c60cc7a8a40e83ab8332164c05e5f236a1",
+      "blocks": 2,
+      "duplicate_reads": 5,
+      "masked_indices": 10,
+      "padding": 58,
+      "wrong_slots_without_route": 54,
+      "score_values": 8192,
+      "bf16_outputs": 32768,
+      "output_mismatches": 0
+    },
+    {
+      "case": "sparse_compressed",
+      "region_sha256": "df2c00b224d8087c7e8b917698a2bc10ccf6b5caa1b4d1203094c7721b579c64",
+      "index_sha256": "db34b961708f83b710d2d7b6856dce8e0b90c5f54b1b5d87a67c1e4732fb3ca1",
+      "blocks": 10,
+      "duplicate_reads": 50,
+      "masked_indices": 92,
+      "padding": 0,
+      "wrong_slots_without_route": 526,
+      "score_values": 40960,
+      "bf16_outputs": 32768,
+      "output_mismatches": 0
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 167, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 150, in main
+    print(core.encoded(case_run(spec,a)).decode(),flush=True)
+                       ~~~~~~~~^^^^^^^^
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 104, in case_run
+    variants=list(pool.map(child_variant,modes(spec)))
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/_base.py", line 645, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/_base.py", line 312, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py", line 101, in child_variant
+    subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wch/work/ptoas-llvm19/miniforge3/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/wch/work/ptoas-llvm19/mhc-vmi-env-5vnG5I/bin/python', '/home/wch/work/ppu/ppu17-expanded-20261203/run_sources.py', '--case', 'q_a_t32', '--variant', 'bn256', '--cache-library', '/home/wch/work/ppu/ppu17-expanded-20261203/engine/scripts/gtsim_region_cache.so', '--resume']' returned non-zero exit status 1.
