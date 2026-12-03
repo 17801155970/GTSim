@@ -20,7 +20,8 @@ def artifacts():
     index=[]
     for spec in important_cases():
         name=spec['name']
-        folder=ROOT/'cases'/name
+        category={'tilelang':'tilelang','pytorch_model':'pytorch'}[spec['backend']]
+        folder=ROOT/category/name
         sources=['../../source/config.json','../../source/provenance.json',
                  '../../source/kernel.py' if spec['backend']=='tilelang' else '../../source/model.py']
         manifest=dict(schema='deepseek-hardware-case-v1',id=name,status='ready_for_intranet_validation',
@@ -55,7 +56,7 @@ python3 run.py /home/USER/results/{name}-acu-001 --acu
 当前状态：已提供运行入口，尚未在PPU验证；不填造实测时间。TileLang项运行后导出同次编译的TIR；PyTorch项记录官方表达式、输入与多kernel耗时，不产生TileLang TIR。
 '''
         yield folder/'README.md',readme
-        index.append(dict(id=name,group=spec['group'],backend=spec['backend'],manifest=f'cases/{name}/case.json',readme=f'cases/{name}/README.md'))
+        index.append(dict(id=name,group=spec['group'],backend=spec['backend'],manifest=f'{category}/{name}/case.json',readme=f'{category}/{name}/README.md'))
     yield ROOT/'index.json',json.dumps(dict(schema='deepseek-hardware-catalog-v1',cases=index),indent=2)+'\n'
 
 

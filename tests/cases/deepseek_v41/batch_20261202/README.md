@@ -1,8 +1,22 @@
 # DeepSeek V4.1：内网 PPU 实卡测试入口
 
+本目录单独保存 **2026-12-02 新增批次**，与上级的 13 个历史归档分开：
+
+```text
+batch_20261202/
+├── tilelang/    # 49 个官方 TileLang kernel 测试点
+├── pytorch/     # 36 个官方 PyTorch 操作/表达式测试点
+├── source/      # 共享的固定版本官方源码
+├── index.json   # 全部 85 个用例及后端分类
+└── *.py         # 批量测试、GTSim 仿真与结果整理入口
+```
+
+原 `hardware/cases/<名称>/` 已迁移到对应的后端子目录，shape、dtype、源码和用例 ID 不变。
+
+
 本目录提供 **85个重要算子的具体shape测试点**：49个直接编译官方TileLang kernel，36个执行官方PyTorch算子或明确划出的表达式片段。它们不是85种不同算子，也不是完整模型推理。与上级目录13个历史GTSim归档用例分开保存。
 
-每个测试点都有 `cases/<名称>/case.json`、`README.md`、`run.py`；公共源码原样保存在 `source/`，来源和SHA256见 [source/provenance.json](source/provenance.json)。测试不需要下载模型权重或联网。源码实现来自DeepSeek；PPU编译器使用机房提供的阿里SAIL环境。
+每个测试点都有 `tilelang/<名称>/` 或 `pytorch/<名称>/` 下的 `case.json`、`README.md`、`run.py`；公共源码原样保存在 `source/`，来源和SHA256见 [source/provenance.json](source/provenance.json)。测试不需要下载模型权重或联网。源码实现来自DeepSeek；PPU编译器使用机房提供的阿里SAIL环境。
 
 **状态：运行入口和无卡校验已提供；此处没有PPU，尚未实际验证PPU编译/执行。先跑冒烟检查，不把ready状态当作实卡通过。**
 
@@ -27,10 +41,10 @@
 精确参数无需卡即可查看：
 
 ```bash
-cd tests/cases/deepseek_v41/hardware
+cd tests/cases/deepseek_v41/batch_20261202
 python3 deepseek_v41.py plan --suite important plan.json
 python3 deepseek_v41.py plan --suite important --group attention
-python3 cases/expert_up_t256/run.py plan
+python3 tilelang/expert_up_t256/run.py plan
 ```
 
 `plan.json`含完整shapes、dtype/量化选项、模型来源和logical_shapes；[index.json](index.json)列出85个用例目录。`--suite smoke`复用原实卡套件12个小输入；`--suite model`保留原20个场景供历史对齐。`--suite all`包含三组共117点，不是仅85点。
@@ -53,9 +67,9 @@ python3 sync_cases.py --check
 
 ```bash
 python3 deepseek_v41.py run /home/USER/results/dsv41-smoke-001 --suite smoke --cases gemm_fp8
-python3 cases/expert_up_t256/run.py /home/USER/results/dsv41-expert-001
-python3 cases/attn_decode_b1_s1_l8192_r2/run.py /home/USER/results/dsv41-attn-001
-python3 cases/mhc_post_t32/run.py /home/USER/results/dsv41-mhc-001
+python3 tilelang/expert_up_t256/run.py /home/USER/results/dsv41-expert-001
+python3 tilelang/attn_decode_b1_s1_l8192_r2/run.py /home/USER/results/dsv41-attn-001
+python3 pytorch/mhc_post_t32/run.py /home/USER/results/dsv41-mhc-001
 ```
 
 把USER换成分配的账号，输出目录必须不存在，程序防止覆盖已有结果。默认每点超时1800秒，可加 `--timeout 3600`。没有PPU或版本不兼容会报错，不静默转成CPU计时或另一种kernel。
@@ -140,7 +154,7 @@ runner由PPU-benchmark原DeepSeek套件迁入并扩展，导入时文件哈希�
 在支持PPU target和GTSim编译阶段导出的SAIL TileLang环境中执行；**导出和模拟不需要实卡**，但不能使用不含PPU扩展的上游TileLang包。`--gtsim-root`必须指向含 `scripts/gtsim_region.py` 和双层IR前端的GTSim版本。
 
 ```bash
-cd tests/cases/deepseek_v41/hardware
+cd tests/cases/deepseek_v41/batch_20261202
 python3 run_gtsim.py plan
 python3 run_gtsim.py run /home/USER/results/dsv41-tile-001 \
   --gtsim-root /home/USER/GTSim-ppu --workers 2 --timeout 7200

@@ -38,9 +38,10 @@ class ImportantPlan(unittest.TestCase):
                                                 for i in row[o['window_slots']:] if i>=0))
 
     def test_per_case_manifests_match_plan(self):
-        base=Path(__file__).parent/'cases'
+        base=Path(__file__).parent
         for c in important_cases():
-            folder=base/c['name']
+            category={'tilelang':'tilelang','pytorch_model':'pytorch'}[c['backend']]
+            folder=base/category/c['name']
             manifest=json.loads((folder/'case.json').read_text(encoding='utf-8'))
             self.assertEqual(manifest['spec'],c)
             self.assertTrue((folder/'run.py').is_file())

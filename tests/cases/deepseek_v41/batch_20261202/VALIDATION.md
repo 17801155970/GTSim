@@ -1,5 +1,13 @@
 # 提交前校验记录
 
+## 目录拆分校验（2026-12-03）
+
+- 原 `hardware/` 迁入 `batch_20261202/`；原混合 `cases/` 分为 `tilelang/`（49项）和 `pytorch/`（36项）。上级13个历史归档保持原位置。
+- 85份 `case.json` 与移动前提交逐份比较，内容完全一致；没有修改shape、dtype、源码或用例ID。
+- 85个独立 `run.py plan` 全部返回成功，manifest中的源码和共享runner路径全部存在。
+- `sync_cases.py --check`、7项无卡契约/结果完整性测试、428个本地文档链接检查通过；GTSim runner 的选例plan通过。
+- 本次仅整理目录与导航，没有重新执行PPU实卡测试或GTSim性能仿真。
+
 日期：2026-12-02。
 
 - 85个important场景：49个TileLang、36个PyTorch；逐例manifest与参数源一致。

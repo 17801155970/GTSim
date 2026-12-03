@@ -7,13 +7,13 @@
 - **官方模型维度**：例如 expert gate/up 的 N=2304、K=5120，attention 的64个head、head_dim=512。完整 shape 还需要指定 batch、序列长度、路由与并行切分。
 - **历史可运行用例**：下面13个目录中的源码、输入、配置、TIR和结果。部分是缩小shape的功能验证，不是完整模型覆盖，也不是官方性能测试shape表。
 
-新清单不改变历史TIR及结果。新增 [实卡测试套件](hardware/README.md) 提供85个明确shape的测试点和逐例运行入口；源码来自DeepSeek，编译器使用阿里PPU分支。
+新清单不改变历史TIR及结果。2026-12-02 新增 [独立测试批次](batch_20261202/README.md) 提供85个明确shape的测试点和逐例运行入口；源码来自DeepSeek，编译器使用阿里PPU分支。
 
 清单共46项逻辑算子/组合操作；实卡套件对其中重要部分选择多个shape，共85个测试点，不等于85种不同算子，也未覆盖完整模型。
 
-## 内网实卡使用状态
+## 2026-12-02 新增批次（49 TileLang + 36 PyTorch）
 
-新增实卡入口在 `hardware/cases/<名称>/run.py`，逐例带case.json和README，也可按组批量运行。覆盖GEMM、attention、量化、mHC、RMSNorm、MoE片段、压缩和Indexer，具体步骤见 [实卡测试说明](hardware/README.md)。49项直接编译官方TileLang kernel，36项为官方PyTorch算子/表达式片段；后者不产生TileLang TIR。
+新增实卡入口在 `batch_20261202/tilelang/<名称>/run.py` 或 `batch_20261202/pytorch/<名称>/run.py`，逐例带case.json和README，也可按组批量运行。覆盖GEMM、attention、量化、mHC、RMSNorm、MoE片段、压缩和Indexer，具体步骤见 [实卡测试说明](batch_20261202/README.md)。49项直接编译官方TileLang kernel，36项为官方PyTorch算子/表达式片段；后者不产生TileLang TIR。
 
 状态是“已提供运行入口，待内网PPU验证”，不是已经实卡通过。上级原有13个历史目录中的 `run.py` 仍从归档TIR调用GTSim，**不要把它当作新增实卡runner**。
 

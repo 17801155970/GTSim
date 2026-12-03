@@ -162,4 +162,4 @@ MoE路由/聚合、完整压缩/Indexer、RMSNorm和Engram目前不在这13个�
 4. 新shape必须重新从对应官方实现编译并导出IR，再仿真/实测；不能只改旧case.json的shape而继续引用旧TIR和时间。没有编译产物的新项不得标为passed。
 5. 实卡对照必须一致到实现、shape、dtype、量化分组、并行切分与输入分布。多个kernel串联的完整模块结果应与单kernel结果分别登记。
 
-配套 [hardware/README.md](hardware/README.md) 已提供85个具体shape的实卡入口，含49个TileLang和36个PyTorch测试点；均等待内网PPU编译/执行验证，不生成或冒充新的实测/预测时间。它覆盖上述重要部分的多个shape，尚不包含Engram、LM head、独立RoPE、完整MoE分发及整模型。第7节仍描述原13个历史归档的覆盖，不将新增未跑的测试计入历史passed结果。
+配套 [batch_20261202/README.md](batch_20261202/README.md) 已提供85个具体shape的实卡入口，含49个TileLang和36个PyTorch测试点；均等待内网PPU编译/执行验证，不生成或冒充新的实测/预测时间。它覆盖上述重要部分的多个shape，尚不包含Engram、LM head、独立RoPE、完整MoE分发及整模型。第7节仍描述原13个历史归档的覆盖，不将新增未跑的测试计入历史passed结果。

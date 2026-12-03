@@ -48,4 +48,4 @@ TileLang双层IR用例同样显式传入`--profile`：
 python scripts/gtsim_region.py PATH_TO_CASE/bundle.json --inputs PATH_TO_CASE/tile_inputs.json --model basic --profile configs/ppu17/device.cfg --report build/ppu17-case.json --trace build/ppu17-case.jsonl --trace-cta 0
 ```
 
-输出目录应预先创建。已有49个1.5结果没有重跑或替换；使用独立输出路径保留对照。批量`run_gtsim.py`也支持`--profile`，并将其传递给并行构图worker和最终模拟；省略该参数仍默认1.5。具体批量命令见`tests/cases/deepseek_v41/hardware/README.md`第7节，不要仅改页面名称。
+输出目录应预先创建。已有49个1.5结果没有重跑或替换；使用独立输出路径保留对照。批量`run_gtsim.py`也支持`--profile`，并将其传递给并行构图worker和最终模拟；省略该参数仍默认1.5。具体批量命令见`tests/cases/deepseek_v41/batch_20261202/README.md`第7节，不要仅改页面名称。

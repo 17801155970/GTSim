@@ -1,0 +1,600 @@
+{
+  "schema": "deepseek-hardware-catalog-v1",
+  "cases": [
+    {
+      "id": "q_a_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/q_a_t32/case.json",
+      "readme": "tilelang/q_a_t32/README.md"
+    },
+    {
+      "id": "q_b_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/q_b_t32/case.json",
+      "readme": "tilelang/q_b_t32/README.md"
+    },
+    {
+      "id": "window_kv_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/window_kv_t32/case.json",
+      "readme": "tilelang/window_kv_t32/README.md"
+    },
+    {
+      "id": "o_b_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/o_b_t32/case.json",
+      "readme": "tilelang/o_b_t32/README.md"
+    },
+    {
+      "id": "index_q_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/index_q_t32/case.json",
+      "readme": "tilelang/index_q_t32/README.md"
+    },
+    {
+      "id": "expert_gate_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_gate_t32/case.json",
+      "readme": "tilelang/expert_gate_t32/README.md"
+    },
+    {
+      "id": "expert_up_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_up_t32/case.json",
+      "readme": "tilelang/expert_up_t32/README.md"
+    },
+    {
+      "id": "expert_down_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_down_t32/case.json",
+      "readme": "tilelang/expert_down_t32/README.md"
+    },
+    {
+      "id": "shared_gate_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_gate_t32/case.json",
+      "readme": "tilelang/shared_gate_t32/README.md"
+    },
+    {
+      "id": "shared_up_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_up_t32/case.json",
+      "readme": "tilelang/shared_up_t32/README.md"
+    },
+    {
+      "id": "shared_down_t32",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_down_t32/case.json",
+      "readme": "tilelang/shared_down_t32/README.md"
+    },
+    {
+      "id": "quant_hidden_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_hidden_t32/case.json",
+      "readme": "tilelang/quant_hidden_t32/README.md"
+    },
+    {
+      "id": "quant_q_latent_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_q_latent_t32/case.json",
+      "readme": "tilelang/quant_q_latent_t32/README.md"
+    },
+    {
+      "id": "quant_expert_inter_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_expert_inter_t32/case.json",
+      "readme": "tilelang/quant_expert_inter_t32/README.md"
+    },
+    {
+      "id": "quant_o_latent_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_o_latent_t32/case.json",
+      "readme": "tilelang/quant_o_latent_t32/README.md"
+    },
+    {
+      "id": "qdq_kv_fp8_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_kv_fp8_t32/case.json",
+      "readme": "tilelang/qdq_kv_fp8_t32/README.md"
+    },
+    {
+      "id": "qdq_o_fp8_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_o_fp8_t32/case.json",
+      "readme": "tilelang/qdq_o_fp8_t32/README.md"
+    },
+    {
+      "id": "qdq_index_fp4_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_index_fp4_t32/case.json",
+      "readme": "tilelang/qdq_index_fp4_t32/README.md"
+    },
+    {
+      "id": "qdq_latent_fp4_t32",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_latent_fp4_t32/case.json",
+      "readme": "tilelang/qdq_latent_fp4_t32/README.md"
+    },
+    {
+      "id": "sinkhorn_t32",
+      "group": "mhc",
+      "backend": "tilelang",
+      "manifest": "tilelang/sinkhorn_t32/case.json",
+      "readme": "tilelang/sinkhorn_t32/README.md"
+    },
+    {
+      "id": "rmsnorm_hidden_t32",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_hidden_t32/case.json",
+      "readme": "pytorch/rmsnorm_hidden_t32/README.md"
+    },
+    {
+      "id": "rmsnorm_q_latent_t32",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_q_latent_t32/case.json",
+      "readme": "pytorch/rmsnorm_q_latent_t32/README.md"
+    },
+    {
+      "id": "rmsnorm_kv_t32",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_kv_t32/case.json",
+      "readme": "pytorch/rmsnorm_kv_t32/README.md"
+    },
+    {
+      "id": "rmsnorm_index_t32",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_index_t32/case.json",
+      "readme": "pytorch/rmsnorm_index_t32/README.md"
+    },
+    {
+      "id": "mhc_pre_t32",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_pre_t32/case.json",
+      "readme": "pytorch/mhc_pre_t32/README.md"
+    },
+    {
+      "id": "mhc_post_t32",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_post_t32/case.json",
+      "readme": "pytorch/mhc_post_t32/README.md"
+    },
+    {
+      "id": "mhc_project_t32",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_project_t32/case.json",
+      "readme": "pytorch/mhc_project_t32/README.md"
+    },
+    {
+      "id": "router_t32",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/router_t32/case.json",
+      "readme": "pytorch/router_t32/README.md"
+    },
+    {
+      "id": "swiglu_t32",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/swiglu_t32/case.json",
+      "readme": "pytorch/swiglu_t32/README.md"
+    },
+    {
+      "id": "moe_combine_t32",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/moe_combine_t32/case.json",
+      "readme": "pytorch/moe_combine_t32/README.md"
+    },
+    {
+      "id": "index_k_t32",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_k_t32/case.json",
+      "readme": "pytorch/index_k_t32/README.md"
+    },
+    {
+      "id": "index_weights_t32",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_weights_t32/case.json",
+      "readme": "pytorch/index_weights_t32/README.md"
+    },
+    {
+      "id": "index_score_t32",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_score_t32/case.json",
+      "readme": "pytorch/index_score_t32/README.md"
+    },
+    {
+      "id": "index_topk_t32",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_topk_t32/case.json",
+      "readme": "pytorch/index_topk_t32/README.md"
+    },
+    {
+      "id": "candidate_select_t32",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/candidate_select_t32/case.json",
+      "readme": "pytorch/candidate_select_t32/README.md"
+    },
+    {
+      "id": "o_grouped_t32",
+      "group": "gemm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/o_grouped_t32/case.json",
+      "readme": "pytorch/o_grouped_t32/README.md"
+    },
+    {
+      "id": "compress_r1_t32",
+      "group": "compress",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/compress_r1_t32/case.json",
+      "readme": "pytorch/compress_r1_t32/README.md"
+    },
+    {
+      "id": "compress_r2_t32",
+      "group": "compress",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/compress_r2_t32/case.json",
+      "readme": "pytorch/compress_r2_t32/README.md"
+    },
+    {
+      "id": "q_a_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/q_a_t256/case.json",
+      "readme": "tilelang/q_a_t256/README.md"
+    },
+    {
+      "id": "q_b_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/q_b_t256/case.json",
+      "readme": "tilelang/q_b_t256/README.md"
+    },
+    {
+      "id": "window_kv_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/window_kv_t256/case.json",
+      "readme": "tilelang/window_kv_t256/README.md"
+    },
+    {
+      "id": "o_b_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/o_b_t256/case.json",
+      "readme": "tilelang/o_b_t256/README.md"
+    },
+    {
+      "id": "index_q_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/index_q_t256/case.json",
+      "readme": "tilelang/index_q_t256/README.md"
+    },
+    {
+      "id": "expert_gate_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_gate_t256/case.json",
+      "readme": "tilelang/expert_gate_t256/README.md"
+    },
+    {
+      "id": "expert_up_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_up_t256/case.json",
+      "readme": "tilelang/expert_up_t256/README.md"
+    },
+    {
+      "id": "expert_down_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/expert_down_t256/case.json",
+      "readme": "tilelang/expert_down_t256/README.md"
+    },
+    {
+      "id": "shared_gate_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_gate_t256/case.json",
+      "readme": "tilelang/shared_gate_t256/README.md"
+    },
+    {
+      "id": "shared_up_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_up_t256/case.json",
+      "readme": "tilelang/shared_up_t256/README.md"
+    },
+    {
+      "id": "shared_down_t256",
+      "group": "gemm",
+      "backend": "tilelang",
+      "manifest": "tilelang/shared_down_t256/case.json",
+      "readme": "tilelang/shared_down_t256/README.md"
+    },
+    {
+      "id": "quant_hidden_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_hidden_t256/case.json",
+      "readme": "tilelang/quant_hidden_t256/README.md"
+    },
+    {
+      "id": "quant_q_latent_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_q_latent_t256/case.json",
+      "readme": "tilelang/quant_q_latent_t256/README.md"
+    },
+    {
+      "id": "quant_expert_inter_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_expert_inter_t256/case.json",
+      "readme": "tilelang/quant_expert_inter_t256/README.md"
+    },
+    {
+      "id": "quant_o_latent_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/quant_o_latent_t256/case.json",
+      "readme": "tilelang/quant_o_latent_t256/README.md"
+    },
+    {
+      "id": "qdq_kv_fp8_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_kv_fp8_t256/case.json",
+      "readme": "tilelang/qdq_kv_fp8_t256/README.md"
+    },
+    {
+      "id": "qdq_o_fp8_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_o_fp8_t256/case.json",
+      "readme": "tilelang/qdq_o_fp8_t256/README.md"
+    },
+    {
+      "id": "qdq_index_fp4_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_index_fp4_t256/case.json",
+      "readme": "tilelang/qdq_index_fp4_t256/README.md"
+    },
+    {
+      "id": "qdq_latent_fp4_t256",
+      "group": "quant",
+      "backend": "tilelang",
+      "manifest": "tilelang/qdq_latent_fp4_t256/case.json",
+      "readme": "tilelang/qdq_latent_fp4_t256/README.md"
+    },
+    {
+      "id": "sinkhorn_t256",
+      "group": "mhc",
+      "backend": "tilelang",
+      "manifest": "tilelang/sinkhorn_t256/case.json",
+      "readme": "tilelang/sinkhorn_t256/README.md"
+    },
+    {
+      "id": "rmsnorm_hidden_t256",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_hidden_t256/case.json",
+      "readme": "pytorch/rmsnorm_hidden_t256/README.md"
+    },
+    {
+      "id": "rmsnorm_q_latent_t256",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_q_latent_t256/case.json",
+      "readme": "pytorch/rmsnorm_q_latent_t256/README.md"
+    },
+    {
+      "id": "rmsnorm_kv_t256",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_kv_t256/case.json",
+      "readme": "pytorch/rmsnorm_kv_t256/README.md"
+    },
+    {
+      "id": "rmsnorm_index_t256",
+      "group": "norm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/rmsnorm_index_t256/case.json",
+      "readme": "pytorch/rmsnorm_index_t256/README.md"
+    },
+    {
+      "id": "mhc_pre_t256",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_pre_t256/case.json",
+      "readme": "pytorch/mhc_pre_t256/README.md"
+    },
+    {
+      "id": "mhc_post_t256",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_post_t256/case.json",
+      "readme": "pytorch/mhc_post_t256/README.md"
+    },
+    {
+      "id": "mhc_project_t256",
+      "group": "mhc",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/mhc_project_t256/case.json",
+      "readme": "pytorch/mhc_project_t256/README.md"
+    },
+    {
+      "id": "router_t256",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/router_t256/case.json",
+      "readme": "pytorch/router_t256/README.md"
+    },
+    {
+      "id": "swiglu_t256",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/swiglu_t256/case.json",
+      "readme": "pytorch/swiglu_t256/README.md"
+    },
+    {
+      "id": "moe_combine_t256",
+      "group": "moe",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/moe_combine_t256/case.json",
+      "readme": "pytorch/moe_combine_t256/README.md"
+    },
+    {
+      "id": "index_k_t256",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_k_t256/case.json",
+      "readme": "pytorch/index_k_t256/README.md"
+    },
+    {
+      "id": "index_weights_t256",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_weights_t256/case.json",
+      "readme": "pytorch/index_weights_t256/README.md"
+    },
+    {
+      "id": "index_score_t256",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_score_t256/case.json",
+      "readme": "pytorch/index_score_t256/README.md"
+    },
+    {
+      "id": "index_topk_t256",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/index_topk_t256/case.json",
+      "readme": "pytorch/index_topk_t256/README.md"
+    },
+    {
+      "id": "candidate_select_t256",
+      "group": "index",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/candidate_select_t256/case.json",
+      "readme": "pytorch/candidate_select_t256/README.md"
+    },
+    {
+      "id": "o_grouped_t256",
+      "group": "gemm",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/o_grouped_t256/case.json",
+      "readme": "pytorch/o_grouped_t256/README.md"
+    },
+    {
+      "id": "compress_r1_t256",
+      "group": "compress",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/compress_r1_t256/case.json",
+      "readme": "pytorch/compress_r1_t256/README.md"
+    },
+    {
+      "id": "compress_r2_t256",
+      "group": "compress",
+      "backend": "pytorch_model",
+      "manifest": "pytorch/compress_r2_t256/case.json",
+      "readme": "pytorch/compress_r2_t256/README.md"
+    },
+    {
+      "id": "attn_prefill_b1_s128_l128_r0",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_prefill_b1_s128_l128_r0/case.json",
+      "readme": "tilelang/attn_prefill_b1_s128_l128_r0/README.md"
+    },
+    {
+      "id": "attn_prefill_b1_s128_l128_r1",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_prefill_b1_s128_l128_r1/case.json",
+      "readme": "tilelang/attn_prefill_b1_s128_l128_r1/README.md"
+    },
+    {
+      "id": "attn_prefill_b1_s128_l128_r2",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_prefill_b1_s128_l128_r2/case.json",
+      "readme": "tilelang/attn_prefill_b1_s128_l128_r2/README.md"
+    },
+    {
+      "id": "attn_decode_b1_s1_l8192_r0",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b1_s1_l8192_r0/case.json",
+      "readme": "tilelang/attn_decode_b1_s1_l8192_r0/README.md"
+    },
+    {
+      "id": "attn_decode_b1_s1_l8192_r1",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b1_s1_l8192_r1/case.json",
+      "readme": "tilelang/attn_decode_b1_s1_l8192_r1/README.md"
+    },
+    {
+      "id": "attn_decode_b1_s1_l8192_r2",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b1_s1_l8192_r2/case.json",
+      "readme": "tilelang/attn_decode_b1_s1_l8192_r2/README.md"
+    },
+    {
+      "id": "attn_decode_b8_s1_l8192_r0",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b8_s1_l8192_r0/case.json",
+      "readme": "tilelang/attn_decode_b8_s1_l8192_r0/README.md"
+    },
+    {
+      "id": "attn_decode_b8_s1_l8192_r1",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b8_s1_l8192_r1/case.json",
+      "readme": "tilelang/attn_decode_b8_s1_l8192_r1/README.md"
+    },
+    {
+      "id": "attn_decode_b8_s1_l8192_r2",
+      "group": "attention",
+      "backend": "tilelang",
+      "manifest": "tilelang/attn_decode_b8_s1_l8192_r2/case.json",
+      "readme": "tilelang/attn_decode_b8_s1_l8192_r2/README.md"
+    }
+  ]
+}

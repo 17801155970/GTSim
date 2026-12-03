@@ -4,7 +4,7 @@
 
 DeepSeek 的 [重要算子与官方 shape 清单](deepseek_v41/OFFICIAL_SHAPES.md) 单独列出模型维度、现有覆盖和待补项。下表仍是已有产物索引；清单中的待补项不标为已运行。
 
-新增 [DeepSeek 内网实卡测试入口](deepseek_v41/hardware/README.md) 包含85个具体shape的独立用例，清单见 [hardware/index.json](deepseek_v41/hardware/index.json)。尚未在PPU执行，不混入下面的历史仿真结果。
+新增 [DeepSeek 内网实卡测试入口](deepseek_v41/batch_20261202/README.md) 包含85个具体shape的独立用例，清单见 [batch_20261202/index.json](deepseek_v41/batch_20261202/index.json)。尚未在PPU执行，不混入下面的历史仿真结果。
 
 | 用例 | Shape | 状态 |
 |---|---|---|
