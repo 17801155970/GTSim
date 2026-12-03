@@ -1,0 +1,44 @@
+{
+  "bhsd": {
+    "all_64_ctas_checked": true,
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "cube_flops": 536870912,
+    "logical_bytes": {
+      "read": 5242880,
+      "write": 1048576
+    },
+    "global_inputs_readonly": true,
+    "output_coverage_and_unique_writer": true,
+    "expected_unique_input_bytes": 3145728,
+    "output_ancestors": 1053,
+    "all_global_reads_and_cube_reach_output": true,
+    "structural_basis": "Q/K/V read-only; every (batch,head,query row) output has one writer; no atomics or cross-CTA communication in source.",
+    "dependency_scope": "Candidates change only CTA permutation. All original region and operation edges are preserved; this is not an independent proof of every frontend intra-CTA edge.",
+    "numeric_status": "No numerical DSL interpreter or chip execution. Pure CTA permutation proof, not arbitrary arithmetic equivalence."
+  },
+  "bshd": {
+    "all_64_ctas_checked": true,
+    "grid": [
+      2,
+      32,
+      1
+    ],
+    "cube_flops": 1073741824,
+    "logical_bytes": {
+      "read": 10485760,
+      "write": 2097152
+    },
+    "global_inputs_readonly": true,
+    "output_coverage_and_unique_writer": true,
+    "expected_unique_input_bytes": 6291456,
+    "output_ancestors": 1053,
+    "all_global_reads_and_cube_reach_output": true,
+    "structural_basis": "Q/K/V read-only; every (batch,head,query row) output has one writer; no atomics or cross-CTA communication in source.",
+    "dependency_scope": "Candidates change only CTA permutation. All original region and operation edges are preserved; this is not an independent proof of every frontend intra-CTA edge.",
+    "numeric_status": "No numerical DSL interpreter or chip execution. Pure CTA permutation proof, not arbitrary arithmetic equivalence."
+  }
+}

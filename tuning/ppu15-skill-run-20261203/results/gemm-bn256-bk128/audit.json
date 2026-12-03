@@ -1,0 +1,30 @@
+{
+  "kind": "structural",
+  "M": 1,
+  "N": 49152,
+  "K": 7168,
+  "BM": 16,
+  "BN": 256,
+  "BK": 128,
+  "useful_flops": 704643072,
+  "padded_flops": 11274289152,
+  "output_bytes": 98304,
+  "readonly_inputs": true,
+  "unique_output_writer": true,
+  "complete_k_coverage": true,
+  "work": {
+    "useful_elements": 835584,
+    "executed_elements": 835584,
+    "useful_flops": 11274289152,
+    "executed_flops": 11274289152,
+    "requested_bytes:read": 707395584,
+    "logical_bytes:read": 707395584,
+    "bytes:TSM": 1456078848,
+    "fragments": 1376256,
+    "requested_bytes:write": 98304,
+    "logical_bytes:write": 98304
+  },
+  "double_buffer": false,
+  "tsm_bytes": 69632,
+  "limitation": "Handwritten DeepGEMM-like DSL, not a compiler-exported optimized kernel; no chip validation."
+}

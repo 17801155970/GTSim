@@ -1,0 +1,102 @@
+[
+  {
+    "BN": 128,
+    "BK": 128,
+    "double_buffer": false,
+    "columns": [
+      0,
+      1,
+      127,
+      128,
+      129,
+      49023,
+      49024,
+      49151
+    ],
+    "compared_outputs": 8,
+    "maximum_absolute_error": 0.0,
+    "tolerance": "exact equality after BF16 round-to-nearest-even",
+    "input": "fixed index-dependent dyadic BF16 values; full K=7168 for every sampled column",
+    "limitation": "Sampled outputs only; not PPU execution, not all floating-point inputs or complete DSL interpretation."
+  },
+  {
+    "BN": 256,
+    "BK": 128,
+    "double_buffer": false,
+    "columns": [
+      0,
+      1,
+      255,
+      256,
+      257,
+      48895,
+      48896,
+      49151
+    ],
+    "compared_outputs": 8,
+    "maximum_absolute_error": 0.0,
+    "tolerance": "exact equality after BF16 round-to-nearest-even",
+    "input": "fixed index-dependent dyadic BF16 values; full K=7168 for every sampled column",
+    "limitation": "Sampled outputs only; not PPU execution, not all floating-point inputs or complete DSL interpretation."
+  },
+  {
+    "BN": 64,
+    "BK": 1024,
+    "double_buffer": false,
+    "columns": [
+      0,
+      1,
+      63,
+      64,
+      65,
+      49087,
+      49088,
+      49151
+    ],
+    "compared_outputs": 8,
+    "maximum_absolute_error": 0.0,
+    "tolerance": "exact equality after BF16 round-to-nearest-even",
+    "input": "fixed index-dependent dyadic BF16 values; full K=7168 for every sampled column",
+    "limitation": "Sampled outputs only; not PPU execution, not all floating-point inputs or complete DSL interpretation."
+  },
+  {
+    "BN": 128,
+    "BK": 512,
+    "double_buffer": false,
+    "columns": [
+      0,
+      1,
+      127,
+      128,
+      129,
+      49023,
+      49024,
+      49151
+    ],
+    "compared_outputs": 8,
+    "maximum_absolute_error": 0.0,
+    "tolerance": "exact equality after BF16 round-to-nearest-even",
+    "input": "fixed index-dependent dyadic BF16 values; full K=7168 for every sampled column",
+    "limitation": "Sampled outputs only; not PPU execution, not all floating-point inputs or complete DSL interpretation."
+  },
+  {
+    "BN": 256,
+    "BK": 128,
+    "double_buffer": true,
+    "columns": [
+      0,
+      1,
+      255,
+      256,
+      257,
+      48895,
+      48896,
+      49151
+    ],
+    "compared_outputs": 8,
+    "maximum_absolute_error": 0.0,
+    "tolerance": "exact equality after BF16 round-to-nearest-even",
+    "input": "fixed index-dependent dyadic BF16 values; full K=7168 for every sampled column",
+    "limitation": "Sampled outputs only; not PPU execution, not all floating-point inputs or complete DSL interpretation."
+  }
+]

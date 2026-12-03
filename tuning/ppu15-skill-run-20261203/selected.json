@@ -1,0 +1,35 @@
+[
+  {
+    "group": "bf16_gemm",
+    "shape": "M=1, N=49152, K=7168; BF16 \u2192 FP32 \u7d2f\u52a0 \u2192 BF16",
+    "baseline": "gemm-bn128-bk128",
+    "winner": "gemm-bn256-bk128-double",
+    "baseline_us": 432.557591177325,
+    "winner_us": 309.9712720246736,
+    "saving_percent": 28.33988390285761,
+    "speedup": 1.3954763883502517,
+    "recheck_equal": true
+  },
+  {
+    "group": "mha_fwd_bhsd",
+    "shape": "B=1, H=32, Sq=Skv=256, D=64; FP16\uff0c\u975e\u56e0\u679c",
+    "baseline": "mha_fwd_bhsd-panel0",
+    "winner": "mha_fwd_bhsd-panel0",
+    "baseline_us": 13.422886399082932,
+    "winner_us": 13.422886399082932,
+    "saving_percent": 0.0,
+    "speedup": 1.0,
+    "recheck_equal": true
+  },
+  {
+    "group": "mha_fwd_bshd",
+    "shape": "B=1, S=256, H=32, D=128; FP16\uff0c\u975e\u56e0\u679c",
+    "baseline": "mha_fwd_bshd-panel0",
+    "winner": "mha_fwd_bshd-panel4",
+    "baseline_us": 19.540811594816976,
+    "winner_us": 19.517101022947376,
+    "saving_percent": 0.12133872615551766,
+    "speedup": 1.0012148613588525,
+    "recheck_equal": true
+  }
+]

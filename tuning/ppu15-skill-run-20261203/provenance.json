@@ -1,0 +1,17 @@
+{
+  "base_repo_commit": "09f8d37e61d71b330adb83b600a97f87aa1a8396",
+  "source_repository": "https://github.com/17801155970/GTSim",
+  "source_commit": "e6a53c68e4355699142ff54a9f8f242a942fef71",
+  "skills": [
+    {
+      "path": "skills/gtsim-tile-audit/SKILL.md",
+      "sha256": "ec32045024f6b244321e6d0d2f1a5012b63e2d80641c34294f1d34364aab3f98"
+    },
+    {
+      "path": "skills/gtsim-ppu15-tune/SKILL.md",
+      "sha256": "dc26f5d94cfac6ff5db2e08fefa89326f36eae91ca62612deebdc16844d5da6c"
+    }
+  ],
+  "scope": "3 workloads, 13 candidates, 3 best-candidate reruns; fixed PPU15 profile",
+  "modified_engine_or_hardware_parameters": false
+}

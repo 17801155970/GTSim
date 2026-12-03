@@ -2,3 +2,5 @@
 /configs/ppu17/** -text whitespace=cr-at-eol
 /result/DeepSeek-V4.1-PPU15-tile-data/** -text whitespace=cr-at-eol
 /result/DeepSeek-V4.1-PPU17-tile-data/** -text whitespace=cr-at-eol
+/skills/** -text whitespace=cr-at-eol,-blank-at-eof
+/tuning/ppu15-skill-run-20261203/** -text whitespace=cr-at-eol,-blank-at-eof

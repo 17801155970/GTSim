@@ -1,0 +1,471 @@
+{
+  "kind": "CTA-permutation structural proof",
+  "case": {
+    "source": "compiler:examples/flash_attention/example_mha_fwd_bhsd.py",
+    "factory": "flashattn",
+    "args": [],
+    "kwargs": {
+      "batch": 1,
+      "heads": 32,
+      "seq_q": 256,
+      "seq_kv": 256,
+      "dim": 64,
+      "is_causal": false,
+      "block_M": 128,
+      "block_N": 128,
+      "num_stages": 2,
+      "threads": 256
+    },
+    "bindings": {},
+    "binding_api": "dynamic",
+    "simulation": "one CTA, complete loops"
+  },
+  "bundle_sha256": "ec47bfd6b1fc76a39a02a8c90e3bbe8c580640cb665a21be4933ee916b46bb01",
+  "compile_seconds": 7.450416240957566,
+  "provenance": {
+    "compiler_commit": "cd65f13dbffffef1d72fed6620c74886cb1ab877",
+    "compiler_files": {
+      "tilelang/ppu/pipeline.py": "8da2be0e73c3814da77363b5b24a1db878ca8ade6394a789e2f7f30dc773b17d",
+      "tilelang/engine/lower.py": "9954e8854ee8ccb1d94a822bcb7657bf3ba401a09b2fb2a352274da5f0f11dd9"
+    },
+    "target": "ppu_15",
+    "pass_configs": {
+      "tl.enable_fast_math": true
+    },
+    "bindings": {},
+    "kernel": "main",
+    "passes": [
+      "pass_fn",
+      "pass_fn",
+      "pass_fn",
+      "tirx.BindTarget",
+      "tl.MaterializeKernelLaunch",
+      "tl.AddWrapperForSingleBufStore",
+      "tl.LegalizeNegativeIndex",
+      "tl.InjectAssumes",
+      "tl.Simplify",
+      "tl.CanonicalizeLegacyReducer",
+      "tl.VerifyReducerEpoch",
+      "tl.VerifyBufferInit",
+      "tl.IfStmtBinding",
+      "tl.UnrollLoop",
+      "tl.Simplify",
+      "tl.PipelinePlanning",
+      "tl.InjectSoftwarePipeline",
+      "tl.Simplify",
+      "tl.AnnotateChainedGemm",
+      "tl.ppu.LayoutInference",
+      "attach_origins",
+      "sequential",
+      "tl.ReducerPlanAndMaterialize",
+      "tl.LetInline",
+      "tl.Simplify",
+      "tl.LetInline",
+      "tl.Simplify",
+      "tl.LetInline",
+      "tl.Simplify",
+      "tl.LetInline",
+      "tl.Simplify",
+      "tl.ppu.LowerTileOp",
+      "tl.VerifyReducerConsumed",
+      "tl.LowerL2Persistent",
+      "tl.DecoupleTypeCast",
+      "tl.LegalizeVectorizedLoop",
+      "tl.LegalizeSafeMemoryAccess",
+      "tl.LowerAccessPtr",
+      "tl.Simplify",
+      "tl.ReorderAIULoads",
+      "tl.InjectAIUSyncBarrier",
+      "tl.HoistNonRestrictParams",
+      "tl.PlanAndUpdateBufferAllocationLocation",
+      "tl.HoistGlobalBufferAllocations",
+      "tl.LowerOpaqueBlock",
+      "tl.Simplify",
+      "tirx.NarrowDataType",
+      "tl.FlattenBuffer",
+      "tl.ConfigIndexBitwidth",
+      "tirx.Simplify",
+      "tl.VectorizeLoop",
+      "tir.StorageRewrite",
+      "tl.LoopUnswitching",
+      "tl.UnrollLoop",
+      "s_tir.RenormalizeSplitPattern",
+      "tirx.Simplify",
+      "tl.PackSubwordWarpShuffle",
+      "tirx.Simplify",
+      "tirx.RemoveNoOp",
+      "s_tir.InsertHoistIfThenElse",
+      "tirx.Simplify",
+      "tirx.RemoveNoOp",
+      "s_tir.HoistIfThenElse",
+      "tirx.VerifyMemory",
+      "tirx.AnnotateEntryFunc",
+      "s_tir.InferFragment",
+      "tl.LowerThreadAllreduce",
+      "tl.LowerLDGSTG",
+      "tl.LowerL2PersistentCache",
+      "tl.AnnotateDeviceRegions",
+      "tirx.ConvertSSA",
+      "tl.SplitHostDevice",
+      "tl.MarkPpuSyncCalls",
+      "tl.AnnotateReadOnlyParams",
+      "_AlignAIUSharedMemory",
+      "tl.MergeSharedMemoryAllocations",
+      "tl.ThreadSync",
+      "tl.ThreadSync",
+      "tl.MergeIfStmt",
+      "tl.ppu.InjectPpuUniform",
+      "tl.MakePackedAPI",
+      "tl.Simplify",
+      "tl.LowerDeviceKernelLaunch",
+      "tl.PersistThreadblock",
+      "tirx.Filter",
+      "tirx.Filter"
+    ],
+    "origin_protocol": "compiler-carried-attr-v1"
+  },
+  "actual_grid": [
+    2,
+    32,
+    1
+  ],
+  "actual_ctas": 64,
+  "panel": 0,
+  "coordinate_bijection": true,
+  "unchanged_operations_views_dependencies": true,
+  "work": {
+    "requested_bytes:read": 5242880,
+    "logical_bytes:read": 5242880,
+    "bytes:TSM": 13631488,
+    "useful_elements": 19808448,
+    "executed_elements": 21643456,
+    "useful_flops": 546898112,
+    "executed_flops": 546898112,
+    "fragments": 65536,
+    "requested_bytes:write": 1048576,
+    "logical_bytes:write": 1048576
+  },
+  "mapping": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      2,
+      0
+    ],
+    [
+      1,
+      2,
+      0
+    ],
+    [
+      0,
+      3,
+      0
+    ],
+    [
+      1,
+      3,
+      0
+    ],
+    [
+      0,
+      4,
+      0
+    ],
+    [
+      1,
+      4,
+      0
+    ],
+    [
+      0,
+      5,
+      0
+    ],
+    [
+      1,
+      5,
+      0
+    ],
+    [
+      0,
+      6,
+      0
+    ],
+    [
+      1,
+      6,
+      0
+    ],
+    [
+      0,
+      7,
+      0
+    ],
+    [
+      1,
+      7,
+      0
+    ],
+    [
+      0,
+      8,
+      0
+    ],
+    [
+      1,
+      8,
+      0
+    ],
+    [
+      0,
+      9,
+      0
+    ],
+    [
+      1,
+      9,
+      0
+    ],
+    [
+      0,
+      10,
+      0
+    ],
+    [
+      1,
+      10,
+      0
+    ],
+    [
+      0,
+      11,
+      0
+    ],
+    [
+      1,
+      11,
+      0
+    ],
+    [
+      0,
+      12,
+      0
+    ],
+    [
+      1,
+      12,
+      0
+    ],
+    [
+      0,
+      13,
+      0
+    ],
+    [
+      1,
+      13,
+      0
+    ],
+    [
+      0,
+      14,
+      0
+    ],
+    [
+      1,
+      14,
+      0
+    ],
+    [
+      0,
+      15,
+      0
+    ],
+    [
+      1,
+      15,
+      0
+    ],
+    [
+      0,
+      16,
+      0
+    ],
+    [
+      1,
+      16,
+      0
+    ],
+    [
+      0,
+      17,
+      0
+    ],
+    [
+      1,
+      17,
+      0
+    ],
+    [
+      0,
+      18,
+      0
+    ],
+    [
+      1,
+      18,
+      0
+    ],
+    [
+      0,
+      19,
+      0
+    ],
+    [
+      1,
+      19,
+      0
+    ],
+    [
+      0,
+      20,
+      0
+    ],
+    [
+      1,
+      20,
+      0
+    ],
+    [
+      0,
+      21,
+      0
+    ],
+    [
+      1,
+      21,
+      0
+    ],
+    [
+      0,
+      22,
+      0
+    ],
+    [
+      1,
+      22,
+      0
+    ],
+    [
+      0,
+      23,
+      0
+    ],
+    [
+      1,
+      23,
+      0
+    ],
+    [
+      0,
+      24,
+      0
+    ],
+    [
+      1,
+      24,
+      0
+    ],
+    [
+      0,
+      25,
+      0
+    ],
+    [
+      1,
+      25,
+      0
+    ],
+    [
+      0,
+      26,
+      0
+    ],
+    [
+      1,
+      26,
+      0
+    ],
+    [
+      0,
+      27,
+      0
+    ],
+    [
+      1,
+      27,
+      0
+    ],
+    [
+      0,
+      28,
+      0
+    ],
+    [
+      1,
+      28,
+      0
+    ],
+    [
+      0,
+      29,
+      0
+    ],
+    [
+      1,
+      29,
+      0
+    ],
+    [
+      0,
+      30,
+      0
+    ],
+    [
+      1,
+      30,
+      0
+    ],
+    [
+      0,
+      31,
+      0
+    ],
+    [
+      1,
+      31,
+      0
+    ]
+  ],
+  "limitation": "No numerical execution of DSL; original frontend semantics require separate audit."
+}
