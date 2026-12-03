@@ -81,8 +81,17 @@ def validate_folder(item):
         mode=path.name.split(".")[0]
         if mode=="baseline":continue
         if mode=="rowbatch":
-            cases[mode]=dict(passed=False,eligible=False,reason="shuffle subgroup mapping requires independent proof")
-            continue
+            templates={t["id"]:t for t in document["templates"]}
+            regions={r["id"]:r for phase in document["phases"] for r in phase["regions"]}
+            _, edits=transform(document,mode)
+            unsafe=any(
+                op.get("op") in ("shuffle_xor","min","max")
+                for edit in edits if edit["kind"]=="pointwise_batch"
+                for op in templates[regions[edit["regions"][0]]["template"]]["operations"]
+            )
+            if unsafe:
+                cases[mode]=dict(passed=False,eligible=False,reason="shuffle/reduction subgroup mapping requires independent proof")
+                continue
         details=[]
         missing_saved=0
         docs=list((folder/"leaves").glob("*.json.gz")) if document["schema"]=="gtsim.region.family.v1" else [basepath]
@@ -109,8 +118,8 @@ def validate_folder(item):
             if key!="executed_elements":
                 assert abs(value-result["work"].get(key,0))<max(1e-7,abs(value)*1e-12),(folder.name,mode,key)
         assert result["work"].get("executed_elements",0)<=baseline["work"].get("executed_elements",0)+1e-7
-        cases[mode]=dict(passed=True,eligible=mode != "rowbatch" and missing_saved == 0 and (document["schema"] == "gtsim.region.family.v1" or bool(result.get("program_sha256"))),domains=len(details),missing_saved=missing_saved,details=details,
-                         reason="shuffle subgroup mapping requires independent proof" if mode == "rowbatch" else ("missing saved candidate leaves" if missing_saved else "saved DSL, operations, domains, dependencies and work checked"))
+        cases[mode]=dict(passed=True,eligible=missing_saved == 0 and (document["schema"] == "gtsim.region.family.v1" or bool(result.get("program_sha256"))),domains=len(details),missing_saved=missing_saved,details=details,
+                         reason="missing saved candidate leaves" if missing_saved else "saved DSL, operations, domains, dependencies and work checked")
     return folder.name, cases
 
 

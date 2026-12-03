@@ -50,7 +50,7 @@ def timeline(path,name,before,after,total_before,total_after):
     d.text((50,80),"完整 grid 竞争中的物理 CTA 0，资源区间按同一横轴绘制。单位 µs",font=font(22),fill="#4c6470")
     limit=max(total_before,total_after)
     left,right=210,1830
-    for index,(label,lanes,total) in enumerate((("寻优前",before,total_before),("选用方案",after,total_after))):
+    for index,(label,lanes,total) in enumerate((("寻优前",before,total_before),("寻优后",after,total_after))):
         top=150+index*(80+27*len(keys))
         d.text((48,top),f"{label}   完整算子 {total:.4f} µs",font=font(26,True),fill="#163744")
         for j,key in enumerate(keys):
@@ -157,9 +157,9 @@ def case_evidence(before,after,mode,first,last):
         _,k,a,b=lane_rows[0]
         sentences.append(f'CTA 0 忙区间变化最大的是 {NAMES.get(k,k)}，该泳道忙时 {num(a)} → {num(b)} µs。')
     return ('<p>'+''.join(sentences)+'</p><details><summary>完整网格资源回执与 CTA 0 泳道忙时</summary>'
-            '<table><tr><th>全网格计数</th><th>原 DSL</th><th>选用 DSL</th><th>单位</th></tr>'+
+            '<table><tr><th>全网格计数</th><th>原 DSL</th><th>寻优后 DSL</th><th>单位</th></tr>'+
             ''.join(f'<tr><td>{label}</td><td>{num(a,1)}</td><td>{num(b,1)}</td><td>{u}</td></tr>' for label,a,b,u in records)+
-            '</table><table><tr><th>CTA 0 泳道忙时（并集）</th><th>原 DSL / µs</th><th>选用 DSL / µs</th></tr>'+
+            '</table><table><tr><th>CTA 0 泳道忙时（并集）</th><th>原 DSL / µs</th><th>寻优后 DSL / µs</th></tr>'+
             ''.join(f'<tr><td>{esc(NAMES.get(k,k))}</td><td>{num(a)}</td><td>{num(b)}</td></tr>' for _,k,a,b in lane_rows)+
             '</table></details>')
 
@@ -228,14 +228,14 @@ def build(out):
     page='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeepSeek V4.1 · PPU1.5 DSL 寻优总结</title><style>
 body{margin:0;background:#edf2f4;color:#173744;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1480px;margin:auto;padding:24px}header,section{background:white;margin:20px 0;padding:clamp(16px,3vw,38px);border-radius:10px;border:1px solid #d4e0e5;overflow-x:auto}h1{font-size:34px}h2{font-size:23px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #dce6ea;text-align:right}td:first-child,th:first-child{text-align:left}a{color:#126979}img{max-width:100%}canvas{width:100%;display:block}.toolbar,nav{display:flex;gap:14px;flex-wrap:wrap}input{width:110px}summary{cursor:pointer;padding:6px;color:#146c69}code{overflow-wrap:anywhere}section:target{outline:2px solid #12786e}</style>
 <main><header><h1>DeepSeek V4.1 · PPU1.5 DSL 寻优总结</h1><p>'''+status+'''</p><nav><a href="#summary">逐项对照</a><a href="#methods">调度原理</a><a href="#audit">正确性证据</a><a href="#files">复现材料</a></nav></header>
-<section id="summary"><h2>逐项对照</h2><p>原表取 PPU 1.5 预测列。耗时降幅按同条件基线与选用方案计算；并列时保留基线。横线表示缺少复跑或可采用候选。每行可打开该算子的图和候选记录。</p>
-<table><tr><th>算子与测试点</th><th>原表 / µs</th><th>复跑 / µs</th><th>选用 / µs</th><th>耗时降幅 / %</th><th>方案</th></tr>'''+''.join(rows)+'''</table></section>
+<section id="summary"><h2>逐项对照</h2><p>原表取 PPU 1.5 预测列。耗时降幅按同条件基线与寻优后计算；并列时保留基线。横线表示缺少复跑或可采用候选。每行可打开该算子的图和候选记录。</p>
+<table><tr><th>算子与测试点</th><th>原表 / µs</th><th>寻优前复跑 / µs</th><th>寻优后 / µs</th><th>耗时降幅 / %</th><th>方案</th></tr>'''+''.join(rows)+'''</table></section>
 <section id="methods"><h2>不同调度如何改变 PPU1.5 服务时间</h2><p>各图表示候选对数据通路或依赖关系的改变。算子详情中的字节数、服务周期和同尺度流水用于检验这些机制。多个 CTA 和不同资源可同时工作，服务周期不能相加推算全网格耗时。</p><img src="images/async-copy.png" alt="经 KVD 与直接交付到 TSM 的路径"><img src="images/row-batch.png" alt="逐行发射与独立行打包"><img src="images/window.png" alt="宽窗口与窄窗口的迭代推进"></section>
 <section id="audit"><h2>正确性证据与测量口径</h2><p>源审计与候选核验分别保留逐项结论。可采用方案必须同时具备与原表吻合的基线、相同 profile 与 grid、通过的源结构核验和可采用的候选核验。流水图使用冷缓存、完整网格仿真中物理 CTA 0 的服务区间，横轴统一为微秒。全网格耗时还包含其他 CTA 和末尾写回。CTA 的局部空白不能直接归因为设备停顿。</p>
 <p>结构核验支持其覆盖范围内的地址、工作量与依赖结论。本轮源侧核验涵盖编译阶段关联、实际绑定、整数输入哈希和有效参数；GEMM 另核对 2MNK 与 BF16 输出字节。张量数值误差、实际 PPU 指令生成及芯片性能需要分别验证。仅探索的候选保留计时供复核。</p>
 <p><a href="source-audit.json">逐算子源审计</a> · <a href="validation.json">候选核验</a> · <a href="provenance.json">配置与版本</a></p></section>'''+''.join(details)+'''
 <section id="files"><h2>复现材料</h2><p>基线引擎提交 <code>'''+esc(prov["engine_commit"])+'''</code>。归档输入在 source/，候选 DSL、审计记录、计时回执及 CTA 0 泳道在 cases/。工作流使用 code/ 中的实验、审计及制图脚本。</p>
-<p><a href="原始耗时对照.html">原始耗时对照</a> · <a href="selected.json">选用结果 JSON</a> · <a href="code/experiment.py">候选生成与仿真</a> · <a href="code/report.py">图表生成</a></p></section></main>'''
+<p><a href="原始耗时对照.html">原始耗时对照</a> · <a href="selected.json">寻优结果 JSON</a> · <a href="code/experiment.py">候选生成与仿真</a> · <a href="code/report.py">图表生成</a></p></section></main>'''
 
     page+='<script id="traces" type="application/json">'+json.dumps(chartdata,separators=(",",":")).replace("</","<\\/")+'</script>'
     page+='''<script>
@@ -248,7 +248,7 @@ for(const box of document.querySelectorAll('.timeline')){
  const bar=document.createElement('div');bar.className='toolbar';bar.innerHTML='<label>起点 µs <input type="number" min="0" step="any" value="0"></label><label>终点 µs <input type="number" min="0" step="any"></label><button>恢复全程</button>';
  box.append(bar);const [lo,hi]=bar.querySelectorAll('input');hi.value=limit;
  const canvases=[];
- for(const [label,lanes,time] of [['原始 DSL',item.before,item.before_us],['选用 DSL',item.after,item.after_us]]){
+ for(const [label,lanes,time] of [['原始 DSL',item.before,item.before_us],['寻优后 DSL',item.after,item.after_us]]){
   const title=document.createElement('p');title.textContent=label+' · 完整网格 '+time.toFixed(4)+' µs';box.append(title);
   const canvas=document.createElement('canvas');box.append(canvas);canvases.push([canvas,lanes]);
  }
