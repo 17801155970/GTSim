@@ -1,0 +1,27 @@
+{
+  "case": "gemm_fp4_expert",
+  "grid": [
+    18,
+    1,
+    1
+  ],
+  "ctas": 18,
+  "sha256": "f92a076804510cec05ad857d82e2239ad24e5bf5b20e4a7dfc75258e209bb238",
+  "work": {
+    "useful_elements": 71460864,
+    "executed_elements": 71460864,
+    "useful_flops": 790364160,
+    "executed_flops": 790364160,
+    "requested_bytes:read": 9308160,
+    "logical_bytes:read": 9308160,
+    "bytes:TSM": 41582592,
+    "fragments": 46080,
+    "requested_bytes:write": 147456,
+    "logical_bytes:write": 147456
+  },
+  "us": {
+    "source": 67.35146589743583,
+    "panel-4": 67.35146589743583,
+    "window-2": 67.35146589743583
+  }
+}
