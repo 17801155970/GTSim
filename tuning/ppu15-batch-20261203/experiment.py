@@ -29,6 +29,18 @@ def transform(document,mode):
     from gtsim_region_pipeline import conflicts
     doc=copy.deepcopy(document)
     edits=[]
+    if mode.startswith("swizzle"):
+        panel=int(mode[len("swizzle"):])
+        assert panel>0
+        old=doc.get("swizzle",0)
+        doc["swizzle"]=panel
+        edits.append(dict(kind="cta_swizzle",old=old,new=panel))
+    if mode=="l2read":
+        for template in doc["templates"]:
+            for op in template["operations"]:
+                if op.get("kind")=="memory" and op.get("access")=="read" and op.get("path")=="kvd":
+                    op["path"]="l2"
+                    edits.append(dict(kind="l2_read_route",template=template["id"],operation=op["id"]))
     if mode in ("async","combined","rowbatch"):
         for template in doc["templates"]:
             ops=template["operations"]
@@ -207,7 +219,7 @@ def run(args):
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("case")
-    ap.add_argument("mode",choices=("baseline","async","vector","combined","rowbatch","window2","window4"))
+    ap.add_argument("mode",choices=("baseline","async","vector","combined","rowbatch","window2","window4","swizzle1","swizzle2","swizzle4","swizzle8","l2read"))
     ap.add_argument("--out",type=Path,required=True)
     run(ap.parse_args())
 

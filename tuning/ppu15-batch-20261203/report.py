@@ -11,6 +11,7 @@ import sys
 
 from PIL import Image,ImageDraw,ImageFont
 from experiment import read,save,ROOT
+from candidate_checks import load_validations
 
 NAMES={"HBM":"HBM","LLC":"LLC","RETURN":"NoC / RETURN","L2":"CE L2","L2_WRITE":"CE L2 write","KVD":"CU KVD","TSM":"CU TSM","CUBE":"Cube","SIMD":"SIMD","SFU":"SFU","SHFL":"SHFL","ATOMIC":"Atomic"}
 PALETTE=["#237e75","#3f74ac","#c3832c","#87639d","#bb5b69","#597a39"]
@@ -148,6 +149,10 @@ def case_evidence(before,after,mode,first,last):
             sentences.append(f'向量批处理的执行元素为 {num(ae,0)} → {num(be,0)}，SIMD 服务周期为 {num(av,1)} → {num(bv,1)}。')
         if mode.startswith("window"):
             sentences.append("候选改变在途迭代数，资源争用与跨迭代重叠共同决定收尾时间。")
+        if mode.startswith("head"):
+            sentences.append("把64个相互独立的查询头分给多个CTA，各头仍按原64-key块次序执行在线softmax，保留BF16概率舍入和原逐头归约链。增加CU并行度缩短关键路径，同时重复读取KV会增加总访存与TSM服务。保留原每CTA寄存器与TSM预算；已核验DSL输出覆盖和数值，尚未验证新生成机器码或实机加速。")
+        if mode.startswith("direct"):
+            sentences.append("逐CTA、逐线程枚举原device TIR，证明TSM中继前后由同线程搬运同一字节、相同类型和向量宽度，且没有其他共享内存消费者。移除中继降低TSM服务，算术、舍入与非TSM工作保持不变；已验证device IR，未做机器码或实机测试。")
     lane_rows=[]
     for k in sorted(first.keys()|last.keys()):
         a=sum(e-s for s,e in first.get(k,[])); b=sum(e-s for s,e in last.get(k,[]))
@@ -165,7 +170,7 @@ def case_evidence(before,after,mode,first,last):
 
 def build(out):
     baseline=read(out/"baseline.json")["cases"]
-    validation=read(out/"validation.json") if (out/"validation.json").exists() else {}
+    validation=load_validations(out)
     audits=read(out/"source-audit.json") if (out/"source-audit.json").exists() else {}
     images=out/"images"; images.mkdir(exist_ok=True)
     diagrams(out)
@@ -178,9 +183,10 @@ def build(out):
         orig=case["ppu15_us"]
         matched=bool(before and abs(before["microseconds"]-orig)<=max(1e-8,orig*1e-9)
                      and before["parameters_equal"])
-        valid={m:r for m,r in runs.items() if m!="baseline" and matched and audit.get("passed") is True and
+        valid={m:r for m,r in runs.items() if m not in ("baseline","l2read") and matched and audit.get("passed") is True and
                checks.get(m,{}).get("eligible") is True and checks.get(m,{}).get("passed") is True and
-               r["parameters_equal"] and before["profile_sha256"]==r["profile_sha256"] and r["grid"]==before["grid"]}
+               r["parameters_equal"] and before["profile_sha256"]==r["profile_sha256"] and
+               (r["grid"]==before["grid"] or (checks[m].get("grid_equivalence") and checks[m].get("output_unique_writer")))}
         if valid:
             valid["baseline"]=before
             mode,best=min(valid.items(),key=lambda item:(item[1]["cycles"],item[0]!="baseline",item[0]))

@@ -8,6 +8,17 @@ import sys
 from experiment import read,save,transform,SOURCE
 
 def check(base,candidate,mode):
+    if mode.startswith("swizzle"):
+        from gtsim_templates import coordinates
+        panel=int(mode[len("swizzle"):])
+        assert candidate["swizzle"]==panel
+        restored=copy.deepcopy(candidate)
+        restored["swizzle"]=base["swizzle"]
+        assert restored==base
+        grid=base["grid"]
+        count=grid[0]*grid[1]*grid[2]
+        assert {coordinates(i,grid,panel) for i in range(count)}=={coordinates(i,grid,base["swizzle"]) for i in range(count)}
+        return dict(proof="CTA coordinate bijection; all regions, memory addresses and work unchanged",groups=0)
     if mode.startswith("window"):
         restored=copy.deepcopy(candidate)
         for left,right in zip(base["phases"],restored["phases"]):
@@ -77,10 +88,21 @@ def validate_folder(item):
         assert abs(rerun["microseconds"]-rerun["historical_us"])<=max(1e-8,rerun["historical_us"]*1e-9),folder.name
     cases={}
     paths=list(folder.glob("*.result.json.gz"))
+    extra=read(out/"supplementary-validation.json").get(folder.name,{}) if (out/"supplementary-validation.json").exists() else {}
     for path in paths:
         mode=path.name.split(".")[0]
         if mode=="baseline":continue
+        if mode in extra:
+            # These transforms have their own semantic/domain witnesses.
+            # candidate_checks validates their frozen DSL and receipt hashes.
+            continue
+        if mode=="l2read":
+            cases[mode]=dict(passed=False,eligible=False,reason="non-staging direct-register L2 route lacks physical path proof")
+            continue
         if mode=="rowbatch":
+            if document["schema"]=="gtsim.region.family.v1":
+                cases[mode]=dict(passed=False,eligible=False,reason="family row batching requires per-leaf physical subgroup proof")
+                continue
             templates={t["id"]:t for t in document["templates"]}
             regions={r["id"]:r for phase in document["phases"] for r in phase["regions"]}
             _, edits=transform(document,mode)

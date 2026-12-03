@@ -7,6 +7,7 @@ import argparse
 import html
 import json
 from pathlib import Path
+from candidate_checks import load_validations
 
 DEFAULT_ROOT = Path(r'C:\Users\hw\Desktop\资料\仿真\PPU竞分\寻优\20261203')
 LOCAL_SOURCE = Path(r'C:\Users\hw\Documents\ChatGPT\仿真\GTSim\result\DeepSeek-V4.1-PPU15-tile-time-comparison.html')
@@ -17,7 +18,7 @@ SOURCE = REPO_SOURCE if REPO_SOURCE.exists() else LOCAL_SOURCE
 def build(root: Path, source: Path, output: Path):
     original = source.read_text(encoding='utf-8-sig')
     selected = json.loads((root / 'selected.json').read_text(encoding='utf-8-sig'))
-    validation = json.loads((root / 'validation.json').read_text(encoding='utf-8-sig'))
+    validation = load_validations(root)
     audit = json.loads((root / 'source-audit.json').read_text(encoding='utf-8-sig'))
     assert len(selected) == len(audit) == 49
     tuning = {}
