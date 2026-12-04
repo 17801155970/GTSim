@@ -1,0 +1,94 @@
+{
+  "case": "attn_decode_b1_s1_l8192_r0",
+  "source": "original compiler DSL",
+  "frequency_mhz": 1300,
+  "model": "PPU1.5 basic",
+  "selected_heads_per_cta": 2,
+  "validation_scope": "GTSim semantic DSL; machine code and chip speed not measured",
+  "rows": [
+    {
+      "heads_per_cta": 64,
+      "ctas": 1,
+      "microseconds": 24.191485092329774,
+      "gain_pct": 0.0,
+      "requested_read_bytes": 197376,
+      "hbm_read_bytes": 197376,
+      "cube_service_cycles": 2048.0,
+      "cube_padding_rows_per_cta": 0,
+      "dsl_sha256": "7ab44afdc51adf8abe23e612ab9dac21b85b8b3c446341f0cd8d5df4936c3b0f",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 32,
+      "ctas": 2,
+      "microseconds": 14.181016338505682,
+      "gain_pct": 41.38013319818072,
+      "requested_read_bytes": 328960,
+      "hbm_read_bytes": 328960,
+      "cube_service_cycles": 2048.0,
+      "cube_padding_rows_per_cta": 0,
+      "dsl_sha256": "e6147f23c8f4e21ec996154e79b0a7b9e34cddeba9bb3934359de08d749e76a0",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 16,
+      "ctas": 4,
+      "microseconds": 9.923748570384928,
+      "gain_pct": 58.978340798385375,
+      "requested_read_bytes": 592128,
+      "hbm_read_bytes": 460544,
+      "cube_service_cycles": 2048.0,
+      "cube_padding_rows_per_cta": 0,
+      "dsl_sha256": "70c1d0779dfcd6643f58ed7e45474d63abe57499cce620c900493778e35bb566",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 8,
+      "ctas": 8,
+      "microseconds": 7.80115066173108,
+      "gain_pct": 67.75249377226314,
+      "requested_read_bytes": 1118464,
+      "hbm_read_bytes": 855296,
+      "cube_service_cycles": 4096.0,
+      "cube_padding_rows_per_cta": 8,
+      "dsl_sha256": "b805b584e81d503dba71adb67831722edffba3bf8783f65ca2d42c93c6e0f632",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 4,
+      "ctas": 16,
+      "microseconds": 6.889605685769544,
+      "gain_pct": 71.52053435547873,
+      "requested_read_bytes": 2171136,
+      "hbm_read_bytes": 1644800,
+      "cube_service_cycles": 8192.0,
+      "cube_padding_rows_per_cta": 12,
+      "dsl_sha256": "92f85171f1d92ff45a01a5b9826c931fd028df4d322db82f431522708626e915",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 2,
+      "ctas": 32,
+      "microseconds": 6.571675781960937,
+      "gain_pct": 72.8347567051823,
+      "requested_read_bytes": 4276480,
+      "hbm_read_bytes": 3748096,
+      "cube_service_cycles": 16384.0,
+      "cube_padding_rows_per_cta": 14,
+      "dsl_sha256": "ed8d6cb2c16d3692875d7fa4c26653b7af0c664e1969ffbc81fc4268b847db1b",
+      "numerical_bitwise_equal": true
+    },
+    {
+      "heads_per_cta": 1,
+      "ctas": 64,
+      "microseconds": 11.184300297101922,
+      "gain_pct": 53.767615942486934,
+      "requested_read_bytes": 8487168,
+      "hbm_read_bytes": 3944960,
+      "cube_service_cycles": 32768.0,
+      "cube_padding_rows_per_cta": 15,
+      "dsl_sha256": "6adbacb55bd9c23c98cb564e50f84b017d0cadad1ff4c0ddab83b9a1fa55afd3",
+      "numerical_bitwise_equal": true
+    }
+  ]
+}

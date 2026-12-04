@@ -102,6 +102,26 @@ def diagrams(out):
         for i in range(0,len(caption),55):
             d.text((48,337+35*(i//55)),caption[i:i+55],font=font(23),fill="#304f60")
         pic.save(out/"images"/(key+".png"))
+    case=out/"cases"/"attn_decode_b1_s1_l8192_r0"
+    points=[]
+    for h in (64,32,16,8,4,2,1):
+        path=case/"exploratory"/(f"head{h}.result.json.gz")
+        if path.exists():
+            r=read(path)
+            points.append((h,r["grid"][0],r["microseconds"]))
+    if len(points)==7:
+        pic=Image.new("RGB",(1600,660),"#f7fafb");d=ImageDraw.Draw(pic)
+        d.text((50,28),"Attention decode：独立 head 分配给更多 CTA",font=font(32,True),fill="#173744")
+        d.text((50,82),"完整 grid GTSim 预测；Cube 每 CTA 至少按 16 行服务，新增 CTA 重复读取 KV",font=font(22),fill="#4c6470")
+        left,right,top=300,1490,145
+        for i,(h,ctas,us) in enumerate(points):
+            y=top+i*68
+            d.text((50,y+7),f"{h} 头 / CTA · {ctas} CTA",font=font(22),fill="#173744")
+            width=(right-left)*us/25
+            d.rounded_rectangle((left,y,left+width,y+38),7,fill="#1c8d80" if h==2 else "#8caec4")
+            d.text((left+width+13,y+7),f"{us:.3f} µs",font=font(21,True),fill="#173744")
+        d.text((50,620),"2 头 / CTA 最快：32 CTA 可占用 32 个 CU；1 头 / CTA 的 64 CTA 超过 39 CU 并增加重复读取。",font=font(22),fill="#365867")
+        pic.save(out/"images"/"attention-head-sweep.png")
 
 def num(x, digits=4):
     return "—" if x is None else f"{x:,.{digits}f}"
@@ -150,7 +170,7 @@ def case_evidence(before,after,mode,first,last):
         if mode.startswith("window"):
             sentences.append("候选改变在途迭代数，资源争用与跨迭代重叠共同决定收尾时间。")
         if mode.startswith("head"):
-            sentences.append("把64个相互独立的查询头分给多个CTA，各头仍按原64-key块次序执行在线softmax，保留BF16概率舍入和原逐头归约链。增加CU并行度缩短关键路径，同时重复读取KV会增加总访存与TSM服务。保留原每CTA寄存器与TSM预算；已核验DSL输出覆盖和数值，尚未验证新生成机器码或实机加速。")
+            sentences.append("把64个相互独立的查询头分给多个CTA，各头仍按原64-key块次序执行在线softmax，保留BF16概率舍入和原逐头归约链。增加CU并行度缩短关键路径，同时重复读取KV会增加总访存与TSM服务。Cube 对少于16个有效头仍按16行粒度计费；保留原每CTA寄存器与TSM预算。已核验DSL输出覆盖和数值，尚未验证新生成机器码或实机加速。")
         if mode.startswith("direct"):
             sentences.append("逐CTA、逐线程枚举原device TIR，证明TSM中继前后由同线程搬运同一字节、相同类型和向量宽度，且没有其他共享内存消费者。移除中继降低TSM服务，算术、舍入与非TSM工作保持不变；已验证device IR，未做机器码或实机测试。")
     lane_rows=[]
@@ -236,8 +256,8 @@ body{margin:0;background:#edf2f4;color:#173744;font:16px/1.65 "Microsoft YaHei",
 <main><header><h1>DeepSeek V4.1 · PPU1.5 DSL 寻优总结</h1><p>'''+status+'''</p><nav><a href="#summary">逐项对照</a><a href="#methods">调度原理</a><a href="#audit">正确性证据</a><a href="#files">复现材料</a></nav></header>
 <section id="summary"><h2>逐项对照</h2><p>原表取 PPU 1.5 预测列。耗时降幅按同条件基线与寻优后计算；并列时保留基线。横线表示缺少复跑或可采用候选。每行可打开该算子的图和候选记录。</p>
 <table><tr><th>算子与测试点</th><th>原表 / µs</th><th>寻优前复跑 / µs</th><th>寻优后 / µs</th><th>耗时降幅 / %</th><th>方案</th></tr>'''+''.join(rows)+'''</table></section>
-<section id="methods"><h2>不同调度如何改变 PPU1.5 服务时间</h2><p>各图表示候选对数据通路或依赖关系的改变。算子详情中的字节数、服务周期和同尺度流水用于检验这些机制。多个 CTA 和不同资源可同时工作，服务周期不能相加推算全网格耗时。</p><img src="images/async-copy.png" alt="经 KVD 与直接交付到 TSM 的路径"><img src="images/row-batch.png" alt="逐行发射与独立行打包"><img src="images/window.png" alt="宽窗口与窄窗口的迭代推进"></section>
-<section id="audit"><h2>正确性证据与测量口径</h2><p>源审计与候选核验分别保留逐项结论。可采用方案必须同时具备与原表吻合的基线、相同 profile 与 grid、通过的源结构核验和可采用的候选核验。流水图使用冷缓存、完整网格仿真中物理 CTA 0 的服务区间，横轴统一为微秒。全网格耗时还包含其他 CTA 和末尾写回。CTA 的局部空白不能直接归因为设备停顿。</p>
+<section id="methods"><h2>不同调度如何改变 PPU1.5 服务时间</h2><p>各图表示候选对数据通路或依赖关系的改变。算子详情中的字节数、服务周期和同尺度流水用于检验这些机制。多个 CTA 和不同资源可同时工作，服务周期不能相加推算全网格耗时。</p><img src="images/attention-head-sweep.png" alt="Attention decode 每 CTA 处理的 head 数与完整网格耗时"><img src="images/async-copy.png" alt="经 KVD 与直接交付到 TSM 的路径"><img src="images/row-batch.png" alt="逐行发射与独立行打包"><img src="images/window.png" alt="宽窗口与窄窗口的迭代推进"></section>
+<section id="audit"><h2>正确性证据与测量口径</h2><p>源审计与候选核验分别保留逐项结论。可采用方案必须具备与原表吻合的基线、相同 profile、通过的源结构核验和可采用的候选核验；改变 grid 时额外核验逻辑坐标双射、输出完整覆盖与唯一写者。流水图使用冷缓存、完整网格仿真中物理 CTA 0 的服务区间，横轴统一为微秒。全网格耗时还包含其他 CTA 和末尾写回。CTA 的局部空白不能直接归因为设备停顿。</p>
 <p>结构核验支持其覆盖范围内的地址、工作量与依赖结论。本轮源侧核验涵盖编译阶段关联、实际绑定、整数输入哈希和有效参数；GEMM 另核对 2MNK 与 BF16 输出字节。张量数值误差、实际 PPU 指令生成及芯片性能需要分别验证。仅探索的候选保留计时供复核。</p>
 <p><a href="source-audit.json">逐算子源审计</a> · <a href="validation.json">候选核验</a> · <a href="provenance.json">配置与版本</a></p></section>'''+''.join(details)+'''
 <section id="files"><h2>复现材料</h2><p>基线引擎提交 <code>'''+esc(prov["engine_commit"])+'''</code>。归档输入在 source/，候选 DSL、审计记录、计时回执及 CTA 0 泳道在 cases/。工作流使用 code/ 中的实验、审计及制图脚本。</p>

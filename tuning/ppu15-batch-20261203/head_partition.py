@@ -41,7 +41,7 @@ def intersect(ranges,allowed):
     return result
 
 def transform(base,h):
-    assert h in (16,32,64)
+    assert h in (1,2,4,8,16,32,64)
     assert base['schema']=='gtsim.region.v2' and base['grid']==[1,1,1]
     assert len(base['phases'])==1 and base['phases'][0]['iterations']==1
     assert base['cta']['register_bytes']==251904 and base['cta']['tsm_bytes']==141312
@@ -93,6 +93,9 @@ def transform(base,h):
         r['depends']=list(deps.values())
         newregions.append(r)
     doc['phases'][0]['regions']=newregions
+    if h<64:
+        for region in doc['phases'][0]['regions']:
+            region['depends'].sort(key=lambda edge:json.dumps(edge,sort_keys=True))
     doc['templates']=[t for t in doc['templates'] if t['id'] in keep]
     doc['grid']=[64//h,1,1]
     # Global Q/O/Sink are disjoint head slices. KV/Idx are shared read-only
@@ -232,14 +235,16 @@ def main(h,simulate):
     assert cube_flops(doc)==cube_flops(base)
     audit['cube_flops_equal']=True
     assert profile.values['cube.bfloat16.float32'].split()[:3]==['16','16','16']
-    assert h%16==0
-    audit['configured_cube_tile_aligned']=True
+    audit['configured_cube_tile_aligned']=h%16==0
+    audit['cube_padding_rows_per_cta']=max(0,16-h)
     audit['validation_scope']='GTSim basic semantic DSL and same-input full grid; no partitioned machine-code or chip-speedup claim'
-    audit['eligibility_reason']='Independent-head factorization; legal 16-row Cube tile; exact preserved per-head reduction/scratch graph; conservative full CTA resources; BF16 numeric reference and complete output partition.'
+    audit['eligibility_reason']='Independent-head factorization; exact preserved per-head reduction/scratch graph; conservative full CTA resources; BF16 numeric reference and complete output partition.'
+    if h<16: audit['eligibility_reason']+=' Cube service rounds the logical M rows up to the configured 16-row tile; padded rows have no output view or cross-head dependency. Generated machine code remains unverified.'
     digest=hashlib.sha256(json.dumps(doc,sort_keys=True).encode()).hexdigest()
     target=folder/'exploratory'/('head'+str(h))
     save(target.with_suffix('.region.json.gz'),doc)
-    save(target.with_suffix('.audit.json'),dict(audit,dsl_sha256=digest,eligible=True,passed=True,parameters_equal=True))
+    eligible=True
+    save(target.with_suffix('.audit.json'),dict(audit,dsl_sha256=digest,eligible=eligible,passed=True,parameters_equal=True))
     print('validated',h,'regions',len(doc['templates']),'grid',doc['grid'],flush=True)
     if not simulate:return
     lanes=defaultdict(list)
@@ -254,11 +259,11 @@ def main(h,simulate):
         baseline_us=control['microseconds'],gain_pct=100*(1-timing['microseconds']/control['microseconds']),
         grid=doc['grid'],work=summary['work'],physical_service_cycles=summary['physical_service_cycles'],
         lanes=lanes,profile_sha256=profile.sha256,program_sha256=digest,seconds=time.monotonic()-began,
-        eligible=True,parameters_equal=True,historical_us=historical['microseconds'],memory_stats=timing.get('memory_stats'),
+        eligible=eligible,parameters_equal=True,historical_us=historical['microseconds'],memory_stats=timing.get('memory_stats'),
         qualification='GTSim semantic head partition and numeric reference verified; partitioned emitted instructions and chip speedup not verified')
     save(target.with_suffix('.result.json.gz'),result)
     print(h,'us',result['microseconds'],'gain',result['gain_pct'],flush=True)
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--heads',type=int,choices=[16,32,64],required=True);ap.add_argument('--simulate',action='store_true')
+    ap=argparse.ArgumentParser();ap.add_argument('--heads',type=int,choices=[1,2,4,8,16,32,64],required=True);ap.add_argument('--simulate',action='store_true')
     a=ap.parse_args();main(a.heads,a.simulate)
